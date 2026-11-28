@@ -240,21 +240,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		tellAboutImage( name );
 	}
 
-/* d: diagnostic fprintf block for tracing cmap8 short read at row 127 */
-	fprintf( stderr, "dbg fbmLoad: file=%s w=%d h=%d depth=%d bits=%d rowlen=%d plnlen=%d clrlen=%d\n",
-	         fullname, fbmin_img_width, fbmin_img_height, fbmin_img_depth,
-	         fbmin_img_bits, fbmin_img_rowlen, fbmin_img_plnlen, fbmin_img_clrlen );
-	fprintf( stderr, "dbg fbmLoad: pre-znocache zf=%p type=%d eof=%d bufptr=%p endptr=%p\n",
-	         ( void* ) zf, ( int ) zf->type, ( int ) zf->eof,
-	         ( void* ) zf->bufptr, ( void* ) zf->endptr );
 	znocache( zf );
-	fprintf( stderr, "dbg fbmLoad: post-znocache zf=%p type=%d eof=%d bufptr=%p endptr=%p\n",
-	         ( void* ) zf, ( int ) zf->type, ( int ) zf->eof,
-	         ( void* ) zf->bufptr, ( void* ) zf->endptr );
-
-
-
-
 
 
 	if( fbmin_img_depth==1 ) {
