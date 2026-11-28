@@ -1,7 +1,7 @@
 //
 // webp.c
 //
-// compiling require adding    -lwebp
+// compiling require adding    -lwebp -lwebpdemux
 //
 // rno 20250101
 //
@@ -14,6 +14,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <webp/decode.h>
+#include <webp/demux.h>
 
 #define NOTALLOC NULL
 
@@ -187,7 +188,6 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		if ( verbose ) {
 			printf( "WebP image, VP8 , lossy, " );
 		}
-		//if (has_alpha) printf( "with alpha, ");
 		if ( verbose ) {
 			printf( "\n" );
 		}
@@ -278,8 +278,6 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		webp_height = webp_height + ( f<<16 );
 		f = f + 1;
 
-		// byte has_alpha= 0;
-
 		if ( verbose ) {
 			printf( "%s is a %ix%i ",filename_with_path,webp_width,webp_height );
 		}
@@ -293,12 +291,8 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		}
 		if ( webp_animated ) {
 			if ( verbose ) {
-				printf( "animated, " );
+				printf( "animated" );
 			}
-			if ( verbose ) {
-				printf( "unsupported\n" );
-			}
-			fclose( file );return 0;
 		}
 		if ( verbose ) {
 			printf( "\n" );
@@ -317,10 +311,72 @@ int webpIdent( strbyte* filename_with_path,  strbyte* name )
 	( void )name;
 	CURRFUNC( "webpIdent" );
 	return info_about_webp( filename_with_path,1 );
-	// file is likely a webp file
-	return 1;
 }
 
+/* d: decode first frame of an animated VP8X WebP into canvas RGBA buffer */
+static int webp_decode_initial_image( const byte* file_data, size_t file_size,
+                                    int32_t canvas_w, int32_t canvas_h,
+                                    byte* rgba_out, size_t rgba_size )
+{
+	WebPData wdata;
+	WebPDemuxer* demux;
+	WebPIterator iter;
+	uint8_t* decoded;
+
+	if ( file_data == NULL || rgba_out == NULL || canvas_w <= 0 || canvas_h <= 0 ) {
+		return 0;
+	}
+
+	wdata.bytes = file_data;
+	wdata.size = file_size;
+	demux = WebPDemux( &wdata );
+	if ( demux == NULL ) {
+		return 0;
+	}
+
+	if ( !WebPDemuxGetFrame( demux, 1, &iter ) ) {
+		WebPDemuxDelete( demux );
+		return 0;
+	}
+
+	if ( iter.width <= 0 || iter.height <= 0 || iter.x_offset < 0 || iter.y_offset < 0 ) {
+		WebPDemuxReleaseIterator( &iter );
+		WebPDemuxDelete( demux );
+		return 0;
+	}
+
+	decoded = WebPDecodeRGBA( iter.fragment.bytes, iter.fragment.size, &iter.width, &iter.height );
+	if ( decoded == NULL ) {
+		WebPDemuxReleaseIterator( &iter );
+		WebPDemuxDelete( demux );
+		return 0;
+	}
+
+	int fy;
+	fy = 0;
+	while ( fy < iter.height && ( iter.y_offset + fy ) < canvas_h ) {
+		int fx;
+		fx = 0;
+		while ( fx < iter.width && ( iter.x_offset + fx ) < canvas_w ) {
+			size_t src_off;
+			size_t dst_off;
+
+			src_off = ( ( ( size_t ) fy * ( size_t ) iter.width ) + ( size_t ) fx ) * 4U;
+			dst_off = ( ( ( size_t ) ( iter.y_offset + fy ) * ( size_t ) canvas_w ) +
+			            ( size_t ) ( iter.x_offset + fx ) ) * 4U;
+			if ( ( dst_off + 4U ) <= rgba_size ) {
+				memcpy( rgba_out + dst_off, decoded + src_off, 4U );
+			}
+			fx = fx + 1;
+		}
+		fy = fy + 1;
+	}
+
+	WebPFree( decoded );
+	WebPDemuxReleaseIterator( &iter );
+	WebPDemuxDelete( demux );
+	return 1;
+}
 
 Image* webpLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbose )
 {
@@ -330,37 +386,52 @@ Image* webpLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 
 	byte res=info_about_webp( filename_with_path,verbose );
 	if ( res==0 ) {
-		return 0;
+		return NULL;
 	}
-
 
 	byte* file_data= file_fetch( filename_with_path );
 	int file_size= filesize( filename_with_path );
-	int32_t webp_width;
-	int32_t webp_height;
-	Image* rec;
-	memset( &rec, 0, sizeof( rec ) );
-	if ( file_data==NOTALLOC ) {
-		return 0;
-	}
-	// Get WebP image dimensions
-	if ( !WebPGetInfo( file_data, file_size, &webp_width, &webp_height ) ) {
-		if ( file_data!=NOTALLOC ) {
-			free( file_data );
-			file_data=NOTALLOC;
-		}
-		//fprintf( stderr, "Error: Could not get WebP info or invalid WebP file.\n" );
-		return rec;
-	}
+	int32_t webp_width = 0;
+	int32_t webp_height = 0;
+	Image* rec = NULL;
 
-	byte* rgba_tmp=calloc( ( webp_width*webp_height*4 ), sizeof( byte ) );
-	rgba_tmp = WebPDecodeRGBAInto( file_data, file_size, rgba_tmp, ( webp_width*webp_height*4 ),( webp_width*4 ) );
-	if ( file_data!=NOTALLOC ) {
+	if ( file_data==NOTALLOC || file_size <= 0 ) {
 		free( file_data );
-		file_data=NOTALLOC;
+		return NULL;
 	}
 
-	rec = newTrueImage( webp_width,webp_height );
+	if ( !WebPGetInfo( file_data, ( size_t ) file_size, &webp_width, &webp_height ) ||
+	     webp_width <= 0 || webp_height <= 0 ) {
+		free( file_data );
+		return NULL;
+	}
+
+	size_t rgba_bytes;
+	rgba_bytes = ( size_t ) webp_width * ( size_t ) webp_height * 4U;
+	byte* rgba_tmp = ( byte* ) calloc( rgba_bytes, sizeof( byte ) );
+	if ( rgba_tmp == NULL ) {
+		free( file_data );
+		return NULL;
+	}
+
+	byte* decoded_ok;
+	decoded_ok = WebPDecodeRGBAInto( file_data, ( size_t ) file_size,
+	                                 rgba_tmp, rgba_bytes,
+	                                 webp_width * 4 );
+	if ( decoded_ok == NULL ) {
+		if ( !webp_decode_initial_image( file_data, ( size_t ) file_size,
+		                              webp_width, webp_height,
+		                              rgba_tmp, rgba_bytes ) ) {
+			free( rgba_tmp );
+			free( file_data );
+			return NULL;
+		}
+	}
+
+	free( file_data );
+	file_data = NOTALLOC;
+
+	rec = newTrueImage( webp_width, webp_height );
 	rec->title = dupString( image_ops->name );
 
 	byte a=0;
@@ -381,4 +452,3 @@ Image* webpLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 
 	return rec;
 }
-

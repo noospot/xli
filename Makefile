@@ -50,7 +50,7 @@ endif
 
 ifeq ($(HAS_WEBP),1)
 	CPPFLAGS += -DHAS_WEBP
-	LIBS     += -lwebp
+	LIBS     += -lwebp -lwebpdemux
 	OPT_SRCS += webp.c
 	OPT_OBJS += webp.o
 endif
