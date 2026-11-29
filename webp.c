@@ -352,10 +352,9 @@ static int webp_decode_initial_image( const byte* file_data, size_t file_size,
 		return 0;
 	}
 
-	int fy;
-	fy = 0;
+	int fx=0;
+	int fy=0;
 	while ( fy < iter.height && ( iter.y_offset + fy ) < canvas_h ) {
-		int fx;
 		fx = 0;
 		while ( fx < iter.width && ( iter.x_offset + fx ) < canvas_w ) {
 			size_t src_off;
@@ -400,8 +399,8 @@ Image* webpLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 		return NULL;
 	}
 
-	if ( !WebPGetInfo( file_data, ( size_t ) file_size, &webp_width, &webp_height ) ||
-	     webp_width <= 0 || webp_height <= 0 ) {
+	if ( !WebPGetInfo( file_data, ( size_t ) file_size, &webp_width, &webp_height ) 
+	||  webp_width <= 0 || webp_height <= 0 ) {
 		free( file_data );
 		return NULL;
 	}
@@ -432,6 +431,11 @@ Image* webpLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 	file_data = NOTALLOC;
 
 	rec = newTrueImage( webp_width, webp_height );
+	if( rec == NULL) {
+		fprintf( stderr, "new xli image error\n" );
+		free( rgba_tmp );
+		return rec;	
+	}
 	rec->title = dupString( image_ops->name );
 
 	byte a=0;
