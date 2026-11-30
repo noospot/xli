@@ -54,9 +54,9 @@ typedef struct {
 	unsigned int bits_per_pixel;   /* Bits per pixel */
 	unsigned int bytes_per_line;   /* Bytes per scanline */
 	unsigned int visual_class;     /* Class of colormap */
-	/*unsigned int red_mask;*/       /* Z red mask */
-	/*unsigned int green_mask;*/     /* Z green mask */
-	/*unsigned int blue_mask;*/      /* Z blue mask */
+	unsigned int red_mask;         /* Z red mask */
+	unsigned int green_mask;       /* Z green mask */
+	unsigned int blue_mask;        /* Z blue mask */
 	/*unsigned int bits_per_rgb;*/   /* Log2 of distinct color values */
 	unsigned int colormap_entries; /* Number of entries in colormap */
 	unsigned int ncolors;          /* Number of Color structures */
