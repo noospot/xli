@@ -1,3 +1,7 @@
+20261201
+PCX merged netpbm pcxtoppm.c with xli pcx.c
+PCX now support most PCX images
+
 20261129
 FBM default palette
 WEBP vp8x animated, show initial image
