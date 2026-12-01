@@ -85,7 +85,10 @@ static bool pcxLoadHeader( ZFILE* zf, struct PcxHeaderInfo* hdr );
 static void pcxGetRow( ZFILE* zf, int* rep_left, int* rep_val, byte* rowbuf, unsigned int bpr, bool* hit_eof );
 static void pcxUnpackPixels( byte* pixels, const byte* bitplanes, unsigned int bpr, unsigned int bpp );
 static void pcxPlanesToPixels( byte* pixels, const byte* bitplanes, unsigned int bpr, unsigned int planes );
+static void pcxCMap16Wide( Image* image, const struct PcxRgb8* active_map, unsigned int max_idx );
 static void pcxApply16Map( Image* image, const struct PcxRgb8* hdr_cmap, bool has_cmap, unsigned int bpp, unsigned int planes );
+static byte* pcxAllocRow( unsigned int planes, unsigned int bpr );
+static byte* pcxAllocRaster( unsigned int height, unsigned int bpr );
 static bool pcxDecode16Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo* hdr, unsigned int width, unsigned int height );
 static bool pcxDecode256Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo* hdr, unsigned int width, unsigned int height );
 static bool pcxDecodeTrueCol( ZFILE* zf, Image* image, const struct PcxHeaderInfo* hdr, unsigned int width, unsigned int height );
@@ -136,7 +139,6 @@ static bool pcxPaletteSame16( const struct PcxRgb8* cmap16, unsigned int max_idx
 	}
 	return TRUE;
 }
-
 
 // d: parse 128-byte PCX header from ZFILE
 static bool pcxLoadHeader( ZFILE* zf, struct PcxHeaderInfo* hdr )
@@ -295,7 +297,7 @@ static void pcxCMap16Wide( Image* image, const struct PcxRgb8* active_map, unsig
 	if ( limit >= 16U ) {
 		limit = 15U;
 	}
-	val_idx = 0U;
+	val_idx = 0;
 	while ( val_idx < image->rgb.size ) {
 		pal_idx = ( val_idx >> 8 ) & 0x0fU;
 		if ( pal_idx <= limit ) {
@@ -355,9 +357,53 @@ static void pcxApply16Map( Image* image, const struct PcxRgb8* hdr_cmap, bool ha
 		i = i + 1;
 	}
 	image->rgb.used = image->rgb.size;
-	if ( image->rgb.size >  16 ) {
+	if ( image->rgb.size > 16 ) {
 		pcxCMap16Wide( image, active_map, max_idx );
 	}
+}
+
+// d: allocate row buffer using size_t multiplication and overflow check
+static byte* pcxAllocRow( unsigned int planes, unsigned int bpr )
+{
+	const size_t zero_sz = 0;
+	size_t planes_sz;
+	size_t bpr_sz;
+	size_t total_sz;
+	byte* row_mem;
+
+	planes_sz = ( size_t ) planes;
+	bpr_sz = ( size_t ) bpr;
+	if ( planes_sz == zero_sz || bpr_sz == zero_sz ) {
+		return NULL;
+	}
+	if ( planes_sz > ( SIZE_MAX / bpr_sz ) ) {
+		return NULL;
+	}
+	total_sz = planes_sz * bpr_sz;
+	row_mem = ( byte* ) calloc( total_sz, sizeof( byte ) );
+	return row_mem;
+}
+
+// d: allocate full 256-color raster buffer using size_t multiplication and overflow check
+static byte* pcxAllocRaster( unsigned int height, unsigned int bpr )
+{
+	const size_t zero_sz = 0;
+	size_t height_sz;
+	size_t bpr_sz;
+	size_t total_sz;
+	byte* ras_mem;
+
+	height_sz = ( size_t ) height;
+	bpr_sz = ( size_t ) bpr;
+	if ( height_sz == zero_sz || bpr_sz == zero_sz ) {
+		return NULL;
+	}
+	if ( height_sz > ( SIZE_MAX / bpr_sz ) ) {
+		return NULL;
+	}
+	total_sz = height_sz * bpr_sz;
+	ras_mem = ( byte* ) calloc( total_sz, sizeof( byte ) );
+	return ras_mem;
 }
 
 // d: decode 1-bit monochrome or paletted PCX rows into an xli Image
@@ -384,7 +430,7 @@ static bool pcxDecode16Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo*
 	bpr = ( unsigned int ) hdr->bytesPerLine;
 	planes = ( unsigned int ) hdr->planeCt;
 	bpp = ( unsigned int ) hdr->bitsPerPixel;
-	if ( bpp == 0U || planes == 0U || bpr == 0U ) {
+	if ( bpp == 0 || planes == 0 || bpr == 0 ) {
 		return FALSE;
 	}
 	if ( bpr > ( UINT_MAX / 8U ) ) {
@@ -401,8 +447,8 @@ static bool pcxDecode16Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo*
 		cols = width;
 	}
 
-	pcxrow = ( byte* ) calloc( planes * bpr, sizeof( byte ) );
-	rawrow = ( byte* ) calloc( rawcols, sizeof( byte ) );
+	pcxrow = pcxAllocRow( planes, bpr );
+	rawrow = ( byte* ) calloc( ( size_t ) rawcols, sizeof( byte ) );
 	if ( pcxrow == NULL || rawrow == NULL ) {
 		free( rawrow );
 		free( pcxrow );
@@ -442,9 +488,9 @@ static bool pcxDecode16Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo*
 			dst_row = image->data + ( row * image->pixlen * width );
 			col = 0;
 			while ( col < cols ) {
-				pix_byte = 0U;
+				pix_byte = 0;
 				while ( pix_byte < image->pixlen ) {
-					if ( pix_byte == 0U ) {
+					if ( pix_byte == 0 ) {
 						dst_row[( col * image->pixlen ) + pix_byte] = rawrow[col];
 					} else {
 						dst_row[( col * image->pixlen ) + pix_byte] = 0;
@@ -487,7 +533,7 @@ static bool pcxDecode256Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo
 		cols = width;
 	}
 
-	raster = ( byte* ) calloc( height * bpr, sizeof( byte ) );
+	raster = pcxAllocRaster( height, bpr );
 	if ( raster == NULL ) {
 		return FALSE;
 	}
@@ -576,12 +622,12 @@ static bool pcxDecodeTrueCol( ZFILE* zf, Image* image, const struct PcxHeaderInf
 		cols = width;
 	}
 
-	redrow = ( byte* ) calloc( bpr, sizeof( byte ) );
-	grnrow = ( byte* ) calloc( bpr, sizeof( byte ) );
-	blurow = ( byte* ) calloc( bpr, sizeof( byte ) );
+	redrow = ( byte* ) calloc( ( size_t ) bpr, sizeof( byte ) );
+	grnrow = ( byte* ) calloc( ( size_t ) bpr, sizeof( byte ) );
+	blurow = ( byte* ) calloc( ( size_t ) bpr, sizeof( byte ) );
 	introw = NULL;
 	if ( planes == 4U ) {
-		introw = ( byte* ) calloc( bpr, sizeof( byte ) );
+		introw = ( byte* ) calloc( ( size_t ) bpr, sizeof( byte ) );
 	}
 	if ( redrow == NULL || grnrow == NULL || blurow == NULL || ( planes == 4U && introw == NULL ) ) {
 		free( introw );
