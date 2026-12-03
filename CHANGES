@@ -1,4 +1,8 @@
 20261201
+img.h, img.c, support color IMG files, colormap and truecolor
+
+
+20261201
 PCX merged netpbm pcxtoppm.c with xli pcx.c
 PCX now support most PCX images
 
@@ -26,7 +30,7 @@ PBM align terminology with manual page
 
 
 20261031
-improved pcx identification
+improved PCX identification
 identify GEM as GEM Raster Images, so it's obvious it's not a vector .GEM 
 GEM Raster Images, use xli debug flag to print debug
 rle.c identify as Utah RLE image
