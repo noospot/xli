@@ -141,9 +141,21 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual,
 		XDestroyImage( xii->ximage );
 	}
 
-	xii->ximage = XCreateImage( xii->disp, visual, depth, format,
-	                            0, NULL, image->width, image->height, 8, 0 );
-	xii->ximage->data = ( strbyte* )lmalloc( image->height * xii->ximage->bytes_per_line );
+	xii->ximage = XCreateImage( xii->disp, visual, depth, format, 0, NULL, image->width, image->height, 8, 0 );
+	if ( xii->ximage == NULL ) {
+		fprintf( stderr, "create image: XCreateImage returned NULL\n" );
+		memoryExhausted();
+	}
+	if ( xii->ximage->bytes_per_line <= 0 || image->height == 0 ) {
+		fprintf( stderr, "create image: invalid image dimensions\n" );
+		memoryExhausted();
+	}
+	unsigned long total_bytes = ( unsigned long ) image->height * ( unsigned long ) xii->ximage->bytes_per_line;
+	byte* memblock = ( byte* ) calloc( 1, total_bytes ? total_bytes : 1 );
+	if ( memblock == NULL ) {
+		memoryExhausted();
+	}
+	xii->ximage->data = ( strbyte* ) memblock;
 }
 
 
