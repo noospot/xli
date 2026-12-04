@@ -817,10 +817,10 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		zclose( zf );
 		switch ( i ) {
 			case 1:
-				fprintf( stderr,"imgLoad: %s - error opening file or file too short\n",name );
+				//fprintf( stderr,"imgLoad: %s - error opening file or file too short\n",name );
 				break;
 			case 2:
-				fprintf( stderr,"imgLoad: %s - some header values out of limits c2\n",name );
+				//fprintf( stderr,"imgLoad: %s - some header values out of limits c2\n",name );
 				break;
 			case 3:
 				fprintf( stderr,"imgLoad: %s - Unsupported plane count\n",name );
