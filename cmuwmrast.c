@@ -19,9 +19,9 @@
 static void babble( strbyte* name, struct cmuwm_header* headerp )
 {
 	printf( "%s is a %ldx%ld %ld plane CMU WM raster\n", name,
-	        memToVal( headerp->width, sizeof( long ) ),
-	        memToVal( headerp->height, sizeof( long ) ),
-	        memToVal( headerp->depth, sizeof( short ) ) );
+		memToVal( headerp->width, sizeof( headerp->width ) ),
+	        memToVal( headerp->height, sizeof( headerp->height ) ),
+	        memToVal( headerp->depth, sizeof( headerp->depth ) ) );
 }
 
 
@@ -37,7 +37,7 @@ int cmuwmIdent( strbyte* fullname, strbyte* name )
 	}
 	switch ( zread( zf, ( byte* ) & header, sizeof( struct cmuwm_header ) ) ) {
 		case sizeof( struct cmuwm_header ):
-			if ( memToVal( header.magic, sizeof( long ) ) != CMUWM_MAGIC ) {
+			if ( memToVal( header.magic, sizeof(header.magic) ) != CMUWM_MAGIC ) {
 				r = 0;
 				break;
 			}
@@ -76,7 +76,7 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	switch ( zread( zf, ( byte* ) & header, sizeof( struct cmuwm_header ) ) ) {
 		case sizeof( struct cmuwm_header ):
-			if ( memToVal( header.magic, sizeof( long ) ) != CMUWM_MAGIC ) {
+			if ( memToVal( header.magic, sizeof(header.magic) ) != CMUWM_MAGIC ) {
 				zclose( zf );
 				return ( Image* ) 0;
 			}
@@ -90,15 +90,15 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			return ( Image* ) 0;
 	}
 
-	depth = memToVal( header.depth, sizeof( short ) );
+	depth = memToVal( header.depth, sizeof( header.depth ) );
 	if ( depth != 1 ) {
 		fprintf( stderr,
 		         "cmuwmLoad: %s - raster is of depth %ld, must be 1\n",
 		         name, depth );
 		return ( Image* ) 0;
 	}
-	image = newBitImage( width = memToVal( header.width, sizeof( long ) ),
-	                     height = memToVal( header.height, sizeof( long ) ) );
+	image = newBitImage( width = memToVal( header.width, sizeof(header.width) ),
+	                     height = memToVal( header.height, sizeof(header.height) ) );
 
 	image->title = dupString( name );
 	linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
