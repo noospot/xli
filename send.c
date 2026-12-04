@@ -17,15 +17,16 @@
 #define NOFLASH_COLORS 256
 /* number of colors to allow in the default colormap */
 #define DEFAULT_COLORS 16
-
+// max error string length, as bytes
+#define MAXERRORLEN 100
 static int GotError;
 
 static int pixmapErrorTrap( Display* disp, XErrorEvent* pErrorEvent )
 {
-#define MAXERRORLEN 100
 	strbyte buf[MAXERRORLEN+1];
 	GotError = 1;
 	XGetErrorText( disp, pErrorEvent->error_code, buf, MAXERRORLEN );
+	buf[MAXERRORLEN] = '\0';
 	printf( "serial #%ld (request code %d) Got Error %s\n",
 	        pErrorEvent->serial,
 	        pErrorEvent->request_code,
@@ -41,8 +42,7 @@ Pixmap ximageToPixmap( Display* disp, Window parent, XImageInfo* xii )
 	GotError = 0;
 	old_handler = XSetErrorHandler( pixmapErrorTrap );
 	XSync( disp, False );
-	pixmap= XCreatePixmap( disp, parent, xii->ximage->width, xii->ximage->height,
-	                       xii->depth );
+	pixmap = XCreatePixmap( disp, parent, xii->ximage->width, xii->ximage->height, xii->depth );
 	( void )XSetErrorHandler( old_handler );
 	if ( GotError ) {
 		return( None );
@@ -736,8 +736,7 @@ retry: /* this tag is used when retrying because we couldn't get a fit */
 						src = image->data;
 						for ( y = 0; y < image->height; ++y ) {
 							for ( x = 0; x < image->width; ++x ) {
-								XPutPixel( xii->ximage, x, y,
-								           xii->index[c + memToVal( src, image->pixlen )] );
+								XPutPixel( xii->ximage, x, y, xii->index[c + memToVal( src, image->pixlen )] );
 								src += image->pixlen;
 							}
 						}
@@ -750,13 +749,11 @@ retry: /* this tag is used when retrying because we couldn't get a fit */
 							dst = data;
 							if ( MSBFirst == xii->ximage->byte_order ) {
 								for ( x = image->width; x--; src += image->pixlen, dst += dpixlen ) {
-									valToMem( xii->index[c + memToVal( src, image->pixlen )], dst,
-									          dpixlen );
+									valToMem( xii->index[c + memToVal( src, image->pixlen )], dst, dpixlen );
 								}
 							} else {
 								for ( x = image->width; x--; src += image->pixlen, dst += dpixlen ) {
-									valToMemLSB( xii->index[c + memToVal( src, image->pixlen )], dst,
-									             dpixlen );
+									valToMemLSB( xii->index[c + memToVal( src, image->pixlen )], dst, dpixlen );
 								}
 							}
 							data += xii->ximage->bytes_per_line;
