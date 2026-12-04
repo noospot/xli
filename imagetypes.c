@@ -73,25 +73,26 @@ Image* loadImage( ImageOptions* image_ops, bool verbose )
 		return ( NULL );
 	}
 
-	image_ops->fullname = ( strbyte* )lmalloc( strlen( fullname ) + 1 );
-	strcpy( image_ops->fullname, fullname );
+	image_ops->fullname = ( strbyte* )lcalloc( strlen( fullname ) + 1 );
+	strncpy( image_ops->fullname, fullname , strlen( fullname ) );
 
 	/* We've done this before !! */
-	if ( image_ops->loader_idx != -1 ) {
-		image = ImageTypes[image_ops->loader_idx].loader( fullname,
-		            image_ops, verbose );
+	int max_loaders = ( int ) ( ( sizeof(ImageTypes) / sizeof(ImageTypes[0]) ) -2 );
+	if ( image_ops->loader_idx >= 0 && image_ops->loader_idx < max_loaders ) {
+		image = ImageTypes[image_ops->loader_idx].loader( fullname, image_ops, verbose );
 		if ( image ) {
 			zreset( NULL );
 			return ( image );
 		}
 	} else {
-		for ( a = 0; ImageTypes[a].loader; a++ ) {
-			image = ImageTypes[a].loader( fullname, image_ops,
-			                              verbose );
+		a = 0;
+		while ( ImageTypes[a].loader ) {
+			image = ImageTypes[a].loader( fullname, image_ops, verbose );
 			if ( image ) {
 				zreset( NULL );
 				return ( image );
 			}
+			a=a+1;
 		}
 	}
 	printf( "%s: unknown or unsupported image type\n", fullname );
