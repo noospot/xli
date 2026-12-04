@@ -1,26 +1,16 @@
-/* compact.c:
- *
- * compact an index colormap by removing unused or duplicate RGB
- * colors. This implementation uses two passes through the image, 1 to
- * figure out which index values are unused, and another to map the
- * pixel values to the new map.
- *
- * Graeme Gill 93/7/14
- */
+// compact.c:
+//
+// compact an index colormap by removing unused or duplicate RGB
+// colors. This implementation uses two passes through the image, 1 to
+// figure out which index values are unused, and another to map the
+// pixel values to the new map.
+//
+// Graeme Gill 93/7/14
 
 #include "xli.h"
 
 void compact_cmap( Image* image, unsigned int verbose )
 {
-	byte* used, fast[32][32][32];
-	unsigned int dmask;	/* Depth mask protection */
-	Pixel* map;
-	unsigned int next_index;
-	Intensity* red = image->rgb.red, *green = image->rgb.green,
-	           *blue = image->rgb.blue;
-	Intensity r, g, b;
-	unsigned int x, y, badcount = 0, dupcount = 0, unusedcount = 0;
-
 	CURRFUNC( "compact_cmap" );
 
 	if ( !RGBP( image ) || image->rgb.compacted_cmap ) {
@@ -31,118 +21,183 @@ void compact_cmap( Image* image, unsigned int verbose )
 		printf( "  Compacting colormap..." );
 		fflush( stdout );
 	}
-	used = ( byte* ) lcalloc( sizeof( byte ) * depthToColors( image->depth ) );
-	dmask = ( 1 << image->depth ) - 1;	/* Mask any illegal bits for that depth */
-	map = ( Pixel* ) lcalloc( sizeof( Pixel ) * depthToColors( image->depth ) );
 
-	/* init fast duplicate check table */
-	for ( r = 0; r < 32; r++ )
-		for ( g = 0; g < 32; g++ )
-			for ( b = 0; b < 32; b++ ) {
-				fast[r][g][b] = 0;
-			}
+	unsigned int num_colors = depthToColors( image->depth );
+	byte* used = ( byte* ) lcalloc( sizeof( byte ) * num_colors );
 
-	/* do pass 1 through the image to check index usage */
-	if ( image->pixlen == 1 ) {	/* most usual */
-		byte* pixptr = image->data, *pixend;
-		pixend = pixptr + ( image->height * image->width );
-		for ( ; pixptr < pixend; pixptr++ ) {
-			used[( *pixptr ) & dmask] = 1;
+	unsigned int dmask = 0;
+	unsigned int mask_bits = ( unsigned int ) ( sizeof( dmask ) * 8 );
+	if ( image->depth >= mask_bits ) {
+		dmask = ( unsigned int ) ( ~0 );
+	} else {
+		dmask = ( ( ( unsigned int ) 1 ) << image->depth ) - ( unsigned int ) 1;
+	}
+
+	Pixel* map = ( Pixel* ) lcalloc( sizeof( Pixel ) * num_colors );
+
+	byte fast[32][32][32];
+	// init fast duplicate check table
+	memset( fast, 0, sizeof( fast ) );
+
+	size_t raw_pixels = ( size_t ) image->height * ( size_t ) image->width;
+
+	// do pass 1 through the image to check index usage
+	if ( image->pixlen == 1 ) {
+		// most usual
+		byte* pixptr = image->data;
+		byte* pixend = pixptr + raw_pixels;
+		while ( pixptr < pixend ) {
+			unsigned int idx = ( unsigned int ) ( *pixptr ) & dmask;
+			used[idx] = 1;
+			pixptr = pixptr + 1;
 		}
 	} else if ( image->pixlen == 2 ) {
-		byte* pixptr = image->data, *pixend;
-		pixend = pixptr + ( 2 * image->height * image->width );
-		for ( ; pixptr < pixend; pixptr += 2 ) {
-			register unsigned long temp;
-			temp = ( *pixptr << 8 ) | *( pixptr + 1 );
-			used[temp & dmask] = 1;
-		}
-	} else {		/* general case */
 		byte* pixptr = image->data;
-		for ( y = 0; y < image->height; y++ )
-			for ( x = 0; x < image->width; x++ ) {
-				used[memToVal( pixptr, image->pixlen ) & dmask] = 1;
-				pixptr += image->pixlen;
-			}
-	}
-
-	/* count the bad pixels */
-	for ( x = image->rgb.used; x < depthToColors( image->depth ); x++ )
-		if ( used[x] ) {
-			badcount++;
+		byte* pixend = pixptr + ( ( size_t ) 2 * raw_pixels );
+		while ( pixptr < pixend ) {
+			unsigned long temp = ( ( unsigned long ) ( *pixptr ) << 8 ) |
+			                     ( unsigned long ) ( *( pixptr + 1 ) );
+			unsigned int idx = ( unsigned int ) temp & dmask;
+			used[idx] = 1;
+			pixptr = pixptr + 2;
 		}
-
-	/* figure out duplicates and unuseds, and create the new mapping */
-	next_index = 0;
-	for ( x = 0; x < image->rgb.used; x++ ) {
-		if ( !used[x] ) {
-			unusedcount++;
-			continue;	/* delete this index */
-		}
-		/* check for duplicate */
-		r = red[x];
-		g = green[x];
-		b = blue[x];
-		if ( fast[r >> 11][g >> 11][b >> 11] ) {	/* if matches fast check */
-			/* then do a linear search */
-			for ( y = x + 1; y < image->rgb.used; y++ ) {
-				if ( r == red[y] && g == green[y] && b == blue[y] ) {
-					break;
-				}
-			}
-			if ( y < image->rgb.used ) {	/* found match */
-				map[x] = y;
-				dupcount++;
-				continue;	/* delete this index */
-			}
-			fast[r >> 11][g >> 11][b >> 11] = 1;
-		}
-		/* will map to this index */
-		map[x] = next_index;
-		next_index++;
-	}
-
-	/* change the image pixels */
-	if ( image->pixlen == 1 ) {	/* most usual */
-		byte* pixptr = image->data, *pixend;
-		pixend = pixptr + ( image->height * image->width );
-		for ( ; pixptr < pixend; pixptr++ ) {
-			*pixptr = map[( *pixptr ) & dmask];
-		}
-	} else if ( image->pixlen == 2 ) {
-		byte* pixptr = image->data, *pixend;
-		pixend = pixptr + ( 2 * image->height * image->width );
-		for ( ; pixptr < pixend; pixptr += 2 ) {
-			register unsigned long temp;
-			temp = ( *pixptr << 8 ) | *( pixptr + 1 );
-			temp = map[temp & dmask];
-			*pixptr = temp >> 8;
-			*( pixptr + 1 ) = temp;
-		}
-	} else {		/* general case */
+	} else {
+		// general case
 		byte* pixptr = image->data;
-		for ( y = 0; y < image->height; y++ )
-			for ( x = 0; x < image->width; x++ ) {
-				register unsigned long temp;
-				temp = memToVal( pixptr, image->pixlen ) & dmask;
-				temp = map[temp];
-				valToMem( temp, pixptr, image->pixlen );
-				pixptr += image->pixlen;
+		unsigned int y = 0;
+		while ( y < image->height ) {
+			unsigned int x = 0;
+			while ( x < image->width ) {
+				unsigned long val = memToVal( pixptr, image->pixlen );
+				unsigned int idx = ( unsigned int ) val & dmask;
+				used[idx] = 1;
+				pixptr = pixptr + image->pixlen;
+				x = x + 1;
 			}
+			y = y + 1;
+		}
 	}
 
-	/* change the colormap */
-	for ( x = 0; x < image->rgb.used; x++ ) {
-		if ( !used[x] ) {
+	// count the bad pixels
+	unsigned int badcount = 0;
+	unsigned int x_bad = image->rgb.used;
+	while ( x_bad < num_colors ) {
+		if ( used[x_bad] ) {
+			badcount = badcount + 1;
+		}
+		x_bad = x_bad + 1;
+	}
+
+	// figure out duplicates and unuseds, and create the new mapping
+	Intensity* red = image->rgb.red;
+	Intensity* green = image->rgb.green;
+	Intensity* blue = image->rgb.blue;
+	unsigned int next_index = 0;
+	unsigned int dupcount = 0;
+	unsigned int unusedcount = 0;
+	unsigned int x_map = 0;
+	int fast_shift = 11;
+	int fast_bits = 5;
+	unsigned int fast_mask = ( unsigned int ) ( ( 1 << fast_bits ) - 1 );
+
+	while ( x_map < image->rgb.used ) {
+		if ( !used[x_map] ) {
+			unusedcount = unusedcount + 1;
+			x_map = x_map + 1;
 			continue;
 		}
-		red[map[x]] = red[x];
-		green[map[x]] = green[x];
-		blue[map[x]] = blue[x];
+
+		// check if this RGB color already appeared at an earlier used index
+		Intensity r = red[x_map];
+		Intensity g = green[x_map];
+		Intensity b = blue[x_map];
+		unsigned int fast_red_idx = ( unsigned int ) ( r >> fast_shift ) & fast_mask;
+		unsigned int fast_green_idx = ( unsigned int ) ( g >> fast_shift ) & fast_mask;
+		unsigned int fast_blue_idx = ( unsigned int ) ( b >> fast_shift ) & fast_mask;
+
+		if ( fast[fast_red_idx][fast_green_idx][fast_blue_idx] ) {
+			unsigned int prev_idx = 0;
+			int found_dup = 0;
+			while ( prev_idx < x_map ) {
+				if ( used[prev_idx] &&
+				        r == red[prev_idx] &&
+				        g == green[prev_idx] &&
+				        b == blue[prev_idx] ) {
+					found_dup = 1;
+					break;
+				}
+				prev_idx = prev_idx + 1;
+			}
+			if ( found_dup ) {
+				map[x_map] = map[prev_idx];
+				dupcount = dupcount + 1;
+				x_map = x_map + 1;
+				continue;
+			}
+		} else {
+			fast[fast_red_idx][fast_green_idx][fast_blue_idx] = 1;
+		}
+
+		// will map to this compacted index
+		map[x_map] = ( Pixel ) next_index;
+		next_index = next_index + 1;
+		x_map = x_map + 1;
+	}
+
+	// change the image pixels
+	if ( image->pixlen == 1 ) {
+		// most usual
+		byte* pixptr = image->data;
+		byte* pixend = pixptr + raw_pixels;
+		while ( pixptr < pixend ) {
+			unsigned int idx = ( unsigned int ) ( *pixptr ) & dmask;
+			*pixptr = ( byte ) map[idx];
+			pixptr = pixptr + 1;
+		}
+	} else if ( image->pixlen == 2 ) {
+		byte* pixptr = image->data;
+		byte* pixend = pixptr + ( ( size_t ) 2 * raw_pixels );
+		while ( pixptr < pixend ) {
+			unsigned long temp = ( ( unsigned long ) ( *pixptr ) << 8 ) |
+			                     ( unsigned long ) ( *( pixptr + 1 ) );
+			unsigned int idx = ( unsigned int ) temp & dmask;
+			temp = ( unsigned long ) map[idx];
+			*pixptr = ( byte ) ( temp >> 8 );
+			*( pixptr + 1 ) = ( byte ) temp;
+			pixptr = pixptr + 2;
+		}
+	} else {
+		// general case
+		byte* pixptr = image->data;
+		unsigned int y = 0;
+		while ( y < image->height ) {
+			unsigned int x = 0;
+			while ( x < image->width ) {
+				unsigned long temp = memToVal( pixptr, image->pixlen );
+				unsigned int idx = ( unsigned int ) temp & dmask;
+				temp = ( unsigned long ) map[idx];
+				valToMem( temp, pixptr, image->pixlen );
+				pixptr = pixptr + image->pixlen;
+				x = x + 1;
+			}
+			y = y + 1;
+		}
+	}
+
+	// change the colormap
+	unsigned int x_cmap = 0;
+	while ( x_cmap < image->rgb.used ) {
+		if ( used[x_cmap] ) {
+			Pixel dest = map[x_cmap];
+			red[dest] = red[x_cmap];
+			green[dest] = green[x_cmap];
+			blue[dest] = blue[x_cmap];
+		}
+		x_cmap = x_cmap + 1;
 	}
 	image->rgb.used = next_index;
 
-	/* clean up */
+	// clean up
 	lfree( ( byte* ) map );
 	lfree( used );
 
@@ -150,23 +205,35 @@ void compact_cmap( Image* image, unsigned int verbose )
 		if ( verbose ) {
 			printf( "%d out-of-range pixels, ", badcount );
 		} else {
-			fprintf( stderr,
-			         "Warning: %d out-of-range pixels were seen\n",
-			         badcount );
+			fprintf( stderr, "Warning: %d out-of-range pixels were seen\n",	badcount );
 		}
 	}
+
 	if ( verbose ) {
 		if ( !unusedcount && !dupcount ) {
 			printf( "no improvement\n" );
 		} else {
-			if ( dupcount )
+			if ( dupcount ) {
+				const strbyte* dup_plural = "s";
+				if ( dupcount == 1 ) {
+					dup_plural = "";
+				}
+				const strbyte* unused_plural = "s";
+				if ( unusedcount == 1 ) {
+					unused_plural = "";
+				}
 				printf( "%d duplicate%s and %d unused color%s removed...",
-				        dupcount, ( dupcount == 1 ? "" : "s" ),
-				        unusedcount,
-				        ( unusedcount == 1 ? "" : "s" ) );
+				        dupcount, dup_plural,
+				        unusedcount, unused_plural );
+			}
+			const strbyte* unique_plural = "s";
+			if ( next_index == 1 ) {
+				unique_plural = "";
+			}
 			printf( "%d unique color%s\n",
-			        next_index, ( next_index == 1 ? "" : "s" ) );
+			        next_index, unique_plural );
 		}
 	}
-	image->rgb.compacted_cmap = TRUE;	/* don't do it again */
+
+	image->rgb.compacted_cmap = TRUE;
 }
