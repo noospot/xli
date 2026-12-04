@@ -1346,8 +1346,7 @@ Image* expandtotrue( Image* image )
 	byte mask;
 
 	CURRFUNC( "expandtotrue" );
-	if TRUEP
-	( image ) {
+	if ( TRUEP( image ) ){
 		return ( image );
 	}
 
