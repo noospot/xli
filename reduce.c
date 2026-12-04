@@ -1,7 +1,7 @@
 /* reduce.c
  *
  * reduce an image's colormap usage to a set number of colors.  this also
- * translates a true color image to a TLA-style image of `n' colors.
+ * translates a true color image to a TLA-style image of `n' colors.   TLA = Table Look-up Array, a colormap
  *
  * this function cannot reduce to any number of colors larger than 32768.
  *
@@ -35,57 +35,80 @@
 #endif
 
 typedef struct {
-	float weightedvar,	/* weighted variance */
-	      /* (set to 0 if un-cutable) */
-	      mean[3];		/* centroid */
-	unsigned long weight,	/* # of pixels in box */
-	         freq[3][256];		/* Projected frequencies */
-	int low[3], high[3];	/* Box extent  - within low <= col < high */
+	float weightedvar;             // weighted variance(set to 0 if un-cutable)
+	float mean[3];                 // centroid
+	unsigned long weight;          // # of pixels in box
+	unsigned long freq[3][256];    // Projected frequencies
+	int low[3], high[3];           // Box extent  - within low <= col < high
 } Box;
 
 static void QuantHistogram( Image* image, Box* box );
 static void BoxStats( Box* box );
 static void UpdateFrequencies( Box* box1, Box* box2 );
-static void ComputeRGBMap( Box* boxes, int colors, short unsigned int* rgbmap,
-                           int ditherf );
+static void ComputeRGBMap( Box* boxes, int colors, short unsigned int* rgbmap, int ditherf );
 static void SetRGBmap( int boxnum, Box* box, short unsigned int* rgbmap );
 static int CutBoxes( Box* boxes, int colors );
 static bool CutBox( Box* box, Box* newbox );
 static int GreatestVariance( Box* boxes, int n );
 static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 );
-static void CopyToNewImage( Image* inimage, Image* outimage,
-                            unsigned short* rgbmap, int ditherf, int colors, float gamma,
-                            int verbose );
+static void CopyToNewImage( Image* inimage, Image* outimage, unsigned short* rgbmap,  
+                            int ditherf, int colors, float gamma,  int verbose );
 
-
-/* this converts a TLA-style pixel into a 15-bit true color pixel
- */
-
-#define TLA_TO_15BIT(TABLE,PIXEL)           \
-  ((((unsigned short)((TABLE).red[PIXEL] & 0xf800)) >> 1) |   \
-   (((unsigned short)((TABLE).green[PIXEL] & 0xf800)) >> 6) | \
-   (((unsigned short)((TABLE).blue[PIXEL] & 0xf800)) >> 11))
-
-/* this converts a 24-bit true color pixel into a 15-bit true color pixel
- */
-
-#define TRUE_TO_15BIT(PIXEL)     \
-  ((((unsigned long)((PIXEL) & 0xf80000)) >> 9) | \
-   (((unsigned long)((PIXEL) & 0x00f800)) >> 6) | \
-   (((unsigned long)((PIXEL) & 0x0000f8)) >> 3))
-
-/* these macros extract color intensities from a 15-bit true color pixel
- */
-
-#define RED_INTENSITY(P)   (((unsigned short)((P) & 0x7c00)) >> 10)
-#define GREEN_INTENSITY(P) (((unsigned short)((P) & 0x03e0)) >> 5)
-#define BLUE_INTENSITY(P)   ((unsigned short)((P) & 0x001f))
 
 /*
  * Value corrersponding to full intensity in colormap.  The values placed
  * in the colormap are scaled to be between zero and this number.
  */
-#define MAX(x,y)	((x) > (y) ? (x) : (y))
+// #define MAX(x,y)	((x) > (y) ? (x) : (y))
+
+
+// pack indexed RGBMap entry at pixel index into 15-bit RGB value
+static inline unsigned short TLA_TO_15BIT( const RGBMap* table, unsigned long pixel )
+{
+	unsigned short r_bits;
+	unsigned short g_bits;
+	unsigned short b_bits;
+
+	if ( table == NULL ) {
+		return 0;
+	}
+	r_bits = ( unsigned short ) ( ( ( unsigned short ) ( table->red[pixel] & ( unsigned short ) 0xF800 ) ) >> 1 );
+	g_bits = ( unsigned short ) ( ( ( unsigned short ) ( table->green[pixel] & ( unsigned short ) 0xF800 ) ) >> 6 );
+	b_bits = ( unsigned short ) ( ( ( unsigned short ) ( table->blue[pixel] & ( unsigned short ) 0xF800 ) ) >> 11 );
+	return ( unsigned short ) ( r_bits | g_bits | b_bits );
+}
+
+// pack 24-bit true-color pixel value into 15-bit RGB value
+static inline unsigned short TRUE_TO_15BIT( unsigned long pixel )
+{
+	unsigned long r_part;
+	unsigned long g_part;
+	unsigned long b_part;
+
+	r_part = ( ( unsigned long ) ( pixel & ( unsigned long ) 0xF80000 ) ) >> 9;
+	g_part = ( ( unsigned long ) ( pixel & ( unsigned long ) 0x00F800 ) ) >> 6;
+	b_part = ( ( unsigned long ) ( pixel & ( unsigned long ) 0x0000F8 ) ) >> 3;
+	return ( unsigned short ) ( r_part | g_part | b_part );
+}
+
+// extract 5-bit red channel from 15-bit packed color
+static inline unsigned short RED_INTENSITY( unsigned short p )
+{
+	return ( unsigned short ) ( ( ( unsigned short ) ( p & ( unsigned short ) 0x7C00 ) ) >> 10 );
+}
+
+// extract 5-bit green channel from 15-bit packed color
+static inline unsigned short GREEN_INTENSITY( unsigned short p )
+{
+	return ( unsigned short ) ( ( ( unsigned short ) ( p & ( unsigned short ) 0x03E0 ) ) >> 5 );
+}
+
+// extract 5-bit blue channel from 15-bit packed color
+static inline unsigned short BLUE_INTENSITY( unsigned short p )
+{
+	return ( unsigned short ) ( p & ( unsigned short ) 0x001F );
+}
+
 
 /*
  * Readability constants.
@@ -94,8 +117,8 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 #define GREENI		1
 #define BLUEI		2
 
-static unsigned long* Histogram,	/* image histogram */
-       NPixels;			/* total # of pixels */
+static unsigned long* Histogram;	// image histogram
+static unsigned long NPixels;		// total # of pixels
 #define Bits INPUTQUANT
 #define cBits (8-Bits)
 #define ColormaxI (1 << Bits)	/* 2 ^ Bits */
@@ -107,7 +130,7 @@ static unsigned long* Histogram,	/* image histogram */
  * if "ditherf" is True, apply color disthering
  * if "Gamma" != 0.0, compensate for gamma post processing
  */
-unsigned int verbose;
+
 Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verbose )
 {
 	unsigned short* rgbmap;
@@ -139,9 +162,9 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 
 	NPixels = ( unsigned long ) image->width * image->height;
 
-	Histogram = ( unsigned long* ) lcalloc( ColormaxI * ColormaxI * ColormaxI * sizeof( long ) );
-	Boxes = ( Box* ) lmalloc( colors * sizeof( Box ) );
-	rgbmap = ( unsigned short* ) lmalloc( ColormaxI * ColormaxI * ColormaxI * sizeof( unsigned short ) );
+	Histogram = ( unsigned long* ) lcalloc( ColormaxI * ColormaxI * ColormaxI * sizeof( *Histogram ) );
+	Boxes = ( Box* ) lcalloc( colors * sizeof( Box ) );
+	rgbmap = ( unsigned short* ) lcalloc( ColormaxI * ColormaxI * ColormaxI * sizeof( unsigned short ) );
 
 	switch ( image->type ) {
 		case IRGB:
@@ -176,11 +199,15 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 	 * must fill in the colormap.
 	 */
 
-	/* get destination image */
+	// get destination image
 	depth = colorsToDepth( OutColors );
 	new_image = newRGBImage( image->width, image->height, depth );
-	snprintf( buf, BUFSIZ, "%s (%d colors)", image->title, OutColors );
-	buf[BUFSIZ-1] = '\0';
+	if (image->title != NULL) {
+		snprintf( buf, BUFSIZ, "%s (%d colors)", image->title , OutColors );
+	}else{
+		snprintf( buf, BUFSIZ, "%s (%d colors)", "", OutColors );
+	}
+	buf[BUFSIZ - 1] = '\0';
 	new_image->title = dupString( buf );
 	new_image->gamma = image->gamma;
 
@@ -199,7 +226,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 	lfree( ( byte* ) Histogram );
 	lfree( ( byte* ) Boxes );
 
-	/* copy old image into new image */
+	// copy old image into new image
 
 	CopyToNewImage( image, new_image, rgbmap, ditherf, OutColors, gamma, verbose );
 
@@ -238,7 +265,7 @@ static void QuantHistogram( Image* image, Box* box )
 		Intensity* red = image->rgb.red, *green = image->rgb.green,
 		           *blue = image->rgb.blue;
 		pixel = image->data;
-		if ( image->pixlen == 1 )		/* special case most common this for speed */
+		if ( image->pixlen == 1 )		// special case most common this for speed
 			for ( y = image->height; y > 0; y-- )
 				for ( x = image->width; x > 0; x-- ) {
 					register byte r, g,
@@ -664,8 +691,7 @@ typedef struct {
 #define NNmaxc (NNmaxcI - 1)	/* quantized bits lost */
 
 /* Initialise the appropriate nn cell */
-static void find_nnearest( int rval, int gval, int bval, NN* nnp,
-                           Image* outimage )
+static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimage )
 {
 	long bdist, mdist;
 	Intensity* red = outimage->rgb.red, *green = outimage->rgb.green,
@@ -764,9 +790,10 @@ found_small:
 		ds++;
 	}
 
-	/* figure out the maximum distance from center */
+	// figure out the maximum distance from center
 	tdouble = sqrt( ( double ) bdist ) + sqrt( ( double ) ( NNmaxc * NNmaxc * 12 ) );
-	mdist = ( int ) ( ( tdouble * tdouble ) + 0.5 );	/* back to square distance */
+	mdist = ( long ) ( ( tdouble * tdouble ) + 0.5 );	// back to square distance
+
 
 	/* now select the neighborhood groups */
 	/* (unroll this loop 8 times) */
@@ -805,20 +832,28 @@ found_small:
 found_neighbor:
 		*is++ = ds - dists;
 	}
-	/* finish off remaining */
+	// finish off remaining 
 	for ( ; ds < de; ds++ ) {
 		if ( *ds <= mdist ) {
 			*is++ = ds - dists;
 		}
 	}
 
-	/* now make up the entries in the neighborhood structure entry */
+	// now make up the entries in the neighborhood structure entry
 	length = is - indexes;
+	if ( length <= 0 ) {
+		nnp->length = 0;
+		nnp->red = NULL;
+		nnp->green = NULL;
+		nnp->blue = NULL;
+		nnp->pixel = NULL;
+		return;
+	}
 	nnp->length = length;
-	nnp->red = ( byte* ) lmalloc( length * 3 );
+	nnp->red = ( byte* ) calloc( ( size_t ) length * 3, sizeof( byte ) );
 	nnp->green = nnp->red + length;
 	nnp->blue = nnp->green + length;
-	nnp->pixel = ( unsigned short* ) lmalloc( length * sizeof( unsigned short ) );
+	nnp->pixel = ( unsigned short* ) calloc( ( size_t ) length, sizeof( unsigned short ) );
 	red = outimage->rgb.red;
 	green = outimage->rgb.green;
 	blue = outimage->rgb.blue;
@@ -957,7 +992,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 					for ( y = inimage->height; y > 0; y-- )
 						for ( x = inimage->width; x > 0; x-- ) {
 							register unsigned long temp;
-							temp = TLA_TO_15BIT( inimage->rgb, *pixel );
+							temp = TLA_TO_15BIT( &inimage->rgb, *pixel );
 							temp = rgbmap[temp];
 							valToMem( temp, dpixel, 1 );
 							pixel++;
@@ -967,7 +1002,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 						for ( x = inimage->width; x > 0; x-- ) {
 							register unsigned long temp;
 							temp = memToVal( pixel, inimage->pixlen );
-							temp = TLA_TO_15BIT( inimage->rgb, temp );
+							temp = TLA_TO_15BIT( &inimage->rgb, temp );
 							temp = rgbmap[temp];
 							valToMem( temp, dpixel, outimage->pixlen );
 							pixel += inimage->pixlen;
@@ -1105,14 +1140,14 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 		ogreen = ( Intensity* ) lmalloc( sizeof( Intensity ) * outimage->rgb.size );
 		oblue = ( Intensity* ) lmalloc( sizeof( Intensity ) * outimage->rgb.size );
 		if ( UNSET_GAMMA == gamma || ( gamma / inimage->gamma ) == 1.0 )
-			for ( x = 0; x < ( long int )outimage->rgb.size; x++ ) {
+			for ( x = 0; ( unsigned int ) x < outimage->rgb.size; x++ ) {
 				ored[x] = outimage->rgb.red[x] >> 8;
 				ogreen[x] = outimage->rgb.green[x] >> 8;
 				oblue[x] = outimage->rgb.blue[x] >> 8;
 			} else
 			/* Create map that accounts for quantizing effect of output */
 			/* gamma mapping applied to small values. */
-			for ( x = 0; x < ( long int )outimage->rgb.size; x++ ) {
+			for ( x = 0; ( unsigned int ) x < outimage->rgb.size; x++ ) {
 				int val;
 				val = outimage->rgb.red[x] >> 8;
 				val = ( int ) ( 0.5 + 255 * pow( val / 255.0, inimage->gamma / gamma ) );
