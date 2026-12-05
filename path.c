@@ -16,6 +16,7 @@
 #include <sys/file.h>
 #include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <dirent.h>
 #ifndef VMS
 	#include <pwd.h>
@@ -27,134 +28,154 @@ static unsigned int NumPaths = 0;
 static unsigned int NumExts = 0;
 static strbyte* Paths[BUFSIZ];
 static strbyte* Exts[BUFSIZ];
-static strbyte* PathToken = "path=";
-static strbyte* ExtToken = "extension=";
+static const strbyte* PathToken = "path=";
+static const strbyte* ExtToken = "extension=";
 
 #define VOIDSECTION 0
 #define PATHSECTION 1
 #define EXTSECTION  2
 
+// d: parse path and extension directives from a configuration file
 static void readPathsAndExts( strbyte* name )
 {
-
-	FILE* f;
-	strbyte tokenbuf[BUFSIZ];
-	strbyte buf[BUFSIZ];
-	strbyte fmt[32];
-	unsigned int secnum, linenum, a, b, l;
-	int c;
-
-	if ( !( f = fopen( name, "r" ) ) ) {
+	FILE* f = fopen( name, "r" );
+	if ( f == NULL ) {
+		perror( name );
 		return;
 	}
 
-	secnum = VOIDSECTION;
-	linenum = 0;
-	sprintf( fmt, "%%%ds", BUFSIZ - 1 );
+	strbyte tokenbuf[BUFSIZ];
+	strbyte buf[BUFSIZ];
+	strbyte fmt[32];
+	unsigned int secnum = VOIDSECTION;
+	unsigned int linenum = 0;
+	int max_token_len = ( int ) ( BUFSIZ - 1 );
+
+	snprintf( fmt, sizeof( fmt ), "%%%ds", max_token_len );
+
 	while ( fscanf( f, fmt, tokenbuf ) > 0 ) {
-		linenum++;
-		l = strlen( tokenbuf );
-		for ( a = 0, b = 0; a < l; a++, b++ ) {
+		linenum = linenum + 1;
+		size_t l = strlen( tokenbuf );
+		unsigned int a = 0;
+		unsigned int b = 0;
+		int hit_comment = 0;
+
+		while ( a < l ) {
 			if ( tokenbuf[a] == '\\' ) {
-				tokenbuf[b] = tokenbuf[++a];
-			} else if ( b != a ) {
-				tokenbuf[b] = tokenbuf[a];
+				if ( ( a + 1 ) < l ) {
+					a = a + 1;
+					tokenbuf[b] = tokenbuf[a];
+				} else {
+					tokenbuf[b] = '\0';
+				}
+			} else {
+				if ( b != a ) {
+					tokenbuf[b] = tokenbuf[a];
+				}
 			}
 
 			if ( tokenbuf[a] == '#' ) {
 				tokenbuf[b] = '\0';
-				while ( ( ( c = fgetc( f ) ) != '\n' ) && ( c != EOF ) )
-					;
+				int c = fgetc( f );
+				while ( c != '\n' && c != EOF ) {
+					c = fgetc( f );
+				}
+				hit_comment = 1;
 				break;
 			}
+
+			a = a + 1;
+			b = b + 1;
 		}
 
-		if ( !strncmp( tokenbuf, PathToken, strlen( PathToken ) ) ) {
+		if ( hit_comment == 0 ) {
+			tokenbuf[b] = '\0';
+		}
+
+		size_t path_tok_len = strlen( PathToken );
+		size_t ext_tok_len = strlen( ExtToken );
+
+		if ( strncmp( tokenbuf, PathToken, path_tok_len ) == 0 ) {
 			secnum = PATHSECTION;
-			if ( sscanf( tokenbuf + strlen( PathToken ), "%s", buf )
-			      != 1 ) {
-				continue;
+			if ( sscanf( tokenbuf + path_tok_len, "%s", buf ) != 1 ) {
+				goto skip_token_line;
 			}
-		} else if ( !strncmp( tokenbuf, ExtToken, strlen( ExtToken ) ) ) {
+		} else if ( strncmp( tokenbuf, ExtToken, ext_tok_len ) == 0 ) {
 			secnum = EXTSECTION;
-			if ( sscanf( tokenbuf + strlen( ExtToken ), "%s", buf ) != 1 ) {
-				continue;
+			if ( sscanf( tokenbuf + ext_tok_len, "%s", buf ) != 1 ) {
+				goto skip_token_line;
 			}
 		} else {
-			strcpy( buf, tokenbuf );
-		}
-		if ( buf[0] == '\0' ) {
-			continue;
+			snprintf( buf, sizeof( buf ), "%s", tokenbuf );
 		}
 
-		switch ( secnum ) {
-			case VOIDSECTION:
-				/* ala BASIC */
-				printf( "%s: %d: Syntax error\n", name, linenum );
+		if ( buf[0] == '\0' ) {
+			goto skip_token_line;
+		}
+
+		if ( secnum == VOIDSECTION ) {
+			fprintf( stderr, "%s: %u: Syntax error\n", name, linenum );
+			fclose( f );
+			return;
+		} else if ( secnum == PATHSECTION ) {
+			if ( NumPaths < ( unsigned int ) ( BUFSIZ - 1 ) ) {
+				Paths[NumPaths] = expandPath( buf );
+				NumPaths = NumPaths + 1;
+			} else {
+				fprintf( stderr, "%s: %u: Path table overflow\n", name, linenum );
 				fclose( f );
 				return;
-
-			case PATHSECTION:
-				if ( NumPaths < BUFSIZ - 1 ) {
-					Paths[NumPaths++] = expandPath( buf );
-				} else {
-					printf( "%s: %d: Path table overflow\n", name,
-					        linenum );
-					fclose( f );
-					return;
-				}
-				break;
-
-			case EXTSECTION:
-				if ( NumExts < BUFSIZ - 1 ) {
-					Exts[NumExts++] = dupString( buf );
-				} else {
-					printf( "%s: %d: Extension table overflow\n",
-					        name, linenum );
-					fclose( f );
-				}
-				break;
+			}
+		} else if ( secnum == EXTSECTION ) {
+			if ( NumExts < ( unsigned int ) ( BUFSIZ - 1 ) ) {
+				Exts[NumExts] = dupString( buf );
+				NumExts = NumExts + 1;
+			} else {
+				fprintf( stderr, "%s: %u: Extension table overflow\n", name, linenum );
+				fclose( f );
+				return;
+			}
 		}
+
+skip_token_line:
+		;
 	}
+
+	fclose( f );
 }
 
-
+// d: load user or system image paths and extensions once
 void loadPathsAndExts( void )
 {
 	static int havepaths = 0;
-	strbyte buf[BUFSIZ]= {0};
-#ifndef VMS
-	struct passwd* pw;
-#endif
-	strbyte* homedir;
-
-	if ( havepaths ) {
+	if ( havepaths != 0 ) {
 		return;
 	}
 
 	havepaths = 1;
+	strbyte buf[BUFSIZ];
+	memset( buf, 0, sizeof( buf ) );
+	strbyte* homedir = NULL;
 
 #ifdef VMS
 	homedir = "/sys$scratch";
 #else /* !VMS */
 	homedir = getenv( "HOME" );
-	if ( !homedir || !*homedir ) {
-		if ( !( pw = getpwuid( getuid() ) ) ) {
-			printf( "Cannot determine home directory." );
-			homedir = 0;
+	if ( homedir == NULL || homedir[0] == '\0' ) {
+		struct passwd* pw = getpwuid( getuid() );
+		if ( pw == NULL ) {
+			fprintf( stderr, "Cannot determine home directory.\n" );
+			homedir = NULL;
 		} else {
 			homedir = pw->pw_dir;
 		}
 	}
 #endif /* !VMS */
-	if ( homedir ) {
-		strncpy( buf, homedir, BUFSIZ-1 );
-		strncat( buf, "/.xlirc", BUFSIZ-1 );
-		buf[BUFSIZ - 1] = '\0';
-		if ( !access( buf, R_OK ) ) {
-			readPathsAndExts( buf );
 
-			/* don't read system file if user has one */
+	if ( homedir != NULL ) {
+		snprintf( buf, sizeof( buf ), "%s/.xlirc", homedir );
+		if ( access( buf, R_OK ) == 0 ) {
+			readPathsAndExts( buf );
 			return;
 		}
 	}
@@ -164,211 +185,253 @@ void loadPathsAndExts( void )
 #endif
 }
 
-
+// d: verify target stat entry is not a directory and is readable
 static int fileIsOk( strbyte* fullname, struct stat* sbuf )
 {
-	if ( ( sbuf->st_mode & S_IFMT ) == S_IFDIR ) {
-		/* is a directory */
+	unsigned int mode_fmt = ( unsigned int ) ( sbuf->st_mode & S_IFMT );
+	if ( mode_fmt == ( unsigned int ) S_IFDIR ) {
 		errno = EISDIR;
-		return ( -1 );
+		return -1;
 	}
 
-	/* we can read it */
-	return ( access( fullname, R_OK ) );
+	return access( fullname, R_OK );
 }
 
+// d: check candidate path and optional compressed suffix
+static int tryCandidatePath( strbyte* candidate, struct stat* sbuf )
+{
+	if ( stat( candidate, sbuf ) == 0 ) {
+		return fileIsOk( candidate, sbuf );
+	}
 
-/* find an image with paths and extensions from defaults files.  returns
- * -1 if access denied or not found, 0 if ok.
- */
+#ifndef NO_COMPRESS
+	size_t cur_len = strlen( candidate );
+	size_t z_len = strlen( ".Z" );
+	if ( ( cur_len + z_len + 1 ) <= ( size_t ) BUFSIZ ) {
+		snprintf( candidate + cur_len, ( size_t ) BUFSIZ - cur_len, "%s", ".Z" );
+		if ( stat( candidate, sbuf ) == 0 ) {
+			return fileIsOk( candidate, sbuf );
+		}
+	}
+#endif
+
+	return 1;
+}
+
+// d: locate an image file with name, configured paths, and extensions
+// return -1 if access denied or not found, 0 if ok.
 int findImage( strbyte* name, strbyte* fullname )
 {
-	unsigned int p, e;
+	if ( name == NULL || fullname == NULL ) {
+		errno = EINVAL;
+		return -1;
+	}
+
+	snprintf( fullname, ( size_t ) BUFSIZ, "%s", name );
+	if ( strcmp( name, "stdin" ) == 0 ) {
+		return 0;
+	}
+
 	struct stat sbuf;
-
-	strcpy( fullname, name );
-	if ( !strcmp( name, "stdin" ) ) {	/* stdin is special name */
-		return ( 0 );
+	int status = tryCandidatePath( fullname, &sbuf );
+	if ( status <= 0 ) {
+		return status;
 	}
 
-	/* look for name and name with compress extension */
-	if ( !stat( fullname, &sbuf ) ) {
-		return ( fileIsOk( fullname, &sbuf ) );
-	}
-#ifndef NO_COMPRESS
-	strcat( fullname, ".Z" );
-	if ( !stat( fullname, &sbuf ) ) {
-		return ( fileIsOk( fullname, &sbuf ) );
-	}
-#endif
-
-	for ( p = 0; p < NumPaths; p++ ) {
-		sprintf( fullname, "%s/%s", Paths[p], name );
-		if ( !stat( fullname, &sbuf ) ) {
-			return ( fileIsOk( fullname, &sbuf ) );
+	unsigned int p = 0;
+	while ( p < NumPaths ) {
+		snprintf( fullname, ( size_t ) BUFSIZ, "%s/%s", Paths[p], name );
+		status = tryCandidatePath( fullname, &sbuf );
+		if ( status <= 0 ) {
+			return status;
 		}
-#ifndef NO_COMPRESS
-		strcat( fullname, ".Z" );
-		if ( !stat( fullname, &sbuf ) ) {
-			return ( fileIsOk( fullname, &sbuf ) );
-		}
-#endif
-		for ( e = 0; e < NumExts; e++ ) {
-			sprintf( fullname, "%s/%s%s", Paths[p], name, Exts[e] );
-			if ( !stat( fullname, &sbuf ) ) {
-				return ( fileIsOk( fullname, &sbuf ) );
+
+		unsigned int e = 0;
+		while ( e < NumExts ) {
+			snprintf( fullname, ( size_t ) BUFSIZ, "%s/%s%s", Paths[p], name, Exts[e] );
+			status = tryCandidatePath( fullname, &sbuf );
+			if ( status <= 0 ) {
+				return status;
 			}
-#ifndef NO_COMPRESS
-			strcat( fullname, ".Z" );
-			if ( !stat( fullname, &sbuf ) ) {
-				return ( fileIsOk( fullname, &sbuf ) );
-			}
-#endif
+			e = e + 1;
 		}
+
+		p = p + 1;
 	}
 
-	for ( e = 0; e < NumExts; e++ ) {
-		sprintf( fullname, "%s%s", name, Exts[e] );
-		if ( !stat( fullname, &sbuf ) ) {
-			return ( fileIsOk( fullname, &sbuf ) );
+	unsigned int e_ext = 0;
+	while ( e_ext < NumExts ) {
+		snprintf( fullname, ( size_t ) BUFSIZ, "%s%s", name, Exts[e_ext] );
+		status = tryCandidatePath( fullname, &sbuf );
+		if ( status <= 0 ) {
+			return status;
 		}
-#ifndef NO_COMPRESS
-		strcat( fullname, ".Z" );
-		if ( !stat( fullname, &sbuf ) ) {
-			return ( fileIsOk( fullname, &sbuf ) );
-		}
-#endif
+		e_ext = e_ext + 1;
 	}
 
-	/* file not found */
 	errno = ENOENT;
-	return ( -1 );
+	return -1;
 }
 
-
-// list images along our path
+// d: list entries in each configured path directory
 void listImages( void )
 {
-    unsigned int a;
-    DIR *dir;
-    struct dirent *ent;
+	if ( NumPaths == 0 ) {
+		printf( "No image path\n" );
+		return;
+	}
 
-    if ( NumPaths == 0 ) {
-        printf( "No image path\n" );
-        return;
-    }
+	unsigned int a = 0;
+	while ( a < NumPaths ) {
+		printf( "%s:\n", Paths[a] );
 
-    for ( a = 0; a < NumPaths; a++ ) {
-        printf( "%s:\n", Paths[a] );
+		DIR* dir = opendir( Paths[a] );
+		if ( dir == NULL ) {
+			printf( "%s: %s\n", Paths[a], strerror( errno ) );
+			goto next_path_dir;
+		}
 
-        dir = opendir( Paths[a] );
-        if ( !dir ) {
-            printf( "%s: %s\n", Paths[a], strerror( errno ) );
-            continue;                   // go to next path instead of aborting
-        }
+		errno = 0;
+		struct dirent* ent = readdir( dir );
+		while ( ent != NULL ) {
+			if ( strcmp( ent->d_name, "." ) == 0 ||
+			     strcmp( ent->d_name, ".." ) == 0 ) {
+				goto next_dir_entry;
+			}
 
-        errno = 0;
-        while ( (ent = readdir( dir )) != NULL ) {
-            if ( strcmp( ent->d_name, "." ) == 0 ||
-                 strcmp( ent->d_name, ".." ) == 0 )
-                continue;
+			printf( "%s\n", ent->d_name );
 
-            printf( "%s\n", ent->d_name );
-        }
+next_dir_entry:
+			ent = readdir( dir );
+		}
 
-        if ( errno != 0 )
-            printf( "readdir %s: %s\n", Paths[a], strerror( errno ) );
+		if ( errno != 0 ) {
+			printf( "readdir %s: %s\n", Paths[a], strerror( errno ) );
+		}
 
-        closedir( dir );
-        printf( "\n" );                  // blank line between directories
-    }
+		closedir( dir );
+		printf( "\n" );
+
+next_path_dir:
+		a = a + 1;
+	}
 }
 
-
+// d: print configured image paths and extensions
 void showPath( void )
 {
-	unsigned int a;
-
-	if ( !NumPaths && !NumExts ) {
+	if ( NumPaths == 0 && NumExts == 0 ) {
 		printf( "No image paths or extensions\n" );
 		return;
 	}
-	if ( NumPaths ) {
+
+	if ( NumPaths != 0 ) {
 		printf( "Image path:" );
-		for ( a = 0; a < NumPaths; a++ ) {
+		unsigned int a = 0;
+		while ( a < NumPaths ) {
 			printf( " %s", Paths[a] );
+			a = a + 1;
 		}
 		printf( "\n" );
 	}
-	if ( NumExts ) {
+
+	if ( NumExts != 0 ) {
 		printf( "Image extensions:" );
-		for ( a = 0; a < NumExts; a++ ) {
-			printf( " %s", Exts[a] );
+		unsigned int e = 0;
+		while ( e < NumExts ) {
+			printf( " %s", Exts[e] );
+			e = e + 1;
 		}
 		printf( "\n" );
 	}
 }
 
-
+// d: expand tilde and environment variables in a path string
 strbyte* expandPath( strbyte* p )
 {
-	strbyte buf1[BUFSIZ], buf2[BUFSIZ];
-	int b1, b2, var;
-	strbyte* ptr;
-
-	strbyte* getenv( const strbyte* );
-
 	CURRFUNC( "expandPath" );
-	buf1[0] = '\0';
-	buf2[0] = '\0';
-	b1 = 0;
-	b2 = 0;
-	var = 0;
 
-	while ( *p ) {
-		if ( isspace( *p ) ) {
+	if ( p == NULL ) {
+		return NULL;
+	}
+
+	strbyte buf1[BUFSIZ];
+	strbyte buf2[BUFSIZ];
+	memset( buf1, 0, sizeof( buf1 ) );
+	memset( buf2, 0, sizeof( buf2 ) );
+
+	size_t b1 = 0;
+	size_t b2 = 0;
+	int var = 0;
+
+	while ( *p != '\0' ) {
+		if ( isspace( ( unsigned char ) *p ) != 0 ) {
 			break;
 		}
+
 		if ( *p == '$' ) {
-			var++;
+			var = var + 1;
 		} else if ( *p == '~' ) {
 			buf1[b1] = '\0';
-			strcat( buf1, getenv( "HOME" ) );
-			b1 = strlen( buf1 );
+			const char* home_val = getenv( "HOME" );
+			if ( home_val != NULL ) {
+				size_t rem = ( size_t ) BUFSIZ - b1;
+				if ( rem > 1 ) {
+					snprintf( buf1 + b1, rem, "%s", home_val );
+					b1 = strlen( buf1 );
+				}
+			} else {
+				fprintf( stderr, "expandPath: HOME is unset\n" );
+			}
 			var = 0;
 		} else if ( *p == '/' || *p == '}' ) {
-			if ( var ) {
+			if ( var != 0 ) {
 				buf1[b1] = '\0';
 				buf2[b2] = '\0';
-				strcat( buf1, getenv( buf2 ) );
-				b1 = strlen( buf1 );
+				const char* env_val = getenv( buf2 );
+				if ( env_val != NULL ) {
+					size_t rem = ( size_t ) BUFSIZ - b1;
+					if ( rem > 1 ) {
+						snprintf( buf1 + b1, rem, "%s", env_val );
+						b1 = strlen( buf1 );
+					}
+				} else {
+					fprintf( stderr, "expandPath: unset variable '%s'\n", buf2 );
+				}
 				buf2[0] = '\0';
 				b2 = 0;
 				var = 0;
 			}
 			if ( *p == '/' ) {
-				buf1[b1] = *p;
-				b1++;
+				if ( ( b1 + 1 ) < ( size_t ) BUFSIZ ) {
+					buf1[b1] = *p;
+					b1 = b1 + 1;
+				}
 			}
-		} else if ( var ) {
+		} else if ( var != 0 ) {
 			if ( *p != '{' ) {
-				buf2[b2] = *p;
-				b2++;
+				if ( ( b2 + 1 ) < ( size_t ) BUFSIZ ) {
+					buf2[b2] = *p;
+					b2 = b2 + 1;
+				}
 			}
 		} else {
-			buf1[b1] = *p;
-			b1++;
+			if ( ( b1 + 1 ) < ( size_t ) BUFSIZ ) {
+				buf1[b1] = *p;
+				b1 = b1 + 1;
+			}
 		}
-		p++;
+
+		p = p + 1;
 	}
 
 	buf1[b1] = '\0';
-
-	if ( ( b2 = strlen( buf1 ) ) > 0 ) {
-		ptr = ( strbyte* ) lmalloc( ( unsigned ) b2 + 1 );
-		strcpy( ptr, buf1 );
-		return ( ptr );
-	} else {
-		return ( strbyte* ) 0;
+	size_t out_len = strlen( buf1 );
+	if ( out_len > 0 ) {
+		strbyte* ptr = ( strbyte* ) lcalloc( ( unsigned int ) ( out_len + 1 ) );
+		memcpy( ptr, buf1, out_len + 1 );
+		return ptr;
 	}
+
+	return NULL;
 }
