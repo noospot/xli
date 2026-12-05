@@ -149,9 +149,15 @@ static Image* anyToTrue( Image* src, Image* dst,
 					srcpixel= srcline;
 					for ( x= 0; x < clipw; x++ ) {
 						pixval= memToVal( srcpixel, 1 );
-						*( dstpixel++ )= src->rgb.red[pixval] >> 8;
-						*( dstpixel++ )= src->rgb.green[pixval] >> 8;
-						*( dstpixel++ )= src->rgb.blue[pixval] >> 8;
+						if ( pixval < src->rgb.used ) {
+							*( dstpixel++ )= src->rgb.red[pixval] >> 8;
+							*( dstpixel++ )= src->rgb.green[pixval] >> 8;
+							*( dstpixel++ )= src->rgb.blue[pixval] >> 8;
+						} else {
+							*( dstpixel++ )= 0;
+							*( dstpixel++ )= 0;
+							*( dstpixel++ )= 0;
+						}
 						srcpixel += 1;
 					}
 					dstline += dstlinelen;
@@ -162,9 +168,15 @@ static Image* anyToTrue( Image* src, Image* dst,
 					srcpixel= srcline;
 					for ( x= 0; x < clipw; x++ ) {
 						pixval= memToVal( srcpixel, src->pixlen );
-						*( dstpixel++ )= src->rgb.red[pixval] >> 8;
-						*( dstpixel++ )= src->rgb.green[pixval] >> 8;
-						*( dstpixel++ )= src->rgb.blue[pixval] >> 8;
+						if ( pixval < src->rgb.used ) {
+							*( dstpixel++ )= src->rgb.red[pixval] >> 8;
+							*( dstpixel++ )= src->rgb.green[pixval] >> 8;
+							*( dstpixel++ )= src->rgb.blue[pixval] >> 8;
+						} else {
+							*( dstpixel++ )= 0;
+							*( dstpixel++ )= 0;
+							*( dstpixel++ )= 0;
+						}
 						srcpixel += src->pixlen;
 					}
 					dstline += dstlinelen;
@@ -216,17 +228,18 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 
 	clipw= src->width;
 	cliph= src->height;
-	if ( ( ( atx + ( long int )clipw ) < 0 ) || ( ( aty + ( long int )cliph ) < 0 ) ||
-	      ( atx >= ( int )dst->width ) ||
-	      ( aty >= ( int )dst->height ) ) { /* not on dst, ignore */
+	if ( ( ( long long ) atx + ( long long ) clipw ) <= 0 ||
+	     ( ( long long ) aty + ( long long ) cliph ) <= 0 ||
+	     ( long long ) atx >= ( long long ) dst->width ||
+	     ( long long ) aty >= ( long long ) dst->height ) { /* not on dst, ignore */
 		return dst;
 	}
 
-	if ( atx + clipw > dst->width ) {
-		clipw = dst->width - atx;
+	if ( ( ( long long ) atx + ( long long ) clipw ) > ( long long ) dst->width ) {
+		clipw = ( unsigned int ) ( ( long long ) dst->width - ( long long ) atx );
 	}
-	if ( aty + cliph > dst->height ) {
-		cliph = dst->height - aty;
+	if ( ( ( long long ) aty + ( long long ) cliph ) > ( long long ) dst->height ) {
+		cliph = ( unsigned int ) ( ( long long ) dst->height - ( long long ) aty );
 	}
 
 	/* extra clipping required for negative offsets
@@ -253,6 +266,9 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 		}
 
 		tmp = clip( src, clipx, clipy, clipw, cliph, imgopp );
+		if ( tmp == NULL ) {
+			memoryExhausted();
+		}
 		if ( src != tmp && src != isrc ) {	/* free imtermediate, but preserve input */
 			freeImage( src );
 		}
@@ -260,19 +276,20 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 	}
 
 	if ( BITMAPP( dst ) && BITMAPP( src ) ) {
-		outimage= bitmapToBitmap( src, dst, ( unsigned int )atx, ( unsigned int )aty,
-		                          clipw, cliph );
+		outimage= bitmapToBitmap( src, dst, ( unsigned int )atx, ( unsigned int )aty, clipw, cliph );
 	} else {
 		if ( !TRUEP( dst ) ) {		/* convert to true */
 			Image* tmp;
 			tmp = expandtotrue( dst );
+			if ( tmp == NULL ) {
+				memoryExhausted();
+			}
 			if ( dst != tmp && dst != idst ) {
 				freeImage( dst );
 			}
 			dst = tmp;
 		}
-		outimage = anyToTrue( src, dst, ( unsigned int )atx, ( unsigned int )aty,
-		                      clipw, cliph );
+		outimage = anyToTrue( src, dst, ( unsigned int )atx, ( unsigned int )aty, clipw, cliph );
 	}
 	/* do the right thing */
 	if ( dst != outimage && dst != idst ) {
