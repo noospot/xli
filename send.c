@@ -627,7 +627,7 @@ retry: /* this tag is used when retrying because we couldn't get a fit */
 			for ( y = image->height; y--; ) {
 				memcpy( dst, src, rowbytes );
 				if ( LSBFirst == xii->ximage->bitmap_bit_order ) {
-					flipBits( dst, rowbytes );
+					reverse8( dst, rowbytes );
 				}
 				dst += xii->ximage->bytes_per_line;
 				src += rowbytes;

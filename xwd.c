@@ -367,7 +367,7 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 		iptr = image->data + ( y * ilinelen );
 
 		if ( header.bitmap_bit_order == LSBFirst ) {
-			flipBits( line, dlinelen );
+			reverse8( line, dlinelen );
 		}
 
 		/* The byte swap conditions are a little complex as three things cause a
@@ -469,7 +469,7 @@ static Image* loadXYPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 			index = 0;
 
 			if ( header.bitmap_bit_order == LSBFirst ) {
-				flipBits( line, dlinelen );
+				reverse8( line, dlinelen );
 			}
 
 			if ( ( header.byte_order == MSBFirst )
