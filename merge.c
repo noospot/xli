@@ -28,13 +28,17 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 
 	dstlinelen= ( dst->width / 8 ) + ( dst->width % 8 ? 1 : 0 );
 	srclinelen= ( src->width / 8 ) + ( src->width % 8 ? 1 : 0 );
-	dstline= dst->data + ( aty * dstlinelen );
+	dstline= dst->data + (  ( size_t )aty *  ( size_t )dstlinelen );
 	srcline= src->data;
 	dststart= atx / 8;
 	dststartmask= 0x80 >> ( atx % 8 );
-	flip= ( ( *dst->rgb.red == *( src->rgb.red + 1 ) ) &&
-	        ( *dst->rgb.green == *( src->rgb.green + 1 ) ) &&
-	        ( *dst->rgb.blue == *( src->rgb.blue + 1 ) ) );
+	if ( src->rgb.used > 1 ) {
+		flip= ( ( *dst->rgb.red == *( src->rgb.red + 1 ) ) &&
+		        ( *dst->rgb.green == *( src->rgb.green + 1 ) ) &&
+		        ( *dst->rgb.blue == *( src->rgb.blue + 1 ) ) );
+	} else {
+		flip= 0;
+	}	
 	for ( y= 0; y < cliph; y++ ) {
 		dstpixel= dstline + dststart;
 		srcpixel= srcline;
@@ -105,7 +109,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 			bg= RGB_TO_TRUE( src->rgb.red[0], src->rgb.green[0], src->rgb.blue[0] );
 			dstlinelen= dst->width * dst->pixlen;
 			srclinelen= ( src->width / 8 ) + ( src->width % 8 ? 1 : 0 );
-			dstline= dst->data + ( aty * dstlinelen );
+			dstline= dst->data + (  ( size_t )aty *  ( size_t )dstlinelen );
 			srcline= src->data;
 			dststart= atx * dst->pixlen;
 			for ( y= 0; y < cliph; y++ ) {
@@ -140,7 +144,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 			dstlinelen= dst->width * dst->pixlen;
 			srclinelen= src->width * src->pixlen;
 			dststart= atx * dst->pixlen;
-			dstline= dst->data + ( aty * dstlinelen );
+			dstline= dst->data + (  ( size_t )aty *  ( size_t )dstlinelen );
 			srcline= src->data;
 
 			if( src->pixlen == 1 )	/* the usual case */
@@ -188,7 +192,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 			dstlinelen= dst->width * dst->pixlen;
 			srclinelen= src->width * src->pixlen;
 			dststart= atx * dst->pixlen;
-			dstline= dst->data + ( aty * dstlinelen );
+			dstline= dst->data + (  ( size_t )aty *  ( size_t )dstlinelen );
 			srcline= src->data;
 
 			for ( y= 0; y < cliph; y++ ) {
