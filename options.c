@@ -14,6 +14,10 @@
 #include <stdlib.h>
 #include <ctype.h>
 
+#define HELP_OPT_COL_WIDTH 36
+#define HELP_DESC_WIDTH 42
+#define HELP_OPT_BUF_LEN 64
+
 /* options array and definitions.
  * If adding something here, also add its OptionId in options.h.
  */
@@ -273,7 +277,7 @@ OptionId optionNumber( strbyte* arg )
 	size_t len;
 	size_t arg_len;
 	int hyphen_count = 0;
-	
+
 	// find if arg starts with '-' or '--'
 	if ( arg[0] == '-' ) {
 		hyphen_count = 1;
@@ -281,7 +285,7 @@ OptionId optionNumber( strbyte* arg )
 			hyphen_count = 2;
 		}
 	} else {
-		// Not a cli option 
+		// Not a cli option
 		return ( OPT_NOTOPT );
 	}
 
@@ -309,7 +313,7 @@ OptionId optionNumber( strbyte* arg )
 			b = a + 1;
 			while (  Options[b].name ) {
 				// if an exact match
-				if ( strlen( Options[b].name ) == arg_len 
+				if ( strlen( Options[b].name ) == arg_len
 				&& strncmp( arg + hyphen_count, Options[b].name, arg_len )==0) {
 					return ( Options[b].option_id );
 				}
@@ -318,13 +322,13 @@ OptionId optionNumber( strbyte* arg )
 					// Option substring is too short to disambiguate
 					return ( OPT_SHORTOPT );
 				}
-				b=b+1;
+				b = b + 1;
 			}
 
 			// match valid; return option ID
 			return ( Options[a].option_id );
 		}
-		a=a+1;
+		a = a + 1;
 	}
 
 	// token does not exist
@@ -351,11 +355,95 @@ OptionId optionNumber( strbyte* arg )
 //	}
 //}
 
+// d: print one wrapped description line aligned under the description column
+static void printHelpLine( const strbyte* opt_col, const strbyte* line_text, int first_line )
+{
+	if ( first_line != 0 ) {
+		printf( "  %-*s %s\n", HELP_OPT_COL_WIDTH, opt_col, line_text );
+	} else {
+		printf( "  %-*s %s\n", HELP_OPT_COL_WIDTH, "", line_text );
+	}
+}
+
+// d: print an option entry with its description wrapped to HELP_DESC_WIDTH
+static void printHelpEntry( const OptionArray* entry )
+{
+	strbyte opt_col[HELP_OPT_BUF_LEN];
+	const strbyte* cursor;
+	int first_line;
+
+	if ( entry == NULL || entry->name == NULL ) {
+		return;
+	}
+
+	if ( entry->args != NULL && entry->args[0] != '\0' ) {
+		snprintf( opt_col, HELP_OPT_BUF_LEN, "-%s %s", entry->name, entry->args );
+	} else {
+		snprintf( opt_col, HELP_OPT_BUF_LEN, "-%s", entry->name );
+	}
+
+	if ( entry->description == NULL || entry->description[0] == '\0' ) {
+		printHelpLine( opt_col, "", 1 );
+		return;
+	}
+
+	cursor = entry->description;
+	while ( *cursor != '\0' && isspace( ( unsigned char ) *cursor ) ) {
+		cursor = cursor + 1;
+	}
+	if ( *cursor == '\0' ) {
+		printHelpLine( opt_col, "", 1 );
+		return;
+	}
+
+	first_line = 1;
+	while ( *cursor != '\0' ) {
+		strbyte line_buf[HELP_DESC_WIDTH + 1];
+		const strbyte* scan;
+		const strbyte* last_space;
+		size_t line_len;
+
+		while ( *cursor != '\0' && isspace( ( unsigned char ) *cursor ) ) {
+			cursor = cursor + 1;
+		}
+		if ( *cursor == '\0' ) {
+			break;
+		}
+
+		scan = cursor;
+		last_space = NULL;
+		while ( *scan != '\0' && ( size_t )( scan - cursor ) < ( size_t )HELP_DESC_WIDTH ) {
+			if ( isspace( ( unsigned char ) *scan ) ) {
+				last_space = scan;
+			}
+			scan = scan + 1;
+		}
+
+		if ( *scan == '\0' ) {
+			line_len = ( size_t )( scan - cursor );
+			memcpy( line_buf, cursor, line_len );
+			line_buf[line_len] = '\0';
+			cursor = scan;
+		} else if ( last_space != NULL ) {
+			line_len = ( size_t )( last_space - cursor );
+			memcpy( line_buf, cursor, line_len );
+			line_buf[line_len] = '\0';
+			cursor = last_space + 1;
+		} else {
+			line_len = ( size_t )HELP_DESC_WIDTH;
+			memcpy( line_buf, cursor, line_len );
+			line_buf[line_len] = '\0';
+			cursor = cursor + line_len;
+		}
+
+		printHelpLine( opt_col, line_buf, first_line );
+		first_line = 0;
+	}
+}
+
 void help( void )
 {
-	strbyte optionwithhypen[32];
-	memset( &optionwithhypen,0,32 );
-	byte i;
+	int i;
 
 	version();
 
@@ -363,28 +451,20 @@ void help( void )
 	printf( "\n" );
 	printf( "General options:\n" );
 	i = 0;
-	while( Options[i].name  ) {
-		if ( Options[i].option_id>GENERAL_OPTIONS_START && Options[i].option_id<GENERAL_OPTIONS_END ) {
-			memset( &optionwithhypen,0,32 );
-			snprintf( optionwithhypen,32,"-%s",Options[i].name );
-			printf( "%12s %-21s  %-40s\n", optionwithhypen,
-			        ( Options[i].args ? Options[i].args : "" ),
-			        Options[i].description );
+	while ( Options[i].name ) {
+		if ( Options[i].option_id > GENERAL_OPTIONS_START && Options[i].option_id < GENERAL_OPTIONS_END ) {
+			printHelpEntry( &Options[i] );
 		}
-		i=i+1;
+		i = i + 1;
 	}
 	printf( "\n" );
 	printf( "Local options:\n" );
 	i = 0;
-	while( Options[i].name ) {
-		if ( Options[i].option_id>LOCAL_OPTIONS_START && Options[i].option_id<LOCAL_OPTIONS_END  ) {
-			memset( &optionwithhypen,0,32 );
-			snprintf( optionwithhypen,32,"-%s",Options[i].name );
-			printf( "%12s %-21s  %-40s\n", optionwithhypen,
-			        ( Options[i].args ? Options[i].args : "" ),
-			        Options[i].description );
+	while ( Options[i].name ) {
+		if ( Options[i].option_id > LOCAL_OPTIONS_START && Options[i].option_id < LOCAL_OPTIONS_END ) {
+			printHelpEntry( &Options[i] );
 		}
-		i=i+1;
+		i = i + 1;
 	}
 	printf( "\n" );
 
