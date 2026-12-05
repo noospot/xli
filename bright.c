@@ -19,7 +19,6 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 	unsigned int a;
 	unsigned int newrgb;
 	float        fperc;
-	unsigned int size;
 	byte*        destptr;
 
 	if ( BITMAPP( image ) ) {
@@ -39,7 +38,8 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 
 	switch ( image->type ) {
 		case IRGB:
-			for ( a= 0; a < image->rgb.used; a++ ) {
+			a= 0;
+			while ( a < image->rgb.used ) {
 				newrgb= *( image->rgb.red + a ) * fperc;
 				if ( newrgb > 65535 ) {
 					newrgb= 65535;
@@ -55,20 +55,28 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 					newrgb= 65535;
 				}
 				*( image->rgb.blue + a )= newrgb;
+				a=a+1;
 			}
-			break;
+		break;
 
 		case ITRUE:
-			size= image->width * image->height * 3;
-			destptr= image->data;
-			for ( a= 0; a < size; a++ ) {
-				newrgb= *destptr * fperc;
-				if ( newrgb > 255 ) {
-					newrgb= 255;
+			{
+				size_t byte_total;
+				size_t idx;
+
+				byte_total = ( size_t ) image->width * ( size_t ) image->height * 3;
+				destptr= image->data;
+				idx = 0;
+				while ( idx < byte_total ) {
+					newrgb= *destptr * fperc;
+					if ( newrgb > 255 ) {
+						newrgb= 255;
+					}
+					*( destptr++ )= newrgb;
+					idx = idx + 1;
 				}
-				*( destptr++ )= newrgb;
 			}
-			break;
+		break;
 	}
 	if ( verbose ) {
 		printf( "done\n" );
@@ -132,44 +140,48 @@ void defaultgamma( Image* image )
 		}
 		return;
 	}
-	if ( RGBP( image ) ) { /* Assume 8 bit mapped images are gamma corrected */
-		// do not assume anything
-		//image->gamma = DEFAULT_IRGB_GAMMA;
-		//if ( globals.verbose ) {
-		//	printf( "  Default gamma for IRGB image is  %4.2f\n",image->gamma );
-		//	fflush( stdout );
-		//}
+	if ( RGBP( image ) ) { 
 		return;
 	}
-	if ( TRUEP( image ) ) { /* Assume a 24 bit image is linear */
-		// do not assume anything
-		//image->gamma = 1.0;
-		//if ( globals.verbose ) {
-		//	printf( "  Default gamma for ITRUE image is  %4.2f\n",image->gamma );
-		//	fflush( stdout );
-		//}
+	if ( TRUEP( image ) ) { 
+		return;
 	}
 }
 
 /* this initializes a lookup table for doing normalization
  */
 
+
 static void setupNormalizationArray( unsigned int min, unsigned int max, byte* array, unsigned int verbose )
 {
 	unsigned int a;
-	unsigned int new;
+	unsigned int norm;
 	float factor;
 
 	if ( verbose ) {
 		printf( "scaling %d:%d to 0:255...", min, max );
 		fflush( stdout );
 	}
-	factor= 256.0 / ( max - min );
-	for ( a= min; a <= max; a++ ) {
-		new= ( float )( a - min ) * factor;
-		array[a]= ( new > 255 ? 255 : new );
+	if ( array == NULL ) {
+		return;
+	}
+	
+	int s= ( max - min );
+	if ( s ==0 )
+		s=1;
+	factor= 256.0 / s ;
+	a= min;
+	while (  a <= max  && a < 256 ) {
+		norm= ( float )( a - min ) * factor;
+		if ( norm > 255 ){
+			array[a]=  255;	
+		}else{
+			array[a]= norm ;	
+		}
+		a = a+1;
 	}
 }
+
 
 /* normalize an image.
  */
@@ -320,13 +332,15 @@ void gray( Image* image, int verbose )
 	}
 	switch ( image->type ) {
 		case IRGB:
-			for ( a= 0; a < image->rgb.used; a++ ) {
+			a= 0;
+			while (  a < image->rgb.used ) {
 				intensity= colorIntensity( image->rgb.red[a],
 				                           image->rgb.green[a],
 				                           image->rgb.blue[a] );
 				image->rgb.red[a]= intensity;
 				image->rgb.green[a]= intensity;
 				image->rgb.blue[a]= intensity;
+				a=a+1;
 			}
 			break;
 
