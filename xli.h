@@ -353,7 +353,7 @@ void freeXImage( Image* image, XImageInfo* xii );
 Image* smooth( Image* isrc, int iterations, int verbose );
 
 /* value.c */
-void flipBits( byte* p, unsigned int len );
+void reverse8( byte* p, unsigned int len );
 
 /* xpixmap.c */
 int xpmoption( strbyte* s );
