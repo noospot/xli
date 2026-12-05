@@ -24,16 +24,27 @@ static Image* doSmooth( Image* isrc )
 	/* build true color image from old image and allocate new image
 	 */
 
-	tmp= expandtotrue( src );
+	tmp = expandtotrue( src );
+	if ( tmp == NULL ) {
+		memoryExhausted();
+	}
 	if ( src != tmp && src != isrc ) {
 		freeImage( src );
 	}
 	src = tmp;
 
-	dest= newTrueImage( src->width, src->height );
-	dest->title= ( strbyte* )lmalloc( strlen( src->title ) + 12 );
-	sprintf( dest->title, "%s (smoothed)", src->title );
-	dest->gamma= src->gamma;
+	dest = newTrueImage( src->width, src->height );	
+	if ( dest == NULL ) {
+		memoryExhausted();
+	}
+	if ( src->title != NULL ) {
+		dest->title = ( strbyte* ) lmalloc( strlen( src->title ) + 12 );
+		sprintf( dest->title, "%s (smoothed)", src->title );
+	} else {
+		dest->title = ( strbyte* ) lmalloc( 12 );
+		strcpy( dest->title, "(smoothed)" );
+	}
+	dest->gamma = src->gamma;
 
 	/* run through src and take a guess as to what the color should
 	 * actually be.
@@ -43,14 +54,33 @@ static Image* doSmooth( Image* isrc )
 	linelen= src->pixlen * src->width;
 	if( dest->pixlen == 3 && src->pixlen == 3 ) {	/* usual case */
 		for ( y= 0; y < src->height; y++ ) {
-			yindex[1]= src->data + ( y * linelen );
-			yindex[0]= yindex[1] - ( y > 0 ? linelen : 0 );
-			yindex[2]= yindex[1] + ( y < src->height - 1 ? linelen : 0 );
+			size_t row_off;
+
+			row_off = ( size_t ) y * ( size_t ) linelen;
+			yindex[1]= src->data + row_off;
+			if ( y > 0 ) {
+				yindex[0]= yindex[1] - linelen;
+			} else {
+				yindex[0]= yindex[1];
+			}
+			if ( ( src->height > 0 ) && ( y < ( src->height - 1 ) ) ) {
+				yindex[2]= yindex[1] + linelen;
+			} else {
+				yindex[2]= yindex[1];
+			}
 			for ( x= 0; x < src->width; x++ ) {
 				avgred= avggreen= avgblue= 0;
 				xindex[1]= x * 3;
-				xindex[0]= xindex[1] - ( x > 0 ? 3 : 0 );
-				xindex[2]= xindex[1] + ( x < src->width - 1 ? 3 : 0 );
+				if ( x > 0 ) {
+					xindex[0]= xindex[1] - 3;
+				} else {
+					xindex[0]= xindex[1];
+				}
+				if ( ( src->width > 0 ) && ( x < ( src->width - 1 ) ) ) {
+					xindex[2]= xindex[1] + 3;
+				} else {
+					xindex[2]= xindex[1];
+				}
 				for ( y1= 0; y1 < 3; y1++ ) {
 					for ( x1= 0; x1 < 3; x1++ ) {
 						srcptr = yindex[y1] + xindex[x1];
@@ -77,8 +107,16 @@ static Image* doSmooth( Image* isrc )
 			for ( x= 0; x < src->width; x++ ) {
 				avgred= avggreen= avgblue= 0;
 				xindex[1]= x * src->pixlen;
-				xindex[0]= xindex[1] - ( x > 0 ? src->pixlen : 0 );
-				xindex[2]= xindex[1] + ( x < src->width - 1 ? src->pixlen : 0 );
+				if ( x > 0 ) {
+					xindex[0]= xindex[1] - src->pixlen;
+				} else {
+					xindex[0]= xindex[1];
+				}
+				if ( ( src->width > 0 ) && ( x < ( src->width - 1 ) ) ) {
+					xindex[2]= xindex[1] + src->pixlen;
+				} else {
+					xindex[2]= xindex[1];
+				}
 				for ( y1= 0; y1 < 3; y1++ ) {
 					for ( x1= 0; x1 < 3; x1++ ) {
 						pixval= memToVal( yindex[y1] + xindex[x1], src->pixlen );
