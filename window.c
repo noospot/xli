@@ -611,7 +611,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	swa_view.cursor = XCreateFontCursor( disp, XC_watch );
 	swa_view.event_mask = ButtonPressMask | Button1MotionMask
 	                      | KeyPressMask | StructureNotifyMask | EnterWindowMask
-	                      | LeaveWindowMask;
+	                      | LeaveWindowMask | ExposureMask ;
 	swa_view.save_under = FALSE;
 
 	classhint.res_class = "xli";
