@@ -8,12 +8,14 @@
  * See included file "copyright.h" for complete copyright information.
  */
 
-
-#include "xli.h"
 #include <signal.h>
 #include <string.h>
+#include <limits.h>
 
-static strbyte* signalName( int sig )
+#include "xli.h"
+
+
+static const strbyte* signalName( int sig )
 {
 	static strbyte buf[32];
 
@@ -27,7 +29,7 @@ static strbyte* signalName( int sig )
 		case SIGILL:
 			return ( "ILL" );
 		default:
-			sprintf( buf, "Signal %d", sig );
+			snprintf( buf, sizeof(buf), "Signal %d", sig );
 			return ( buf );
 	}
 }
@@ -49,8 +51,7 @@ void internalError( int sig )
 	switch ( handling_error++ ) {
 		case 0:
 			printf( "\n********************************************************************************\n" );
-			printf( "An internal error (%s) has occurred. Last function was %s.\n",
-			        signalName( sig ), globals.lastfunc );
+			printf( "An internal error (%s) has occurred. Last function was %s.\n", signalName( sig ), globals.lastfunc );
 			printf( "xli version %s.%s.%s \n", VERSION, PATCHLEVEL, REVISION);
 			//tellAboutDisplay(&globals.dinfo);
 			printf( "********************************************************************************\n\n" );
@@ -104,17 +105,57 @@ strbyte* tail( strbyte* path )
 
 #define MIN(a,b) ( (a)<(b) ? (a) : (b))
 
+static void applyMonoColors( DisplayInfo* dinfo, Image* image, ImageOptions* options )
+{
+	XColor xcolor;
+	int backgmap = 0;
+
+	if ( image == NULL || options == NULL ) {
+		return;
+	}
+	if ( image->depth != 1 || ( options->fg == NULL && options->bg == NULL ) ) {
+		return;
+	}
+	if ( image->rgb.red == NULL || image->rgb.green == NULL || image->rgb.blue == NULL ) {
+		return;
+	}
+	
+	xcolor.flags = DoRed | DoGreen | DoBlue;
+
+	/* figure out background map number - xwd can make it what it likes */
+	if ( *image->rgb.red == 0 && *image->rgb.green == 0 && *image->rgb.blue == 0 ) {
+		backgmap = 1;
+	}
+	if ( options->fg ) {
+		xliParseXColor( dinfo, options->fg, &xcolor );
+		xliGammaCorrectXColor( &xcolor, DEFAULT_DISPLAY_GAMMA );
+		*( image->rgb.red + ( 1 - backgmap ) ) = xcolor.red;
+		*( image->rgb.green + ( 1 - backgmap ) ) = xcolor.green;
+		*( image->rgb.blue + ( 1 - backgmap ) ) = xcolor.blue;
+	}
+	if ( options->bg ) {
+		xliParseXColor( dinfo, options->bg, &xcolor );
+		xliGammaCorrectXColor( &xcolor, DEFAULT_DISPLAY_GAMMA );
+		*( image->rgb.red + backgmap ) = xcolor.red;
+		*( image->rgb.green + backgmap ) = xcolor.green;
+		*( image->rgb.blue + backgmap ) = xcolor.blue;
+	}
+}
+
 Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 {
-	Image* image = iimage, *tmpimage;
-	XColor xcolor;
+	Image* image = iimage;
+	Image* tmpimage;
 
 	CURRFUNC( "processImage" );
+
+	if ( image == NULL || options == NULL ) {
+		return image;
+	}
 
 	/* Pre-processing */
 
 	/* clip the image if requested */
-
 	if ( ( options->clipx != 0 ) || ( options->clipy != 0 ) ||
 	      ( options->clipw != 0 ) || ( options->cliph != 0 ) ) {
 		tmpimage = clip( image, options->clipx, options->clipy,
@@ -125,29 +166,38 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 			freeImage( image );
 		}
 		image = tmpimage;
+		if ( image == NULL ) {
+			return NULL;
+		}
 	}
+
 	if ( options->rotate ) {
 		tmpimage = rotate( image, options->rotate, globals.verbose );
 		if ( tmpimage != image && iimage != image ) {
 			freeImage( image );
 		}
 		image = tmpimage;
+		if ( image == NULL ) {
+			return NULL;
+		}
 	}
+
 	/* zoom image */
 	if ( options->zoom_auto ) {
-		if ( image->width > globals.dinfo.width * .9 ) {
-			options->xzoom = globals.dinfo.width * 90 / image->width;
+		if ( image->width > 0 && ( double ) image->width > globals.dinfo.width * .9 ) {
+			int scaled_w = globals.dinfo.width * 90;
+			options->xzoom = ( scaled_w > 0 ) ? ( unsigned int ) scaled_w / image->width : 0;
 		} else {
 			options->xzoom = 100;
 		}
-		if ( image->height > globals.dinfo.height * .9 ) {
-			options->yzoom = globals.dinfo.height * 90 / image->height;
+		if ( image->height > 0 && ( double ) image->height > globals.dinfo.height * .9 ) {
+			int scaled_h = globals.dinfo.height * 90;
+			options->yzoom = ( scaled_h > 0 ) ? ( unsigned int ) scaled_h / image->height : 0;
 		} else {
 			options->yzoom = 100;
 		}
 		/* both dimensions should be shrunk by the same factor */
-		options->xzoom = options->yzoom =
-		                       MIN( options->xzoom, options->yzoom );
+		options->xzoom = options->yzoom = MIN( options->xzoom, options->yzoom );
 	}
 	if ( options->xzoom || options->yzoom ) {
 		/* if the image is to be blown up, compress before doing it */
@@ -157,40 +207,18 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		        ( options->xzoom + options->yzoom > 200 ) ) ) {
 			compact_cmap( image, globals.verbose );
 		}
-		tmpimage = zoom( image, options->xzoom, options->yzoom,
-		                 globals.verbose, TRUE );
+		tmpimage = zoom( image, options->xzoom, options->yzoom, globals.verbose, TRUE );
 		if ( tmpimage != image && iimage != image ) {
 			freeImage( image );
 		}
 		image = tmpimage;
+		if ( image == NULL ) {
+			return NULL;
+		}
 	}
 
 	/* set foreground and background colors of mono image */
-	xcolor.flags = DoRed | DoGreen | DoBlue;
-	if ( image->depth == 1 && ( options->fg || options->bg ) ) {
-		int backgmap = 0;
-		/* figure out background map number - xwd can make it what it
-		 * likes
-		 */
-		if ( *image->rgb.red == 0 && *image->rgb.green == 0 &&
-		      *image->rgb.blue == 0 ) {
-			backgmap = 1;
-		}
-		if ( options->fg ) {
-			xliParseXColor( dinfo, options->fg, &xcolor );
-			xliGammaCorrectXColor( &xcolor, DEFAULT_DISPLAY_GAMMA );
-			*( image->rgb.red + ( 1 - backgmap ) ) = xcolor.red;
-			*( image->rgb.green + ( 1 - backgmap ) ) = xcolor.green;
-			*( image->rgb.blue + ( 1 - backgmap ) ) = xcolor.blue;
-		}
-		if ( options->bg ) {
-			xliParseXColor( dinfo, options->bg, &xcolor );
-			xliGammaCorrectXColor( &xcolor, DEFAULT_DISPLAY_GAMMA );
-			*( image->rgb.red + backgmap ) = xcolor.red;
-			*( image->rgb.green + backgmap ) = xcolor.green;
-			*( image->rgb.blue + backgmap ) = xcolor.blue;
-		}
-	}
+	applyMonoColors( dinfo, image, options );
 
 	/* General image processing */
 	if ( options->smooth > 0 ) {	/* image is to be smoothed */
@@ -199,6 +227,9 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 			freeImage( image );
 		}
 		image = tmpimage;
+		if ( image == NULL ) {
+			return NULL;
+		}
 	}
 
 	/* Post-processing */
@@ -212,19 +243,25 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 			freeImage( image );
 		}
 		image = tmpimage;
+		if ( image == NULL ) {
+			return NULL;
+		}
 	}
+
 	if ( options->bright ) {	/* alter image brightness */
 		brighten( image, options->bright, globals.verbose );
 	}
 
 	/* forcibly reduce colormap */
 	if ( options->colors && ( TRUEP( image ) || ( RGBP( image ) && ( options->colors < image->rgb.used ) ) ) ) {
-		tmpimage = reduce( image, options->colors, options->colordither,
-		                   UNSET_GAMMA, globals.verbose );
+		tmpimage = reduce( image, options->colors, options->colordither, UNSET_GAMMA, globals.verbose );
 		if ( tmpimage != image && iimage != image ) {
 			freeImage( image );
 		}
 		image = tmpimage;
+		if ( image == NULL ) {
+			return NULL;
+		}
 	}
 
 	if ( options->dither && ( image->depth > 1 ) ) {
@@ -238,36 +275,13 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 			freeImage( image );
 		}
 		image = tmpimage;
+		if ( image == NULL ) {
+			return NULL;
+		}
+
 		/* Hmmm - if foreground or -background is used, */
 		/* make sure it applies here as well */
-		if ( image->depth == 1 && ( options->fg || options->bg ) ) {
-			int backgmap = 0;
-
-			/* figure out background map number -
-			 * xwd can make it what it likes
-			 */
-			if ( *image->rgb.red == 0 && *image->rgb.green == 0 &&
-			      *image->rgb.blue == 0 ) {
-				backgmap = 1;
-			}
-			if ( options->fg ) {
-				xliParseXColor( dinfo, options->fg, &xcolor );
-				xliGammaCorrectXColor( &xcolor,
-				                       DEFAULT_DISPLAY_GAMMA );
-				image->rgb.red[1 - backgmap] = xcolor.red;
-				image->rgb.green[1 - backgmap] = xcolor.green;
-				image->rgb.blue[1 - backgmap] = xcolor.blue;
-			}
-
-			if ( options->bg ) {
-				xliParseXColor( dinfo, options->bg, &xcolor );
-				xliGammaCorrectXColor( &xcolor,
-				                       DEFAULT_DISPLAY_GAMMA );
-				image->rgb.red[backgmap] = xcolor.red;
-				image->rgb.green[backgmap] = xcolor.green;
-				image->rgb.blue[backgmap] = xcolor.blue;
-			}
-		}
+		applyMonoColors( dinfo, image, options );
 	}
 
 	if ( options->expand && !TRUEP( image ) ) {
@@ -280,6 +294,9 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 			freeImage( image );
 		}
 		image = tmpimage;
+		if ( image == NULL ) {
+			return NULL;
+		}
 	}
 
 	if ( RGBP( image ) && !image->rgb.compacted_cmap ) {
@@ -289,6 +306,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 
 	return ( image );
 }
+
 
 
 /* An ascii to hex table */
@@ -416,26 +434,27 @@ void initLEHexTable( void )
 // HEXBAD is defined in xli.h 
 int hstoi( strbyte* s, int n )
 {
-	int accum = 0;
+	unsigned int accum = 0;
 	int i = 0;
 
-	if ( s == NULL ) {
+	if ( s == NULL || n <= 0 ) {
 		return HEXBAD;
 	}
 
 	while ( i < n ) {
-		strbyte ch = s[i];
+		byte ch = (byte) s[i];
 		if ( ch == '\0' ) {
-			goto skip;
+			break;
 		}
-		if ( LEHexTable[(int)ch] < 0 ) {
+		if ( LEHexTable[ch] < 0 ) {
 			return HEXBAD;
 		}
-		accum = ( accum << 4 ) + LEHexTable[(int)ch];
+		if ( accum > ( ( unsigned int ) INT_MAX - ( unsigned int ) LEHexTable[ch] ) >> 4 ) {
+			return HEXBAD;
+		}
+		accum = ( accum << 4 ) + ( unsigned int ) LEHexTable[ch];
 		i = i + 1;
 	}
 
-	skip:
-	return accum;
+	return ( int ) accum;
 }
-
