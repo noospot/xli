@@ -24,7 +24,7 @@ static struct {
 	strbyte* name;
 } ImageTypes[] = {
 #ifdef HAS_PNG
-	{pngIdent,	pngLoad,	"Portable Network Graphics (PNG)"},
+	{pngIdent,	pngLoad,	"Portable Network Graphics PNG"},
 #endif
 	{gifIdent,	gifLoad,	"GIF Image"},
 #ifdef HAS_JPEG
@@ -33,23 +33,23 @@ static struct {
 #ifdef HAS_WEBP
 	{webpIdent,	webpLoad,	"WEBP Image"},
 #endif
-	{tgaIdent,	tgaLoad,	"Targa Image (TGA)"},
+	{tgaIdent,	tgaLoad,	"Targa Image TGA"},
 	{bmpIdent,	bmpLoad,	"BMP Image Windows, OS/2"},
-	{pbmIdent,	pbmLoad,	"Portable Any Map (PBM, PGM, PPM)"},
-	{pcxIdent,	pcxLoad,	"PC Paintbrush Image (PCX)"},
+	{pbmIdent,	pbmLoad,	"Portable Any Map PBM, PGM, PPM"},
+	{pcxIdent,	pcxLoad,	"PC Paintbrush Image PCX"},
 	{xpixmapIdent,	xpixmapLoad,	"X Pixmap XPM"},
 	{xbitmapIdent,	xbitmapLoad,	"X Bitmap XBM"},
 	{xwdIdent,	xwdLoad,	"X Window Dump XWD"},
 #ifdef HAS_TIFF
-	{tiffIdent,	tiffLoad,	"Tag Image File Format (TIFF)"},
+	{tiffIdent,	tiffLoad,	"Tag Image File Format TIFF"},
 #endif
 	{sunRasterIdent, sunRasterLoad,	"Sun Rasterfile RAS"},
-	{cmuwmIdent,	cmuwmLoad,	"CMU WM Raster"},
-	{facesIdent,	facesLoad,	"Facesaver Project (FS)"},
+	{cmuwmIdent,	cmuwmLoad,	"CMU WM Raster ITC"},
+	{facesIdent,	facesLoad,	"Facesaver Project FS"},
 	{g3Ident,	g3Load,		"G3 FAX Image"},
 	{fbmIdent,	fbmLoad, 	"FBM Image"},
-	{rleIdent,	rleLoad,	"Utah RLE Image (RLE)"},
-	{imgIdent,	imgLoad,	"GEM Raster Image (IMG)"},
+	{rleIdent,	rleLoad,	"Utah RLE Image RLE"},
+	{imgIdent,	imgLoad,	"GEM Raster Image IMG"},
 	{macIdent,	macLoad,	"MacPaint Image"},
 	{NULL,		NULL,		NULL}
 };
