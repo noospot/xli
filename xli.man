@@ -1,5 +1,5 @@
 .\"
-.TH XLI 1 "28 Oct 2002"
+.TH XLI 1 "29 Nov 2026"
 .SH NAME
 xli \- load images into an X11 window or onto the root window
 .SH SYNOPSIS
@@ -60,7 +60,7 @@ A wide variety of common image manipulations can be done by mixing and
 matching the available options.  See the section entitled \fIHINTS FOR
 GOOD IMAGE DISPLAYS\fR for some ideas.
 .SH RESOURCE CLASS
-\fIxli\fR uses the resource class name \fI_XSETROOT_Id\FR for
+\fIxli\fR uses the resource class name \fI_XSETROOT_Id\fR for
 window managers which need this resource set.
 .SH GLOBAL OPTIONS
 The following options affect the global operation of \fIxli\fR.
@@ -307,7 +307,7 @@ Normally xli will select an appropriate color mapping amongst those supported
 by the XPM file by checking the default X visual class and depth.
 This option allows the user to override this choice.
 values of  \fIcolor_context_key\fR can be: m, g4, g and c.
-m = mono, g4 = 4 level gray, g = gray, c = color ).
+m = mono, g4 = 4 level gray, g = gray, c = color.
 .TP
 \-xzoom \fIpercentage\fR
 Zoom the X axis of an image by \fIpercentage\fR.  A number greater
@@ -321,9 +321,9 @@ more information.
 .TP
 \-zoom \fIpercentage\fR
 Zoom both the X and Y axes by \fIpercentage\fR.  See \fI\-xzoom\fR for
-more information.  Technically the percentage actually zoomed is the
-square of the number supplied since the zoom is to both axes, but I
-opted for consistency instead of accuracy.
+more information.  A value of 100 leaves the size unchanged, values
+above 100 enlarge the image along both axes, and values below 100
+reduce it.
 .TP
 \-zoom auto
 Zoom large images to fit the screen; don't zoom small images.
@@ -400,8 +400,6 @@ Note that the final image will be the size of the first image, and that
 subsequent merged images overlay previous images. The final image size
 can be altered by using the \fI\-clip\fR option on the base image to
 make it bigger or smaller.
-This option is on by default for all images if the \fI\-onroot\fR or
-\fI\-windowid\fR options are specified.
 .TP
 \-name \fIimage_name\fR
 Force the next argument to be treated as an image name.  This is
@@ -617,4 +615,4 @@ Wherever possible I tried to order operations in such a way as to look
 the best possible (zooming before dithering, for instance) or to
 increase speed (zooming downward before compressing, for instance).
 .PP
-Display Gamma should setable in the ~/.xlirc file.
+Display Gamma should settable in the ~/.xlirc file.
