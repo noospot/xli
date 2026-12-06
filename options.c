@@ -26,161 +26,161 @@ static OptionArray Options[] = {
 	/* general options */
 
 	{
-		"debug", DBUG, NULL, "Turn on synchronous mode for debugging. Dump core on error",
+		"debug", DBUG, NULL, "Turn on synchronous mode for debugging. Dump core on error. ",
 	},
 	{
-		"dumpcore", DUMPCORE, NULL, "Dump core immediately on error signal",
+		"dumpcore", DUMPCORE, NULL, "Dump core immediately on error signal. ",
 	},
 	{
-		"default", DEFAULT, NULL, "Set the root background to the default pattern and colors.",
+		"default", DEFAULT, NULL, "Set the root background to the default pattern and colors. ",
 	},
 	{
-		"delay", DELAY, "seconds", "Set the automatic advance delay for all images.",
+		"delay", DELAY, "seconds", "Set the automatic advance delay for all images. ",
 	},
 	{
-		"display", DISPLAY, NULL, "Indicate the X display to use.",
+		"display", DISPLAY, NULL, "Indicate the X display to use. ",
 	},
 	{
-		"dispgamma", DISPLAYGAMMA, "value", "Specify the gamma of the display. Default value is 2.2."
+		"dispgamma", DISPLAYGAMMA, "value", "Specify the gamma of the display. Default value is 2.2. "
 		"If images need brightening or darkening, use the -gamma option. "
 	},
 	{
 		"fillscreen", FILLSCREEN, NULL, "Use the whole screen for displaying an image. "
 		"The image will be zoomed so that it just fits the size of the screen. "
-		"If -onroot is also specified, it will be zoomed to completely fill the screen.",
+		"If -onroot is also specified, it will be zoomed to completely fill the screen. ",
 	},
 	{
-		"fit", FIT, NULL, "Force the image(s) to use the default colormap.",
+		"fit", FIT, NULL, "Force the image(s) to use the default colormap. ",
 	},
 	{
-		"forall", FORALL, NULL, "Let option fillscreen and onroot to affect all images.",
+		"forall", FORALL, NULL, "Let option fillscreen and onroot affect all images. ",
 	},
 	{
-		"fork", FORK, NULL, "Background automatically.  Turns on -quiet.",
+		"fork", FORK, NULL, "Background automatically. Turns on -quiet. ",
 	},
 	{
 		"fullscreen", FULLSCREEN, NULL,
 		"Use the whole screen for displaying an image. The image will be surrounded by "
 		"a border if it is smaller than the screen. If -onroot is also specified, "
-		"the image will be zoomed so that it just fits the size of the screen.",
+		"the image will be zoomed so that it just fits the size of the screen. ",
 	},
 	{
 		"geometry", GEOMETRY, "window_geometry",
-		"Specify the size of the display window.  Ignored if -fullscreen or -fillscreen is given. "
-		"If used in conjunction with -onroot, defines the size of the base image.",
+		"Specify the size of the display window. Ignored if -fullscreen or -fillscreen is given. "
+		"If used in conjunction with -onroot, defines the size of the base image. ",
 	},
 	{
-		"goto", GOTO, "image_name", "When the end of the list of images is reached, go to image_name.",
+		"goto", GOTO, "image_name", "When the end of the list of images is reached, go to image_name. ",
 	},
 	{
-		"help", HELP, NULL, "Print help ",
+		"help", HELP, NULL, "Print help. ",
 	},
 	{
-		"h", HELP, NULL, "alias, see -help ",
+		"h", HELP, NULL, "Alias, see -help. ",
 	},
 	{
-		"identify", IDENTIFY, NULL, "Identify images rather than displaying them.",
+		"identify", IDENTIFY, NULL, "Identify images rather than displaying them. ",
 	},
 	{
-		"install", INSTALL, NULL, "Force colormap installation.  Useful with window managers"
-		"unable to handle colormap installation, but should be avoided"
-		"unless necessary.",
+		"install", INSTALL, NULL, "Force colormap installation. Useful with window managers "
+		"unable to handle colormap installation, but should be avoided "
+		"unless necessary. ",
 	},
 	{
-		"list", LIST, NULL, "List the images along the image path.  also see '-path' ",
+		"list", LIST, NULL, "List the images along the image path. Also see '-path'. ",
 	},
 	{
 		"onroot", ONROOT, NULL,
-		"Place the image on the root window.  If used in conjunction with -fullscreen, "
+		"Place the image on the root window. If used in conjunction with -fullscreen, "
 		"the image will be zoomed to just fit. If used with -fillscreen, the image will "
-		"be zoomed to completely fill the screen. -border, -at, and -center also affect the"
-		"results.",
+		"be zoomed to completely fill the screen. -border, -at, and -center also affect the "
+		"results. ",
 	},
 	{
-		"path", PATH, NULL, "Display the image path and default extensions loaded from the .xlirc file.",
+		"path", PATH, NULL, "Display the image path and default extensions loaded from the .xlirc file. ",
 	},
 	{
 		"pixmap", PIXMAP, NULL, "Use a pixmap as backing store. "
-		"May improve performance but may not work on memory-limited servers.",
+		"May improve performance but may not work on memory-limited servers. ",
 	},
 	{
-		"private", PRIVATE, NULL, "Use  a private colormap. "
-		"Happens automatically if a visual other than the default is used. "
-		"is the opposite of -fit.",
+		"private", PRIVATE, NULL, "Use a private colormap. "
+		"Happens automatically if a visual other than the default is used, "
+		"opposite of -fit. ",
 	},
 	{
 		"quiet", QUIET, NULL, "Turn off verbose mode. "
-		"Default if using -onroot or -windowid.",
+		"Default if using -onroot or -windowid. ",
 	},
 	{
-		"q", QUIET, NULL, "aliaas, see -quiet ",
+		"q", QUIET, NULL, "Alias, see -quiet. ",
 	},
 	{
-		"supported", SUPPORTED, NULL, "Print a list of supported image types.",
+		"supported", SUPPORTED, NULL, "Print a list of supported image types. ",
 	},
 	{
-		"verbose", VERBOSE, NULL, "Turn on verbose mode. Default if using -view.",
+		"verbose", VERBOSE, NULL, "Turn on verbose mode. Default if using -view. ",
 	},
 	{
-		"v", VERBOSE, NULL, "alias, see -verbose",
+		"v", VERBOSE, NULL, "Alias, see -verbose. ",
 	},
 	{
-		"version", VER_NUM, NULL, "Show xli version number.",
+		"version", VER_NUM, NULL, "Show xli version number. ",
 	},
 	{
-		"view", VIEW, NULL, "View an image in a window. Default behavior.",
+		"view", VIEW, NULL, "View an image in a window. Default behavior. ",
 	},
 	{
 		"visual", VISUAL, NULL, "Force the use of a particular visual to display an image. "
-		"Normally xli will attempt to pick a visual which is reasonable for the supplied image.",
+		"Normally xli will attempt to pick a visual which is reasonable for the supplied image. ",
 	},
 	{
 		"windowid", WINDOWID, "window_id", "Display the image in an existing particular window. "
 		"Similar to -onroot and is useful for servers which use an untagged virtual root. "
-		"The window ID should be supplied as a hexadecimal number, eg 0x40003.",
+		"The window ID should be supplied as a hexadecimal number, eg 0x40003. ",
 	},
 	{
-		"cache", CACHE, NULL, "Cache entire input, useful for interactively twiddling images"
-		" loaded by standard input.",
+		"cache", CACHE, NULL, "Cache entire input, useful for interactively twiddling images "
+		"loaded by standard input. ",
 	},
 	{
-		"delete", DELETE, NULL, "Enable deleting images with the 'x' key.",
+		"delete", DELETE, NULL, "Enable deleting images with the 'x' key. ",
 	},
 	{
-		"focus", FOCUS, NULL, "Take keyboard focus when viewing in window.",
+		"focus", FOCUS, NULL, "Take keyboard focus when viewing in window. ",
 	},
 
 	/* image options */
 
 	{
-		"at", AT, NULL, "Load the image onto the base image (if using -merge) or the root window (if"
-		"using -onroot) at a specific location.",
+		"at", AT, NULL, "Load the image onto the base image (if using -merge) or the root window (if "
+		"using -onroot) at a specific location. ",
 	},
 	{
 		"background", BACKGROUND, "color", "Set the background pixel color for a monochrome image. "
-		"See also -foreground and -invert.",
+		"See also -foreground and -invert. ",
 	},
 	{
-		"border", BORDER, "color", "Set the color used for the border around centered, placed or clipped images.",
+		"border", BORDER, "color", "Set the color used for the border around centered, placed or clipped images. ",
 	},
 	{
 		"brighten", BRIGHT, "percentage", "Brighten or darken the image by a percentage. "
 		"Values greater than 100 will brighten the image, values smaller than 100 will darken it. "
-		"See also the -gamma option.",
+		"See also the -gamma option. ",
 	},
 	{
 		"center", CENTER, NULL, "Center the image, on the base image (if using -merge) "
-		"or the root window (if using -onroot).",
+		"or the root window (if using -onroot). ",
 	},
 	{
-		"clip", CLIP, "X,Y,W,H", "Clip out the rectangle specified by X,Y,W,H and use that as the image.",
+		"clip", CLIP, "X,Y,W,H", "Clip out the rectangle specified by X,Y,W,H and use that as the image. ",
 	},
 	{
 		"colordither", COLORDITHER, NULL, "Dither the image if the number of colors is reduced. "
-		"It will be slower, but will give a better looking result when 256 colors or less are used.",
+		"It will be slower, but will give a better looking result when 256 colors or less are used. ",
 	},
 	{
-		"cdither", COLORDITHER, NULL, "alias, See -colordither.",
+		"cdither", COLORDITHER, NULL, "Alias, See -colordither. ",
 	},
 	{
 		"colors", COLORS, "number_of_colors", "Specify the maximum number of colors to be used in displaying the image. "
@@ -190,56 +190,56 @@ static OptionArray Options[] = {
 		"dither", DITHER, NULL, "Dither the image into monochrome. ",
 	},
 	{
-		"expand", EXPAND, NULL, "Expand the image to TrueColor depth.",
+		"expand", EXPAND, NULL, "Expand the image to TrueColor depth. ",
 	},
 	{
 		"foreground", FOREGROUND, "color", "Set the foreground pixel color for a monochrome image. "
 		"See -background and -invert.",
 	},
 	{
-		"gamma", GAMMA, "value", "Specify the gamma of the display the image was intended to be displayed on.",
+		"gamma", GAMMA, "value", "Specify the gamma of the display the image was intended to be displayed on. ",
 	},
 	{
-		"gray", GRAY, NULL, "Convert a color image to grayscale.  Also called -grey.",
+		"gray", GRAY, NULL, "Convert a color image to grayscale. Also called -grey. ",
 	},
 	{
-		"grey", GRAY, NULL, "Alias, see -gray.",
+		"grey", GRAY, NULL, "Alias, see -gray. ",
 	},
 	{
 		"halftone", HALFTONE, NULL, "Dither the image into monochrome using a halftone dither. "
-		"Keeps image detail yet grows the image up by sixteen times.",
+		"Keeps image detail yet grows the image up by sixteen times. ",
 	},
 	{
 		"idelay", IDELAY, NULL, "Set image automatic advance delay, as seconds. "
-		"Overrides -delay temporarily.",
+		"Overrides -delay temporarily. ",
 	},
 	{
-		"invert", INVERT, NULL, "Invert colors of a monochrome image.",
+		"invert", INVERT, NULL, "Invert colors of a monochrome image. ",
 	},
 	{
 		"iscale", ISCALE, "scale factor",
 		"Scale the image using a fast, image-dependent method, if available. "
 		"Positive values make the image smaller, negative values larger. "
-		"Specifying `auto' will fast-scale the image to fit on the screen.",
+		"Specifying `auto' will fast-scale the image to fit on the screen. ",
 	},
 	{
 		"merge", MERGE, NULL, "Merge image onto the previous image. "
-		" When used in conjunction with -at, -center, and -clip collages can be generated.",
+		"When used in conjunction with -at, -center, and -clip, collages can be generated. ",
 	},
 	{
-		"name", NAME, NULL, "Specify that the next argument is to be the name of an image."
-		"Useful for loading images whose names look to be options.",
+		"name", NAME, NULL, "Specify that the next argument is to be the name of an image. "
+		"Useful for loading images whose names look to be options. ",
 	},
 	{
 		"newoptions", NEWOPTIONS, NULL, "Clear the options which propagate to all following images. "
-		"Turn off image processing options which were specified for previous images.",
+		"Turn off image processing options which were specified for previous images. ",
 	},
 	{
 		"normalize", NORMALIZE, NULL, "Normalize the image. "
 		"Expands color coverage to fit the colormap as closely as possible. ",
 	},
 	{
-		"rotate", ROTATE, "degrees", "Rotate the image by 90, 180, or 270 degrees.",
+		"rotate", ROTATE, "degrees", "Rotate the image by 90, 180, or 270 degrees. ",
 	},
 	{
 		"smooth", SMOOTH, NULL, "Perform a smoothing convolution on the image. "
@@ -247,23 +247,23 @@ static OptionArray Options[] = {
 		"Multiple -smooth arguments will run the smoother multiple times. ",
 	},
 	{
-		"title", TITLE, "window_title", "Set the title of the window used to display the image.",
+		"title", TITLE, "window_title", "Set the title of the window used to display the image. ",
 	},
 	{
-		"xpm", XPM, "{ m | g4 | g | c }", "Select the preferred xpm colour mapping: "
-		"(m = mono, g4 = 4 level gray, g = gray, c = color ).",
+		"xpm", XPM, "{ m | g4 | g | c }", "Select the preferred xpm color mapping: "
+		"( m = mono, g4 = 4 level gray, g = gray, c = color ). ",
 	},
 	{
-		"xzoom", XZOOM, "percentage", "Zoom the image along the X axis by a percentage. See -zoom.",
+		"xzoom", XZOOM, "percentage", "Zoom the image along the X axis by a percentage. See -zoom. ",
 	},
 	{
-		"yzoom", YZOOM, "percentage", "Zoom the image along the X axis by a percentage.  See -zoom.",
+		"yzoom", YZOOM, "percentage", "Zoom the image along the Y axis by a percentage. See -zoom. ",
 	},
 	{
 		"zoom", ZOOM, NULL, "Zoom the image along both axes. "
 		"Values smaller than 100 will reduce the size of the image, "
 		"values greater than 100 will enlarge it. "
-		"See also -xzoom and -yzoom.",
+		"See also -xzoom and -yzoom. ",
 	},
 
 
@@ -430,7 +430,7 @@ void help( void )
 
 	version();
 
-	printf( "usage: xli [general options]  {[image options] FILE}...\n" );
+	printf( "usage: xli [general options] {[image options] FILE}...\n" );
 	printf( "\n" );
 	printf( "General options:\n" );
 	i = 0;
