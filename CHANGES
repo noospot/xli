@@ -1,5 +1,10 @@
+20261207
+options.c cleanup -help, print -help on two columns
+release version 1.18.1
+
+
 20261205
-fix display update on xorg with backing-store enabled
+window.c handle Expose events also if on backing-store path, fixes window update on xorg servers with backing-store anabled
 cleanup manual page 
 cleaner cli -help print
 compact.c really compact cmap and reuse static array
