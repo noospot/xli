@@ -1,27 +1,33 @@
+xli (1.18.1) unstable; urgency=medium
+
+  * fixes display update on xork with backing store enabled
+  * many other changes see file CHANGES 
+  
+ -- rno <rno@notmail.not>  Mon, 07 Dec 2026 00:00:00 +0100
+
 xli (1.18.0) unstable; urgency=medium
 
   *  many changes see file CHANGES 
   
- -- rno <rno@nomsg.io>  Sun, 29 Nov 2026 21:21:21 +0100
-
+ -- rno <rno@notmail.not>  Sun, 29 Nov 2026 21:21:21 +0100
 
 xli (1.18.0beta5) unstable; urgency=medium
 
   * see CHANGES 
   
- -- rno <rno@nomsg.io>  Tue, 05 May 2026 17:05:05 +0200
+ -- rno <rno@notmail.not>  Tue, 05 May 2026 17:05:05 +0200
 
 xli (1.18.0beta3) unstable; urgency=medium
 
   * many changes see CHANGES 
   
- -- rno <rno@nomsg.io>  Sat, 27 Dec 2025 15:44:30 +0100
+ -- rno <rno@notmail.not>  Sat, 27 Dec 2025 15:44:30 +0100
 
 xli (1.18.0beta2) unstable; urgency=medium
 
   * fixed directory listing in path.c listImages() 
   
- -- rno <rno@nomsg.io>  Sat, 29 Nov 2025 15:56:07 +0100
+ -- rno <rno@notmail.not>  Sat, 29 Nov 2025 15:56:07 +0100
 
 xli (1.18.0beta1+20250131) unstable; urgency=medium
 
@@ -29,55 +35,13 @@ xli (1.18.0beta1+20250131) unstable; urgency=medium
   * nearer to standard  -help command line option 
   * native package
   
- -- rno <rno@nomsg.io>  Thu, 30 Jan 2025 21:29:14 +0100
+ -- rno <rno@notmail.not>  Thu, 30 Jan 2025 21:29:14 +0100
 
 xli (1.18.0beta0+20250130-rno23) unstable; urgency=medium
 
   * xli-1.18.0beta0+20250130-rno23 test
   
- -- rno <rno@nomsg.io>  Thu, 30 Jan 2025 21:29:14 +0100
-
-xli (1.18.0beta0+20250130-rno23) unstable; urgency=medium
-
-  * xli-1.18.0beta0+20250130-rno23 test
-  
- -- rno <rno@nomsg.io>  Thu, 30 Jan 2025 21:28:19 +0100
-
-xli (1.18.0beta0+20250130-rno23) unstable; urgency=medium
-
-  * xli-1.18.0beta0+20250130-rno23 test
-  
- -- rno <rno@nomsg.io>  Thu, 30 Jan 2025 18:12:16 +0100
-
-xli (1.18.0beta0+20250129-rno23) unstable; urgency=medium
-
-  * xli-1.18.0beta0+20250129-rno23 test
-  
- -- rno <rno@nomsg.io>  Wed, 29 Jan 2025 21:47:32 +0100
-
-xli (1.18.0beta0+20250128-rno23) unstable; urgency=medium
-
-  * xli-1.18.0beta0+20250128-rno23 test
-  
- -- rno <rno@nomsg.io>  Tue, 28 Jan 2025 15:20:12 +0100
-
-xli (1.18.0beta0+20250128-rno23) unstable; urgency=medium
-
-  * xli-1.18.0beta0+20250128-rno23 test
-  
- -- rno <rno@nomsg.io>  Tue, 28 Jan 2025 15:17:35 +0100
-
-xli (1.18.0beta0+20250128-rno23) unstable; urgency=medium
-
-  * xli-1.18.0beta0+20250128-rno23 test
-  
- -- rno <rno@nomsg.io>  Tue, 28 Jan 2025 15:13:20 +0100
-
-xli (1.18.0beta0+20250128-rno23) unstable; urgency=medium
-
-  * xli-1.18.0beta0+20250128-rno23 test
-  
- -- rno <rno@nomsg.io>  Tue, 28 Jan 2025 15:00:42 +0100
+ -- rno <rno@notmail.not>  Thu, 30 Jan 2025 21:29:14 +0100
 
 xli (1.17.0+20061110-rno22) unstable; urgency=medium
 
@@ -85,7 +49,7 @@ xli (1.17.0+20061110-rno22) unstable; urgency=medium
   * 750.indent-with-astyle.patch
   * 760.types.patch
   
- -- rno <rno@nomsg.io>  Sun, 26 Jan 2025 22:51:20 +0100
+ -- rno <rno@notmail.not>  Sun, 26 Jan 2025 22:51:20 +0100
 
 xli (1.17.0+20061110-rno21) unstable; urgency=medium
 
@@ -95,7 +59,7 @@ xli (1.17.0+20061110-rno21) unstable; urgency=medium
   * 720.compact-cmap.patch
   * 730.fullscreen-wm-hints.patch
   
- -- rno <rno@nomsg.io>  Sun, 19 Jan 2025 19:19:19 +0100
+ -- rno <rno@notmail.not>  Sun, 19 Jan 2025 19:19:19 +0100
 
 xli (1.17.0+20061110-rno20) unstable; urgency=medium
 
@@ -107,7 +71,7 @@ xli (1.17.0+20061110-rno20) unstable; urgency=medium
   * update (a few only) debian/README.Debian
   * 690.macpaint-fixes.patch
   
- -- rno <rno@nomsg.io>  Sat, 18 Jan 2025 18:18:18 +0100
+ -- rno <rno@notmail.not>  Sat, 18 Jan 2025 18:18:18 +0100
 
 xli (1.17.0+20061110-rno19) unstable; urgency=medium
 
@@ -118,14 +82,14 @@ xli (1.17.0+20061110-rno19) unstable; urgency=medium
   * 620.faces-strop.patch
   * 630.textfiles-changes.patch
   
- -- rno <rno@nomsg.io>  Wed, 15 Jan 2025 12:12:12 +0100
+ -- rno <rno@notmail.not>  Wed, 15 Jan 2025 12:12:12 +0100
  
 xli (1.17.0+20061110-rno18) unstable; urgency=medium
 
   * 560.add_tiff.patch
   * 570.add-logo.patch
   
- -- rno <rno@nomsg.io>  Mon, 13 Jan 2025 13:13:13 +0100
+ -- rno <rno@notmail.not>  Mon, 13 Jan 2025 13:13:13 +0100
 
 xli (1.17.0+20061110-rno17) unstable; urgency=medium
 
@@ -142,14 +106,14 @@ xli (1.17.0+20061110-rno17) unstable; urgency=medium
   * 550.sunras-fixes.patch
   * improved webp handling
   
- -- rno <rno@nomsg.io>  Wed, 08 Jan 2025 19:23:05 +0100
+ -- rno <rno@notmail.not>  Wed, 08 Jan 2025 19:23:05 +0100
 
 xli (1.17.0+20061110-rno16) unstable; urgency=medium
 
   * added webp filetype depends on libwebp
   * 380.add_webp.patch
 
- -- rno <rno@nomsg.io>  Wed, 01 Jan 2025 22:40:30 +0100
+ -- rno <rno@notmail.not>  Wed, 01 Jan 2025 22:40:30 +0100
 
 xli (1.17.0+20061110-rno15) unstable; urgency=medium
 
@@ -162,7 +126,7 @@ xli (1.17.0+20061110-rno15) unstable; urgency=medium
   * 360.memcpy_instead_of_bcopy.patch
   * 370.exif_rotation.patch 
 
- -- rno <rno@nomsg.io>  Tue, 24 Dec 2024 13:33:01 +0100
+ -- rno <rno@notmail.not>  Tue, 24 Dec 2024 13:33:01 +0100
 
 xli (1.17.0+20061110-10) unstable; urgency=medium
 

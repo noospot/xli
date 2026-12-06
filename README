@@ -2,14 +2,14 @@ xli - an Xorg image viewer utility - since 1989
 
 xli packages in many linux distros are based on a 2006 version.
 
-xli version 1.18.0 is an attempt at merging many patches, with multiple origins:
+xli version 1.18.1 is an attempt at merging many patches, with multiple origins:
 debian patches, netbsd patches, +35 other patches...
 
 with also local changes:
 
-* exif rotation with jpg images
-* webp support
-* tiff support
+* exif rotation with jpg images, via libexif, optionnal
+* webp support, via libwebp, optionnal
+* tiff support, via libtiff, optionnal
 * window symbol and title with standard wm hints
 * cli option '-identify' results consistency, easier to reuse
 * toggle fullscreen, while running, with F11
@@ -21,11 +21,11 @@ an X11 root window.
 xli displays images also with pseudo-colors x11 servers display,
 or even monochrome servers displays.
 
-version 1.18.0 supports:
+version 1.18.1 supports:
   Portable Network Graphics PNG
   GIF Image
-  JPEG Image JPEG, JFIF
-  WEBP Image
+  JPEG Image JPEG, JFIF, via libjpeg, optionnal
+  WEBP Image, via libwebp, optionnal
   Targa Image TGA
   BMP Image  Windows, OS/2
   Portable Any Map Images PBM, PGM, PPM
@@ -33,7 +33,7 @@ version 1.18.0 supports:
   X Pixmap XPM
   X Bitmap XBM
   X Window Dump XWD
-  Tag Image File Format TIFF
+  Tag Image File Format TIFF, via libtiff, optionnal
   Sun Rasterfile RAS
   CMU WM Raster ITC
   Facesaver Project FS
