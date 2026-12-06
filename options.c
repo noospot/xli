@@ -14,8 +14,8 @@
 #include <stdlib.h>
 #include <ctype.h>
 
-#define HELP_OPT_COL_WIDTH 36
-#define HELP_DESC_WIDTH 42
+#define HELP_OPT_COL_WIDTH 26
+#define HELP_DESC_WIDTH 57
 #define HELP_OPT_BUF_LEN 64
 
 /* options array and definitions.
@@ -337,33 +337,16 @@ OptionId optionNumber( strbyte* arg )
 }
 
 
-
-//static void listOptions( void )
-//{
-//	int a, width;
-//
-//	printf( "\nThe options are:\n\n" );
-//
-//	width = 0;
-//	for ( a = 0; Options[a].name; a++ ) {
-//		width += strlen( Options[a].name ) + 2;
-//		if ( width > 78 ) {
-//			printf( "\n" );
-//			width = strlen( Options[a].name ) + 2;
-//		}
-//		printf( "%s%s", Options[a].name, ( Options[a + 1].name ? ", " : "\n\n" ) );
-//	}
-//}
-
 // d: print one wrapped description line aligned under the description column
 static void printHelpLine( const strbyte* opt_col, const strbyte* line_text, int first_line )
 {
 	if ( first_line != 0 ) {
-		printf( "  %-*s %s\n", HELP_OPT_COL_WIDTH, opt_col, line_text );
+		printf( "  %*s  %s\n", HELP_OPT_COL_WIDTH, opt_col, line_text );
 	} else {
-		printf( "  %-*s %s\n", HELP_OPT_COL_WIDTH, "", line_text );
+		printf( "  %*s  %s\n", HELP_OPT_COL_WIDTH, "", line_text );
 	}
 }
+
 
 // d: print an option entry with its description wrapped to HELP_DESC_WIDTH
 static void printHelpEntry( const OptionArray* entry )
