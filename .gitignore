@@ -6,3 +6,6 @@
 build/
 dist/
 xli
+debian/files
+debian/xli.debhelper.log
+debian/xli.substvars
