@@ -1,3 +1,11 @@
+20261205
+fix display update on xorg with backing-store enabled
+cleanup manual page 
+cleaner cli -help print
+compact.c really compact cmap and reuse static array
+image.h, reduce.c macros as functions 
+
+
 20261203
 img.h, img.c, support color IMG files, colormap and truecolor
 

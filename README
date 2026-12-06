@@ -22,25 +22,25 @@ xli displays images also with pseudo-colors x11 servers display,
 or even monochrome servers displays.
 
 version 1.18.0 supports:
-  Portable Network Graphics (PNG)
+  Portable Network Graphics PNG
   GIF Image
   JPEG Image JPEG, JFIF
   WEBP Image
-  Targa Image (TGA)
+  Targa Image TGA
   BMP Image  Windows, OS/2
-  Portable Any Map Images (PBM, PGM, PPM)
-  PC Paintbrush Image (PCX)
+  Portable Any Map Images PBM, PGM, PPM
+  PC Paintbrush Image PCX
   X Pixmap XPM
   X Bitmap XBM
   X Window Dump XWD
-  Tag Image File Format (TIFF)
+  Tag Image File Format TIFF
   Sun Rasterfile RAS
-  CMU WM Raster
-  Facesaver Project (FS)
+  CMU WM Raster ITC
+  Facesaver Project FS
   G3 FAX Image
-  FBM Image
-  Utah RLE Image (RLE)
-  GEM raster Image ( early digital research IMG )
+  FBM Image FBM
+  Utah RLE Image RLE
+  GEM raster Image IMG
   MacPaint Image
 
 A variety of options are available to modify images prior to viewing:
