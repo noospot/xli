@@ -1,21 +1,22 @@
-/* send.c:
- *
- * send an Image to an X pixmap
- *
- * jim frost 10.02.89
- *
- * Copyright 1989, 1990, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
+// send.c:
+//
+// send an Image to an X pixmap
+//
+// original file:  Copyright 1989, 1990, 1991  jim frost 10.02.89 See included file "copyright.h"
+//
+//
+//
+//
 
-
-#include "xli.h"
 #include <assert.h>
 #include <string.h>
 
-/* extra colors to try allocating in private color maps to minimise flashing */
+#include "xli.h"
+
+
+// extra colors to try allocating in private color maps to minimise flashing 
 #define NOFLASH_COLORS 256
-/* number of colors to allow in the default colormap */
+// number of colors to allow in the default colormap 
 #define DEFAULT_COLORS 16
 // max error string length, as bytes
 #define MAXERRORLEN 100
@@ -23,7 +24,7 @@ static int GotError;
 
 static int pixmapErrorTrap( Display* disp, XErrorEvent* pErrorEvent )
 {
-	strbyte buf[MAXERRORLEN+1];
+	strbyte buf[MAXERRORLEN + 1];
 	GotError = 1;
 	XGetErrorText( disp, pErrorEvent->error_code, buf, MAXERRORLEN );
 	buf[MAXERRORLEN] = '\0';
@@ -36,8 +37,8 @@ static int pixmapErrorTrap( Display* disp, XErrorEvent* pErrorEvent )
 
 Pixmap ximageToPixmap( Display* disp, Window parent, XImageInfo* xii )
 {
-	int         ( *old_handler )(Display *, XErrorEvent *);
-	Pixmap        pixmap;
+	int ( *old_handler )( Display*, XErrorEvent* );
+	Pixmap pixmap;
 
 	GotError = 0;
 	old_handler = XSetErrorHandler( pixmapErrorTrap );
@@ -47,51 +48,53 @@ Pixmap ximageToPixmap( Display* disp, Window parent, XImageInfo* xii )
 	if ( GotError ) {
 		return( None );
 	}
-	xii->drawable= pixmap;
+	xii->drawable = pixmap;
 	sendXImage( xii, 0, 0, 0, 0, xii->ximage->width, xii->ximage->height );
 	return( pixmap );
 }
 
-/* find the best pixmap depth supported by the server for a particular
- * visual and return that depth.
- *
- * this is complicated by R3's lack of XListPixmapFormats so we fake it
- * by looking at the structure ourselves.
- */
-
+// find the best pixmap depth supported by the server for a particular
+// visual and return that depth.
+//
+// this is complicated by R3's lack of XListPixmapFormats so we fake it
+// by looking at the structure ourselves.
 static unsigned int bitsPerPixelAtDepth( Display* disp, int scrn, unsigned int depth )
 {
 	( void )scrn;
 #if defined(XlibSpecificationRelease) && (XlibSpecificationRelease >= 4)
-	/* the way things are */
+	// the way things are 
 	XPixmapFormatValues* xf;
 	int nxf, a;
 
 	xf = XListPixmapFormats( disp, &nxf );
-	if( !xf || nxf<=0 ) {
+	if ( !xf || nxf <= 0 ) {
 		fprintf( stderr, "bitsPerPixelAtDepth: XListPixmapFormats() return null\n" );
 		exit( 1 );
 	}
-	for ( a = 0; a < nxf; a++ )
+	a = 0;
+	while ( a < nxf ) {
 		if ( xf[a].depth == ( long int )depth ) {
 			int bpp;
 			bpp = xf[a].bits_per_pixel;
 			XFree( xf );
-			return ( unsigned int ) bpp;
+			return( ( unsigned int )bpp );
 		}
+		a = a + 1;
+	}
 	XFree( xf );
-#else /* the way things were (X11R3) */
+#else // the way things were (X11R3) 
 	unsigned int a;
 
-	for ( a= 0; a < disp->nformats; a++ )
+	a = 0;
+	while ( a < disp->nformats ) {
 		if ( disp->pixmap_format[a].depth == ( long int )depth ) {
 			return( disp->pixmap_format[a].bits_per_pixel );
 		}
+		a = a + 1;
+	}
 #endif
 
-	/* this should never happen; if it does, we're in trouble
-	 */
-
+	// this should never happen; if it does, we're in trouble
 	fprintf( stderr, "bitsPerPixelAtDepth: Can't find pixmap depth info!\n" );
 	exit( 1 );
 }
@@ -104,13 +107,16 @@ static int shmErrorTrap( Display* d, XErrorEvent* ev )
 		pixmapErrorTrap( d, ev );
 	}
 
-	return 0;
+	return( 0 );
 }
 
 
 static void createImage( XImageInfo* xii, Image* image, Visual* visual,
                          int depth, int format )
 {
+	unsigned long total_bytes;
+	byte* memblock;
+
 	if ( XShmQueryExtension( xii->disp ) ) {
 		xii->ximage = XShmCreateImage( xii->disp, visual, depth, format,
 		                               NULL, &xii->shm, image->width, image->height );
@@ -129,7 +135,7 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual,
 			old_handler = XSetErrorHandler( shmErrorTrap );
 			ret = XShmAttach( xii->disp, &xii->shm );
 			XSync( xii->disp, False );
-			( void ) XSetErrorHandler( old_handler );
+			( void )XSetErrorHandler( old_handler );
 			if ( ret && !GotError ) {
 				shmctl( xii->shm.shmid, IPC_RMID, 0 );
 				return;
@@ -150,12 +156,712 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual,
 		fprintf( stderr, "create image: invalid image dimensions\n" );
 		memoryExhausted();
 	}
-	unsigned long total_bytes = ( unsigned long ) image->height * ( unsigned long ) xii->ximage->bytes_per_line;
-	byte* memblock = ( byte* ) calloc( 1, total_bytes ? total_bytes : 1 );
+	total_bytes = ( unsigned long )image->height * ( unsigned long )xii->ximage->bytes_per_line;
+	if ( total_bytes > 0 ) {
+		memblock = ( byte* )calloc( 1, total_bytes );
+	} else {
+		memblock = ( byte* )calloc( 1, 1 );
+	}
 	if ( memblock == NULL ) {
 		memoryExhausted();
 	}
-	xii->ximage->data = ( strbyte* ) memblock;
+	xii->ximage->data = ( strbyte* )memblock;
+}
+
+
+static Image* adaptImageForVisual( Image* image, Image* orig_image, Visual* visual,
+                                   ImageOptions* options, float display_gamma,
+                                   unsigned int verbose, int* gammamap, bool* dogamma )
+{
+	switch ( image->type ) {
+		case ITRUE:
+			switch ( visual->class ) {
+				case TrueColor:
+				case DirectColor:
+					// goody goody
+					break;
+				default:
+					if ( visual->map_entries > 2 ) {
+						Image* dimage;
+						int ncols;
+
+						ncols = visual->map_entries;
+						if ( ncols >= 256 ) {
+							ncols = ncols - DEFAULT_COLORS; // allow some default colors
+						}
+						dimage = reduce( image, ncols, options->colordither, display_gamma, verbose );
+						if ( dimage != image && orig_image != image ) {
+							freeImage( image );
+						}
+						image = dimage;
+						if ( GAMMA_NOT_EQUAL( display_gamma, image->gamma ) ) {
+							make_gamma( display_gamma / image->gamma, gammamap );
+							*dogamma = TRUE;
+						}
+					} else {	// it must be monochrome
+						Image* dimage;
+
+						dimage = dither( image, verbose );
+						if ( dimage != image && orig_image != image ) {
+							freeImage( image );
+						}
+						image = dimage;
+					}
+					break;
+			}
+			break;
+
+		case IRGB:
+			switch ( visual->class ) {
+				case TrueColor:
+				case DirectColor:
+					// no problem, we handle this just fine
+					break;
+				default:
+					if ( visual->map_entries <= 2 ) {	// monochrome
+						Image* dimage;
+
+						dimage = dither( image, verbose );
+						if ( dimage != image && orig_image != image ) {
+							freeImage( image );
+						}
+						image = dimage;
+					}
+					break;
+			}
+			break;
+
+		case IBITMAP:
+			// noop
+			break;
+	}
+
+	return( image );
+}
+
+
+static bool allocateTrueDirectColors( Display* disp, int scrn, Visual* visual,
+                                      XImageInfo* xii, Pixel** redvalue,
+                                      Pixel** greenvalue, Pixel** bluevalue )
+{
+	Pixel pixval;
+	unsigned int redcolors, greencolors, bluecolors;
+	unsigned int redstep, greenstep, bluestep;
+	unsigned int redbottom, greenbottom, bluebottom;
+	unsigned int redtop, greentop, bluetop;
+	unsigned int a;
+	XColor xcolor;
+
+	xcolor.flags = DoRed | DoGreen | DoBlue;
+	*redvalue = ( Pixel* )lmalloc( sizeof( Pixel ) * 256 );
+	*greenvalue = ( Pixel* )lmalloc( sizeof( Pixel ) * 256 );
+	*bluevalue = ( Pixel* )lmalloc( sizeof( Pixel ) * 256 );
+
+	if ( visual == DefaultVisual( disp, scrn ) ) {
+		xii->cmap = DefaultColormap( disp, scrn );
+	} else {
+		xii->cmap = XCreateColormap( disp, RootWindow( disp, scrn ),
+		                             visual, AllocNone );
+	}
+
+retry_direct: // if a DirectColor allocation fails on * default colormap 
+
+	// number of distinct colors
+	redcolors = 1;
+	greencolors = 1;
+	bluecolors = 1;
+	pixval = 1;
+	while ( pixval > 0 ) {
+		if ( pixval & visual->red_mask ) {
+			redcolors = redcolors << 1;
+		}
+		if ( pixval & visual->green_mask ) {
+			greencolors = greencolors << 1;
+		}
+		if ( pixval & visual->blue_mask ) {
+			bluecolors = bluecolors << 1;
+		}
+		pixval = pixval << 1;
+	}
+
+	// sanity check
+	if ( ( ( long int )redcolors > visual->map_entries ) ||
+	      ( ( long int )greencolors > visual->map_entries ) ||
+	      ( ( long int )bluecolors > visual->map_entries ) ) {
+		fprintf( stderr, "Warning: inconsistency in color information (this may be ugly)\n" );
+	}
+
+	redstep = 256 / redcolors;
+	greenstep = 256 / greencolors;
+	bluestep = 256 / bluecolors;
+	redbottom = 0;
+	greenbottom = 0;
+	bluebottom = 0;
+	redtop = 0;
+	greentop = 0;
+	bluetop = 0;
+	a = 0;
+	while ( ( long int )a < visual->map_entries ) {
+		if ( redbottom < 256 ) {
+			redtop = redbottom + redstep;
+		}
+		if ( greenbottom < 256 ) {
+			greentop = greenbottom + greenstep;
+		}
+		if ( bluebottom < 256 ) {
+			bluetop = bluebottom + bluestep;
+		}
+
+		xcolor.red = ( redtop - 1 ) << 8;
+		xcolor.green = ( greentop - 1 ) << 8;
+		xcolor.blue = ( bluetop - 1 ) << 8;
+		if ( !XAllocColor( disp, xii->cmap, &xcolor ) ) {
+
+			// if an allocation fails for a DirectColor default visual
+			// then create a private colormap and try again.
+			if ( ( visual->class == DirectColor ) &&
+			      ( visual == DefaultVisual( disp, scrn ) ) ) {
+				xii->cmap = XCreateColormap( disp, RootWindow( disp, scrn ),
+				                             visual, AllocNone );
+				goto retry_direct;
+			}
+
+			// something completely unexpected happened
+			fprintf( stderr, "imageToXImage: XAllocColor failed on a TrueColor/Directcolor visual\n" );
+			lfree( ( byte* )*redvalue );
+			lfree( ( byte* )*greenvalue );
+			lfree( ( byte* )*bluevalue );
+			*redvalue = NULL;
+			*greenvalue = NULL;
+			*bluevalue = NULL;
+			return( FALSE );
+		}
+
+		// fill in pixel values for each band at this intensity
+		while ( ( redbottom < 256 ) && ( redbottom < redtop ) ) {
+			( *redvalue )[redbottom] = xcolor.pixel & visual->red_mask;
+			redbottom = redbottom + 1;
+		}
+		while ( ( greenbottom < 256 ) && ( greenbottom < greentop ) ) {
+			( *greenvalue )[greenbottom] = xcolor.pixel & visual->green_mask;
+			greenbottom = greenbottom + 1;
+		}
+		while ( ( bluebottom < 256 ) && ( bluebottom < bluetop ) ) {
+			( *bluevalue )[bluebottom] = xcolor.pixel & visual->blue_mask;
+			bluebottom = bluebottom + 1;
+		}
+		a = a + 1;
+	}
+
+	return( TRUE );
+}
+
+
+static Image* allocateIndexedColors( Display* disp, int scrn, Visual* visual,
+                                     Image* image, Image* orig_image, XImageInfo* xii,
+                                     unsigned int private_cmap, unsigned int fit,
+                                     ImageOptions* options, float display_gamma,
+                                     unsigned int verbose, int* gammamap,
+                                     bool* dogamma, unsigned int* out_c )
+{
+	unsigned int a, b, c, newmap;
+	XColor xcolor;
+
+	xcolor.flags = DoRed | DoGreen | DoBlue;
+	c = 0;
+
+retry: // retrying because we couldn't get a fit
+	xii->index = ( Pixel* )lmalloc( sizeof( Pixel ) * ( image->rgb.used + NOFLASH_COLORS ) );
+
+	// private_cmap flag is invalid if not a dynamic visual
+	switch ( visual->class ) {
+		case StaticColor:
+		case StaticGray:
+			private_cmap = 0;
+			break;
+	}
+
+	// get the colormap to use.
+	if ( private_cmap ) { // user asked us to use a private cmap
+		newmap = 1;
+		fit = 0;
+	} else if ( ( visual == DefaultVisual( disp, scrn ) ) ||
+	            ( visual->class == StaticGray ) ||
+	            ( visual->class == StaticColor ) ) {
+
+		// if we're using the default visual, try to alloc colors shareable.
+		// otherwise we're using a static visual and should treat it accordingly.
+		if ( visual == DefaultVisual( disp, scrn ) ) {
+			xii->cmap = DefaultColormap( disp, scrn );
+		} else {
+			xii->cmap = XCreateColormap( disp, RootWindow( disp, scrn ),
+			                             visual, AllocNone );
+		}
+		newmap = 0;
+
+		// allocate colors shareable, if we can.
+		a = 0;
+		while ( a < image->rgb.used ) {
+			if ( *dogamma ) {
+				xcolor.red = GAMMA16( *( image->rgb.red + a ) );
+				xcolor.green = GAMMA16( *( image->rgb.green + a ) );
+				xcolor.blue = GAMMA16( *( image->rgb.blue + a ) );
+			} else {
+				xcolor.red = *( image->rgb.red + a );
+				xcolor.green = *( image->rgb.green + a );
+				xcolor.blue = *( image->rgb.blue + a );
+			}
+			if ( !XAllocColor( disp, xii->cmap, &xcolor ) ) {
+				if ( ( visual->class == StaticColor ) ||
+				      ( visual->class == StaticGray ) ) {
+					printf( "imageToXImage: XAllocColor failed on a static visual\n" );
+					xii->no = a;
+					freeXImage( image, xii );
+					return( NULL );
+				} else {
+
+					// we can't allocate the colors shareable so free all the colors
+					// we had allocated and create a private colormap (or fit
+					// into the default cmap if `fit' is true).
+					XFreeColors( disp, xii->cmap, xii->index, a, 0 );
+					xii->no = 0;
+					newmap = 1;
+					break;
+				}
+			}
+			*( xii->index + a ) = xcolor.pixel;
+			a = a + 1;
+		}
+		xii->no = a;	// number of pixels allocated in default visual
+	} else {
+		newmap = 1;
+		fit = 0;
+	}
+
+	if ( newmap ) {
+		
+		if ( fit ) {
+			// fit the image into the map we have.  Fitting the
+			// colors is hard, we have to:
+			//  1. count the available colors using XAllocColorCells.
+			//  2. reduce the depth of the image to fit.
+			//  3. grab the server so no one can goof with the colormap.
+			//  4. free the colors we just allocated.
+			//  5. allocate the colors again shareable.
+			//  6. ungrab the server and continue on our way.
+			if ( verbose ) {
+				printf( "  Fitting image into default colormap\n" );
+			}
+
+			a = 0;
+			while ( a < image->rgb.used ) { // count entries we got
+				if ( !XAllocColorCells( disp, xii->cmap, False, NULL, 0,
+				                        xii->index + a, 1 ) ) {
+					break;
+				}
+				a = a + 1;
+			}
+
+			if ( a <= 2 ) {
+				Image* dimage;
+
+				if ( verbose ) {
+					printf( "  Cannot fit into default colormap, dithering..." );
+					fflush( stdout );
+				}
+				dimage = dither( image, 0 );
+				if ( dimage != image && orig_image != image ) {
+					freeImage( image );
+				}
+				image = dimage;
+				if ( verbose ) {
+					printf( "done\n" );
+				}
+				fit = 0;
+				if ( a > 0 ) {
+					XFreeColors( disp, xii->cmap, xii->index, a, 0 );
+				}
+				lfree( ( byte* )xii->index );
+				xii->index = NULL;
+				goto retry;
+			}
+
+			if ( a < image->rgb.used ) {	// if image has too many colors, reduce it
+				Image* dimage;
+
+				dimage = reduce( image, a, options->colordither, display_gamma, verbose );
+				if ( dimage != image && orig_image != image ) {
+					freeImage( image );
+				}
+				image = dimage;
+				if ( GAMMA_NOT_EQUAL( display_gamma, image->gamma ) ) { // reduce may have changed it
+					make_gamma( display_gamma / image->gamma, gammamap );
+					*dogamma = TRUE;
+				}
+			}
+
+			XGrabServer( disp );	// stop someone else snarfing the colors
+			XFreeColors( disp, xii->cmap, xii->index, a, 0 );
+			a = 0;
+			while ( a < image->rgb.used ) {
+				if ( *dogamma ) {
+					xcolor.red = GAMMA16( *( image->rgb.red + a ) );
+					xcolor.green = GAMMA16( *( image->rgb.green + a ) );
+					xcolor.blue = GAMMA16( *( image->rgb.blue + a ) );
+				} else {
+					xcolor.red = *( image->rgb.red + a );
+					xcolor.green = *( image->rgb.green + a );
+					xcolor.blue = *( image->rgb.blue + a );
+				}
+
+				// if this fails we're in trouble
+				if ( !XAllocColor( disp, xii->cmap, &xcolor ) ) {
+					printf( "XAllocColor failed while fitting colormap!\n" );
+					XUngrabServer( disp );
+					xii->no = a;
+					freeXImage( image, xii );
+					return( NULL );
+				}
+				*( xii->index + a ) = xcolor.pixel;
+				a = a + 1;
+			}
+			XUngrabServer( disp );
+			xii->no = a;
+
+		} else {	// not fit 
+
+			// we create a private cmap and allocate
+			// the colors writable.
+			if ( verbose ) {
+				printf( "  Using private colormap\n" );
+			}
+
+			// create new colormap
+			xii->cmap = XCreateColormap( disp, RootWindow( disp, scrn ),
+			                             visual, AllocNone );
+			a = 0;
+			while ( a < image->rgb.used ) { // count entries we got 
+				if ( !XAllocColorCells( disp, xii->cmap, False, NULL, 0,
+				                        xii->index + a, 1 ) ) {
+					break;
+				}
+				a = a + 1;
+			}
+
+			if ( a == 0 ) {
+				fprintf( stderr, "imageToXImage: Color allocation failed!\n" );
+				lfree( ( byte* )xii->index );
+				xii->index = NULL;
+				freeXImage( image, xii );
+				return( NULL );
+			}
+
+			if ( a < image->rgb.used ) {	// if image has too many colors, reduce it 
+				Image* dimage;
+
+				dimage = reduce( image, a, options->colordither, display_gamma, verbose );
+				if ( dimage != image && orig_image != image ) {
+					freeImage( image );
+				}
+				image = dimage;
+				if ( GAMMA_NOT_EQUAL( display_gamma, image->gamma ) ) { // reduce may have changed it
+					make_gamma( display_gamma / image->gamma, gammamap );
+					*dogamma = TRUE;
+				}
+			}
+
+			// See if we can allocate some more colors for a few
+			// entries from the default color map to reduce flashing.
+			c = 0;
+			while ( c < NOFLASH_COLORS ) {
+				if ( !XAllocColorCells( disp, xii->cmap, False, NULL, 0,
+				                        xii->index + a + c, 1 ) ) {
+					break;
+				}
+				c = c + 1;
+			}
+			b = 0;
+			while ( b < c ) {	// set default colors
+				xcolor.pixel = *( xii->index + b );
+				XQueryColor( disp, DefaultColormap( disp, scrn ), &xcolor );
+				XStoreColor( disp, xii->cmap, &xcolor );
+				b = b + 1;
+			}
+			if ( *dogamma ) {
+				b = 0;
+				while ( b < a ) {
+					xcolor.pixel = *( xii->index + c + b );
+					xcolor.red = GAMMA16( *( image->rgb.red + b ) );
+					xcolor.green = GAMMA16( *( image->rgb.green + b ) );
+					xcolor.blue = GAMMA16( *( image->rgb.blue + b ) );
+					XStoreColor( disp, xii->cmap, &xcolor );
+					b = b + 1;
+				}
+			} else {
+				b = 0;
+				while ( b < a ) {
+					xcolor.pixel = *( xii->index + c + b );
+					xcolor.red = *( image->rgb.red + b );
+					xcolor.green = *( image->rgb.green + b );
+					xcolor.blue = *( image->rgb.blue + b );
+					XStoreColor( disp, xii->cmap, &xcolor );
+					b = b + 1;
+				}
+			}
+			xii->no = a + c;
+		}
+	}
+
+	*out_c = c;
+	return( image );
+}
+
+
+static void packBitmapToXImage( Display* disp, int scrn, Visual* visual,
+                              unsigned int ddepth, Image* image, XImageInfo* xii,
+                              unsigned int c, Pixel* redvalue,
+                              Pixel* greenvalue, Pixel* bluevalue )
+{
+	byte* dst, *src;
+	int rowbytes;
+	unsigned int y, dbits, dpixlen;
+
+	createImage( xii, image, visual, 1, XYBitmap );
+	dst = ( byte* )xii->ximage->data;
+	src = image->data;
+	rowbytes = ( image->width + 7 ) / 8;
+	assert( rowbytes <= xii->ximage->bytes_per_line );
+	y = image->height;
+	while ( y > 0 ) {
+		memcpy( dst, src, rowbytes );
+		if ( LSBFirst == xii->ximage->bitmap_bit_order ) {
+			reverse8( dst, rowbytes );
+		}
+		dst = dst + xii->ximage->bytes_per_line;
+		src = src + rowbytes;
+		y = y - 1;
+	}
+
+	xii->depth = ddepth;
+	if ( visual->class == DirectColor || visual->class == TrueColor ) {
+		Pixel pixval;
+
+		dbits = bitsPerPixelAtDepth( disp, scrn, ddepth );
+		dpixlen = ( dbits + 7 ) / 8;
+		( void )dpixlen;
+		pixval = redvalue[image->rgb.red[0] >> 8] |
+		         greenvalue[image->rgb.green[0] >> 8] |
+		         bluevalue[image->rgb.blue[0] >> 8];
+		xii->background = pixval;
+		pixval = redvalue[image->rgb.red[1] >> 8] |
+		         greenvalue[image->rgb.green[1] >> 8] |
+		         bluevalue[image->rgb.blue[1] >> 8];
+		xii->foreground = pixval;
+	} else {	// Not Direct or True Color 
+		xii->foreground = *( ( xii->index + c ) + 1 );
+		xii->background = *( xii->index + c );
+	}
+}
+
+
+static void packColorToXImage( Display* disp, int scrn, Visual* visual,
+                             unsigned int ddepth, Image* image, XImageInfo* xii,
+                             unsigned int c, bool dogamma, const int* gammamap, Pixel* redvalue,
+                             Pixel* greenvalue, Pixel* bluevalue )
+{
+	unsigned int x, y, dpixlen, dbits;
+
+	// modify image data to match visual and colormap 
+
+	dbits = bitsPerPixelAtDepth( disp, scrn, ddepth );	// bits per pixel 
+	xii->depth = ddepth;
+	dpixlen = ( dbits + 7 ) / 8;	// bytes per pixel 
+
+	switch ( visual->class ) {
+case DirectColor:
+		case TrueColor: {
+			byte* data, *dst, *src;
+			Pixel p;
+			Pixel* rgb_cmap;
+			unsigned int idx;
+
+			createImage( xii, image, visual, ddepth, ZPixmap );
+
+			rgb_cmap = NULL;
+			if ( IRGB == image->type && image->rgb.used > 0 ) {
+				unsigned int r8, g8, b8;
+
+				rgb_cmap = ( Pixel* )lmalloc( sizeof( Pixel ) * image->rgb.used );
+				idx = 0;
+				while ( idx < image->rgb.used ) {
+					r8 = ( unsigned int )( image->rgb.red[idx] >> 8 );
+					g8 = ( unsigned int )( image->rgb.green[idx] >> 8 );
+					b8 = ( unsigned int )( image->rgb.blue[idx] >> 8 );
+					if ( dogamma ) {
+						r8 = ( unsigned int )gammamap[r8];
+						g8 = ( unsigned int )gammamap[g8];
+						b8 = ( unsigned int )gammamap[b8];
+					}
+					rgb_cmap[idx] = redvalue[r8] | greenvalue[g8] | bluevalue[b8];
+					idx = idx + 1;
+				}
+			}
+
+			src = image->data;
+			data = ( byte* )xii->ximage->data;
+			if ( !dogamma && ITRUE == image->type && 3 == image->pixlen &&
+			     MSBFirst == xii->ximage->byte_order && 3 == dpixlen &&
+			     0x00ff0000UL == visual->red_mask &&
+			     0x0000ff00UL == visual->green_mask &&
+			     0x000000ffUL == visual->blue_mask ) {
+				size_t rowbytes;
+
+				rowbytes = ( size_t )image->width * 3;
+				y = image->height;
+				while ( y > 0 ) {
+					memcpy( data, src, rowbytes );
+					src = src + rowbytes;
+					data = data + xii->ximage->bytes_per_line;
+					y = y - 1;
+				}
+			} else if ( !dogamma && ITRUE == image->type && 3 == image->pixlen ) {
+				y = image->height;
+				while ( y > 0 ) {
+					dst = data;
+					x = image->width;
+					if ( MSBFirst == xii->ximage->byte_order ) {
+						while ( x > 0 ) {
+							p = redvalue[src[0]] | greenvalue[src[1]] | bluevalue[src[2]];
+							valToMem( p, dst, dpixlen );
+							src = src + 3;
+							dst = dst + dpixlen;
+							x = x - 1;
+						}
+					} else {
+						while ( x > 0 ) {
+							p = redvalue[src[0]] | greenvalue[src[1]] | bluevalue[src[2]];
+							valToMemLSB( p, dst, dpixlen );
+							src = src + 3;
+							dst = dst + dpixlen;
+							x = x - 1;
+						}
+					}
+					data = data + xii->ximage->bytes_per_line;
+					y = y - 1;
+				}
+			} else if ( MSBFirst == xii->ximage->byte_order ) {
+				y = image->height;
+				while ( y > 0 ) {
+					dst = data;
+					x = 0;
+					while ( x < image->width ) {
+						p = memToVal( src, image->pixlen );
+						src = src + image->pixlen;
+						if ( rgb_cmap != NULL ) {
+							p = rgb_cmap[p];
+						} else {
+							if ( dogamma ) {
+								p = RGB_TO_TRUE( ( unsigned int )gammamap[TRUE_RED( p )] << 8,
+								                  ( unsigned int )gammamap[TRUE_GREEN( p )] << 8,
+								                  ( unsigned int )gammamap[TRUE_BLUE( p )] << 8 );
+							}
+							p = redvalue[TRUE_RED( p )] | greenvalue[TRUE_GREEN( p )] |
+							    bluevalue[TRUE_BLUE( p )];
+						}
+						valToMem( p, dst, dpixlen );
+						dst = dst + dpixlen;
+						x = x + 1;
+					}
+					data = data + xii->ximage->bytes_per_line;
+					y = y - 1;
+				}
+			} else {
+				y = image->height;
+				while ( y > 0 ) {
+					dst = data;
+					x = 0;
+					while ( x < image->width ) {
+						p = memToVal( src, image->pixlen );
+						src = src + image->pixlen;
+						if ( rgb_cmap != NULL ) {
+							p = rgb_cmap[p];
+						} else {
+							if ( dogamma ) {
+								p = RGB_TO_TRUE( ( unsigned int )gammamap[TRUE_RED( p )] << 8,
+								                  ( unsigned int )gammamap[TRUE_GREEN( p )] << 8,
+								                  ( unsigned int )gammamap[TRUE_BLUE( p )] << 8 );
+							}
+							p = redvalue[TRUE_RED( p )] | greenvalue[TRUE_GREEN( p )] |
+							    bluevalue[TRUE_BLUE( p )];
+						}
+						valToMemLSB( p, dst, dpixlen );
+						dst = dst + dpixlen;
+						x = x + 1;
+					}
+					data = data + xii->ximage->bytes_per_line;
+					y = y - 1;
+				}
+			}
+			if ( rgb_cmap != NULL ) {
+				lfree( ( byte* )rgb_cmap );
+			}
+			break;
+		}
+
+		default:
+
+			// only IRGB images make it this far. 
+
+			createImage( xii, image, visual, ddepth, ZPixmap );
+
+			// if our XImage doesn't have modulus 8 bits per pixel, it's unclear
+			// how to pack bits so we use XPutPixel.  this is slower.
+			if ( dbits % 8 ) {
+				byte* src;
+
+				src = image->data;
+				y = 0;
+				while ( y < image->height ) {
+					x = 0;
+					while ( x < image->width ) {
+						XPutPixel( xii->ximage, x, y, xii->index[c + memToVal( src, image->pixlen )] );
+						src = src + image->pixlen;
+						x = x + 1;
+					}
+					y = y + 1;
+				}
+			} else {
+				byte* data, *src, *dst;
+				const Pixel* base_index;
+
+				data = ( byte* )xii->ximage->data;
+				src = image->data;
+				base_index = xii->index + c;
+				y = image->height;
+				while ( y > 0 ) {
+					dst = data;
+					x = image->width;
+					if ( MSBFirst == xii->ximage->byte_order ) {
+						while ( x > 0 ) {
+							valToMem( base_index[memToVal( src, image->pixlen )], dst, dpixlen );
+							src = src + image->pixlen;
+							dst = dst + dpixlen;
+							x = x - 1;
+						}
+					} else {
+						while ( x > 0 ) {
+							valToMemLSB( base_index[memToVal( src, image->pixlen )], dst, dpixlen );
+							src = src + image->pixlen;
+							dst = dst + dpixlen;
+							x = x - 1;
+						}
+					}
+					data = data + xii->ximage->bytes_per_line;
+					y = y - 1;
+				}
+			}
+			break;
+	}
 }
 
 
@@ -163,609 +869,84 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
                            unsigned int ddepth, Image* image, unsigned int private_cmap,
                            unsigned int fit, ImageOptions* options )
 {
-	float        display_gamma = globals.display_gamma;
-	unsigned int  verbose = globals.verbose;
-	Pixel*        redvalue, *greenvalue, *bluevalue;
-	unsigned int  a, b, c=0, newmap, x, y, dpixlen, dbits;
-	XColor        xcolor;
-	XImageInfo*   xii;
-	Image*        orig_image;
-	bool	dogamma=FALSE;
-	int           gammamap[256];
+	float display_gamma;
+	unsigned int verbose;
+	Pixel* redvalue, *greenvalue, *bluevalue;
+	unsigned int c;
+	XImageInfo* xii;
+	Image* orig_image;
+	bool dogamma;
+	int gammamap[256];
 
 	CURRFUNC( "imageToXImage" );
 
-	/* set up to adjust the image gamma for the display gamma we've got */
-	if( GAMMA_NOT_EQUAL( display_gamma,image->gamma ) && !( BITMAPP( image ) ) ) {
-		//fprintf(stderr, "GAMMA_NOT_EQUAL: display:% 2.2f image:% 2.2f\n",display_gamma,image->gamma);
-		make_gamma(display_gamma/image->gamma,gammamap);
+	display_gamma = globals.display_gamma;
+	verbose = globals.verbose;
+	dogamma = FALSE;
+	c = 0;
+
+	// set up to adjust the image gamma for the display gamma we've got 
+	if ( GAMMA_NOT_EQUAL( display_gamma, image->gamma ) && !( BITMAPP( image ) ) ) {
+		make_gamma( display_gamma / image->gamma, gammamap );
 		dogamma = TRUE;
 	}
 
-	xcolor.flags= DoRed | DoGreen | DoBlue;
-	redvalue= greenvalue= bluevalue= NULL;
-	orig_image= image;
-	xii= ( XImageInfo* )lmalloc( sizeof( XImageInfo ) );
-	xii->disp= disp;
-	xii->scrn= scrn;
-	xii->depth= 0;
-	xii->drawable= None;
-	xii->index= NULL;
-	xii->rootimage= FALSE;	/* assume not */
-	xii->foreground= xii->background= 0;
-	xii->gc= NULL;
-	xii->ximage= NULL;
+	redvalue = NULL;
+	greenvalue = NULL;
+	bluevalue = NULL;
+	orig_image = image;
+	xii = ( XImageInfo* )lmalloc( sizeof( XImageInfo ) );
+	xii->disp = disp;
+	xii->scrn = scrn;
+	xii->depth = 0;
+	xii->drawable = None;
+	xii->index = NULL;
+	xii->rootimage = FALSE;	// assume not 
+	xii->foreground = 0;
+	xii->background = 0;
+	xii->gc = NULL;
+	xii->ximage = NULL;
 	xii->shm.shmid = -1;
 
-	/* process image based on type of visual we're sending to */
+	// process image based on type of visual we're sending to 
+	image = adaptImageForVisual( image, orig_image, visual, options,
+	                             display_gamma, verbose, gammamap, &dogamma );
 
-	switch ( image->type ) {
-		case ITRUE:
-			switch ( visual->class ) {
-				case TrueColor:
-				case DirectColor:
-					/* goody goody */
-					break;
-				default:
-					if ( visual->map_entries > 2 ) {
-						Image* dimage;
-						int ncols = visual->map_entries;
-						if( ncols >= 256 ) {
-							ncols -= DEFAULT_COLORS;      /* allow for some default colors */
-						}
-						dimage = reduce( image, ncols, options->colordither, display_gamma, verbose );
-						if( dimage != image && orig_image != image ) {
-							freeImage( image );
-						}
-						image = dimage;
-						if( GAMMA_NOT_EQUAL( display_gamma,image->gamma ) ) {
-							make_gamma( display_gamma/image->gamma,gammamap );
-							dogamma = TRUE;
-						}
-					} else {	/* it must be monochrome */
-						Image* dimage;
-						dimage= dither( image, verbose );
-						if( dimage != image && orig_image != image ) {
-							freeImage( image );
-						}
-						image = dimage;
-					}
-			}
-			break;
-
-		case IRGB:
-			switch( visual->class ) {
-				case TrueColor:
-				case DirectColor:
-					/* no problem, we handle this just fine */
-					break;
-				default:
-					if ( visual->map_entries <= 2 ) {	/* monochrome */
-						Image* dimage;
-						dimage= dither( image, verbose );
-						if( dimage != image && orig_image != image ) {
-							freeImage( image );
-						}
-						image = dimage;
-					}
-					break;
-			}
-
-		case IBITMAP:
-			/* no processing ever needs to be done for bitmaps */
-			break;
-	}
-
-	/* do color allocation
-	 */
-
+	// do color allocation 
 	switch ( visual->class ) {
 		case TrueColor:
-		case DirectColor: {
-			Pixel pixval;
-			unsigned int redcolors, greencolors, bluecolors;
-			unsigned int redstep, greenstep, bluestep;
-			unsigned int redbottom, greenbottom, bluebottom;
-			unsigned int redtop, greentop, bluetop;
-
-			redvalue= ( Pixel* )lmalloc( sizeof( Pixel ) * 256 );
-			greenvalue= ( Pixel* )lmalloc( sizeof( Pixel ) * 256 );
-			bluevalue= ( Pixel* )lmalloc( sizeof( Pixel ) * 256 );
-
-			if ( visual == DefaultVisual( disp, scrn ) ) {
-				xii->cmap= DefaultColormap( disp, scrn );
-			} else
-				xii->cmap= XCreateColormap( disp, RootWindow( disp, scrn ),
-				                            visual, AllocNone );
-
-retry_direct: /* tag we hit if a DirectColor allocation fails on
-     * default colormap */
-
-			/* calculate number of distinct colors in each band
-			 */
-
-			redcolors= greencolors= bluecolors= 1;
-			for ( pixval= 1; pixval; pixval <<= 1 ) {
-				if ( pixval & visual->red_mask ) {
-					redcolors <<= 1;
-				}
-				if ( pixval & visual->green_mask ) {
-					greencolors <<= 1;
-				}
-				if ( pixval & visual->blue_mask ) {
-					bluecolors <<= 1;
-				}
+		case DirectColor:
+			if ( !allocateTrueDirectColors( disp, scrn, visual, xii,
+			                                &redvalue, &greenvalue, &bluevalue ) ) {
+				lfree( ( byte* )xii );
+				return( NULL );
 			}
+			break;
 
-			/* sanity check
-			 */
-
-			if ( ( ( long int )redcolors > visual->map_entries ) ||
-			      ( ( long int )greencolors > visual->map_entries ) ||
-			      ( ( long int )bluecolors > visual->map_entries ) ) {
-				fprintf( stderr, "Warning: inconsistency in color information (this may be ugly)\n" );
-			}
-
-			redstep = 256 / redcolors;
-			greenstep = 256 / greencolors;
-			bluestep = 256 / bluecolors;
-			redbottom = greenbottom = bluebottom = 0;
-			redtop = greentop = bluetop = 0;
-			for ( a = 0; ( long int )a < visual->map_entries; a++ ) {
-				if ( redbottom < 256 ) {
-					redtop= redbottom + redstep;
-				}
-				if ( greenbottom < 256 ) {
-					greentop= greenbottom + greenstep;
-				}
-				if ( bluebottom < 256 ) {
-					bluetop= bluebottom + bluestep;
-				}
-
-				xcolor.red= ( redtop - 1 ) << 8;
-				xcolor.green= ( greentop - 1 ) << 8;
-				xcolor.blue= ( bluetop - 1 ) << 8;
-				if ( ! XAllocColor( disp, xii->cmap, &xcolor ) ) {
-
-					/* if an allocation fails for a DirectColor default visual then
-					 * we should create a private colormap and try again.
-					 */
-
-					if ( ( visual->class == DirectColor ) &&
-					      ( visual == DefaultVisual( disp, scrn ) ) ) {
-						xii->cmap= XCreateColormap( disp, RootWindow( disp, scrn ),
-						                            visual, AllocNone );
-						goto retry_direct;
-					}
-
-					/* something completely unexpected happened
-					 */
-
-					fprintf( stderr, "imageToXImage: XAllocColor failed on a TrueColor/Directcolor visual\n" );
-					lfree( ( byte* ) redvalue );
-					lfree( ( byte* ) greenvalue );
-					lfree( ( byte* ) bluevalue );
-					lfree( ( byte* ) xii );
-					return( NULL );
-				}
-
-				/* fill in pixel values for each band at this intensity
-				 */
-
-				while ( ( redbottom < 256 ) && ( redbottom < redtop ) ) {
-					redvalue[redbottom++]= xcolor.pixel & visual->red_mask;
-				}
-				while ( ( greenbottom < 256 ) && ( greenbottom < greentop ) ) {
-					greenvalue[greenbottom++]= xcolor.pixel & visual->green_mask;
-				}
-				while ( ( bluebottom < 256 ) && ( bluebottom < bluetop ) ) {
-					bluevalue[bluebottom++]= xcolor.pixel & visual->blue_mask;
-				}
-			}
-		}
-		break;
-
-		default:	/* Not TrueColor or DirectColor */
-retry: /* this tag is used when retrying because we couldn't get a fit */
-			xii->index= ( Pixel* )lmalloc( sizeof( Pixel ) * ( image->rgb.used+NOFLASH_COLORS ) );
-
-			/* private_cmap flag is invalid if not a dynamic visual
-			 */
-
-			switch ( visual->class ) {
-				case StaticColor:
-				case StaticGray:
-					private_cmap= 0;
-			}
-
-			/* get the colormap to use.
-			 */
-
-			if ( private_cmap ) { /* user asked us to use a private cmap */
-				newmap= 1;
-				fit= 0;
-			} else if ( ( visual == DefaultVisual( disp, scrn ) ) ||
-			            ( visual->class == StaticGray ) ||
-			            ( visual->class == StaticColor ) ) {
-
-				/* if we're using the default visual, try to alloc colors shareable.
-				 * otherwise we're using a static visual and should treat it
-				 * accordingly.
-				 */
-
-				if ( visual == DefaultVisual( disp, scrn ) ) {
-					xii->cmap= DefaultColormap( disp, scrn );
-				} else
-					xii->cmap= XCreateColormap( disp, RootWindow( disp, scrn ),
-					                            visual, AllocNone );
-				newmap= 0;
-
-				/* allocate colors shareable (if we can)
-				 */
-
-				for ( a= 0; a < image->rgb.used; a++ ) {
-					if ( dogamma ) {
-						xcolor.red= GAMMA16( *( image->rgb.red + a ) );
-						xcolor.green= GAMMA16( *( image->rgb.green + a ) );
-						xcolor.blue= GAMMA16( *( image->rgb.blue + a ) );
-					} else {
-						xcolor.red= *( image->rgb.red + a );
-						xcolor.green= *( image->rgb.green + a );
-						xcolor.blue= *( image->rgb.blue + a );
-					}
-					if ( ! XAllocColor( disp, xii->cmap, &xcolor ) ) {
-						if ( ( visual->class == StaticColor ) ||
-						      ( visual->class == StaticGray ) ) {
-							printf( "imageToXImage: XAllocColor failed on a static visual\n" );
-							xii->no = a;
-							freeXImage( image, xii );
-							return( NULL );
-						} else {
-
-							/* we can't allocate the colors shareable so free all the colors
-							 * we had allocated and create a private colormap (or fit
-							 * into the default cmap if `fit' is true).
-							 */
-
-							XFreeColors( disp, xii->cmap, xii->index, a, 0 );
-							xii->no = 0;
-							newmap= 1;
-							break;
-						}
-					}
-					*( xii->index + a )= xcolor.pixel;
-				}
-				xii->no = a;	/* number of pixels allocated in default visual */
-			} else {
-				newmap= 1;
-				fit= 0;
-			}
-
-			if ( newmap ) {
-				if ( fit ) {
-					/* fit the image into the map we have.  Fitting the
-					 * colors is hard, we have to:
-					 *  1. count the available colors using XAllocColorCells.
-					 *  2. reduce the depth of the image to fit.
-					 *  3. grab the server so no one can goof with the colormap.
-					 *  4. free the colors we just allocated.
-					 *  5. allocate the colors again shareable.
-					 *  6. ungrab the server and continue on our way.
-					 */
-
-					if ( verbose ) {
-						printf( "  Fitting image into default colormap\n" );
-					}
-
-					for ( a= 0; a < image->rgb.used; a++ ) /* count entries we got */
-						if ( ! XAllocColorCells( disp, xii->cmap, False, NULL, 0,
-						                         xii->index + a, 1 ) ) {
-							break;
-						}
-
-					if ( a <= 2 ) {
-						Image* dimage;
-						if ( verbose ) {
-							printf( "  Cannot fit into default colormap, dithering..." );
-							fflush( stdout );
-						}
-						dimage= dither( image, 0 );
-						if( dimage != image && orig_image != image ) {
-							freeImage( image );
-						}
-						image = dimage;
-						if ( verbose ) {
-							printf( "done\n" );
-						}
-						fit= 0;
-						if( a > 0 ) {
-							XFreeColors( disp, xii->cmap, xii->index, a, 0 );
-						}
-						lfree( ( byte* ) xii->index );
-						xii->index = NULL;
-						goto retry;
-					}
-
-					if ( a < image->rgb.used ) {	/* if image has too many colors, reduce it */
-						Image* dimage;
-						dimage= reduce( image, a, options->colordither, display_gamma, verbose );
-						if( dimage != image && orig_image != image ) {
-							freeImage( image );
-						}
-						image = dimage;
-						if( GAMMA_NOT_EQUAL( display_gamma,image->gamma ) ) { /* reduce may have changed it */
-							make_gamma( display_gamma/image->gamma,gammamap );
-							dogamma = TRUE;
-						}
-					}
-
-					XGrabServer( disp );	/* stop someone else snarfing the colors */
-					XFreeColors( disp, xii->cmap, xii->index, a, 0 );
-					for ( a= 0; a < image->rgb.used; a++ ) {
-						if( dogamma ) {
-							xcolor.red= GAMMA16( *( image->rgb.red + a ) );
-							xcolor.green= GAMMA16( *( image->rgb.green + a ) );
-							xcolor.blue= GAMMA16( *( image->rgb.blue + a ) );
-						} else {
-							xcolor.red= *( image->rgb.red + a );
-							xcolor.green= *( image->rgb.green + a );
-							xcolor.blue= *( image->rgb.blue + a );
-						}
-
-						/* if this fails we're in trouble
-						 */
-
-						if ( ! XAllocColor( disp, xii->cmap, &xcolor ) ) {
-							printf( "XAllocColor failed while fitting colormap!\n" );
-							XUngrabServer( disp );
-							xii->no = a;
-							freeXImage( image, xii );
-							return( NULL );
-						}
-						*( xii->index + a )= xcolor.pixel;
-					}
-					XUngrabServer( disp );
-					xii->no = a;
-
-				} else {	/* not fit */
-					/*
-					 * we create a private cmap and allocate
-					 * the colors writable.
-					 */
-					if ( verbose ) {
-						printf( "  Using private colormap\n" );
-					}
-
-					/* create new colormap
-					 */
-
-					xii->cmap= XCreateColormap( disp, RootWindow( disp, scrn ),
-					                            visual, AllocNone );
-					for ( a= 0; a < image->rgb.used; a++ ) /* count entries we got */
-						if ( ! XAllocColorCells( disp, xii->cmap, False, NULL, 0,
-						                         xii->index + a, 1 ) ) {
-							break;
-						}
-
-					if ( a == 0 ) {
-						fprintf( stderr, "imageToXImage: Color allocation failed!\n" );
-						lfree( ( byte* ) xii->index );
-						xii->index = NULL;
-						freeXImage( image, xii );
-						return( NULL );
-					}
-
-					if ( a < image->rgb.used ) {	/* if image has too many colors, reduce it */
-						Image* dimage;
-						dimage= reduce( image, a, options->colordither, display_gamma, verbose );
-						if( dimage != image && orig_image != image ) {
-							freeImage( image );
-						}
-						image = dimage;
-						if( GAMMA_NOT_EQUAL( display_gamma,image->gamma ) ) { /* reduce may have changed it */
-							make_gamma( display_gamma/image->gamma,gammamap );
-							dogamma = TRUE;
-						}
-					}
-
-					/* See if we can allocate some more colors for a few */
-					/* entries from the default color map to reduce flashing.*/
-					for( c=0; c < NOFLASH_COLORS; c++ ) {
-						if ( ! XAllocColorCells( disp, xii->cmap, False, NULL, 0,
-						                         xii->index + a + c, 1 ) ) {
-							break;
-						}
-					}
-					for( b=0; b < c; b++ ) {	/* set default colors */
-						xcolor.pixel = *( xii->index + b );
-						XQueryColor( disp, DefaultColormap( disp, scrn ), &xcolor );
-						XStoreColor( disp, xii->cmap, &xcolor );
-					}
-					if( dogamma ) {
-						for ( b=0; b < a; b++ ) {
-							xcolor.pixel= *( xii->index + c + b );
-							xcolor.red= GAMMA16( *( image->rgb.red + b ) );
-							xcolor.green= GAMMA16( *( image->rgb.green + b ) );
-							xcolor.blue= GAMMA16( *( image->rgb.blue + b ) );
-							XStoreColor( disp, xii->cmap, &xcolor );
-						}
-					} else {
-						for ( b=0; b < a; b++ ) {
-							xcolor.pixel= *( xii->index + c + b );
-							xcolor.red= *( image->rgb.red + b );
-							xcolor.green= *( image->rgb.green + b );
-							xcolor.blue= *( image->rgb.blue + b );
-							XStoreColor( disp, xii->cmap, &xcolor );
-						}
-					}
-					xii->no = a + c;
-				}
+		default:	// Not TrueColor or DirectColor 
+			image = allocateIndexedColors( disp, scrn, visual, image, orig_image,
+			                               xii, private_cmap, fit, options,
+			                               display_gamma, verbose, gammamap,
+			                               &dogamma, &c );
+			if ( !image ) {
+				return( NULL );
 			}
 			break;
 	}
 
-	/* create an XImage and related colormap based on the image type
-	 * we have.
-	 */
-
-	//if ( verbose ) {
-	//	printf( "  Building XImage..." );
-	//	fflush( stdout );
-	//}
-
-
+	// create an XImage and related colormap based on the image type we have.
 	switch ( image->type ) {
-		case IBITMAP: {
-			byte* dst, *src;
-			int rowbytes;
-
-			createImage( xii, image, visual, 1, XYBitmap );
-			dst = ( byte* )xii->ximage->data;
-			src = image->data;
-			rowbytes = ( image->width + 7 ) / 8;
-			assert( rowbytes <= xii->ximage->bytes_per_line );
-			for ( y = image->height; y--; ) {
-				memcpy( dst, src, rowbytes );
-				if ( LSBFirst == xii->ximage->bitmap_bit_order ) {
-					reverse8( dst, rowbytes );
-				}
-				dst += xii->ximage->bytes_per_line;
-				src += rowbytes;
-			}
-
-			xii->depth= ddepth;
-			if( visual->class == DirectColor || visual->class == TrueColor ) {
-				Pixel pixval;
-				dbits= bitsPerPixelAtDepth( disp, scrn, ddepth );
-				dpixlen= ( dbits + 7 ) / 8;
-				pixval= redvalue[image->rgb.red[0] >> 8] |
-				        greenvalue[image->rgb.green[0] >> 8] |
-				        bluevalue[image->rgb.blue[0] >> 8];
-				xii->background = pixval;
-				pixval= redvalue[image->rgb.red[1] >> 8] |
-				        greenvalue[image->rgb.green[1] >> 8] |
-				        bluevalue[image->rgb.blue[1] >> 8];
-				xii->foreground = pixval;
-			} else {	/* Not Direct or True Color */
-				xii->foreground= *( ( xii->index + c ) + 1 );
-				xii->background= *( xii->index + c );
-			}
+		case IBITMAP:
+			packBitmapToXImage( disp, scrn, visual, ddepth, image, xii,
+			                    c, redvalue, greenvalue, bluevalue );
 			break;
-		}
 
 		case IRGB:
 		case ITRUE:
-
-			/* modify image data to match visual and colormap
-			 */
-
-			dbits= bitsPerPixelAtDepth( disp, scrn, ddepth );	/* bits per pixel */
-			xii->depth= ddepth;
-			dpixlen= ( dbits + 7 ) / 8;	/* bytes per pixel */
-
-			switch ( visual->class ) {
-				case DirectColor:
-				case TrueColor: {
-					byte* data, *dst, *src;
-					Pixel p;
-
-					createImage( xii, image, visual, ddepth, ZPixmap );
-
-					src = image->data;
-					data = ( byte* )xii->ximage->data;
-					if ( MSBFirst == xii->ximage->byte_order ) {
-						for ( y = image->height; y--; ) {
-							dst = data;
-							for ( x = 0; x < image->width; x++ ) {
-								p = memToVal( src, image->pixlen );
-								src += image->pixlen;
-								if ( IRGB == image->type ) {
-									p = RGB_TO_TRUE( image->rgb.red[p], image->rgb.green[p],
-									                  image->rgb.blue[p] );
-								}
-								if ( dogamma ) {
-									p = RGB_TO_TRUE( GAMMA8( TRUE_RED( p ) ) << 8,
-									                  GAMMA8( TRUE_GREEN( p ) ) << 8, GAMMA8( TRUE_BLUE( p ) ) << 8 );
-								}
-								p = redvalue[TRUE_RED( p )] | greenvalue[TRUE_GREEN( p )] |
-								     bluevalue[TRUE_BLUE( p )];
-								valToMem( p, dst, dpixlen );
-								dst += dpixlen;
-							}
-							data += xii->ximage->bytes_per_line;
-						}
-					} else {
-						for ( y = image->height; y--; ) {
-							dst = data;
-							for ( x = 0; x < image->width; x++ ) {
-								p = memToVal( src, image->pixlen );
-								src += image->pixlen;
-								if ( IRGB == image->type ) {
-									p = RGB_TO_TRUE( image->rgb.red[p], image->rgb.green[p],
-									                  image->rgb.blue[p] );
-								}
-								if ( dogamma ) {
-									p = RGB_TO_TRUE( GAMMA8( TRUE_RED( p ) ) << 8,
-									                  GAMMA8( TRUE_GREEN( p ) ) << 8, GAMMA8( TRUE_BLUE( p ) ) << 8 );
-								}
-								p = redvalue[TRUE_RED( p )] | greenvalue[TRUE_GREEN( p )] |
-								     bluevalue[TRUE_BLUE( p )];
-								valToMemLSB( p, dst, dpixlen );
-								dst += dpixlen;
-							}
-							data += xii->ximage->bytes_per_line;
-						}
-					}
-					break;
-				}
-
-				default:
-
-					/* only IRGB images make it this far.
-					 */
-
-					createImage( xii, image, visual, ddepth, ZPixmap );
-
-					/* if our XImage doesn't have modulus 8 bits per pixel, it's unclear
-					 * how to pack bits so we use XPutPixel.  this is slower.
-					 */
-
-					if ( dbits % 8 ) {
-						byte* src;
-
-						src = image->data;
-						for ( y = 0; y < image->height; ++y ) {
-							for ( x = 0; x < image->width; ++x ) {
-								XPutPixel( xii->ximage, x, y, xii->index[c + memToVal( src, image->pixlen )] );
-								src += image->pixlen;
-							}
-						}
-					} else {
-						byte* data, *src, *dst;
-
-						data = ( byte* )xii->ximage->data;
-						src = image->data;
-						for ( y = image->height; y--; ) {
-							dst = data;
-							if ( MSBFirst == xii->ximage->byte_order ) {
-								for ( x = image->width; x--; src += image->pixlen, dst += dpixlen ) {
-									valToMem( xii->index[c + memToVal( src, image->pixlen )], dst, dpixlen );
-								}
-							} else {
-								for ( x = image->width; x--; src += image->pixlen, dst += dpixlen ) {
-									valToMemLSB( xii->index[c + memToVal( src, image->pixlen )], dst, dpixlen );
-								}
-							}
-							data += xii->ximage->bytes_per_line;
-						}
-					}
-					break;
-			}
+			packColorToXImage( disp, scrn, visual, ddepth, image, xii,
+			                   c, dogamma, gammamap, redvalue, greenvalue, bluevalue );
+			break;
 	}
-
-	//if ( verbose ) {
-	//	printf( "done\n" );
-	//}
 
 	if ( redvalue ) {
 		lfree( ( byte* )redvalue );
@@ -773,7 +954,7 @@ retry: /* this tag is used when retrying because we couldn't get a fit */
 		lfree( ( byte* )bluevalue );
 	}
 	if ( verbose && dogamma ) {
-		printf( "  Have adjusted image from %4.2f to display gamma of %4.2f\n",image->gamma,display_gamma );
+		printf( "  Have adjusted image from %4.2f to display gamma of %4.2f\n", image->gamma, display_gamma );
 	}
 	if ( image != orig_image ) {
 		freeImage( image );
@@ -781,26 +962,23 @@ retry: /* this tag is used when retrying because we couldn't get a fit */
 	return( xii );
 }
 
-/* Given an XImage and a drawable, move a rectangle from the Ximage
- * to the drawable.
- */
-
+// Given an XImage and a drawable, move a rectangle from the Ximage to the drawable.
 void sendXImage( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_y,
                  unsigned w, unsigned h )
 {
 	XGCValues gcv;
 
-	/* build and cache the GC */
+	// build and cache the GC 
 
 	if ( !xii->gc ) {
-		gcv.function= GXcopy;
+		gcv.function = GXcopy;
 		if ( xii->ximage->depth == 1 ) {
-			gcv.foreground= xii->foreground;
-			gcv.background= xii->background;
-			xii->gc= XCreateGC( xii->disp, xii->drawable,
-			                    GCFunction | GCForeground | GCBackground, &gcv );
+			gcv.foreground = xii->foreground;
+			gcv.background = xii->background;
+			xii->gc = XCreateGC( xii->disp, xii->drawable,
+			                     GCFunction | GCForeground | GCBackground, &gcv );
 		} else {
-			xii->gc= XCreateGC( xii->disp, xii->drawable, GCFunction, &gcv );
+			xii->gc = XCreateGC( xii->disp, xii->drawable, GCFunction, &gcv );
 		}
 	}
 
@@ -819,17 +997,15 @@ void sendXImage( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_y,
 	}
 }
 
-/* free up anything cached in the local Ximage structure.
- */
-
+// free up anything cached in the local Ximage structure.
 void freeXImage( Image* image, XImageInfo* xii )
 {
 	( void )image;
-	if ( xii->index != NULL ) {	/* if we allocated colors */
-		if ( xii->no > 0 && !xii->rootimage ) {	/* don't free root colors */
+	if ( xii->index != NULL ) {	// if we allocated colors 
+		if ( xii->no > 0 && !xii->rootimage ) {	// don't free root colors 
 			XFreeColors( xii->disp, xii->cmap, xii->index, xii->no, 0 );
 		}
-		lfree( ( byte* ) xii->index );
+		lfree( ( byte* )xii->index );
 	}
 	if ( xii->gc ) {
 		XFreeGC( xii->disp, xii->gc );
@@ -839,10 +1015,10 @@ void freeXImage( Image* image, XImageInfo* xii )
 		shmdt( xii->shm.shmaddr );
 		shmctl( xii->shm.shmid, IPC_RMID, 0 );
 	} else {
-		lfree( ( byte* ) xii->ximage->data );
+		lfree( ( byte* )xii->ximage->data );
 	}
-	xii->ximage->data= NULL;
+	xii->ximage->data = NULL;
 	XDestroyImage( xii->ximage );
-	lfree( ( byte* ) xii );
-	/* should we free private color map to ??? */
+	lfree( ( byte* )xii );
+	// should we free private color map to ??? 
 }
