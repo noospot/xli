@@ -18,7 +18,9 @@
  * DEFAULT_DISPLAY_GAMMA
  */
 
-#define INPUT_BUF_SIZE 4096
+//#define INPUT_BUF_SIZE 4096
+//#define INPUT_BUF_SIZE 32768
+#define INPUT_BUF_SIZE 65536
 
 typedef struct {
 	struct jpeg_error_mgr pub;
@@ -240,6 +242,10 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			lfree( ( byte* ) rows );
 			rows = 0;
 		}
+		if (image) { 
+			freeImage(image); 
+			image = NULL; 
+		}
 		return image;
 	}
 	jpeg_create_decompress( &cinfo );
@@ -253,7 +259,13 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( verbose ) {
 		describe_jpeg( &cinfo, fullname );
 	}
-
+	if ( image_ops != NULL && image_ops->smooth ) {
+		cinfo.dct_method = JDCT_ISLOW;
+		cinfo.do_fancy_upsampling = TRUE;
+	} else {
+		cinfo.dct_method = JDCT_FASTEST;
+		cinfo.do_fancy_upsampling = FALSE;
+	}
 	znocache( zfp );
 	
 	jpeg_start_decompress( &cinfo );
