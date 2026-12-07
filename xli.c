@@ -14,10 +14,13 @@
  * See included file "copyright.h" for complete copyright information.
  */
 
-#include "xli.h"
-#include "copyright.h"
 #include <signal.h>
 #include <string.h>
+
+
+#include "xli.h"
+#include "copyright.h"
+
 
 GlobalsRec globals;
 
