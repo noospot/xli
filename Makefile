@@ -19,8 +19,9 @@ SYSPATHFILE=/usr/lib/X11/xlirc
 INSTALLDIR=/usr/bin/X11
 SHELL= /bin/sh
 MAKE= make
-STD_CC= cc
+STD_CC= gcc
 GCC= gcc
+CC= gcc
 CP= cp
 LN= ln -s
 RM= rm -f
@@ -62,8 +63,9 @@ ifeq ($(HAS_EXIF),1)
 	OPT_OBJS += exif.o
 endif
 
-CFLAGS+= -Wall -Wextra -fstack-protector-strong -O1 -DSYSPATHFILE=\"$(SYSPATHFILE)\" $(OPTIONALFLAGS) $(EXTRAFLAGS)
+
 GCCFLAGS= -fstrength-reduce -finline-functions
+CFLAGS += -Wall -Wextra  -DSYSPATHFILE=\"$(SYSPATHFILE)\" $(OPTIONALFLAGS) $(EXTRAFLAGS) $(GCCFLAGS)
 
 MISC= Makefile.std README ABOUTGAMMA CHANGES TODO INSTALL xli.man xliguide.txt 
 
@@ -101,7 +103,7 @@ std:
 # system-v build with cc
 sysv:
 	@echo "Building standard distribution for System-V."
-	$(MAKE) all CC=$(STD_CC) EXTRAFLAGS=-DSYSV
+	$(MAKE) all CC=$(STD_CC) EXTRAFLAGS="-DSYSV"
 
 # sysv build with gcc
 sysv-gcc:
@@ -114,7 +116,7 @@ sysv-gcc:
 
 
 xli: $(OBJS1)
-	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -o xli $(OBJS1) $(LIBS)
+	$(GCC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) $(GCCFLAGS) -o xli $(OBJS1) $(LIBS)
 
 all:: xli
 

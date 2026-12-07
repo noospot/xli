@@ -73,9 +73,8 @@ Image* loadImage( ImageOptions* image_ops, bool verbose )
 		return ( NULL );
 	}
 
-	image_ops->fullname = ( strbyte* )lcalloc( strlen( fullname ) + 1 );
-	strncpy( image_ops->fullname, fullname , strlen( fullname ) );
-
+	image_ops->fullname = dupString( fullname );
+	
 	/* We've done this before !! */
 	int max_loaders = ( int ) ( ( sizeof(ImageTypes) / sizeof(ImageTypes[0]) ) -2 );
 	if ( image_ops->loader_idx >= 0 && image_ops->loader_idx < max_loaders ) {
