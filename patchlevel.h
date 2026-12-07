@@ -2,5 +2,5 @@
 
 #define VERSION      	"1"
 #define PATCHLEVEL   	"18"
-#define REVISION   	"0"
+#define REVISION   	"1"
 #define AUTHOR_EMAIL 	""
