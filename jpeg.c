@@ -10,6 +10,7 @@
 #include <setjmp.h>
 #include <assert.h>
 #include <ctype.h>
+#include <limits.h>
 
 /* JFIF defines the gamma of pictures to be 1.0.  Unfortunately no-one
  * takes any notice (sigh), and the majority of images are like gifs -
@@ -21,6 +22,7 @@
 //#define INPUT_BUF_SIZE 4096
 //#define INPUT_BUF_SIZE 32768
 #define INPUT_BUF_SIZE 65536
+#define MAX_JPEG_SCALE_DENOM 8U
 
 typedef struct {
 	struct jpeg_error_mgr pub;
@@ -64,7 +66,7 @@ static int xli_jpg_fill_buf( j_decompress_ptr cinfo )
 		n = 2;
 	}
 	src->pub.next_input_byte = src->buf;
-	src->pub.bytes_in_buffer = (size_t) n;
+	src->pub.bytes_in_buffer = ( size_t ) n;
 
 	return TRUE;
 }
@@ -209,25 +211,85 @@ static int xli_jpg_com( j_decompress_ptr cinfo )
 }
 
 
+static unsigned int select_jpeg_scale_denom( const ImageOptions* image_ops )
+{
+	unsigned int denom = 1U;
+	int shift;
+
+	if ( image_ops == NULL || image_ops->iscale <= 0 ) {
+		return 1U;
+	}
+
+	shift = image_ops->iscale;
+	if ( shift > 3 ) {
+		shift = 3;
+	}
+	denom = 1U << ( unsigned int ) shift;
+	if ( denom > MAX_JPEG_SCALE_DENOM ) {
+		denom = MAX_JPEG_SCALE_DENOM;
+	}
+	return denom;
+}
+
+
+static bool check_jpeg_alloc_bounds( unsigned int width, unsigned int height,
+                                     int components, size_t* out_pixel_bytes,
+                                     size_t* out_rows_bytes )
+{
+	size_t w, h, comp, px_bytes, rows_bytes;
+
+	if ( width == 0 || height == 0 || components <= 0 ) {
+		return false;
+	}
+	if ( width > XLI_MAX_WIDTH || height > XLI_MAX_HEIGHT ) {
+		return false;
+	}
+
+	w = ( size_t ) width;
+	h = ( size_t ) height;
+	comp = ( size_t ) components;
+
+	if ( w > SIZE_MAX / h ) {
+		return false;
+	}
+	px_bytes = w * h;
+	if ( px_bytes > SIZE_MAX / comp ) {
+		return false;
+	}
+	px_bytes *= comp;
+
+	if ( h > SIZE_MAX / sizeof( byte* ) ) {
+		return false;
+	}
+	rows_bytes = h * sizeof( byte* );
+
+	*out_pixel_bytes = px_bytes;
+	*out_rows_bytes = rows_bytes;
+	return true;
+}
+
+
 Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 {
 	ZFILE* zfp;
 	struct jpeg_decompress_struct cinfo;
 	xli_jpg_err jerr;
-	Image* image = 0;
-	byte** rows = 0;
-	unsigned int i, rowbytes;
+	Image* image = NULL;
+	byte** rows = NULL;
+	unsigned int i, rowbytes, scale_denom;
+	size_t px_bytes = 0, rows_bytes = 0;
+	volatile bool decoder_scaled = false;
 
 	CURRFUNC( "jpegLoad" );
 	zfp = zopen( fullname );
 	if ( !zfp ) {
-		return ( Image* ) 0;
+		return NULL;
 	}
 
 	/* Quick check to see if file starts with JPEG SOI marker */
 	if ( zgetc( zfp ) != 0xFF || zgetc( zfp ) != 0xD8 ) {
 		zclose( zfp );
-		return ( Image* ) 0;
+		return NULL;
 	}
 	zrewind( zfp );
 
@@ -240,13 +302,13 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		zclose( zfp );
 		if ( rows ) {
 			lfree( ( byte* ) rows );
-			rows = 0;
+			rows = NULL;
 		}
-		if (image) { 
-			freeImage(image); 
-			image = NULL; 
+		if ( image ) {
+			freeImage( image );
+			image = NULL;
 		}
-		return image;
+		return NULL;
 	}
 	jpeg_create_decompress( &cinfo );
 	xli_jpg_zio_src( &cinfo, zfp );
@@ -259,6 +321,15 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( verbose ) {
 		describe_jpeg( &cinfo, fullname );
 	}
+
+	/* CPU libjpeg-turbo decode tuning: fast IDCT/upsampling by default */
+	
+	/* DCT (Discrete Cosine Transform) scaling in libjpeg shrinks decoded output
+	* during the inverse DCT stage (typically 1/2, 1/4, or 1/8 size) instead of
+	* decoding full resolution first. It reduces CPU work and memory for downscaled
+	* JPEGs, does not enlarge or crop arbitrary sub-rectangles, and sets
+	* FLAG_ISCALE so xli skips a second zoom pass on the same shrink factor.
+	*/
 	if ( image_ops != NULL && image_ops->smooth ) {
 		cinfo.dct_method = JDCT_ISLOW;
 		cinfo.do_fancy_upsampling = TRUE;
@@ -266,43 +337,73 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		cinfo.dct_method = JDCT_FASTEST;
 		cinfo.do_fancy_upsampling = FALSE;
 	}
+
+	scale_denom = select_jpeg_scale_denom( image_ops );
+	if ( scale_denom > 1U ) {
+		cinfo.scale_num = 1U;
+		cinfo.scale_denom = scale_denom;
+		decoder_scaled = true;
+	} else {
+		cinfo.scale_num = 1U;
+		cinfo.scale_denom = 1U;
+	}
+
+	jpeg_calc_output_dimensions( &cinfo );
+
+	if ( !check_jpeg_alloc_bounds( cinfo.output_width, cinfo.output_height,
+	                               cinfo.out_color_components,
+	                               &px_bytes, &rows_bytes ) ) {
+		fprintf( stderr,
+		         "jpegLoad: %s output %ux%u (%d comps) exceeds limits or size bounds\n",
+		         fullname, cinfo.output_width, cinfo.output_height,
+		         cinfo.out_color_components );
+		jpeg_destroy_decompress( &cinfo );
+		zclose( zfp );
+		return NULL;
+	}
+
 	znocache( zfp );
-	
+
 	jpeg_start_decompress( &cinfo );
 
 	if ( cinfo.out_color_space == JCS_GRAYSCALE ) {
-		unsigned int i;
+		unsigned int k;
 
 		image = newRGBImage( cinfo.output_width, cinfo.output_height, 8 );
-		image->title = dupString( image_ops->name );
-		i = 0;
-		while ( i < 256 ) {
-			image->rgb.red[i] = i << 8;
-			image->rgb.green[i] = i << 8;
-			image->rgb.blue[i] = i << 8;
-			i = i + 1;
+		image->title = dupString( image_ops ? image_ops->name : fullname );
+		k = 0;
+		while ( k < 256 ) {
+			image->rgb.red[k] = k << 8;
+			image->rgb.green[k] = k << 8;
+			image->rgb.blue[k] = k << 8;
+			k = k + 1;
 		}
 		image->rgb.used = 256;
 	} else if ( cinfo.out_color_space == JCS_RGB ) {
 		image = newTrueImage( cinfo.output_width, cinfo.output_height );
-		image->title = dupString( image_ops->name );
+		image->title = dupString( image_ops ? image_ops->name : fullname );
 	} else {
 		fprintf( stderr, "jpegLoad: weird output color space\n" );
+		if ( image ) {
+			freeImage( image );
+			image = NULL;
+		}
 		jpeg_destroy_decompress( &cinfo );
 		zclose( zfp );
-
-		return ( Image* ) 0;
+		return NULL;
 	}
 
-	//image->gamma = DEFAULT_DISPLAY_GAMMA;
-	image->gamma = image_ops->gamma;
+	if ( decoder_scaled ) {
+		image->flags |= FLAG_ISCALE;
+	}
+	image->gamma = image_ops ? image_ops->gamma : DEFAULT_DISPLAY_GAMMA;
 
-	rowbytes = cinfo.output_width * cinfo.output_components;
+	rowbytes = cinfo.output_width * ( unsigned int ) cinfo.out_color_components;
 	assert( image->pixlen * image->width == rowbytes );
 
-	rows = ( byte** ) lmalloc( image->height * sizeof( byte* ) );
+	rows = ( byte** ) lmalloc( ( unsigned int ) rows_bytes );
 	for ( i = 0; i < image->height; ++i ) {
-		rows[i] = image->data + i * rowbytes;
+		rows[i] = image->data + ( size_t ) i * ( size_t ) rowbytes;
 	}
 
 	while ( cinfo.output_scanline < cinfo.output_height ) {
@@ -315,9 +416,9 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	zclose( zfp );
 	lfree( ( byte* ) rows );
-	rows = 0;
+	rows = NULL;
 #ifdef HAS_EXIF
-	image=exif_rotation( image, fullname );
+	image = exif_rotation( image, fullname );
 #endif
 	return image;
 }
