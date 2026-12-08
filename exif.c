@@ -15,7 +15,10 @@ Image* exif_rotation( Image* image, const strbyte* file )
 	ExifData* ed;
 	ExifEntry* entry;
 	int byte_order, rotation = 0;
-
+	
+	if ( !image ) { return NULL; }
+	if ( !file ) { return NULL; }
+	
 	if ( ( ed = exif_data_new_from_file( file ) ) == NULL ) {
 		return image;
 	}
@@ -57,8 +60,8 @@ Image* exif_rotation( Image* image, const strbyte* file )
 			if ( globals.verbose ) {
 				printf( "xli/exif: %i Bottom-left\n",rotation );
 			}
+			// mirror vertically
 			mirror_vertical( image, image->width, image->height );
-			// flip horizontal or mirror vertically
 			break;
 		case 5: //  5: Left-top
 			if ( globals.verbose ) {
@@ -90,7 +93,7 @@ Image* exif_rotation( Image* image, const strbyte* file )
 			}
 			// +mirror horizontally
 			mirror_horizontal( image, image->width, image->height );
-			// rotate 180 degrees.
+			// rotate 90 degrees.
 			tmpimage = rotate( image, 90, globals.verbose );
 			if ( tmpimage != image ) {
 				freeImage( image );
