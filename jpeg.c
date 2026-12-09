@@ -22,14 +22,14 @@
 //#define INPUT_BUF_SIZE 4096
 //#define INPUT_BUF_SIZE 32768
 #define INPUT_BUF_SIZE 65536
-#define MAX_JPEG_SCALE_DENOM 8
+#define MAX_JPEG_SCALE_DENOM 8U
 
 #ifdef JPEG_MAX_DIMENSION
 #define JPEG_MAX_WIDTH  ( ( unsigned int ) JPEG_MAX_DIMENSION )
 #define JPEG_MAX_HEIGHT ( ( unsigned int ) JPEG_MAX_DIMENSION )
 #else
-#define JPEG_MAX_WIDTH  65500
-#define JPEG_MAX_HEIGHT 65500
+#define JPEG_MAX_WIDTH  65500U
+#define JPEG_MAX_HEIGHT 65500U
 #endif
 
 
@@ -241,6 +241,51 @@ static unsigned int select_jpeg_scale_denom( const ImageOptions* image_ops )
 }
 
 
+static void configure_jpeg_memory_budget( j_decompress_ptr cinfo )
+{
+	size_t avail = getAvailableMemoryBytes();
+	size_t budget;
+
+	if ( cinfo == NULL || cinfo->mem == NULL || avail == 0 ) {
+		return;
+	}
+
+	/* Keep 3/4 of available memory for desktop/file manager and xli display buffers */
+	budget = avail / 4;
+	if ( budget < 1024 * 1024 ) {
+		budget = ( avail < 1024 * 1024 ) ? avail : 1024 * 1024;
+	}
+	if ( budget > ( size_t ) LONG_MAX ) {
+		budget = ( size_t ) LONG_MAX;
+	}
+	if ( budget > 0 ) {
+		cinfo->mem->max_memory_to_use = ( long ) budget;
+	}
+}
+
+
+static bool has_enough_jpeg_memory( size_t px_bytes, size_t rows_bytes )
+{
+	size_t avail = getAvailableMemoryBytes();
+	size_t needed = px_bytes;
+	size_t allowed;
+
+	if ( avail == 0 ) {
+		return true;
+	}
+
+	/* Account for row pointers plus downstream XImage/display headroom (~2x image data) */
+	if ( px_bytes > ( SIZE_MAX - rows_bytes ) / 3 ) {
+		return false;
+	}
+	needed = px_bytes * 3 + rows_bytes;
+
+	/* Allow at most half of currently available memory for a single decoded image */
+	allowed = avail / 2;
+	return needed <= allowed;
+}
+
+
 static bool check_jpeg_alloc_bounds( unsigned int width, unsigned int height,
                                      int components, size_t* out_pixel_bytes,
                                      size_t* out_rows_bytes )
@@ -320,6 +365,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		return NULL;
 	}
 	jpeg_create_decompress( &cinfo );
+	configure_jpeg_memory_budget( &cinfo );
 	xli_jpg_zio_src( &cinfo, zfp );
 
 	if ( verbose ) {
@@ -367,6 +413,15 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		         "jpegLoad: %s output %ux%u (%d comps) exceeds limits or size bounds\n",
 		         fullname, cinfo.output_width, cinfo.output_height,
 		         cinfo.out_color_components );
+		jpeg_destroy_decompress( &cinfo );
+		zclose( zfp );
+		return NULL;
+	}
+
+	if ( !has_enough_jpeg_memory( px_bytes, rows_bytes ) ) {
+		fprintf( stderr,
+		         "jpegLoad: %s output %ux%u requires too much memory (try -iscale)\n",
+		         fullname, cinfo.output_width, cinfo.output_height );
 		jpeg_destroy_decompress( &cinfo );
 		zclose( zfp );
 		return NULL;
