@@ -1,16 +1,15 @@
-/* xwd.c:
- *
- * XWD file reader.  unfortunately the bozo who thought up this format didn't
- * define anything at all that we can use as an identifier or even to tell
- * what kind of machine dumped the format.  what this does is read the
- * header and look at several fields to decide if this *might* be an XWD
- * file and if it is what byte order machine wrote it.
- *
- * jim frost 07.24.90
- *
- * Copyright 1990 Jim Frost.  See included file "copyright.h" for complete
- * copyright information.
- */
+// 
+// xwd.c:
+// 
+// XWD file reader.  unfortunately this filetype doesn't
+// define anything at all that we can use as an identifier or even to tell
+// what kind of machine dumped the format.  so xwd.c read the
+// header and look at several fields to decide if this *might* be an XWD
+// file and if it is what byte order machine wrote it.
+// 
+// 
+// 19900724 Copyright 1990 Jim Frost.  See file "copyright.h" 
+// 
 
 #include <limits.h>
 
@@ -19,7 +18,7 @@
 #include "xwd.h"
 
 
-/* extract and scale a bitfield channel out of a TrueColor pixel word to 0..255 */
+// extract and scale a bitfield channel out of a TrueColor pixel word to 0..255
 static byte xwd_extract_channel( unsigned long pixel, unsigned int mask )
 {
 	unsigned int shift = 0U;
@@ -50,7 +49,7 @@ static byte xwd_extract_channel( unsigned long pixel, unsigned int mask )
 }
 
 
-/* d: detect linear 1:1 identity/ramp XWDColor table so TrueColor bitmask path is safe */
+// detect linear 1:1 identity/ramp XWDColor table so TrueColor bitmask path is safe
 static int xwd_has_linear_cmap( const byte* cmap, unsigned int ncolors, int type )
 {
 	unsigned int i;
@@ -62,22 +61,22 @@ static int xwd_has_linear_cmap( const byte* cmap, unsigned int ncolors, int type
 	for ( i = 0U; i < ncolors; i++ ) {
 		const byte* entry = cmap + ( ( size_t ) i * sizeofXWDColor );
 		unsigned int r = ( unsigned int ) ( ( type == XWD_MSB )
-		                 ? memToVal( entry + 4, 2 )
-		                 : memToValLSB( entry + 4, 2 ) );
+		                                    ? memToVal( entry + 4, 2 )
+		                                    : memToValLSB( entry + 4, 2 ) );
 		unsigned int g = ( unsigned int ) ( ( type == XWD_MSB )
-		                 ? memToVal( entry + 6, 2 )
-		                 : memToValLSB( entry + 6, 2 ) );
+		                                    ? memToVal( entry + 6, 2 )
+		                                    : memToValLSB( entry + 6, 2 ) );
 		unsigned int b = ( unsigned int ) ( ( type == XWD_MSB )
-		                 ? memToVal( entry + 8, 2 )
-		                 : memToValLSB( entry + 8, 2 ) );
+		                                    ? memToVal( entry + 8, 2 )
+		                                    : memToValLSB( entry + 8, 2 ) );
 		unsigned long expected_l = ( ( ( unsigned long ) i * 65535UL ) +
 		                             ( ( unsigned long ) ( ncolors - 1U ) / 2UL ) ) /
 		                           ( unsigned long ) ( ncolors - 1U );
 		unsigned int expected = ( unsigned int ) expected_l;
 
 		if ( ( r > expected ? r - expected : expected - r ) > 1U ||
-		     ( g > expected ? g - expected : expected - g ) > 1U ||
-		     ( b > expected ? b - expected : expected - b ) > 1U ) {
+		        ( g > expected ? g - expected : expected - g ) > 1U ||
+		        ( b > expected ? b - expected : expected - b ) > 1U ) {
 			if ( globals._Xdebug ) {
 				fprintf( stderr,
 				         "dbg linear_cmap mismatch at i=%u: r=0x%x g=0x%x b=0x%x exp=0x%x\n",
@@ -90,14 +89,23 @@ static int xwd_has_linear_cmap( const byte* cmap, unsigned int ncolors, int type
 	return 1;
 }
 
-/* d: resolve colormap pixel index, recovering byte-swapped index words seen in legacy dumps */
+// d: resolve colormap pixel index, recovering byte-swapped index words seen in legacy dumps
 static unsigned int xwd_resolve_pixelval( const byte* cmapptr, unsigned int rgb_size, int type, unsigned int entry_idx )
 {
-	unsigned int px_msb = ( unsigned int ) memToVal( cmapptr, 4 );
-	unsigned int px_lsb = ( unsigned int ) memToValLSB( cmapptr, 4 );
+	unsigned int px_msb;
+	unsigned int px_lsb;
 
-	( void ) entry_idx;
+	px_msb = ( unsigned int ) memToVal( cmapptr, 4 );
+	px_lsb = ( unsigned int ) memToValLSB( cmapptr, 4 );
+
 	if ( type == XWD_MSB ) {
+		if ( px_msb == 0U ) {
+			if ( entry_idx > 0U ) {
+				if ( entry_idx < rgb_size ) {
+					return entry_idx;
+				}
+			}
+		}
 		if ( px_msb < rgb_size ) {
 			return px_msb;
 		}
@@ -106,6 +114,13 @@ static unsigned int xwd_resolve_pixelval( const byte* cmapptr, unsigned int rgb_
 		}
 		return px_msb;
 	} else {
+		if ( px_lsb == 0U ) {
+			if ( entry_idx > 0U ) {
+				if ( entry_idx < rgb_size ) {
+					return entry_idx;
+				}
+			}
+		}
 		if ( px_lsb < rgb_size ) {
 			return px_lsb;
 		}
@@ -116,9 +131,7 @@ static unsigned int xwd_resolve_pixelval( const byte* cmapptr, unsigned int rgb_
 	}
 }
 
-/* this reads the header and does the magic to determine if it is indeed
- * an XWD file.
- */
+// this reads the header and does the magic to determine if it is indeed an XWD file.
 static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 {
 	GenericXWDHeader gh;
@@ -129,8 +142,7 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 		return ( 0 );
 	}
 
-	/* first try -- see if XWD version number matches in either MSB or LSB order
-	 */
+	// first try -- see if XWD version number matches in either MSB or LSB order
 
 	if ( memToVal( gh.file_version, 4 ) != XWD_VERSION ) {
 		if ( memToValLSB( gh.file_version, 4 ) != XWD_VERSION ) {
@@ -142,9 +154,7 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 		type = XWD_MSB;
 	}
 
-	/* convert fields to fill out header.  things we don't care about
-	 * are commented out.
-	 */
+	// convert fields to fill out header.  things we don't care about are commented out.
 
 	if ( type == XWD_MSB ) {
 		header->header_size = memToVal( gh.header_size, 4 );
@@ -164,14 +174,14 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 		header->red_mask = memToVal( gh.red_mask, 4 );
 		header->green_mask = memToVal( gh.green_mask, 4 );
 		header->blue_mask = memToVal( gh.blue_mask, 4 );
-		/*header->bits_per_rgb= memToVal(gh.bits_per_rgb, 4); */
+		//header->bits_per_rgb= memToVal(gh.bits_per_rgb, 4);
 		header->colormap_entries = memToVal( gh.colormap_entries, 4 );
 		header->ncolors = memToVal( gh.ncolors, 4 );
-		/*header->window_width= memToVal(gh.window_width, 4); */
-		/*header->window_height= memToVal(gh.window_height, 4); */
-		/*header->window_x= memToVal(gh.window_x, 4); */
-		/*header->window_y= memToVal(gh.window_y, 4); */
-		/*header->window_bdrwidth= memToVal(gh.window_bdrwidth, 4); */
+		//header->window_width= memToVal(gh.window_width, 4);
+		//header->window_height= memToVal(gh.window_height, 4);
+		//header->window_x= memToVal(gh.window_x, 4);
+		//header->window_y= memToVal(gh.window_y, 4);
+		//header->window_bdrwidth= memToVal(gh.window_bdrwidth, 4);
 	} else {
 		header->header_size = memToValLSB( gh.header_size, 4 );
 		header->file_version = memToValLSB( gh.file_version, 4 );
@@ -190,19 +200,18 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 		header->red_mask = memToValLSB( gh.red_mask, 4 );
 		header->green_mask = memToValLSB( gh.green_mask, 4 );
 		header->blue_mask = memToValLSB( gh.blue_mask, 4 );
-		/*header->bits_per_rgb= memToValLSB(gh.bits_per_rgb, 4); */
+		//header->bits_per_rgb= memToValLSB(gh.bits_per_rgb, 4);
 		header->colormap_entries = memToValLSB( gh.colormap_entries, 4 );
 		header->ncolors = memToValLSB( gh.ncolors, 4 );
-		/*header->window_width= memToValLSB(gh.window_width, 4); */
-		/*header->window_height= memToValLSB(gh.window_height, 4); */
-		/*header->window_x= memToValLSB(gh.window_x, 4); */
-		/*header->window_y= memToValLSB(gh.window_y, 4); */
-		/*header->window_bdrwidth= memToValLSB(gh.window_bdrwidth, 4); */
+		//header->window_width= memToValLSB(gh.window_width, 4);
+		//header->window_height= memToValLSB(gh.window_height, 4);
+		//header->window_x= memToValLSB(gh.window_x, 4);
+		//header->window_y= memToValLSB(gh.window_y, 4);
+		//header->window_bdrwidth= memToValLSB(gh.window_bdrwidth, 4);
 	}
 
-	/* if header size isn't either 100 or 104 bytes, this isn't an XWD file
-	 */
-
+	// if header size isn't either 100 or 104 bytes, this isn't an XWD file
+	
 	if ( header->header_size < sizeofGenericXWDHeader ) {
 		return ( 0 );
 	}
@@ -210,7 +219,7 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 	for ( a = header->header_size - sizeofGenericXWDHeader; a; a-- ) {
 		zgetc( zf );
 	}
-	/* d: detailed header & layout diagnostics when xli debug flag (-debug) is enabled */
+	// d: detailed header & layout diagnostics when xli debug flag (-debug) is enabled
 	if ( globals._Xdebug ) {
 		unsigned long expected_bpl = ( header->bytes_per_line > 0U )
 		                             ? ( unsigned long ) header->bytes_per_line
@@ -234,9 +243,9 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 		         header->colormap_entries, header->ncolors,
 		         expected_total );
 	}
-	/* look at a variety of the XImage fields to see if they are sane.  if
-	 * they are, this passes our tests.
-	 */
+	
+	// look at a variety of the XImage fields to see if they are sane.
+	// if they are, this passes our tests.
 
 	switch ( header->pixmap_format ) {
 		case XYBitmap:
@@ -279,7 +288,7 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 			printf( " MSB header, " );
 		}
 		if ( header->pixmap_format != ZPixmap ||
-		      header->pixmap_depth == 1 ) {
+		        header->pixmap_depth == 1 ) {
 			if ( header->bitmap_bit_order == LSBFirst ) {
 				printf( " LSB bit, %d units,",
 				        header->bitmap_unit );
@@ -295,9 +304,9 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 		}
 		printf( "\n" );
 	}
-	/* if it got this far, we're pretty damned certain we've got the right
-	 * file type and know what order it's in.
-	 */
+	
+	// if it got this far, we're pretty damned certain we've got the right
+	// file type and know what order it's in.
 
 	return ( type );
 }
@@ -319,22 +328,22 @@ int xwdIdent( strbyte* fullname, strbyte* name )
 static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type )
 {
 	Image* image;
-	int dlinelen;		/* length of scan line in data file */
-	int ilinelen;		/* length of line within image structure */
-	int unit;		/* # of bytes in a bitmap unit */
-	int xoffset;		/* xoffset within line */
-	unsigned int xunits;		/* # of units across the whole scan line */
-	int trailer;		/* # of bytes in last bitmap unit on a line */
-	int shift;		/* # of bits to shift last byte set */
-	unsigned int x, y;	/* horizontal and vertical counters */
-	byte* line;		/* input scan line */
-	byte* dptr, *iptr;	/* image data pointers */
+	int dlinelen;		// length of scan line in data file
+	int ilinelen;		// length of line within image structure
+	int unit;		// # of bytes in a bitmap unit
+	int xoffset;		// xoffset within line
+	unsigned int xunits;	// # of units across the whole scan line
+	int trailer;		// # of bytes in last bitmap unit on a line
+	int shift;		// # of bits to shift last byte set
+	unsigned int x, y;	// horizontal and vertical counters
+	byte* line;		// input scan line
+	byte* dptr, *iptr;	// image data pointers
 
 	image = newBitImage( header.pixmap_width, header.pixmap_height );
 	ilinelen = ( header.pixmap_width / 8 ) + ( header.pixmap_width % 8 ? 1 : 0 );
-	/* supposed to be 8, 16, or 32 but appears */
-	/* to often be the byte count.  this will */
-	/* accept either. */
+	// supposed to be 8, 16, or 32 but appears
+	// to often be the byte count.  this will
+	// accept either.
 	if ( header.bitmap_unit > 7 ) {
 		unit = ( int ) ( header.bitmap_unit / 8U );
 	} else {
@@ -353,7 +362,7 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 	xunits = ( header.pixmap_width / ( unit * 8 ) ) +
 	         ( header.pixmap_width % ( unit * 8 ) ? 1 : 0 );
 	trailer = unit - ( ( xunits * unit ) - ilinelen );
-	xunits--;		/* we want to use one less than the actual # of units */
+	xunits--;		// we want to use one less than the actual # of units
 	shift = ( unit - trailer ) * 8;
 	line = ( byte* ) lmalloc( dlinelen );
 
@@ -370,22 +379,22 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 			reverse8( line, dlinelen );
 		}
 
-		/* The byte swap conditions are a little complex as three things cause a
-		 * need to swap. If the byte_order is wrong we need to swap. If the bit
-		 * order is wrong we need to swap the bits across bytes. If the whole
-		 * file is byte reversed we need to swap. These swaps may cancel out,
-		 * hence the xor expression below.
-		 */
+		// The byte swap conditions are a little complex as three things cause a
+		// need to swap. If the byte_order is wrong we need to swap. If the bit
+		// order is wrong we need to swap the bits across bytes. If the whole
+		// file is byte reversed we need to swap. These swaps may cancel out,
+		// hence the xor expression below.
+		// 
 		if ( ( header.byte_order == MSBFirst ) ^ ( header.bitmap_bit_order == MSBFirst )
-		      ^ ( type == XWD_MSB ) )
-			for ( x = 0; x < xunits; x++ ) {	/* Don't swap bytes */
+		        ^ ( type == XWD_MSB ) )
+			for ( x = 0; x < xunits; x++ ) {	// Don't swap bytes
 				register unsigned long temp;
 				temp = memToVal( dptr, unit );
 				valToMem( temp, iptr, unit );
 				dptr += unit;
 				iptr += unit;
 			} else
-			for ( x = 0; x < xunits; x++ ) {	/* swap bytes */
+			for ( x = 0; x < xunits; x++ ) {	// swap bytes
 				register unsigned long temp;
 				temp = memToValLSB( dptr, unit );
 				valToMem( temp, iptr, unit );
@@ -393,11 +402,10 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 				iptr += unit;
 			}
 
-		/* take care of last unit on this line
-		 */
+		// take care of last unit on this line
 
 		if ( ( header.byte_order == MSBFirst )
-		      ^ ( header.bitmap_bit_order == MSBFirst ) ^ ( type == XWD_MSB ) ) {
+		        ^ ( header.bitmap_bit_order == MSBFirst ) ^ ( type == XWD_MSB ) ) {
 			register unsigned long temp;
 			temp = memToVal( dptr, unit );
 			valToMem( temp >> shift, iptr, trailer );
@@ -412,146 +420,168 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 	return ( image );
 }
 
-/* this is a lot like the above function but OR's planes together to
- * build the destination.  1-bit images are handled by XYBitmap.
- */
 
+// decode XYPixmap scanlines bitplane-by-bitplane into RGB pixel indices
+// this is a lot like the above function but OR's planes together to
+// build the destination.  1-bit images are handled by XYBitmap.
 static Image* loadXYPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type )
 {
 	Image* image;
+	int ilinelen;
+	int unit;
+	unsigned int unitbits;
+	int dlinelen;
+	unsigned int xoffset_bits;
+	int swap_bytes;
+	int lsb_bits;
+	byte* line;
 	int plane;
-	int dlinelen;		/* length of scan line in data file */
-	int ilinelen;		/* length of line within image structure */
-	int unit;		/* # of bytes in a bitmap unit */
-	unsigned int unitbits;		/* # of bits in a bitmap unit */
-	int unitmask;		/* mask for current bit within current unit */
-	int xoffset;		/* xoffset within data */
-	unsigned int xunits;		/* # of units across the whole scan line */
-	unsigned int x, x2, y;		/* horizontal and vertical counters */
-	int index;		/* index within image scan line */
-	byte* line;		/* input scan line */
-	byte* dptr, *iptr;	/* image data pointers */
-	unsigned long pixvals;	/* bits for pixels in this unit */
-	unsigned long mask;
+	unsigned long plane_bit;
+	unsigned int y;
+	byte* iptr;
+	unsigned int bit_pos;
+	unsigned int x;
+	unsigned int unit_idx;
+	unsigned int bit_in_unit;
+	size_t byte_off;
+	const byte* dptr;
+	unsigned long pixvals;
+	unsigned long bit_mask;
+	int px_off;
+	unsigned long cur;
 
-	image = newRGBImage( header.pixmap_width, header.pixmap_height, header.pixmap_depth );
-	ilinelen = image->width * image->pixlen;
-	if ( header.bitmap_unit > 7 ) {	/* supposed to be 8, 16, or 32 but appears */
-		unit = header.bitmap_unit / 8;      /* to often be the byte count.  this will */
-	} else {		/* accept either. */
-		unit = header.bitmap_unit;
+	image = newRGBImage( header.pixmap_width, header.pixmap_height,
+	                     header.pixmap_depth );
+	if ( image == NULL ) {
+		return NULL;
 	}
-	unitbits = unit * 8;
-	unitmask = 1 << ( unitbits - 1 );
-	xoffset = ( header.xoffset / unitbits ) * unit;
-	if ( header.bytes_per_line > 0 ) {
+
+	ilinelen = ( int ) ( ( size_t ) image->width * ( size_t ) image->pixlen );
+	if ( header.bitmap_unit > 7U ) {
+		unit = ( int ) ( header.bitmap_unit / 8U );
+	} else {
+		unit = ( int ) header.bitmap_unit;
+	}
+	if ( unit <= 0 ) {
+		unit = 1;
+	}
+
+	unitbits = ( unsigned int ) unit * 8U;
+	if ( header.bytes_per_line > 0U ) {
 		dlinelen = ( int ) header.bytes_per_line;
 	} else {
-		int raw_bytes = ( ( int ) header.pixmap_width + 7 ) / 8;
-		dlinelen = ( ( raw_bytes + unit - 1 ) / unit ) * unit;
+		dlinelen = ( int ) ( ( ( ( ( size_t ) header.pixmap_width + 7U ) / 8U ) +
+		                       ( size_t ) unit - 1U ) / ( size_t ) unit ) * unit;
 	}
-	xunits = ( header.pixmap_width / ( unit * 8 ) ) +
-	         ( header.pixmap_width % ( unit * 8 ) ? 1 : 0 );
-	line = ( byte* ) lmalloc( dlinelen );
+	if ( dlinelen <= 0 ) {
+		freeImage( image );
+		return NULL;
+	}
 
-	/* for each plane, load in the bitmap and or it into the image
-	 */
+	xoffset_bits = header.xoffset;
+	swap_bytes = ( ( header.byte_order == MSBFirst ) ^
+	               ( header.bitmap_bit_order == MSBFirst ) ^
+	               ( type == XWD_MSB ) );
+	if ( header.bitmap_bit_order == LSBFirst ) {
+		lsb_bits = 1;
+	} else {
+		lsb_bits = 0;
+	}
 
-	for ( plane = header.pixmap_depth; plane > 0; plane-- ) {
-		for ( y = 0; y < header.pixmap_height; y++ ) {
-			if ( zread( zf, ( byte* ) line, dlinelen ) != dlinelen ) {
-				fprintf( stderr, "xwdLoad: %s - Short read (returning partial image)\n", name );
+	line = ( byte* ) lmalloc( ( size_t ) dlinelen );
+	if ( line == NULL ) {
+		freeImage( image );
+		return NULL;
+	}
+
+	plane = ( int ) header.pixmap_depth;
+	while ( plane > 0 ) {
+		plane_bit = 1UL << ( unsigned int ) ( plane - 1 );
+
+		y = 0U;
+		while ( y < header.pixmap_height ) {
+			if ( zread( zf, line, dlinelen ) != dlinelen ) {
+				fprintf( stderr,
+				         "xwdLoad: %s - Short read (returning partial image)\n",
+				         name );
 				lfree( line );
-				return ( image );
-			}
-			dptr = line + xoffset;
-			iptr = image->data + ( y * ilinelen );
-			index = 0;
-
-			if ( header.bitmap_bit_order == LSBFirst ) {
-				reverse8( line, dlinelen );
+				return image;
 			}
 
-			if ( ( header.byte_order == MSBFirst )
-			      ^ ( header.bitmap_bit_order == MSBFirst ) ^ ( type == XWD_MSB ) )
-				for ( x = 0; x < xunits; x++ ) {
-					register unsigned long temp;
-					pixvals = memToVal( dptr, unit );
-					mask = unitmask;
-					for ( x2 = 0; x2 < unitbits; x2++ ) {
-						if ( pixvals & mask ) {
-							if ( index < 0 ||  ( unsigned int ) ( index + image->pixlen ) >  ( unsigned int ) ilinelen ) {
-								x = xunits;
-								break;
-							}
-							temp = memToVal( iptr + index, image->pixlen );
-							valToMem( temp | ( 1 << plane ), iptr + index, image->pixlen );
-						}
-						index = index + image->pixlen;
-						if ( index >= ilinelen ) {
-							x = xunits;
-							break;
-						}
-						if ( !( mask >>= 1 ) ) {
-							mask = unitmask;
-						}
-					}
-					dptr += unit;
-				} else
-				for ( x = 0; x < xunits; x++ ) {
-					register unsigned long temp;
-					pixvals = memToValLSB( dptr, unit );
-					mask = unitmask;
-					for ( x2 = 0; x2 < unitbits; x2++ ) {
-						if ( pixvals & mask ) {
-							if ( index < 0 ||  ( unsigned int ) ( index + image->pixlen ) >  ( unsigned int ) ilinelen ) {
-								x = xunits;
-								break;
-							}
-							temp = memToVal( iptr + index, image->pixlen );
-							valToMem( temp | ( 1 << plane ), iptr + index, image->pixlen );
-						}
-						index = index + image->pixlen;
-						if ( index >= ilinelen ) {
-							x = xunits;
-							break;
-						}
-						if ( !( mask >>= 1 ) ) {
-							mask = unitmask;
-						}
-					}
-					dptr += unit;
+			iptr = image->data + ( ( size_t ) y * ( size_t ) ilinelen );
+			bit_pos = xoffset_bits;
+
+			x = 0U;
+			while ( x < header.pixmap_width ) {
+				unit_idx = bit_pos / unitbits;
+				bit_in_unit = bit_pos % unitbits;
+				byte_off = ( size_t ) unit_idx * ( size_t ) unit;
+
+				if ( byte_off + ( size_t ) unit > ( size_t ) dlinelen ) {
+					break;
 				}
+
+				dptr = line + byte_off;
+				if ( swap_bytes ) {
+					pixvals = memToValLSB( dptr, unit );
+				} else {
+					pixvals = memToVal( dptr, unit );
+				}
+
+				if ( lsb_bits ) {
+					bit_mask = 1UL << bit_in_unit;
+				} else {
+					bit_mask = 1UL << ( unitbits - 1U - bit_in_unit );
+				}
+
+				if ( ( pixvals & bit_mask ) != 0UL ) {
+					px_off = ( int ) ( ( size_t ) x * ( size_t ) image->pixlen );
+					if ( px_off >= 0 ) {
+						if ( ( unsigned int ) ( px_off + ( int ) image->pixlen ) <= ( unsigned int ) ilinelen ) {
+							cur = memToVal( iptr + px_off, image->pixlen );
+							valToMem( cur | plane_bit, iptr + px_off, image->pixlen );
+						}
+					}
+				}
+
+				x = x + 1U;
+				bit_pos = bit_pos + 1U;
+			}
+
+			y = y + 1U;
 		}
+
+		plane = plane - 1;
 	}
 
 	lfree( line );
-	return ( image );
+	return image;
 }
-/* loads a ZPixmap format image.  note that this only supports depths
- * of 4, 8, 16, 24, or 32 bits as does Xlib.
- * got a 6-bit image, got a problem.
- * 1-bit images are handled by XYBitmap.
- */
+
+
+
+// loads a ZPixmap format image.  note that this only supports depths
+// of 4, 8, 16, 24, or 32 bits as does Xlib.
+// got a 6-bit image, got a problem.
+// 1-bit images are handled by XYBitmap.
 
 static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type )
 {
 	Image* image;
-	int dlinelen;		/* length of scan line in data file */
-	int ilinelen;		/* length of scan line in image file */
-	int depth;		/* depth rounded up to 8-bit value */
-	unsigned int x, y;		/* horizontal and vertical counters */
-	byte* line;		/* input scan line */
-	byte* dptr, *iptr;	/* image data pointers */
-	unsigned long pixmask;	/* bit mask within pixel */
-	unsigned long pixel;	/* pixel we're working on */
+	int dlinelen;		// length of scan line in data file
+	int ilinelen;		// length of scan line in image file
+	int depth;		// depth rounded up to 8-bit value
+	unsigned int x, y;	// horizontal and vertical counters
+	byte* line;		// input scan line
+	byte* dptr, *iptr;	// image data pointers
+	unsigned long pixmask;	// bit mask within pixel
+	unsigned long pixel;	// pixel we're working on
 
 	image = newRGBImage( header.pixmap_width, header.pixmap_height,
 	                     header.pixmap_depth );
 
-	/* for pixmaps that aren't simple depths, we round to a depth of 8.  this
-	 * is what Xlib does, be it right nor not.
-	 */
+	// for pixmaps that aren't simple depths, we round to a depth of 8.  this
+	// is what Xlib does, be it right nor not.
 
 	if ( ( header.pixmap_depth != 4 ) && ( header.pixmap_depth % 8 ) ) {
 		depth = header.pixmap_depth + 8 - ( header.pixmap_depth % 8 );
@@ -583,9 +613,9 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 
 		switch ( depth ) {
 			case 4:
-				/* The protocol documents says we should take the order of */
-				/* 4 bit pixels within a byte from the byte_order field - GWG */
-				if ( header.byte_order == LSBFirst ) {	/* nybbles are reversed */
+				// The protocol documents says we should take the order of
+				// 4 bit pixels within a byte from the byte_order field - GWG
+				if ( header.byte_order == LSBFirst ) {	// nybbles are reversed
 					for ( x = 0; x < header.pixmap_width; x++ ) {
 						pixel = memToVal( dptr, 1 );
 						valToMem( pixel & pixmask, iptr++, 1 );
@@ -593,7 +623,7 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 							valToMem( ( pixel >> 4 ) & pixmask, iptr++, 1 );
 						}
 					}
-				} else {	/* MSB first */
+				} else {	// MSB first
 					for ( x = 0; x < header.pixmap_width; x++ ) {
 						pixel = memToVal( dptr, 1 );
 						valToMem( ( pixel >> 4 ) & pixmask, iptr++, 1 );
@@ -605,7 +635,7 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 				break;
 			case 8:
 				for ( x = 0; x < header.pixmap_width; x++ ) {
-					pixel = ( ( unsigned long ) *( dptr++ ) ) & pixmask;	/* loader isn't needed */
+					pixel = ( ( unsigned long ) *( dptr++ ) ) & pixmask;	// loader isn't needed
 					valToMem( pixel, iptr++, 1 );
 				}
 				break;
@@ -675,7 +705,7 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 }
 
 
-/* decode TrueColor ZPixmap scanlines using header red/green/blue bitmasks */
+// decode TrueColor ZPixmap scanlines using header red/green/blue bitmasks
 static Image* loadTrueColorZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type )
 {
 	Image* image;
@@ -753,7 +783,7 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	strbyte* name = image_ops->name;
 	XWDHeader header;
 	XWDColor* cmap = NULL;
-	byte* cmapptr;		/* Pointer into structure elements */
+	byte* cmapptr;		// Pointer into structure elements
 	Image* image;
 	unsigned int a;
 	int type;
@@ -787,7 +817,7 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		return ( NULL );
 	}
 
-	/* read in colormap (if present) with overflow and size checks before branching */
+	// read in colormap (if present) with overflow and size checks before branching
 	if ( ( unsigned long ) header.ncolors > ( unsigned long ) ( INT_MAX / sizeofXWDColor ) ) {
 		fprintf( stderr, "xwdLoad: %s - colormap too large\n", name );
 		zclose( zf );
@@ -805,6 +835,7 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		zclose( zf );
 		return ( NULL );
 	}
+
 
 	switch ( header.visual_class ) {
 		case StaticGray:
@@ -828,15 +859,15 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			return ( image );
 
 		case DirectColor:
-			/* use the TrueColor bitmask decoder when masks exist and either
-			 * there is no colormap or the colormap is a 1:1 linear ramp;
-			 * otherwise do not silently misdecode a DirectColor visual.
-			 */
+			// use the TrueColor bitmask decoder when masks exist and either
+			// there is no colormap or the colormap is a 1:1 linear ramp;
+			// otherwise do not silently misdecode a DirectColor visual.
+
 			if ( header.red_mask != 0U &&
-			     header.green_mask != 0U &&
-			     header.blue_mask != 0U &&
-			     ( header.ncolors == 0U ||
-			       xwd_has_linear_cmap( ( const byte* ) cmap, header.ncolors, type ) ) ) {
+			        header.green_mask != 0U &&
+			        header.blue_mask != 0U &&
+			        ( header.ncolors == 0U ||
+			          xwd_has_linear_cmap( ( const byte* ) cmap, header.ncolors, type ) ) ) {
 				if ( globals._Xdebug ) {
 					fprintf( stderr,
 					         "xwdLoad: debug switch DirectColor (ncolors=%u -> TrueColor path)\n",
@@ -871,16 +902,15 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			return ( NULL );
 	}
 
-	/* any depth 1 image is basically a XYBitmap so we fake it here
-	 */
+	// any depth 1 image is basically a XYBitmap so we fake it here
+	
 
 	if ( header.pixmap_depth == 1 ) {
 		header.pixmap_format = XYBitmap;
 	}
 
-	/* we can't realistically support images of more than depth 16 with the
-	 * RGB image format so this nukes them for the time being.
-	 */
+	// we can't realistically support images of more than depth 16 with the
+	// RGB image format so this nukes them for the time being.
 
 	if ( header.pixmap_depth > 16 ) {
 		fprintf( stderr,
@@ -891,8 +921,8 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		return ( NULL );
 	}
 
-	/* load the image and colormap.
-	 */
+	// load the image and colormap.
+	
 
 	if ( header.pixmap_format == XYBitmap ) {
 		image = loadXYBitmap( name, zf, header, type );
@@ -904,25 +934,25 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image->rgb.used = 2;
 		if ( type == XWD_MSB ) {
 			for ( a = 0, cmapptr = ( byte* ) cmap;
-			      a < 2 && ( a * sizeofXWDColor ) < cmap_alloc;
-			      a++, cmapptr += sizeofXWDColor ) {
+			        a < 2 && ( a * sizeofXWDColor ) < cmap_alloc;
+			        a++, cmapptr += sizeofXWDColor ) {
 				image->rgb.red[a] = memToVal( cmapptr + 4, 2 );
 				image->rgb.green[a] = memToVal( cmapptr + 6, 2 );
 				image->rgb.blue[a] = memToVal( cmapptr + 8, 2 );
 			}
 		} else {
 			for ( a = 0, cmapptr = ( byte* ) cmap;
-			      a < 2 && ( a * sizeofXWDColor ) < cmap_alloc;
-			      a++, cmapptr += sizeofXWDColor ) {
+			        a < 2 && ( a * sizeofXWDColor ) < cmap_alloc;
+			        a++, cmapptr += sizeofXWDColor ) {
 				image->rgb.red[a] = memToValLSB( cmapptr + 4, 2 );
 				image->rgb.green[a] = memToValLSB( cmapptr + 6, 2 );
 				image->rgb.blue[a] = memToValLSB( cmapptr + 8, 2 );
 			}
 		}
-	} else {		/* color format */
+	} else {		// color format
 		if ( header.pixmap_format == XYPixmap ) {
 			image = loadXYPixmap( name, zf, header, type );
-		} else {	/*  ZPixmap */
+		} else {	//  ZPixmap
 			image = loadZPixmap( name, zf, header, type );
 		}
 		if ( image == NULL ) {
@@ -932,14 +962,13 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 
 		if ( globals._Xdebug ) {
-			fprintf( stderr, "dbg xwdLoad: %s rgb.size=%u ncolors=%u\n",
-			         name, image->rgb.size, header.ncolors );
+			fprintf( stderr, "dbg xwdLoad: %s rgb.size=%u ncolors=%u\n",  name, image->rgb.size, header.ncolors );
 		}
 
 		image->rgb.used = header.ncolors;
 		for ( a = 0, cmapptr = ( byte* ) cmap;
-		      a < header.ncolors;
-		      a++, cmapptr += sizeofXWDColor ) {
+		        a < header.ncolors;
+		        a++, cmapptr += sizeofXWDColor ) {
 			unsigned int pixelval = xwd_resolve_pixelval( cmapptr, image->rgb.size, type, a );
 			if ( pixelval >= image->rgb.size ) {
 				if ( globals._Xdebug ) {
@@ -960,7 +989,25 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 		}
 	}
-
+	if ( globals._Xdebug ) {
+		unsigned int k;
+		unsigned int sample_idx[4];
+		sample_idx[0] = 0U;
+		sample_idx[1] = 1U;
+		sample_idx[2] = 7U;
+		sample_idx[3] = 106U;
+		k = 0U;
+		while ( k < 4U ) {
+			unsigned int idx = sample_idx[k];
+			if ( idx < image->rgb.size ) {
+				fprintf( stderr,
+				         "dbg xwdLoad idx < rgb.size cmap[%u]: r=0x%04x g=0x%04x b=0x%04x\n",
+				         idx, image->rgb.red[idx],
+				         image->rgb.green[idx], image->rgb.blue[idx] );
+			}
+			k = k + 1U;
+		}
+	}
 	zclose( zf );
 	image->title = dupString( name );
 	lfree( ( byte* ) cmap );
