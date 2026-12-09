@@ -1,18 +1,15 @@
-/*
- * xli.c:
- *
- * generic image loader for X11
- *
- * smar@reptiles.org 1998/09/30
- *
- * Graeme Gill 93/2/24
- *
- * Based on xloadimage by
- * jim frost 09.27.89
- *
- * Copyright 1989, 1990, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
+// 
+//  xli.c
+//  generic X11 image loader cli
+//
+//
+//
+//
+//  19980930 smar@reptiles.org
+//  19930224 Graeme Gill
+//  19890927 Originally xloadimage Copyright 1989, 1990, 1991 Jim Frost, see included file "copyright.h"
+// 
+
 
 #include <signal.h>
 #include <string.h>
@@ -24,17 +21,15 @@
 
 GlobalsRec globals;
 
-/*
- * used for the -default option.  this is the root weave bitmap with
- * the bits in the order that xli likes.
- */
 
+// root weave bitmap used with the -default option, in the order that xli likes.
 #define root_weave_width 4
 #define root_weave_height 4
 static byte root_weave_bits[] = {
 	0xe0, 0xb0, 0xd0, 0x70
 };
 
+//
 #define INIT_IMAGE_OPTS(istr){	\
     istr.name = (strbyte *) 0;	\
     istr.fullname = (strbyte *) 0;	\
@@ -66,7 +61,8 @@ static byte root_weave_bits[] = {
     istr.iscale_auto = 0;       \
     istr.zoom_auto= 0; }
 
-/* deal with unsigned arithmetic problems */
+
+// deal with unsigned arithmetic problems
 static int scentre( unsigned tspan, unsigned sspan )
 {
 	return ( int ) ( ( ( long ) tspan - ( long ) sspan ) / 2 );
@@ -90,31 +86,29 @@ int main( int argc, strbyte* argv[] )
 	persist_ops.border = ( strbyte* ) 0;
 	persist_ops.bright = 0;
 	persist_ops.colordither = FALSE;
-	persist_ops.colors = 0;		/* remaining images */
+	persist_ops.colors = 0;		// remaining images
 	persist_ops.delay = -1;
 	persist_ops.dither = 0;
 	persist_ops.gamma = DEFAULT_DISPLAY_GAMMA;
 	persist_ops.normalize = FALSE;
 	persist_ops.smooth = FALSE;
-	persist_ops.xpmkeyc = 0;	/* none */
+	persist_ops.xpmkeyc = 0;	// none
 	persist_ops.xzoom = 0;
 	persist_ops.yzoom = 0;
 	persist_ops.zoom_auto = FALSE;
 	persist_ops.iscale = 0;
 	persist_ops.iscale_auto = FALSE;
 
-	/* set up internal error handlers */
+	// set up internal error handlers
 	signal( SIGSEGV, internalError );
 	signal( SIGBUS, internalError );
 	signal( SIGFPE, internalError );
 	signal( SIGILL, internalError );
 
 #if defined(_AIX) && defined(_IBMR2)
-	/*
-	 * the RS/6000 (AIX 3.1) has a new signal, SIGDANGER, which the program get
-	 * when memory is exhausted.  since malloc() can overcommit,
-	 * it's a good idea to trap this one.
-	 */
+	// the RS/6000 (AIX 3.1) has a signal, SIGDANGER, which the program get
+	// when memory is exhausted.  since malloc() can overcommit,
+	// it's a good idea to catch this one.
 	signal( SIGDANGER, memoryExhausted );
 #endif
 
@@ -122,22 +116,22 @@ int main( int argc, strbyte* argv[] )
 		usage( argv[0] );
 	}
 
-	/*
-	 * defaults and other initial settings.  some of these depend on what
-	 * our name was when invoked.
-	 */
+	//
+	// defaults and other initial settings.
+	// some of these depend on name the exe was when invoked.
+	//
 
 	loadPathsAndExts();
 
 	xliDefaultDispinfo( &globals.dinfo );
-	globals.argv0 = argv[0];	/* so we can get at this elsewhere */
+	globals.argv0 = argv[0];	// so we can get at this elsewhere
 	globals._Xdebug = FALSE;
 	globals._DumpCore = FALSE;
 	globals.onroot = FALSE;
 	globals.verbose = TRUE;
 
 
-	/* Get display gamma from the environment if we can */
+	// Get display gamma from the environment if we can
 	{
 		strbyte* gstr;
 
@@ -146,7 +140,7 @@ int main( int argc, strbyte* argv[] )
 			globals.display_gamma = atof( gstr );
 		}
 
-		/* Ignore silly values */
+		// Ignore silly values
 		if ( globals.display_gamma > 20.0 || globals.display_gamma < 0.05 ) {
 			globals.display_gamma = DEFAULT_DISPLAY_GAMMA;
 		}
@@ -170,7 +164,8 @@ int main( int argc, strbyte* argv[] )
 
 	nimages = 0;
 	INIT_IMAGE_OPTS( images[nimages] );
-	for ( i = 1; i < argc; i++ ) {
+	i = 1; 
+	while ( i < argc ) {
 		OptionId opid;
 
 		opid = optionNumber( argv[i] );
@@ -192,8 +187,8 @@ int main( int argc, strbyte* argv[] )
 			if ( nimages + 1 >= maximages ) {
 				maximages *= 2;
 				images = ( ImageOptions* ) lrealloc(
-				               ( byte* ) images,
-				               maximages * sizeof( ImageOptions ) );
+				                 ( byte* ) images,
+				                 maximages * sizeof( ImageOptions ) );
 			}
 
 			images[nimages].name = argv[i];
@@ -224,6 +219,7 @@ int main( int argc, strbyte* argv[] )
 			        argv[0] );
 			exit( 1 );
 		}
+		i = i + 1;
 	}
 
 	if ( globals._DumpCore ) {
@@ -241,14 +237,16 @@ int main( int argc, strbyte* argv[] )
 		exit( 0 );
 	}
 
-	if ( globals.identify ) {	/* identify the named image(s) */
-		for ( i = 0; i < nimages; i++ ) {
+	if ( globals.identify ) {	// identify the named image(s)
+		i = 0;
+		while (  i < nimages ) {
 			identifyImage( images[i].name );
+			i = i + 1;
 		}
 		exit( 0 );
 	}
 
-	/* start talking to the display */
+	// start talking to the display
 	if ( !xliOpenDisplay( &globals.dinfo, globals.dname ) ) {
 		fprintf( stderr, "%s: Cannot open display '%s'\n",
 		         globals.argv0, xliDisplayName( globals.dname ) );
@@ -259,7 +257,7 @@ int main( int argc, strbyte* argv[] )
 		switch ( fork() ) {
 			case -1:
 				perror( "fork" );
-			/* FALLTHRU */
+			// FALLTHRU
 			case 0:
 				break;
 			default:
@@ -267,7 +265,7 @@ int main( int argc, strbyte* argv[] )
 		}
 	}
 
-	/* -default: resets colormap and load default root weave */
+	// -default: resets colormap and load default root weave
 
 	if ( globals.set_default ) {
 		byte* old_data;
@@ -291,11 +289,12 @@ int main( int argc, strbyte* argv[] )
 		}
 	}
 
-	/* load in each named image */
+	// load in each named image
 	idisp = 0;
 	first = -1;
 	dir = 1;
-	for ( i = 0; i < nimages; i += dir ) {
+	i = 0;
+	while (  i < nimages ) {
 		ImageOptions* io;
 		Image* inew, *itmp;
 
@@ -330,7 +329,7 @@ int main( int argc, strbyte* argv[] )
 			defaultgamma( inew );
 		}
 
-		/* Process any other options that need doing here */
+		// Process any other options that need doing here
 		if ( io->border ) {
 			xliParseXColor( &globals.dinfo, io->border,
 			                &io->bordercol );
@@ -338,15 +337,13 @@ int main( int argc, strbyte* argv[] )
 			                       DEFAULT_DISPLAY_GAMMA );
 		}
 
-		/*
-		 * if first image and we're putting it on the root window
-		 * in fullscreen mode, set zoom factors to something reasonable
-		 */
 
+		// if first image and we're putting it on the root window
+		// in fullscreen mode, set zoom factors to something reasonable
 		if ( ( first || globals.forall ) &&
-		      ( ( globals.onroot && globals.fullscreen ) ||
-		        globals.fillscreen ) && !io->xzoom &&
-		      !io->yzoom && !io->center ) {
+		        ( ( globals.onroot && globals.fullscreen ) ||
+		          globals.fillscreen ) && !io->xzoom &&
+		        !io->yzoom && !io->center ) {
 			double wr, hr;
 
 			wr = ( double ) globals.dinfo.width / inew->width;
@@ -381,14 +378,12 @@ int main( int argc, strbyte* argv[] )
 			inew = idisp;
 		}
 
-		/*
-		 * else if this is the first image on root
-		 * set its position and any border needed
-		 */
+		// else if this is the first image on root
+		// set its position and any border needed
 		if ( ( first || globals.forall ) &&
-		      globals.onroot && ( winwidth || winheight ||
-		                          io->center || io->ats || globals.fullscreen ||
-		                          globals.fillscreen ) ) {
+		        globals.onroot && ( winwidth || winheight ||
+		                            io->center || io->ats || globals.fullscreen ||
+		                            globals.fillscreen ) ) {
 			int atx = io->atx, aty = io->aty;
 
 			if ( !winwidth ) {
@@ -402,7 +397,7 @@ int main( int argc, strbyte* argv[] )
 				atx = scentre( winwidth, inew->width );
 				aty = scentre( winheight, inew->height );
 			}
-			/* use clip to put border around image */
+			// use clip to put border around image
 			itmp = clip( inew, -atx, -aty, winwidth, winheight, io );
 			if ( itmp != inew ) {
 				freeImage( inew );
@@ -413,10 +408,8 @@ int main( int argc, strbyte* argv[] )
 			idisp = inew;
 		}
 
-		/* if next image is to be merged onto this one,
-		 * then go on to the next image.
-		 */
-
+		// if next image is to be merged onto this one,
+		// then go on to the next image.
 		if ( globals.onroot || ( ( i + 1 < nimages ) && ( images[i + 1].merge ) ) ) {
 			continue;
 		}
@@ -425,21 +418,21 @@ int main( int argc, strbyte* argv[] )
 		switchval = imageInWindow( &globals.dinfo, idisp, io, argc, argv );
 
 		switch ( switchval ) {
-			/* window got nuked by someone */
+			// window got nuked by someone
 			case '\0':
 				xliCloseDisplay( &globals.dinfo );
 				exit( 1 );
 
-			/* user quit */
+			// user quit
 			case '\003':
 			case 'q':
 				cleanUpWindow( &globals.dinfo );
 				xliCloseDisplay( &globals.dinfo );
 				exit( 0 );
 
-			/* delete current image */
+			// delete current image
 			case 'x':
-				/* double-check delete-enable here */
+				// double-check delete-enable here
 				if ( globals.delete && io->fullname ) {
 					if ( unlink( io->fullname ) < 0 ) {
 						perror( io->fullname );
@@ -450,25 +443,25 @@ int main( int argc, strbyte* argv[] )
 					i=i-1;
 				}
 				break;
-			/* toggle fullscreen */
+			// toggle fullscreen
 			case '#':
 				globals.fullscreen=1-globals.fullscreen;
 				winwidth=inew->width;
 				winheight=inew->height;
 				i=i-1;
 				break;
-			/* next image */
+			// next image
 			case ' ':
 			case 'f':
 			case 'n':
 				if ( i >= ( nimages - 1 ) && globals.go_to != NULL ) {
-					int j;
-
-					for ( j = 0; j < nimages; j++ ) {
+					int j = 0;
+					while ( j < nimages ) {
 						if ( !strcmp( images[j].name, globals.go_to ) ) {
 							i = j - 1;
 							break;
 						}
+						j = j + 1;
 					}
 
 					if ( j >= nimages ) {
@@ -477,15 +470,15 @@ int main( int argc, strbyte* argv[] )
 				}
 				break;
 
-			/* previous image */
+			// previous image
 			case 'b':
 			case 'p':
-				/* go load earlier image */
+				// go load earlier image
 				dir = -1;
 				break;
 
 			case '.':
-				/* go re-load current image */
+				// go re-load current image
 				i=i-1;
 				break;
 
@@ -499,7 +492,7 @@ int main( int argc, strbyte* argv[] )
 			case '7':
 			case '8':
 			case '9':
-				/* change gamma same way as a command line option */
+				// change gamma same way as a command line option
 				if ( UNSET_GAMMA == io->gamma ) {
 					io->gamma = idisp->gamma;
 				}
@@ -508,12 +501,12 @@ int main( int argc, strbyte* argv[] )
 						int l;
 						double jump;
 
-					/* set gamma to default image gamma */
+					// set gamma to default image gamma
 					case '0':
 						io->gamma = DEFAULT_DISPLAY_GAMMA;
 						break;
 
-					/* set gamma to 1.0 */
+					// set gamma to 1.0
 					case '1':
 						io->gamma = 1.0;
 						break;
@@ -521,7 +514,7 @@ int main( int argc, strbyte* argv[] )
 					default:
 						l = ( switchval - '6' );
 						if ( l >= 0 ) {
-							l++;
+							l = l + 1;
 						}
 						if ( l > 0 ) {
 							jump = 1.1;
@@ -531,38 +524,40 @@ int main( int argc, strbyte* argv[] )
 						if ( l < 0 ) {
 							l = -l;
 						}
-						for ( l--; l > 0; l-- ) {
-							jump *= jump;
+						l = l - 1;
+						while ( l > 0 ) {
+							jump = jump * jump;
+							l = l - 1;
 						}
-						io->gamma *= jump;
+						io->gamma = io->gamma * jump;
 						break;
 				}
 				if ( globals.verbose ) {
 					printf( "Image Gamma now %f\n", io->gamma );
 				}
-				/* go re-load current image */
+				// re-load image
 				i=i-1;
 				break;
 
-			/* rotations */
+			// rotations
 			case 'l':
 			case 'r':
 				switch ( switchval ) {
 					case 'l':
-						io->rotate -= 90;
+						io->rotate = io->rotate - 90;
 						break;
 					case 'r':
-						io->rotate += 90;
+						io->rotate = io->rotate + 90;
 						break;
 				}
 				while ( io->rotate >= 360 ) {
-					io->rotate -= 360;
+					io->rotate = io->rotate - 360;
 				}
 				while ( io->rotate < 0 ) {
-					io->rotate += 360;
+					io->rotate = io->rotate + 360;
 				}
-				if ( globals.forall 
-				&& ( ( globals.onroot && globals.fullscreen ) || globals.fillscreen ) 
+				if ( globals.forall
+				&& ( ( globals.onroot && globals.fullscreen ) || globals.fillscreen )
 				&& !io->center ) {
 					double wr, hr,f;
 					wr = ( double ) globals.dinfo.width / inew->height;
@@ -572,9 +567,8 @@ int main( int argc, strbyte* argv[] )
 					io->yzoom = io->yzoom * ( f / 100.0 );
 				}
 				if ( globals.verbose )
-					printf( "Image rotation is now %d\n",
-					        io->rotate );
-				/* go re-load current image */
+					printf( "Image rotation is now %d\n", io->rotate );
+				// re-load image
 				i=i-1;
 				break;
 
@@ -583,16 +577,14 @@ int main( int argc, strbyte* argv[] )
 			case '>':
 				switch ( switchval ) {
 					case '<':
-						io->iscale = io->iscale + 1;
-						if ( io->iscale>=6 ) {
-							io->iscale =6;
+						if ( io->iscale < 6 ) {
+							io->iscale = io->iscale + 1;
 						}
 						break;
 
 					case '>':
-						io->iscale = io->iscale - 1;
-						if ( io->iscale < -6 ) {
-							io->iscale = -6;
+						if ( io->iscale > -6 ) {
+							io->iscale = io->iscale - 1;
 						}
 						break;
 
@@ -600,21 +592,22 @@ int main( int argc, strbyte* argv[] )
 						io->iscale = 0;
 						break;
 				}
+
 				io->xzoom = io->yzoom = 0;
 				io->zoom_auto = 0;
 				io->iscale_auto = 0;
 
 				if ( globals.verbose ) {
-					printf( "Image decoder scaling is now %d\n",
-					        io->iscale );
+					printf( "Image decoder scaling is now %d\n", io->iscale );
 				}
-				/* go re-load current image */
-				i=i-1;
+				// re-load image
+				i = i - 1;
 				break;
 		}
 		lfree( ( byte* )io->fullname );
 		freeImage( idisp );
 		idisp = 0;
+		i = i + dir;
 	}
 
 	if ( idisp && globals.onroot ) {
