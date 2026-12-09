@@ -312,7 +312,9 @@ int main( int argc, strbyte* argv[] )
 			}
 			io->yzoom = io->xzoom ;
 		}
-
+		
+		i = i + dir;
+		
 		if ( !( inew = loadImage( io, globals.verbose ) ) ) {
 			continue;
 		}
@@ -607,7 +609,7 @@ int main( int argc, strbyte* argv[] )
 		lfree( ( byte* )io->fullname );
 		freeImage( idisp );
 		idisp = 0;
-		i = i + dir;
+
 	}
 
 	if ( idisp && globals.onroot ) {
