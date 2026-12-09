@@ -458,3 +458,44 @@ int hstoi( strbyte* s, int n )
 
 	return ( int ) accum;
 }
+
+
+// return currently available system memory in bytes, or 0 if unavailable
+size_t getAvailableMemoryBytes( void )
+{
+#if defined(__linux__)
+	FILE* fp = fopen( "/proc/meminfo", "r" );
+	char line[256];
+
+	if ( fp != NULL ) {
+		while ( fgets( line, sizeof( line ), fp ) != NULL ) {
+			long kb = 0;
+
+			if ( sscanf( line, "MemAvailable: %ld kB", &kb ) == 1 && kb > 0 ) {
+				fclose( fp );
+				if ( ( size_t ) kb > ( SIZE_MAX / 1024 ) ) {
+					return SIZE_MAX;
+				}
+				return ( size_t ) kb * 1024;
+			}
+		}
+		fclose( fp );
+	}
+#endif
+
+#if defined(_SC_AVPHYS_PAGES) && defined(_SC_PAGESIZE)
+	{
+		long av_pages = sysconf( _SC_AVPHYS_PAGES );
+		long page_size = sysconf( _SC_PAGESIZE );
+
+		if ( av_pages > 0 && page_size > 0 ) {
+			if ( ( size_t ) av_pages > ( SIZE_MAX / ( size_t ) page_size ) ) {
+				return SIZE_MAX;
+			}
+			return ( size_t ) av_pages * ( size_t ) page_size;
+		}
+	}
+#endif
+
+	return 0;
+}

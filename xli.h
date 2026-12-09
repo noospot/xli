@@ -232,6 +232,7 @@ void initLEHexTable( void );
 void initBEHexTable( void );
 // ascii hex number to integer (string, length)
 int hstoi( strbyte* s, int n );
+size_t getAvailableMemoryBytes( void );
 
 // path.c
 strbyte* expandPath( strbyte* p );
