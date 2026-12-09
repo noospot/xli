@@ -22,7 +22,16 @@
 //#define INPUT_BUF_SIZE 4096
 //#define INPUT_BUF_SIZE 32768
 #define INPUT_BUF_SIZE 65536
-#define MAX_JPEG_SCALE_DENOM 8U
+#define MAX_JPEG_SCALE_DENOM 8
+
+#ifdef JPEG_MAX_DIMENSION
+#define JPEG_MAX_WIDTH  ( ( unsigned int ) JPEG_MAX_DIMENSION )
+#define JPEG_MAX_HEIGHT ( ( unsigned int ) JPEG_MAX_DIMENSION )
+#else
+#define JPEG_MAX_WIDTH  65500
+#define JPEG_MAX_HEIGHT 65500
+#endif
+
 
 typedef struct {
 	struct jpeg_error_mgr pub;
@@ -241,7 +250,7 @@ static bool check_jpeg_alloc_bounds( unsigned int width, unsigned int height,
 	if ( width == 0 || height == 0 || components <= 0 ) {
 		return false;
 	}
-	if ( width > XLI_MAX_WIDTH || height > XLI_MAX_HEIGHT ) {
+	if ( width > JPEG_MAX_WIDTH || height > JPEG_MAX_HEIGHT ) {
 		return false;
 	}
 
@@ -348,6 +357,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		cinfo.scale_denom = 1U;
 	}
 
+	/* Calculate decoded output dimensions before checking bounds */
 	jpeg_calc_output_dimensions( &cinfo );
 
 	if ( !check_jpeg_alloc_bounds( cinfo.output_width, cinfo.output_height,
