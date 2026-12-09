@@ -1,13 +1,11 @@
-/*
- * window.c:
- *
- * display an image in a window
- *
- * jim frost 10.03.89
- *
- * Copyright 1989, 1990, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
+// 
+// window.c:
+// 
+// display an image in a window
+// 
+// 
+// 19890310 Copyright 1989, 1990, 1991 Jim Frost, see file "copyright.h"
+// 
 
 
 #include "xli.h"
@@ -59,14 +57,11 @@ static int getNextEventWithTimeout( Display* disp, XEvent* event )
 	int nfound;
 #endif
 
-	/* force any output to occur before we set & spin
-	 */
+	// force any output to occur before we set & spin
 
 	XFlush( disp );
 
-	/* wait for alarm
-	 */
-
+	// wait for alarm
 	while ( ( AlarmWentOff == 0 ) ) {
 		if ( XPending( disp ) ) {
 			XNextEvent( disp, event );
