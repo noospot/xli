@@ -1,16 +1,21 @@
 # Makefile for xli
 # 
 
-# miscellaneous defines.
-# -DHAVE_GUNZIP if having gunzip and wanting to use .gz rather than  .Z files
-# -DHAVE_BUNZIP2 if having bzip2 and wanting to handle .bz2 files
-# -DNO_UNCOMPRESS if system doesn't have uncompress
 
+# optionnal images filetypes (1 = enable, 0 = disable)
 HAS_JPEG = 1
 HAS_PNG  = 1
 HAS_TIFF = 1
 HAS_WEBP = 1
 HAS_EXIF = 1
+
+# packed streams support (1 = enable, 0 = disable)
+HAVE_GUNZIP   = 1
+# - HAVE_BUNZIP2:  use bunzip2 -c on .bz2 files
+HAVE_BUNZIP2  = 0
+# - NO_UNCOMPRESS: disable pipe-based decompression (.Z / .gz / .bz2)
+NO_UNCOMPRESS = 0
+
 
 
 MISC_DEFINES=
@@ -64,8 +69,20 @@ ifeq ($(HAS_EXIF),1)
 endif
 
 
+ifeq ($(HAVE_GUNZIP),1)
+	MISC_DEFINES += -DHAVE_GUNZIP
+endif
+
+ifeq ($(HAVE_BUNZIP2),1)
+	MISC_DEFINES += -DHAVE_BUNZIP2
+endif
+
+ifeq ($(NO_UNCOMPRESS),1)
+	MISC_DEFINES += -DNO_UNCOMPRESS
+endif
+
 GCCFLAGS= -fstrength-reduce -finline-functions
-CFLAGS += -Wall -Wextra  -DSYSPATHFILE=\"$(SYSPATHFILE)\" $(OPTIONALFLAGS) $(EXTRAFLAGS) $(GCCFLAGS)
+CFLAGS += -Wall -Wextra  -DSYSPATHFILE=\"$(SYSPATHFILE)\" $(OPTIONALFLAGS) $(EXTRAFLAGS) $(GCCFLAGS) $(MISC_DEFINES)
 
 MISC= Makefile.std README ABOUTGAMMA CHANGES TODO INSTALL xli.man xliguide.txt 
 
