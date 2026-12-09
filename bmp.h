@@ -36,10 +36,10 @@
 
 // limits 
 // depth supporting a color palette
-#define PAL_MAX_DEPTH 8
+#define BMP_PAL_MAX_DEPTH 8
 // dimesions 
-#define MAX_WIDTH  65535
-#define MAX_HEIGHT 65535
+#define BMP_MAX_WIDTH  65535
+#define BMP_MAX_HEIGHT 65535
 
 typedef struct {
 	     strbyte* name;		// image name
@@ -106,7 +106,7 @@ static inline const strbyte* bmp_type_label( const bmpHeader* hp )
 // d:  palette or truecolor mode string
 static inline const strbyte* bmp_color_mode_label( const bmpHeader* hp )
 {
-	if ( hp->biPixelSize <= PAL_MAX_DEPTH ) {
+	if ( hp->biPixelSize <= BMP_PAL_MAX_DEPTH ) {
 		return "palette";
 	}
 	return "truecolor";

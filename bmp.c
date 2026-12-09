@@ -465,7 +465,7 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 			hp->abs_height = ( unsigned long )hp->biHeight;
 		}
 		
-		if ( hp->biWidth > MAX_WIDTH || hp->abs_height > MAX_HEIGHT ) {
+		if ( hp->biWidth > BMP_MAX_WIDTH || hp->abs_height > BMP_MAX_HEIGHT ) {
 			fprintf( stderr, "bmpLoad: %s - Image dimensions exceed bounds\n", hp->name );
 			return FALSE;
 		}
@@ -505,7 +505,7 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 		unsigned long effective_clr_used = 0;
 
 		// Determine number of colors used for indexed color modes
-		if ( hp->biPixelSize <= PAL_MAX_DEPTH ) {
+		if ( hp->biPixelSize <= BMP_PAL_MAX_DEPTH ) {
 			unsigned long max_colors = ( 1UL << hp->biPixelSize );
 			effective_clr_used = hp->biClrUsed;
 
@@ -547,7 +547,7 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 
 		unsigned long resolved_offset = hp->bfImageOffset;
 		unsigned long pixel_depth_colors_len;
-		if ( hp->biPixelSize <= PAL_MAX_DEPTH ) {
+		if ( hp->biPixelSize <= BMP_PAL_MAX_DEPTH ) {
 			pixel_depth_colors_len = effective_clr_used * color_entry_len;
 		} else {
 			pixel_depth_colors_len = 0;
@@ -601,7 +601,7 @@ static void bmp_masks_layout( const bmpHeader* hp, strbyte* printout, size_t pri
 		return;
 	}
 
-	if ( hp->biPixelSize <= PAL_MAX_DEPTH ) {
+	if ( hp->biPixelSize <= BMP_PAL_MAX_DEPTH ) {
 		int written = 0;
 		switch ( hp->color_entry_len ) {
 			case 3:
@@ -1683,7 +1683,7 @@ Image* bmpLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	// Create the appropriate image and colormap
-	if ( hdr.biPixelSize <= PAL_MAX_DEPTH ) {
+	if ( hdr.biPixelSize <= BMP_PAL_MAX_DEPTH ) {
 
 		unsigned int i;
 		int n = ( int )hdr.color_entry_len;
