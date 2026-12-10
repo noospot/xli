@@ -1,30 +1,28 @@
-/* xbitmap.c:
- *
- * at one time this was XRdBitF.c.  it bears very little resemblence to it
- * now.  that was ugly code.  this is cleaner, faster, and more reliable
- * in most cases.
- *
- * jim frost 10.06.89
- *
- * Copyright, 1987, Massachusetts Institute of Technology
- *
- * Copyright 1989 Jim Frost.  See included file "copyright.h" for complete
- * copyright information.
- *
- *
- */
-
-
-
-#include "xli.h"
-#include "imagetypes.h"
+//
+// xbm.c
+// 
+// at one time this was XRdBitF.c.  it bears very little resemblence to it
+// now.  that was ugly code.  this is cleaner, faster, and more reliable
+// in most cases.
+// 
+//
+//
+// Copyright, 1987, Massachusetts Institute of Technology
+// 19890610 Copyright 1989 Jim Frost.  See file "copyright.h"
+// 
+// 
+ 
 #include <ctype.h>
 #include <string.h>
 
+#include "xli.h"
+#include "imagetypes.h"
+
+
 #define MAX_SIZE 255
 
-/* read a hex value and return its value
- */
+// read a hex value and return its value
+
 
 static int nextInt( ZFILE* zf )
 {
@@ -39,16 +37,16 @@ static int nextInt( ZFILE* zf )
 		} else {
 			c= BEHexTable[c & 0xff];
 			switch( c ) {
-				case HEXSTART_BAD:	/* start */
-					shift= 0; /* reset shift counter */
+				case HEXSTART_BAD:	// start
+					shift= 0; // reset shift counter
 					break;
-				case HEXDELIM_BAD:	/* delim */
+				case HEXDELIM_BAD:	// delim
 				case HEXDELIM_IGNORE:
 					if ( shift ) {
 						return( value );
 					}
 					break;
-				case HEXBAD:		/* bad */
+				case HEXBAD:		// bad
 					return( -1 );
 				default:
 					value += ( c << shift );
@@ -58,17 +56,15 @@ static int nextInt( ZFILE* zf )
 	}
 }
 
-/*
- * Return TRUE if the given file is an xbitmap file
- */
-
-static bool isXbitmap( ZFILE* zf, unsigned int* w, unsigned int* h, int* v10p, strbyte** title )
+ 
+// Return TRUE if the given file is an xbm file
+static bool isXbm( ZFILE* zf, unsigned int* w, unsigned int* h, int* v10p, strbyte** title )
 {
 	strbyte          line[MAX_SIZE];
 	strbyte          name_and_type[MAX_SIZE];
 	strbyte*         type;
 	int           value;
-	int           maxlines=8;	/* 8 lines to find #define etc. */
+	int           maxlines=8;	// 8 lines to find #define etc.
 
 	*title = NULL;
 	*w = 0;
@@ -76,15 +72,14 @@ static bool isXbitmap( ZFILE* zf, unsigned int* w, unsigned int* h, int* v10p, s
 	*v10p = 0;
 	name_and_type[0] = '\0';
 
-	/* get width/height values */
-
+	// get width/height values
 	while ( zgets( ( strbyte* )line, MAX_SIZE, zf ) && maxlines-- > 0 ) {
 
 		if ( strlen( line ) >= MAX_SIZE - 1 ) {
 			return FALSE;
 		}
 
-		/* find #define    width/height/hot_x/hot_y  */
+		// find #define    width/height/hot_x/hot_y 
 		if ( strncmp( line, "#define", 7 ) == 0 ) {
 			if ( sscanf( line, " #define %254s %d", name_and_type, &value ) == 2 ) {
 				// search last '_'
@@ -139,7 +134,7 @@ static bool isXbitmap( ZFILE* zf, unsigned int* w, unsigned int* h, int* v10p, s
 	return TRUE;
 }
 
-Image* xbitmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
+Image* xbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 {
 	ZFILE*        zf;
 	strbyte*         name = image_ops->name;
@@ -153,15 +148,15 @@ Image* xbitmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	byte*         dataptr;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {
-		perror( "xbitmapLoad" );
+		perror( "xbmLoad" );
 		return( NULL );
 	}
 
-	/* See if it's an x bitmap */
+	// See if it's an xbm
 	{
 		unsigned int  tw, th;
 		int           tv10p;
-		if ( !isXbitmap( zf, &tw, &th, &tv10p, &title ) ) {
+		if ( !isXbm( zf, &tw, &th, &tv10p, &title ) ) {
 			zclose( zf );
 			return NULL;
 		}
@@ -179,24 +174,23 @@ Image* xbitmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	if ( verbose ) {
-		printf( "%s is a %dx%d X%s bitmap file titled '%s'\n",
+		printf( "%s is a %dx%d X%s xbm file titled '%s'\n",
 		        name, image->width, image->height, v10p ? "10" : "11", image->title );
 	}
 
-	/* read bitmap data
-	 */
+	// read image data
 
 	initBEHexTable();
 
 	znocache( zf );
-	linelen= ( w / 8 ) + ( w % 8 ? 1 : 0 ); /* internal line length */
+	linelen= ( w / 8 ) + ( w % 8 ? 1 : 0 ); // internal line length
 	if ( v10p ) {
 		dlinelen= ( w / 8 ) + ( w % 16 ? 2 : 0 );
 		dataptr= image->data;
 		for ( y= 0; y < h; y++ ) {
 			for ( x= 0; x < dlinelen; x++ ) {
 				if ( ( value= nextInt( zf ) ) < 0 ) {
-					fprintf( stderr,"xbitmapLoad: %s - short read on X bitmap file\n", name );
+					fprintf( stderr,"xbmLoad: %s - short read on xbm file\n", name );
 					zclose( zf );
 					return( image );
 				}
@@ -211,7 +205,7 @@ Image* xbitmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		for ( y= 0; y < h; y++ )
 			for ( x= 0; x < linelen; x++ ) {
 				if ( ( value= nextInt( zf ) ) < 0 ) {
-					fprintf( stderr,"xbitmapLoad: %s - short read on X bitmap file\n", name );
+					fprintf( stderr,"xbmLoad: %s - short read on xbm file\n", name );
 					zclose( zf );
 					return( image );
 				}
@@ -224,7 +218,7 @@ Image* xbitmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	return( image );
 }
 
-int xbitmapIdent( strbyte* fullname, strbyte* name )
+int xbmIdent( strbyte* fullname, strbyte* name )
 {
 	ZFILE*        zf;
 	strbyte*         title;
@@ -232,12 +226,12 @@ int xbitmapIdent( strbyte* fullname, strbyte* name )
 	int           v10p;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {
-		perror( "xbitmapIdent" );
+		perror( "xbmIdent" );
 		return( 0 );
 	}
 
-	/* See if it's an x bitmap */
-	if ( !isXbitmap( zf, &w, &h, &v10p, &title ) ) {
+	// See if it's an xbm
+	if ( !isXbm( zf, &w, &h, &v10p, &title ) ) {
 		zclose( zf );
 		return 0;
 	}
@@ -246,7 +240,7 @@ int xbitmapIdent( strbyte* fullname, strbyte* name )
 		title= dupString( name );
 	}
 
-	printf( "%s is a %dx%d X%s bitmap file titled '%s'\n",
+	printf( "%s is a %dx%d X%s xbm file titled '%s'\n",
 	        name, w, h, v10p ? "10" : "11",title );
 
 	lfree( ( byte* )title );

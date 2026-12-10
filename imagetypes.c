@@ -38,7 +38,7 @@ static struct {
 	{pbmIdent,	pbmLoad,	"Portable Any Map PBM, PGM, PPM"},
 	{pcxIdent,	pcxLoad,	"PC Paintbrush Image PCX"},
 	{xpixmapIdent,	xpixmapLoad,	"X Pixmap XPM"},
-	{xbitmapIdent,	xbitmapLoad,	"X Bitmap XBM"},
+	{xbmIdent,	xbmLoad,	"X XBM"},
 	{xwdIdent,	xwdLoad,	"X Window Dump XWD"},
 #ifdef HAS_TIFF
 	{tiffIdent,	tiffLoad,	"Tag Image File Format TIFF"},
