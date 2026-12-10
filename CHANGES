@@ -1,3 +1,17 @@
+20261210
+new SGI Silicon Graphics Images decoder/loader sgi.c
+XWD fix XYPixmap with MSB,LSB
+XWD fix cmap handling on some XWDD
+
+
+20261209
+BMP boundaries renamed as BMP_MAX_*
+easier gzip/bzip config
+JPG add JPEG_MAX_* vars
+JPG downscaling with libjpeg DCT scale 
+JPG verify mem alloc boundarries with libjpeg result dimensions
+
+
 20261207
 options.c cleanup -help, print -help on two columns
 release version 1.18.1

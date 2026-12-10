@@ -38,10 +38,12 @@ version 1.18.1 supports:
   CMU WM Raster ITC
   Facesaver Project FS
   G3 FAX Image
-  FBM Image FBM
+  FBM Image
   Utah RLE Image RLE
-  GEM raster Image IMG
+  GEM Raster Image IMG
+  Silicon Graphics Image SGI
   MacPaint Image
+
 
 A variety of options are available to modify images prior to viewing:
 clipping, dithering, depth reduction, zoom (X, Y axis or both), 

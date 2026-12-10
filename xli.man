@@ -516,25 +516,26 @@ system\-wide file if a personal configuration file exists.
 .sp
 .nf
 
-  Portable Network Graphics (PNG)
+  Portable Network Graphics PNG
   GIF Image
   JPEG Image JPEG, JFIF
   WEBP Image
-  Targa Image (TGA)
+  Targa Image TGA
   BMP Image Windows, OS/2
-  Portable Any Map (PBM, PGM, PPM)
-  PC Paintbrush Image (PCX)
+  Portable Any Map PBM, PGM, PPM
+  PC Paintbrush Image PCX
   X Pixmap XPM
   X XBM
   X Window Dump XWD
-  Tag Image File Format (TIFF)
+  Tag Image File Format TIFF
   Sun Rasterfile RAS
-  CMU WM Raster
-  Facesaver Project (FS)
+  CMU WM Raster ITC
+  Facesaver Project FS
   G3 FAX Image
   FBM Image
-  Utah RLE Image (RLE)
-  GEM Raster Image (IMG)
+  Utah RLE Image RLE
+  GEM Raster Image IMG
+  Silicon Graphics Image SGI
   MacPaint Image
 
 .fi
