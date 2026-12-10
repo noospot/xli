@@ -1,11 +1,18 @@
-/* sgi.c:
- *
- * Silicon Graphics (SGI) RGB image loader for xli
- */
+// sgi.c:
+// 
+// Silicon Graphics (SGI) RGB image loader for xli
+// 
+// 
+// 20261210
+// 
+// 
+
+
+#include <string.h>
 
 #include "xli.h"
 #include "imagetypes.h"
-#include <string.h>
+
 
 #define SGI_MAGIC            474
 #define SGI_HDR_SIZE         512
@@ -17,13 +24,13 @@
 #ifdef XLI_MAX_WIDTH
 #define SGI_MAX_WIDTH        XLI_MAX_WIDTH
 #else
-#define SGI_MAX_WIDTH        32768
+#define SGI_MAX_WIDTH        65535   // sgi type limit
 #endif
 
 #ifdef XLI_MAX_HEIGHT
 #define SGI_MAX_HEIGHT       XLI_MAX_HEIGHT
 #else
-#define SGI_MAX_HEIGHT       32768
+#define SGI_MAX_HEIGHT       65535    // sgi type limit
 #endif
 
 typedef struct {
@@ -65,7 +72,7 @@ static bool sgiSkipBytes( ZFILE* zf, unsigned long n )
 }
 
 // d: reopen ZFILE and advance to target_off byte offset
-static ZFILE* sgiSeekFromStart( strbyte* fullname, ZFILE* old_zf, unsigned long target_off )
+static ZFILE* sgiSeekReStart( strbyte* fullname, ZFILE* old_zf, unsigned long target_off )
 {
 	ZFILE* fresh;
 
@@ -82,6 +89,30 @@ static ZFILE* sgiSeekFromStart( strbyte* fullname, ZFILE* old_zf, unsigned long 
 		}
 	}
 	return ( fresh );
+}
+
+// d: check whether SGI header title contains a usable name
+static bool sgiHasTitle( const strbyte* title )
+{
+	size_t i;
+	size_t len;
+
+	if ( !title || title[0] == '\0' ) {
+		return ( FALSE );
+	}
+	if ( strcmp( title, "no name" ) == 0 ) {
+		return ( FALSE );
+	}
+	len = strlen( title );
+	i = 0;
+	while ( i < len ) {
+		if ( title[i] != ' ' && title[i] != '\t' &&
+		     title[i] != '\r' && title[i] != '\n' ) {
+			return ( TRUE );
+		}
+		i = i + 1;
+	}
+	return ( FALSE );
 }
 
 // d: parse and validate 512-byte SGI header from ZFILE
@@ -165,8 +196,31 @@ static bool sgiReadHeader( ZFILE* zf, SgiHeader* hdr, bool check_only, bool verb
 	return ( TRUE );
 }
 
-// d: expand one 8-bit SGI RLE scanline into planar row
-static bool sgiExpandRleRow8( byte* plane, unsigned int width, const byte* rle_buf, unsigned long rle_len )
+// d: describe SGI channel/colormap layout for identification
+static void sgiColorDesc( const SgiHeader* hdr, strbyte* out, size_t out_sz )
+{
+	if ( hdr->colormap != ( long ) SGI_CMAP_NORMAL ) {
+		snprintf( out, out_sz, "colormap id=%ld, z=%u ",
+		          hdr->colormap, ( unsigned int ) hdr->zsize );
+		return;
+	}
+	if ( hdr->dimension == 1 || hdr->zsize == 1 ) {
+		snprintf( out, out_sz, "greyscale" );
+		return;
+	}
+	if ( hdr->zsize == 3 ) {
+		snprintf( out, out_sz, "RGB" );
+		return;
+	}
+	if ( hdr->zsize == 4 ) {
+		snprintf( out, out_sz, "RGBA" );
+		return;
+	}
+	snprintf( out, out_sz, "%u-channel", ( unsigned int ) hdr->zsize );
+}
+
+// d: one 8-bit SGI RLE scanline into planar row
+static bool sgiRleRow8( byte* plane, unsigned int width, const byte* rle_buf, unsigned long rle_len )
 {
 	const byte* src;
 	const byte* src_end;
@@ -225,8 +279,8 @@ static bool sgiExpandRleRow8( byte* plane, unsigned int width, const byte* rle_b
 	return ( TRUE );
 }
 
-// d: expand one 16-bit big-endian SGI RLE scanline scaled to 8-bit planar row
-static bool sgiExpandRleRow16( byte* plane, unsigned int width, const byte* rle_buf, unsigned long rle_len )
+// d: one 16-bit big-endian SGI RLE scanline scaled to 8-bit planar row
+static bool sgiRleRow16( byte* plane, unsigned int width, const byte* rle_buf, unsigned long rle_len )
 {
 	const byte* src;
 	const byte* src_end;
@@ -309,11 +363,13 @@ static bool sgiReadExact( ZFILE* zf, byte* dst, unsigned long nbytes )
 	return ( TRUE );
 }
 
-// d: identify an SGI image file
+// d: identify an SGI image file with dimensions, color model, bit depth, and storage
 int sgiIdent( strbyte* fullname, strbyte* name )
 {
 	ZFILE* zf;
 	SgiHeader hdr;
+	strbyte colordesc[64];
+	const strbyte* storage_str;
 
 	zf = zopen( fullname );
 	if ( !zf ) {
@@ -323,12 +379,23 @@ int sgiIdent( strbyte* fullname, strbyte* name )
 		zclose( zf );
 		return ( 0 );
 	}
-	printf( "%s is a %ux%u %u-channel SGI image",
+
+	sgiColorDesc( &hdr, colordesc, sizeof( colordesc ) );
+	if ( hdr.storage == ( byte ) SGI_STORAGE_RLE ) {
+		storage_str = "RLE";
+	} else if ( hdr.storage == ( byte ) SGI_STORAGE_VERBATIM ) {
+		storage_str = "verbatim";
+	} else {
+		storage_str = "unknown-storage";
+	}
+
+	printf( "%s is a %ux%u SGI image, %s, %s",
 	        name,
 	        ( unsigned int ) hdr.xsize,
 	        ( unsigned int ) hdr.ysize,
-	        ( unsigned int ) hdr.zsize );
-	if ( hdr.title[0] != '\0' ) {
+	        colordesc,
+	        storage_str );
+	if ( sgiHasTitle( hdr.title ) ) {
 		printf( ", \"%s\"", hdr.title );
 	}
 	printf( "\n" );
@@ -505,7 +572,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				if ( off < cur_off ) {
 					ZFILE* reopened;
 
-					reopened = sgiSeekFromStart( fullname, zf, off );
+					reopened = sgiSeekReStart( fullname, zf, off );
 					if ( !reopened ) {
 						free( rle_buf );
 						free( starttab );
@@ -542,9 +609,9 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 					dst_row = planar + ( ( size_t ) z * plane_bytes ) + ( ( size_t ) y * ( size_t ) w );
 					if ( bpc == 1 ) {
-						ok = sgiExpandRleRow8( dst_row, w, rle_buf, rlen );
+						ok = sgiRleRow8( dst_row, w, rle_buf, rlen );
 					} else {
-						ok = sgiExpandRleRow16( dst_row, w, rle_buf, rlen );
+						ok = sgiRleRow16( dst_row, w, rle_buf, rlen );
 					}
 					if ( !ok ) {
 						free( rle_buf );
@@ -620,7 +687,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	free( planar );
 
-	if ( hdr.title[0] != '\0' ) {
+	if ( sgiHasTitle( hdr.title ) ) {
 		image->title = dupString( hdr.title );
 	} else {
 		image->title = dupString( fullname );
