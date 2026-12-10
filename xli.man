@@ -525,7 +525,7 @@ system\-wide file if a personal configuration file exists.
   Portable Any Map (PBM, PGM, PPM)
   PC Paintbrush Image (PCX)
   X Pixmap XPM
-  X Bitmap XBM
+  X XBM
   X Window Dump XWD
   Tag Image File Format (TIFF)
   Sun Rasterfile RAS

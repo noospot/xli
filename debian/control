@@ -28,7 +28,7 @@ Description: command line tool for viewing images in X11
   Portable Any Map PBM, PGM, PPM
   PC Paintbrush Image PCX
   X Pixmap XPM
-  X Bitmap XBM
+  X XBM
   X Window Dump XWD
   Tag Image File Format TIFF
   Sun Rasterfile RAS
