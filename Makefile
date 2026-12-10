@@ -96,14 +96,14 @@ INCS= cmuwmrast.h copyright.h fbm.h g3.h gif.h image.h imagetypes.h \
 SRCS1= bright.c clip.c cmuwmrast.c compact.c dither.c faces.c fbm.c \
        fill.c  g3.c gif.c halftone.c imagetypes.c img.c mac.c  \
        merge.c misc.c new.c options.c path.c pbm.c pcx.c \
-       reduce.c rle.c rlelib.c root.c rotate.c send.c smooth.c \
+       reduce.c rle.c rlelib.c root.c rotate.c send.c sgi.c smooth.c \
        sunraster.c value.c window.c xbitmap.c xli.c \
        xpixmap.c xwd.c zio.c zoom.c ddxli.c tga.c bmp.c $(OPT_SRCS)
 
 OBJS1= bright.o clip.o cmuwmrast.o compact.o dither.o faces.o fbm.o \
        fill.o  g3.o gif.o halftone.o imagetypes.o img.o mac.o  \
        merge.o misc.o new.o options.o path.o pbm.o pcx.o \
-       reduce.o rle.o rlelib.o root.o rotate.o send.o smooth.o \
+       reduce.o rle.o rlelib.o root.o rotate.o send.o sgi.o smooth.o \
        sunraster.o value.o window.o xbitmap.o xli.o \
        xpixmap.o xwd.o zio.o zoom.o ddxli.o tga.o bmp.o $(OPT_OBJS)
 

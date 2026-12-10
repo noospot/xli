@@ -37,6 +37,7 @@ Image* webpLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 #ifdef HAS_TIFF
 Image* tiffLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbose );
 #endif
+Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 
 int facesIdent( strbyte* fullname, strbyte* name );
 int pbmIdent( strbyte* fullname, strbyte* name );
@@ -68,3 +69,4 @@ int webpIdent( strbyte* filename_with_path, strbyte* name );
 #ifdef HAS_TIFF
 int tiffIdent( strbyte* filename_with_path, strbyte* name );
 #endif
+int sgiIdent( strbyte* fullname, strbyte* name );

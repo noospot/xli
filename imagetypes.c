@@ -50,6 +50,7 @@ static struct {
 	{fbmIdent,	fbmLoad, 	"FBM Image"},
 	{rleIdent,	rleLoad,	"Utah RLE Image RLE"},
 	{imgIdent,	imgLoad,	"GEM Raster Image IMG"},
+	{sgiIdent,	sgiLoad,	"Silicon Graphics Image SGI"},	
 	{macIdent,	macLoad,	"MacPaint Image"},
 	{NULL,		NULL,		NULL}
 };
