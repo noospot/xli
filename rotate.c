@@ -114,7 +114,8 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							temp = memToVal( sp, 1 );
 							valToMem( temp, yptr[x] + ( simage->height - y - 1 ), 1 );
 							sp += 1;
-						} else	/* less common */
+						} 
+				else	/* less common */
 					for ( y = 0; y < simage->height; y++ )
 						for ( x = 0; x < simage->width; x++ ) {
 							register unsigned long temp;
@@ -152,7 +153,8 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							temp = memToVal( sp, 3 );
 							valToMem( temp, yptr[x] + ( ( simage->height - y - 1 ) * 3 ), 3 );
 							sp += 3;
-						} else	/* less common */
+						} 
+				else	/* less common */
 					for ( y = 0; y < simage->height; y++ )
 						for ( x = 0; x < simage->width; x++ ) {
 							register unsigned long temp;

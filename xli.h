@@ -5,21 +5,25 @@
 // 06.21.89 Copyright 1989 Jim Frost.  See included file "copyright.h"
 // 
 
+#ifndef XLI_H
+#define XLI_H
+
 #if defined(SVR4) && !defined(SYSV)
 	#define SYSV			// SYSV is out System V flag
 #endif
 
-#include "patchlevel.h"
+#ifndef VMS
+	#include <unistd.h>
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <math.h>
-#ifndef VMS
-	#include <unistd.h>
-#endif
 #include <string.h>
+
+#include "patchlevel.h"
 
 
 typedef uint8_t byte;	// unsigned byte type
@@ -379,3 +383,7 @@ void xliCloseDisplay( DisplayInfo* dinfo );
 void xliDefaultDispinfo( DisplayInfo* dinfo );
 int xliDefaultDepth( void );
 void tellAboutDisplay( DisplayInfo* dinfo );
+
+
+
+#endif  // XLI_H xli.h

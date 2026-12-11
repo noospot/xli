@@ -62,7 +62,7 @@ static int getNextEventWithTimeout( Display* disp, XEvent* event )
 	XFlush( disp );
 
 	// wait for alarm
-	while ( ( AlarmWentOff == 0 ) ) {
+	while ( AlarmWentOff == 0 ) {
 		if ( XPending( disp ) ) {
 			XNextEvent( disp, event );
 			return ( 1 );
