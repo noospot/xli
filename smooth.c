@@ -93,9 +93,9 @@ static Image* doSmooth( Image* isrc )
 				for ( y1= 0; y1 < 3; y1++ ) {
 					for ( x1= 0; x1 < 3; x1++ ) {
 						srcptr = yindex[y1] + xindex[x1];
-						avgred += *srcptr;
-						avggreen += *( srcptr + 1 );
-						avgblue += *( srcptr + 2 );
+						avgred = avgred + (*srcptr);
+						avggreen = avggreen + (*( srcptr + 1 ));
+						avgblue = avgblue + (*( srcptr + 2 ));
 					}
 				}
 
@@ -129,9 +129,9 @@ static Image* doSmooth( Image* isrc )
 				for ( y1= 0; y1 < 3; y1++ ) {
 					for ( x1= 0; x1 < 3; x1++ ) {
 						pixval= memToVal( yindex[y1] + xindex[x1], src->pixlen );
-						avgred += TRUE_RED( pixval );
-						avggreen += TRUE_GREEN( pixval );
-						avgblue += TRUE_BLUE( pixval );
+						avgred = avgred + (TRUE_RED( pixval ));
+						avggreen = avggreen + (TRUE_GREEN( pixval ));
+						avgblue = avgblue + (TRUE_BLUE( pixval ));
 					}
 				}
 
@@ -143,7 +143,7 @@ static Image* doSmooth( Image* isrc )
 				avgblue= ( ( avgblue + 8 ) / 9 );
 				pixval= ( avgred << 16 ) | ( avggreen << 8 ) | avgblue;
 				valToMem( pixval, destptr, dest->pixlen );
-				destptr += dest->pixlen;
+				destptr = destptr + (dest->pixlen);
 			}
 		}
 	}

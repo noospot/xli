@@ -254,7 +254,7 @@ Image* normalize( Image* image, unsigned int verbose )
 					*destptr++ = array[image->rgb.red[pixval] >> 8];
 					*destptr++ = array[image->rgb.green[pixval] >> 8];
 					*destptr++ = array[image->rgb.blue[pixval] >> 8];
-					srcptr += image->pixlen;
+					srcptr = srcptr + (image->pixlen);
 				}
 			}
 			newimage->title= dupString( image->title );

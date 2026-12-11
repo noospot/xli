@@ -190,7 +190,7 @@ int main( int argc, strbyte* argv[] )
 			}
 
 			if ( nimages + 1 >= maximages ) {
-				maximages *= 2;
+				maximages = maximages * (2);
 				images = ( ImageOptions* ) lrealloc(
 				                 ( byte* ) images,
 				                 maximages * sizeof( ImageOptions ) );

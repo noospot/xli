@@ -72,7 +72,7 @@ static void describe_png( strbyte* name, png_struct* png, png_info* info )
 			int np;
 
 			png_get_PLTE( png, info, &bp, &np );
-			bp += bg->index;
+			bp = bp + (bg->index);
 			printf( "index %d: #%02x%02x%02x", bg->index,
 			        bp->red, bp->green, bp->blue );
 		} else {

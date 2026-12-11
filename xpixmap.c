@@ -585,7 +585,7 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			a = clookup[val - cmin];
 			valToMem( ( unsigned long ) a, dptr, image->pixlen );
-			dptr += image->pixlen;
+			dptr = dptr + (image->pixlen);
 		}
 		if ( ( c = zgetc( zf ) ) != '"' ) {
 			fprintf( stderr, "xpixmapLoad: %s - Short read of X Pixmap\n", name );

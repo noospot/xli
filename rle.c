@@ -153,7 +153,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	y_min = sv_globals.sv_ymin;
 
 	// fix this so that we don't waste space
-	sv_globals.sv_xmax -= sv_globals.sv_xmin;
+	sv_globals.sv_xmax = sv_globals.sv_xmax - (sv_globals.sv_xmin);
 	sv_globals.sv_xmin = 0;
 
 	// turn off the alpha channel (don't waste time and space)

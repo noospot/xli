@@ -22,7 +22,7 @@ static int nextInt( ZFILE* zf, unsigned int len )
 	int value= 0;
 	unsigned int count;
 
-	len <<= 1;
+	len = len << (1);
 	for ( count= 0; count < len; ) {
 		c= zgetc( zf );
 		if ( c == EOF ) {
@@ -167,7 +167,7 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	nd = 8 - d;
 	w = w / ( 8 / d );
 	for ( y= 0; y < h; y++ ) {
-		lineptr -= linelen;
+		lineptr = lineptr - (linelen);
 		dataptr= lineptr;
 		for ( x= 0; x < w; x++ ) {
 			if ( ( value= nextInt( zf, image->pixlen ) ) < 0 ) {

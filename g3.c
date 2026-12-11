@@ -99,11 +99,11 @@ static int g3_bitson( bit* b, int c, int n )
 
 	bP = b;
 	col = c;
-	bP+=( c/8 );
+	bP = bP + (( c/8 ));
 	i = ( c - ( ( c/8 )*8 ) );
 	while( col <= ( c+n ) ) {
 		for( ; col <= ( c+n ) && i < 8; i++ ) {
-			*bP |= bitmask[i];
+			(*bP) = (*bP) | (bitmask[i]);
 			col = col + 1;
 		}
 		i = 0;
@@ -203,13 +203,13 @@ static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 		switch ( te->tabid ) {
 			case TWTABLE:
 			case TBTABLE:
-				count += te->count;
+				count = count + (te->count);
 				if ( col+count > MAXCOLS ) {
 					count = MAXCOLS-col;
 				}
 				if ( count > 0 ) {
 					if ( color ) {
-						col += count;
+						col = col + (count);
 						count = 0;
 					} else {
 						g3_bitson( bitrow, col, count );
@@ -221,12 +221,12 @@ static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 				break;
 			case MWTABLE:
 			case MBTABLE:
-				count += te->count;
+				count = count + (te->count);
 				curcode = 0;
 				curlen = 0;
 				break;
 			case EXTABLE:
-				count += te->count;
+				count = count + (te->count);
 				curcode = 0;
 				curlen = 0;
 				break;
@@ -457,7 +457,7 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		if ( col > cols ) {
 			cols = col;
 		}
-		currline += BITS_TO_BYTES( cols );
+		currline = currline + (BITS_TO_BYTES( cols ));
 	}
 
 	image->title= dupString( name );

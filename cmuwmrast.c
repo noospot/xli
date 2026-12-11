@@ -119,10 +119,10 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 
 		for ( r = 0; r < linelen; r++ ) {
-			lineptr[r] ^= 0xff;
+			lineptr[r] = lineptr[r] ^ (0xff);
 		}
 
-		lineptr += linelen;
+		lineptr = lineptr + (linelen);
 	}
 
 

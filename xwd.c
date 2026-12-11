@@ -393,15 +393,15 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 				register unsigned long temp;
 				temp = memToVal( dptr, unit );
 				valToMem( temp, iptr, unit );
-				dptr += unit;
-				iptr += unit;
+				dptr = dptr + (unit);
+				iptr = iptr + (unit);
 			} } else {
 			for ( x = 0; x < xunits; x++ ) {	// swap bytes
 				register unsigned long temp;
 				temp = memToValLSB( dptr, unit );
 				valToMem( temp, iptr, unit );
-				dptr += unit;
-				iptr += unit;
+				dptr = dptr + (unit);
+				iptr = iptr + (unit);
 			}
 }
 
@@ -649,15 +649,15 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 					for ( x = 0; x < header.pixmap_width; x++ ) {
 						pixel = memToVal( dptr, 2 );
 						valToMem( pixel & pixmask, iptr, 2 );
-						dptr += 2;
-						iptr += 2;
+						dptr = dptr + (2);
+						iptr = iptr + (2);
 					}
 				} else {
 					for ( x = 0; x < header.pixmap_width; x++ ) {
 						pixel = memToValLSB( dptr, 2 );
 						valToMem( pixel & pixmask, iptr, 2 );
-						dptr += 2;
-						iptr += 2;
+						dptr = dptr + (2);
+						iptr = iptr + (2);
 					}
 				}
 				break;
@@ -666,15 +666,15 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 					for ( x = 0; x < header.pixmap_width; x++ ) {
 						pixel = memToVal( dptr, 3 );
 						valToMem( pixel & pixmask, iptr, 3 );
-						dptr += 3;
-						iptr += 3;
+						dptr = dptr + (3);
+						iptr = iptr + (3);
 					}
 				} else {
 					for ( x = 0; x < header.pixmap_width; x++ ) {
 						pixel = memToValLSB( dptr, 3 );
 						valToMem( pixel & pixmask, iptr, 3 );
-						dptr += 3;
-						iptr += 3;
+						dptr = dptr + (3);
+						iptr = iptr + (3);
 					}
 				}
 				break;
@@ -683,15 +683,15 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 					for ( x = 0; x < header.pixmap_width; x++ ) {
 						pixel = memToVal( dptr, 4 );
 						valToMem( pixel & pixmask, iptr, 4 );
-						dptr += 4;
-						iptr += 4;
+						dptr = dptr + (4);
+						iptr = iptr + (4);
 					}
 				} else {
 					for ( x = 0; x < header.pixmap_width; x++ ) {
 						pixel = memToValLSB( dptr, 4 );
 						valToMem( pixel & pixmask, iptr, 4 );
-						dptr += 4;
-						iptr += 4;
+						dptr = dptr + (4);
+						iptr = iptr + (4);
 					}
 				}
 				break;
@@ -773,8 +773,8 @@ static Image* loadTrueColorZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, 
 			iptr[1] = xwd_extract_channel( pixel, header.green_mask );
 			iptr[2] = xwd_extract_channel( pixel, header.blue_mask );
 
-			dptr += bytes_per_px;
-			iptr += 3;
+			dptr = dptr + (bytes_per_px);
+			iptr = iptr + (3);
 		}
 	}
 

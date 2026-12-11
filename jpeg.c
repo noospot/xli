@@ -87,11 +87,11 @@ static void xli_jpg_skip( j_decompress_ptr cinfo, long int n )
 
 	if ( n > 0 ) {
 		while ( n > ( long ) src->pub.bytes_in_buffer ) {
-			n -= ( long ) src->pub.bytes_in_buffer;
+			n = n - (( long ) src->pub.bytes_in_buffer);
 			xli_jpg_fill_buf( cinfo );
 		}
-		src->pub.next_input_byte += ( size_t ) n;
-		src->pub.bytes_in_buffer -= ( size_t ) n;
+		src->pub.next_input_byte = src->pub.next_input_byte + (( size_t ) n);
+		src->pub.bytes_in_buffer = src->pub.bytes_in_buffer - (( size_t ) n);
 	}
 }
 
@@ -190,8 +190,8 @@ static int xli_jpg_com( j_decompress_ptr cinfo )
 	unsigned int lastch = 0;
 
 	length = xli_jpg_getc( cinfo ) << 8;
-	length += xli_jpg_getc( cinfo );
-	length -= 2;		// discount the length word itself
+	length = length + (xli_jpg_getc( cinfo ));
+	length = length - (2);		// discount the length word itself
 
 	printf( "Comment, length %ld:\n", ( long ) length );
 
@@ -314,7 +314,7 @@ static bool check_jpeg_alloc_bounds( unsigned int width, unsigned int height,
 	if ( px_bytes > SIZE_MAX / comp ) {
 		return false;
 	}
-	px_bytes *= comp;
+	px_bytes = px_bytes * (comp);
 
 	if ( h > SIZE_MAX / sizeof( byte* ) ) {
 		return false;
@@ -466,7 +466,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	if ( decoder_scaled ) {
-		image->flags |= FLAG_ISCALE;
+		image->flags = image->flags | (FLAG_ISCALE);
 	}
 	image->gamma = image_ops ? image_ops->gamma : DEFAULT_DISPLAY_GAMMA;
 

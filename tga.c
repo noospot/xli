@@ -3,7 +3,7 @@
  *
  * Created for xli by Graeme Gill,
  *
- * partially based on tgatoppm Copyright by Jef Poskanzer,
+ * partially based on netpbm/tgatoppm Copyright 1989 by Jef Poskanzer,
  *
  * which was partially based on tga2rast, version 1.0, by Ian MacPhedran.
  *
@@ -252,7 +252,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				break;
 			case 24:
-				n += 3;
+				n = n + (3);
 				for( i = hdr.Index; i < ( hdr.Index + hdr.Length ); i++ ) {
 					if( zread( zf, buf, n ) != ( long int )n ) {
 						fprintf( stderr, "tgaLoad: %s - Short read within Colormap\n",hdr.name );
@@ -331,9 +331,9 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	nopix = ( hdr.Width * hdr.Height );	// total number of pixels
 
-	hretrace *= image->pixlen;	// scale for bytes per pixel
-	vretrace *= image->pixlen;
-	span *= image->pixlen;
+	hretrace = hretrace * (image->pixlen);	// scale for bytes per pixel
+	vretrace = vretrace * (image->pixlen);
+	span = span * (image->pixlen);
 
 	if( hdr.OrgBit ) {	// if upper left
 		data = image->data;

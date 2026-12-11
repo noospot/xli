@@ -238,7 +238,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			zclose( zf );
 			return NULL;
 		}
-		mapsize /= 3;
+		mapsize = mapsize / (3);
 		if ( depth > 8 ) {
 			fprintf( stderr,"sunRasterLoad: %s - Warning, true color image colormap being ignored\n",name );
 		} else {	// can handle 8 bit indexed rgb
@@ -301,14 +301,14 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						*( lineptr++ )= *( bp + 2 ); // red
 						*( lineptr++ )= *( bp + 1 ); // green
 						*( lineptr++ )= *bp;     // blue
-						bp += 3;
+						bp = bp + (3);
 					}
 				} else {
 					for ( x= 0; x < image->width; x++ ) {
 						*( lineptr++ )= *( bp + 3 ); // red
 						*( lineptr++ )= *( bp + 2 ); // green
 						*( lineptr++ )= *( bp + 1 ); // blue
-						bp += 4;
+						bp = bp + (4);
 					}
 				}
 			} else {	// RGB
@@ -317,14 +317,14 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						*( lineptr++ )= *bp;     // red
 						*( lineptr++ )= *( bp + 1 ); // green
 						*( lineptr++ )= *( bp + 2 ); // blue
-						bp += 3;
+						bp = bp + (3);
 					}
 				} else {
 					for ( x= 0; x < image->width; x++ ) {
 						*( lineptr++ )= *bp;     // red
 						*( lineptr++ )= *( bp + 1 ); // green
 						*( lineptr++ )= *( bp + 2 ); // blue
-						bp += 4;
+						bp = bp + (4);
 					}
 				}
 			}
@@ -350,7 +350,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				zclose( zf );
 				return( image );
 			}
-			lineptr += linelen;
+			lineptr = lineptr + (linelen);
 			if ( fillnum ) {
 				if ( !sunread( zf, &fillbyte, fillnum, enc, name ) ) {
 					zclose( zf );

@@ -831,7 +831,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 				image_ops->rotate = 0;
 			} else {
 				while ( image_ops->rotate < 0 ) {
-					image_ops->rotate += 360;
+					image_ops->rotate = image_ops->rotate + (360);
 				}
 }
 			break;
