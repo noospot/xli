@@ -212,7 +212,7 @@ static Image* adaptImageForVisual( Image* image, Image* orig_image, Visual* visu
 			}
 			break;
 
-		case IRGB:
+		case ICMAP:
 			switch ( visual->class ) {
 				case TrueColor:
 				case DirectColor:
@@ -708,7 +708,7 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 			createImage( xii, image, visual, ddepth, ZPixmap );
 
 			rgb_cmap = NULL;
-			if ( IRGB == image->type && image->rgb.used > 0 ) {
+			if ( ICMAP == image->type && image->rgb.used > 0 ) {
 				unsigned int r8;
 				unsigned int g8;
 				unsigned int b8;
@@ -832,7 +832,7 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 
 		default:
 
-			// only IRGB images make it this far.
+			// only ICMAP images make it this far.
 
 			createImage( xii, image, visual, ddepth, ZPixmap );
 
@@ -968,7 +968,7 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 			                    c, redvalue, greenvalue, bluevalue );
 			break;
 
-		case IRGB:
+		case ICMAP:
 		case ITRUE:
 			packColorToXImage( disp, scrn, visual, ddepth, image, xii,
 			                   c, dogamma, gammamap, redvalue, greenvalue, bluevalue );

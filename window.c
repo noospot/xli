@@ -377,7 +377,7 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 			}
 			break;
 
-		case IRGB:
+		case ICMAP:
 
 			/* if it's an RGB image, we want PseudoColor if we can get it
 			 */

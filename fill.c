@@ -131,7 +131,7 @@ void fill( Image* image, unsigned int fx, unsigned int fy, unsigned int fw, unsi
 			fill_2c( image, fx, fy, fw, fh, pixval );
 			break;
 
-		case IRGB:
+		case ICMAP:
 		case ITRUE:
 			fill_cmap_true( image, fx, fy, fw, fh, pixval );
 			break;

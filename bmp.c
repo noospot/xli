@@ -1706,7 +1706,7 @@ Image* bmpLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		if ( hdr.biPixelSize == 1 ) {	// 2 colors  type
 			image = newBitImage( hdr.biWidth, hdr.abs_height );
 		} else {   // palette type, must be 1, 2, 4 or 8 bit mapped type
-			image = newRGBImage( hdr.biWidth, hdr.abs_height, hdr.biPixelSize );
+			image = newCMapImage( hdr.biWidth, hdr.abs_height, hdr.biPixelSize );
 		}
 		image->title = dupString( hdr.name );
 		image->gamma = UNSET_GAMMA;

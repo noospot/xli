@@ -445,7 +445,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( cinfo.out_color_space == JCS_GRAYSCALE ) {
 		unsigned int k;
 
-		image = newRGBImage( cinfo.output_width, cinfo.output_height, 8 );
+		image = newCMapImage( cinfo.output_width, cinfo.output_height, 8 );
 		image->title = dupString( image_ops ? image_ops->name : fullname );
 		k = 0;
 		while ( k < 256 ) {

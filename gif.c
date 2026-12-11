@@ -672,7 +672,7 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		tellAboutImage( name );
 	}
 	znocache( zf );
-	image= newRGBImage( gifin_img_width, gifin_img_height, ( gifin_l_cmap_flag ?
+	image= newCMapImage( gifin_img_width, gifin_img_height, ( gifin_l_cmap_flag ?
 	                    gifin_l_pixel_bits :
 	                    gifin_g_pixel_bits ) );
 	image->title= dupString( name );

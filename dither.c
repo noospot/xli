@@ -85,7 +85,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 	 * the grey level for each entry and store it in grey[]. else the
 	 * grey levels will be computed on the fly.
 	 */
-	if ( RGBP( cimage ) && ( cimage->depth <= 16 ) ) {
+	if ( CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
 		grey = ( int* )lmalloc( sizeof( int ) * cimage->rgb.used );
 		for ( i=0; i<cimage->rgb.used; i++ ) {
 			grey[i]=
@@ -122,7 +122,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 			color = memToVal( src, spl );
 			src = src + ( spl );
 
-			if ( RGBP( cimage ) ) {
+			if ( CMAPP( cimage ) ) {
 				if ( grey == NULL ) {
 					level = ( int )colorIntensity( cimage->rgb.red[color],
 					                               cimage->rgb.green[color],

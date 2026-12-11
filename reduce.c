@@ -45,13 +45,13 @@ typedef struct {
 static void QuantHistogram( Image* image, Box* box );
 static void BoxStats( Box* box );
 static void UpdateFrequencies( Box* box1, Box* box2 );
-static void ComputeRGBMap( Box* boxes, int colors, short unsigned int* rgbmap, int ditherf );
-static void SetRGBmap( int boxnum, Box* box, short unsigned int* rgbmap );
+static void ComputeCMap( Box* boxes, int colors, short unsigned int* cmap, int ditherf );
+static void SetCMap( int boxnum, Box* box, short unsigned int* cmap );
 static int CutBoxes( Box* boxes, int colors );
 static bool CutBox( Box* box, Box* newbox );
 static int GreatestVariance( Box* boxes, int n );
 static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 );
-static void CopyToNewImage( Image* inimage, Image* outimage, unsigned short* rgbmap,
+static void CopyToNewImage( Image* inimage, Image* outimage, unsigned short* cmap,
                             int ditherf, int colors, float gamma,  int verbose );
 
 
@@ -62,8 +62,8 @@ static void CopyToNewImage( Image* inimage, Image* outimage, unsigned short* rgb
 // #define MAX(x,y)	((x) > (y) ? (x) : (y))
 
 
-// pack indexed RGBMap entry at pixel index into 15-bit RGB value
-static inline unsigned short TLA_TO_15BIT( const RGBMap* table, unsigned long pixel )
+// pack indexed rgb_cmap_t entry at pixel index into 15-bit RGB value
+static inline unsigned short TLA_TO_15BIT( const rgb_cmap_t* table, unsigned long pixel )
 {
 	unsigned short r_bits;
 	unsigned short g_bits;
@@ -133,7 +133,7 @@ static unsigned long NPixels;		// total # of pixels
 
 Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verbose )
 {
-	unsigned short* rgbmap;
+	unsigned short* cmap;
 	Box* Boxes;		// Array of color boxes.
 	int i;			// Counter
 	int OutColors;		// # of entries computed
@@ -147,7 +147,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 		colors = MAXCOLORS;
 	}
 
-	if ( BITMAPP( image ) || ( RGBP( image ) && image->rgb.used <= colors ) ) {
+	if ( BITMAPP( image ) || ( CMAPP( image ) && image->rgb.used <= colors ) ) {
 		return ( image );
 	}
 
@@ -164,10 +164,10 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 
 	Histogram = ( unsigned long* ) lcalloc( ColormaxI * ColormaxI * ColormaxI * sizeof( *Histogram ) );
 	Boxes = ( Box* ) lcalloc( colors * sizeof( Box ) );
-	rgbmap = ( unsigned short* ) lcalloc( ColormaxI * ColormaxI * ColormaxI * sizeof( unsigned short ) );
+	cmap = ( unsigned short* ) lcalloc( ColormaxI * ColormaxI * ColormaxI * sizeof( unsigned short ) );
 
 	switch ( image->type ) {
-		case IRGB:
+		case ICMAP:
 			if ( verbose ) {
 				printf( "  Reducing RGB image color usage to %d colors...", colors );
 				fflush( stdout );
@@ -187,7 +187,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 		default: {
 			lfree( ( byte* ) Histogram );
 			lfree( ( byte* ) Boxes );
-			lfree( ( byte* ) rgbmap );
+			lfree( ( byte* ) cmap );
 			return ( image );   // not something we can reduce, thanks anyway
 		}
 	}
@@ -201,7 +201,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 
 	// get destination image
 	depth = colorsToDepth( OutColors );
-	new_image = newRGBImage( image->width, image->height, depth );
+	new_image = newCMapImage( image->width, image->height, depth );
 	if ( image->title != NULL ) {
 		snprintf( buf, BUFSIZ, "%s (%d colors)", image->title, OutColors );
 	} else {
@@ -220,17 +220,17 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 		      ( ( ( unsigned short ) ( Boxes[i].mean[BLUEI] + 0.5 ) ) << ( cBits + 8 ) );
 	}
 	new_image->rgb.used = OutColors;
-	new_image->rgb.compacted_cmap = TRUE;
+	new_image->rgb.compacted = TRUE;
 
-	ComputeRGBMap( Boxes, OutColors, rgbmap, ditherf );
+	ComputeCMap( Boxes, OutColors, cmap, ditherf );
 	lfree( ( byte* ) Histogram );
 	lfree( ( byte* ) Boxes );
 
 	// copy old image into new image
 
-	CopyToNewImage( image, new_image, rgbmap, ditherf, OutColors, gamma, verbose );
+	CopyToNewImage( image, new_image, cmap, ditherf, OutColors, gamma, verbose );
 
-	lfree( ( byte* ) rgbmap );
+	lfree( ( byte* ) cmap );
 	if ( verbose ) {
 		printf( "done\n" );
 	}
@@ -264,7 +264,7 @@ static void QuantHistogram( Image* image, Box* box )
 	memset( gf, 0, ColormaxI * sizeof( unsigned long ) );
 	memset( bf, 0, ColormaxI * sizeof( unsigned long ) );
 
-	if ( image->type == IRGB ) {
+	if ( image->type == ICMAP ) {
 		Intensity* red = image->rgb.red;
 		Intensity* green = image->rgb.green;
 		Intensity* blue = image->rgb.blue;
@@ -668,7 +668,7 @@ static void UpdateFrequencies( Box* box1, Box* box2 )
 }
 
 // Compute RGB to colormap index map.
-static void ComputeRGBMap( Box* boxes, int colors, unsigned short* rgbmap,
+static void ComputeCMap( Box* boxes, int colors, unsigned short* cmap,
                            int ditherf )
 {
 	register int i;
@@ -679,17 +679,17 @@ static void ComputeRGBMap( Box* boxes, int colors, unsigned short* rgbmap,
 		 * for each color in the box.
 		 */
 		for ( i = 0; i < colors; i++ ) {
-			SetRGBmap( i, &boxes[i], rgbmap );
+			SetCMap( i, &boxes[i], cmap );
 		}
 	} else {
 		/* Initialise the pixel value to illegal value.
 		 * Will fill in entry on demand.
 		 */
-		memset( ( byte* ) rgbmap, 0xff, ColormaxI * ColormaxI * ColormaxI
-		        * sizeof( *rgbmap ) );
+		memset( ( byte* ) cmap, 0xff, ColormaxI * ColormaxI * ColormaxI
+		        * sizeof( *cmap ) );
 		// speed things up by pre-filling boxes with input colors
 		for ( i = 0; i < colors; i++ ) {
-			SetRGBmap( i, &boxes[i], rgbmap );
+			SetCMap( i, &boxes[i], cmap );
 		}
 	}
 }
@@ -698,7 +698,7 @@ static void ComputeRGBMap( Box* boxes, int colors, unsigned short* rgbmap,
  * Make the centroid of "boxnum" serve as the representative for
  * each color in the box.
  */
-static void SetRGBmap( int boxnum, Box* box, unsigned short* rgbmap )
+static void SetCMap( int boxnum, Box* box, unsigned short* cmap )
 {
 	register int r;
 	register int g;
@@ -707,7 +707,7 @@ static void SetRGBmap( int boxnum, Box* box, unsigned short* rgbmap )
 	for ( r = box->low[REDI]; r < box->high[REDI]; r++ ) {
 		for ( g = box->low[GREENI]; g < box->high[GREENI]; g++ ) {
 			for ( b = box->low[BLUEI]; b < box->high[BLUEI]; b++ ) {
-				rgbmap[( ( ( r << Bits ) | g ) << Bits ) | b] = ( unsigned short ) boxnum;
+				cmap[( ( ( r << Bits ) | g ) << Bits ) | b] = ( unsigned short ) boxnum;
 			}
 		}
 	}
@@ -1022,9 +1022,9 @@ found_small:
 #undef QERR
 }
 
-// "rgbmap" is pixel value lookup map
+// "cmap" is pixel value lookup map
 static void CopyToNewImage( Image* inimage, Image* outimage,
-                            unsigned short* rgbmap, int ditherf, int colors, float gamma,
+                            unsigned short* cmap, int ditherf, int colors, float gamma,
                             int verbose )
 {
 	byte* pixel;
@@ -1037,13 +1037,13 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 
 	if ( !ditherf ) {
 		switch ( inimage->type ) {
-			case IRGB:
+			case ICMAP:
 				if ( outimage->pixlen == 1 && inimage->pixlen == 1 ) {	// most common
 					for ( y = inimage->height; y > 0; y-- ) {
 						for ( x = inimage->width; x > 0; x-- ) {
 							register unsigned long temp;
 							temp = TLA_TO_15BIT( &inimage->rgb, *pixel );
-							temp = rgbmap[temp];
+							temp = cmap[temp];
 							valToMem( temp, dpixel, 1 );
 							pixel = pixel + 1;
 							dpixel = dpixel + 1;
@@ -1055,7 +1055,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							register unsigned long temp;
 							temp = memToVal( pixel, inimage->pixlen );
 							temp = TLA_TO_15BIT( &inimage->rgb, temp );
-							temp = rgbmap[temp];
+							temp = cmap[temp];
 							valToMem( temp, dpixel, outimage->pixlen );
 							pixel = pixel + ( inimage->pixlen );
 							dpixel = dpixel + ( outimage->pixlen );
@@ -1075,7 +1075,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							temp = temp | ( ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits ) );
 							pixel = pixel + 1;
 							temp = temp | ( ( ( unsigned long ) *pixel ) >> cBits );
-							*dpixel = rgbmap[temp];
+							*dpixel = cmap[temp];
 							pixel = pixel + 1;
 							dpixel = dpixel + 1;
 							temp = ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits + Bits - cBits );
@@ -1083,7 +1083,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							temp = temp | ( ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits ) );
 							pixel = pixel + 1;
 							temp = temp | ( ( ( unsigned long ) *pixel ) >> cBits );
-							*dpixel = rgbmap[temp];
+							*dpixel = cmap[temp];
 							pixel = pixel + 1;
 							dpixel = dpixel + 1;
 							temp = ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits + Bits - cBits );
@@ -1091,7 +1091,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							temp = temp | ( ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits ) );
 							pixel = pixel + 1;
 							temp = temp | ( ( ( unsigned long ) *pixel ) >> cBits );
-							*dpixel = rgbmap[temp];
+							*dpixel = cmap[temp];
 							pixel = pixel + 1;
 							dpixel = dpixel + 1;
 							temp = ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits + Bits - cBits );
@@ -1099,7 +1099,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							temp = temp | ( ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits ) );
 							pixel = pixel + 1;
 							temp = temp | ( ( ( unsigned long ) *pixel ) >> cBits );
-							*dpixel = rgbmap[temp];
+							*dpixel = cmap[temp];
 							pixel = pixel + 1;
 							dpixel = dpixel + 1;
 							x = x - ( 4 );
@@ -1110,7 +1110,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							temp = temp | ( ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits ) );
 							pixel = pixel + 1;
 							temp = temp | ( ( ( unsigned long ) *pixel ) >> cBits );
-							*dpixel = rgbmap[temp];
+							*dpixel = cmap[temp];
 							pixel = pixel + 1;
 							dpixel = dpixel + 1;
 							x = x - 1;
@@ -1122,7 +1122,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							register unsigned long temp;
 							temp = memToVal( pixel, inimage->pixlen );
 							temp = TRUE_TO_15BIT( temp );
-							temp = rgbmap[temp];
+							temp = cmap[temp];
 							valToMem( temp, dpixel, outimage->pixlen );
 							pixel = pixel + ( inimage->pixlen );
 							dpixel = dpixel + ( outimage->pixlen );
@@ -1235,7 +1235,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 		}
 
 		switch ( inimage->type ) {
-			case IRGB: {
+			case ICMAP: {
 				Intensity* red = inimage->rgb.red;
 				Intensity* green = inimage->rgb.green;
 				Intensity* blue = inimage->rgb.blue;
@@ -1260,9 +1260,9 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							rgbindex = ( ( rval = sat[nextr] ) & 0xf8 ) << ( Bits + Bits - cBits );
 							rgbindex = rgbindex | ( ( ( gval = sat[nextg] ) & 0xf8 ) << ( Bits - cBits ) );
 							rgbindex = rgbindex | ( ( bval = sat[nextb] ) >> cBits );
-							*dpixel = color = rgbmap[rgbindex];
+							*dpixel = color = cmap[rgbindex];
 							if ( color == 0xffff ) {	// Create nearest color mapping on demand
-								*dpixel = color = rgbmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
+								*dpixel = color = cmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
 							dpixel = dpixel + 1;
 							rval = rval - ( ored[color] );
@@ -1305,9 +1305,9 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							rgbindex = ( ( rval = sat[nextr] ) & 0xf8 ) << ( Bits + Bits - cBits );
 							rgbindex = rgbindex | ( ( ( gval = sat[nextg] ) & 0xf8 ) << ( Bits - cBits ) );
 							rgbindex = rgbindex | ( ( bval = sat[nextb] ) >> cBits );
-							color = rgbmap[rgbindex];
+							color = cmap[rgbindex];
 							if ( color == 0xffff ) {	// Create nearest color mapping on demand
-								color = rgbmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
+								color = cmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
 							valToMem( color, dpixel, outimage->pixlen );
 							dpixel = dpixel + ( outimage->pixlen );
@@ -1354,9 +1354,9 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							rgbindex = ( ( rval = sat[nextr] ) & 0xf8 ) << ( Bits + Bits - cBits );
 							rgbindex = rgbindex | ( ( ( gval = sat[nextg] ) & 0xf8 ) << ( Bits - cBits ) );
 							rgbindex = rgbindex | ( ( bval = sat[nextb] ) >> cBits );
-							*dpixel = color = rgbmap[rgbindex];
+							*dpixel = color = cmap[rgbindex];
 							if ( color == 0xffff ) {	// Create nearest color mapping on demand
-								*dpixel = color = rgbmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
+								*dpixel = color = cmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
 							dpixel = dpixel + 1;
 							rval = rval - ( ored[color] );
@@ -1399,9 +1399,9 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							rgbindex = ( ( rval = sat[nextr] ) & 0xf8 ) << ( Bits + Bits - cBits );
 							rgbindex = rgbindex | ( ( ( gval = sat[nextg] ) & 0xf8 ) << ( Bits - cBits ) );
 							rgbindex = rgbindex | ( ( bval = sat[nextb] ) >> cBits );
-							color = rgbmap[rgbindex];
+							color = cmap[rgbindex];
 							if ( color == 0xffff ) {	// Create nearest color mapping on demand
-								color = rgbmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
+								color = cmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
 							valToMem( color, dpixel, outimage->pixlen );
 							dpixel = dpixel + ( outimage->pixlen );
@@ -1506,7 +1506,7 @@ Image* expandtotrue( Image* image )
 			}
 			new_image->gamma = 1.0;		// will be linear now
 			break;
-		case IRGB:
+		case ICMAP:
 			spixel = image->data;
 			dpixel = new_image->data;
 			if ( image->pixlen == 1 && new_image->pixlen == 3 ) {	// most common
@@ -1542,7 +1542,7 @@ Image* expandtotrue( Image* image )
 }
 
 // expand a bitmap image into an indexed RGB pixmap
-Image* expandbittoirgb( Image* image, unsigned int depth )
+Image* expandbittoICMAP( Image* image, unsigned int depth )
 {
 	Image* new_image;
 	unsigned int x;
@@ -1553,12 +1553,12 @@ Image* expandbittoirgb( Image* image, unsigned int depth )
 	unsigned int linelen;
 	byte mask;
 
-	CURRFUNC( "expandbittoirgb" );
+	CURRFUNC( "expandbittoICMAP" );
 	if ( !BITMAPP( image ) ) {
 		return ( image );
 	}
 
-	new_image = newRGBImage( image->width, image->height, depth );
+	new_image = newCMapImage( image->width, image->height, depth );
 	new_image->title = dupString( image->title );
 	new_image->gamma = image->gamma;
 
@@ -1602,7 +1602,7 @@ Image* expandbittoirgb( Image* image, unsigned int depth )
 }
 
 // expand an indexed RGB pixmaps depth
-Image* expandirgbdepth( Image* image, unsigned int depth )
+Image* expandICMAPdepth( Image* image, unsigned int depth )
 {
 	Image* new_image;
 	unsigned int i;
@@ -1611,20 +1611,20 @@ Image* expandirgbdepth( Image* image, unsigned int depth )
 	byte* spixel;
 	byte* dpixel;
 
-	CURRFUNC( "expandirgb" );
+	CURRFUNC( "expandICMAP" );
 	if ( TRUEP( image ) ) {
 		return ( image );
 	}
 	if ( BITMAPP( image ) ) {
-		return expandbittoirgb( image, depth );
+		return expandbittoICMAP( image, depth );
 	}
 
 	if (  ( ( depth + 7 ) / 8 ) == image->pixlen ) {	// no change in storage
 		image->depth = depth;
-		resizeRGBMapData( &( image->rgb ), depthToColors( depth ) );
+		resizeCMapData( &( image->rgb ), depthToColors( depth ) );
 	}
 	// change in storage size
-	new_image = newRGBImage( image->width, image->height, depth );
+	new_image = newCMapImage( image->width, image->height, depth );
 	new_image->title = dupString( image->title );
 	new_image->gamma = image->gamma;
 

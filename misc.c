@@ -215,7 +215,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 	}
 	if ( options->xzoom || options->yzoom ) {
 		// if the image is to be blown up, compress before doing it
-		if ( !options->colors && RGBP( image ) &&
+		if ( !options->colors && CMAPP( image ) &&
 		      ( ( !options->xzoom && ( options->yzoom > 100 ) ) ||
 		        ( !options->yzoom && ( options->xzoom > 100 ) ) ||
 		        ( options->xzoom + options->yzoom > 200 ) ) ) {
@@ -269,7 +269,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 	// forcibly reduce colormap
 	if ( options->colors
 	&& ( TRUEP( image )
-	|| ( RGBP( image )
+	|| ( CMAPP( image )
 	&& ( options->colors < image->rgb.used ) ) ) ) {
 		tmpimage = reduce( image, options->colors, options->colordither, UNSET_GAMMA, globals.verbose );
 		if ( tmpimage != image && iimage != image ) {
@@ -316,7 +316,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		}
 	}
 
-	if ( RGBP( image ) && !image->rgb.compacted_cmap ) {
+	if ( CMAPP( image ) && !image->rgb.compacted ) {
 		// make sure colormap is minimized
 		compact_cmap( image, globals.verbose );
 	}

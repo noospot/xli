@@ -158,8 +158,8 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 			}
 			break;
 
-		case IRGB:
-			image= newRGBImage( xwidth, ywidth, oimage->depth );
+		case ICMAP:
+			image= newCMapImage( xwidth, ywidth, oimage->depth );
 			for ( x= 0; x < oimage->rgb.used; x++ ) {
 				*( image->rgb.red + x )= *( oimage->rgb.red + x );
 				*( image->rgb.green + x )= *( oimage->rgb.green + x );
@@ -208,7 +208,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 			break;
 
 		case ITRUE:
-			if ( !RGBP( oimage ) ) {
+			if ( !CMAPP( oimage ) ) {
 				image= newTrueImage( xwidth, ywidth );
 			}
 			pixlen= oimage->pixlen;

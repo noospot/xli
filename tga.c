@@ -216,7 +216,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 		// don't know hdr.PixelSize is arg instead of depth
 		// new cmap dest image
-		image= newRGBImage( hdr.Width, hdr.Height, hdr.PixelSize );
+		image= newCMapImage( hdr.Width, hdr.Height, hdr.PixelSize );
 		image->title= dupString( hdr.name );
 		for( i = 0; i < hdr.Index; i++ ) {	// init bottom of colormap
 			image->rgb.red[i]=
@@ -300,7 +300,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	} else if( hdr.PixelSize == 8 ) {	// Have to handle gray as pseudocolor
 		int i;
 
-		image= newRGBImage( hdr.Width, hdr.Height, 8 );
+		image= newCMapImage( hdr.Width, hdr.Height, 8 );
 		image->title= dupString( hdr.name );
 		for( i = 0; i < 256; i++ ) {
 			image->rgb.red[i]=

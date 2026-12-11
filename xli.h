@@ -132,9 +132,9 @@ extern GlobalsRec globals;
 // command line or by setting an environment variable.
 #define DEFAULT_DISPLAY_GAMMA 2.2
 
-// the default IRGB image gamma. This can be overridden on cli
+// the default ICMAP image gamma. This can be overridden on cli
 
-#define DEFAULT_IRGB_GAMMA 2.2
+#define DEFAULT_ICMAP_GAMMA 2.2
 
 // Compare gammas equality
 #define GAMMA_NOT_EQUAL(g1,g2)   ((g1) > ((g2) + 0.00001) || (g1) < ((g2) - 0.00001))
@@ -301,13 +301,13 @@ extern unsigned long DepthToColorsTable[];
 unsigned long colorsToDepth( long unsigned int ncolors );
 strbyte* dupString( strbyte* s );
 Image* newBitImage( unsigned int width, unsigned int height );
-Image* newRGBImage( unsigned int width, unsigned int height, unsigned int depth );
+Image* newCMapImage( unsigned int width, unsigned int height, unsigned int depth );
 Image* newTrueImage( unsigned int width, unsigned int height );
 void freeImage( Image* image );
 void freeImageData( Image* image );
-void newRGBMapData( RGBMap* rgb, unsigned int size );
-void resizeRGBMapData( RGBMap* rgb, unsigned int size );
-void freeRGBMapData( RGBMap* rgb );
+void newCMapData( rgb_cmap_t* rgb, unsigned int size );
+void resizeCMapData( rgb_cmap_t* rgb, unsigned int size );
+void freeCMapData( rgb_cmap_t* rgb );
 byte* lcalloc( unsigned int size );
 byte* lmalloc( unsigned int size );
 byte* lrealloc( byte* old, unsigned int size );
@@ -327,8 +327,8 @@ void make_gamma( double gamma, int* gammamap );
 // reduce.c
 Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verbose );
 Image* expandtotrue( Image* image );
-Image* expandbittoirgb( Image* image, unsigned int depth );
-Image* expandirgbdepth( Image* image, unsigned int depth );
+Image* expandbittoICMAP( Image* image, unsigned int depth );
+Image* expandICMAPdepth( Image* image, unsigned int depth );
 
 // rotate.c
 Image* rotate( Image* iimage, int rotate, int verbose );

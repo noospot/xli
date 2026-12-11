@@ -153,7 +153,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 			}
 			break;
 
-		case IRGB:
+		case ICMAP:
 			dstlinelen= dst->width * dst->pixlen;
 			srclinelen= src->width * src->pixlen;
 			dststart= atx * dst->pixlen;

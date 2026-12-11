@@ -92,7 +92,7 @@ Useful info in image_ops:
 Useful things to set in the image structure:
 
 	    strbyte ∗title;	/∗ name of image ∗/
-		RGBMap rgb;	/ RGB map of image if IRGB type ∗/
+		rgb_cmap_t rgb;	/ RGB map of image if ICMAP type ∗/
 		byte ∗data;	/∗ data, rounded to full byte for each row ∗/
 	       float gamma;	/∗ gamma of display the image is adjusted ∗/
 				     /∗ for, if known. ∗/
@@ -106,7 +106,7 @@ Creating and destroying Image structures:
        Image ∗newBitImage( unsigned int width, unsigned int  height)
 
        /∗ For a color image with a color map ∗/
-       Image ∗newRGBImage(unsigned int width, unsigned int height, unsigned int depth)
+       Image ∗newCMapImage(unsigned int width, unsigned int height, unsigned int depth)
 
        /∗ For a true color image ∗/
        Image ∗newTrueImage(unsigned int width, unsigned int height)

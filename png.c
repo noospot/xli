@@ -173,8 +173,8 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	   bit depth over 8        ITRUE
 	   rgb colour              ITRUE
 	   1 bit gray              IBITMAP
-	   other gray              IRGB
-	   palette colour          IRGB
+	   other gray              ICMAP
+	   palette colour          ICMAP
 	 */
 
 	bit_depth = png_get_bit_depth( png, info );
@@ -254,7 +254,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		int np;
 		png_color* pp;
 
-		image = newRGBImage( png_get_image_width( png, info ),
+		image = newCMapImage( png_get_image_width( png, info ),
 		                     png_get_image_height( png, info ), bit_depth );
 		png_get_PLTE( png, info, &pp, &np );
 		for ( i = 0; i < np; ++i ) {
@@ -271,7 +271,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		}
 		int maxval = ( 1 << depth ) - 1;
 
-		image = newRGBImage( png_get_image_width( png, info ),
+		image = newCMapImage( png_get_image_width( png, info ),
 		                     png_get_image_height( png, info ), depth );
 		for ( i = 0; i <= maxval; i++ ) {
 			image->rgb.red[i] = PM_SCALE( i, maxval, 0xffff );

@@ -92,8 +92,8 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				}
 				break;
 
-			case IRGB:
-				dimage = newRGBImage( simage->height, simage->width, simage->depth );
+			case ICMAP:
+				dimage = newCMapImage( simage->height, simage->width, simage->depth );
 				for ( x = 0; x < simage->rgb.used; x++ ) {
 					*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
 					*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
@@ -220,7 +220,7 @@ void mirror_vertical( Image* image, int width, int height )
 			lfree( line );
 		}
 		break;
-		case IRGB: {
+		case ICMAP: {
 			int pixlen = image->pixlen;
 			byte* pix = ( byte* )lmalloc( pixlen );
 			for ( int y = 0; y < height; y++ ) {
@@ -278,7 +278,7 @@ void mirror_horizontal( Image* image, int width, int height )
 			lfree( line );
 		}
 		break;
-		case IRGB: {
+		case ICMAP: {
 			int linelen = width * image->pixlen;
 			byte* line = ( byte* )lmalloc( linelen );
 			for ( int y = 0; y < height / 2; y++ ) {

@@ -635,7 +635,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( planes == 1 ) {
 		unsigned int k;
 
-		image = newRGBImage( w, h, 8 );
+		image = newCMapImage( w, h, 8 );
 		k = 0;
 		while ( k < 256 ) {
 			image->rgb.red[k] = ( Intensity ) ( k * 257 );

@@ -436,7 +436,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				maxval = 0xff;
 			}
 			depth = colorsToDepth( maxval + 1 );
-			image = newRGBImage( width, height, depth );
+			image = newCMapImage( width, height, depth );
 			// use simple ramp for grey scale
 			for ( y = 0; y <= maxval; y++ ) {
 				*( image->rgb.red + y ) = PM_SCALE( y, maxval, 0xffff );
@@ -476,7 +476,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				maxval = 0xff;
 			}
 			depth = colorsToDepth( maxval + 1 );
-			image = newRGBImage( width, height, depth );
+			image = newCMapImage( width, height, depth );
 			for ( y = 0; y <= maxval; y++ ) {
 				// As in sunraster.c, use simple ramp for grey scale
 				*( image->rgb.red + y ) = PM_SCALE( y, maxval, 0xffff );
@@ -484,7 +484,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				*( image->rgb.blue + y ) = PM_SCALE( y, maxval, 0xffff );
 			}
 			image->rgb.used = maxval + 1;
-			image->gamma = 1.0;	// overide xli IRGB guess
+			image->gamma = 1.0;	// overide xli ICMAP guess
 			image->title = dupString( name );
 			destptr = image->data;
 			size = height * width;
