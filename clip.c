@@ -210,9 +210,9 @@ Image* clip( Image* iimage, int clipx, int clipy,
 				dmask= dstartmask;
 				for ( x= 0; x < dclipw; x++ ) {
 					if ( *sp & smask ) {
-						*dp |= dmask;
+						(*dp) = (*dp) | (dmask);
 					} else {
-						*dp &= ~dmask;
+						(*dp) = (*dp) & (~dmask);
 					}
 					if ( ! ( smask >>= 1 ) ) {
 						smask= 0x80;
@@ -223,8 +223,8 @@ Image* clip( Image* iimage, int clipx, int clipy,
 						dp = dp + 1;
 					}
 				}
-				sline += slinelen;
-				dline += dlinelen;
+				sline = sline + (slinelen);
+				dline = dline + (dlinelen);
 			}
 			break;
 
@@ -254,8 +254,8 @@ Image* clip( Image* iimage, int clipx, int clipy,
 				sp= sline + start;
 				dp= dline + dstart;
 				memcpy( dp, sp, (size_t)simage->pixlen * (size_t)dclipw );
-				sline += slinelen;
-				dline += dlinelen;
+				sline = sline + (slinelen);
+				dline = dline + (dlinelen);
 			}
 			break;
 		default:

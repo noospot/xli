@@ -255,15 +255,15 @@ Image* halftone( Image* cimage, unsigned int verbose )
 
 			if ( x & 1 ) {
 				for ( a = 0; a < 4; a++, dp2 += dll ) {
-					*dp2 |= DitherBits[dindex][a];
+					(*dp2) = (*dp2) | (DitherBits[dindex][a]);
 				} } else {
 				for ( a = 0; a < 4; a++, dp2 += dll ) {
-					*dp2 |= ( DitherBits[dindex][a] << 4 );
+					(*dp2) = (*dp2) | (( DitherBits[dindex][a] << 4 ));
 				}
 }
-			sp += spl;
+			sp = sp + (spl);
 		}
-		dp += ( dll << 2 );	// (dll * 4) but I like shifts
+		dp = dp + (( dll << 2 ));	// (dll * 4) but I like shifts
 	}
 	if ( RGBP( cimage ) && ( cimage->depth <= 16 ) ) {
 		lfree( ( byte* ) index );

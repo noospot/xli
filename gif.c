@@ -514,14 +514,14 @@ static int gifin_get_pixel( int* pel )
 				}
 			}
 
-			work_data |= ( ( long ) buf[buf_idx] ) << work_bits;
+			work_data = work_data | (( ( long ) buf[buf_idx] ) << work_bits);
 			buf_idx = buf_idx + 1;
 			work_bits = work_bits + 8;
 		}
 
 		// get the next code
 		code        = work_data & code_mask;
-		work_data >>= code_size;
+		work_data = work_data >> (code_size);
 		work_bits  = work_bits - code_size;
 
 		// interpret the code
@@ -716,12 +716,12 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						goto skip_interlace_row;
 					}
 					valToMem( pixel, pixptr, image->pixlen );
-					pixptr += image->pixlen;
+					pixptr = pixptr + (image->pixlen);
 					x = x + 1;
 				}
 				skip_interlace_row:
-				y += interlace_rate[pass];
-				pixline += scanlen;
+				y = y + (interlace_rate[pass]);
+				pixline = pixline + (scanlen);
 			}
 			pass = pass + 1;
 		}
@@ -744,7 +744,7 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						goto skip_seq_row1;
 					}
 					valToMem( pixel, pixptr, 1 );
-					pixptr += 1;
+					pixptr = pixptr + (1);
 					x = x + 1;
 				}
 				skip_seq_row1:
@@ -763,7 +763,7 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						goto skip_seq_row2;
 					}
 					valToMem( pixel, pixptr, image->pixlen );
-					pixptr += image->pixlen;
+					pixptr = pixptr + (image->pixlen);
 					x = x + 1;
 				}
 				skip_seq_row2:

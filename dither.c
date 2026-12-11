@@ -108,8 +108,8 @@ Image* dither( Image* cimage, unsigned int verbose )
 
 	curr  = ( int* )lmalloc( sizeof( int ) * ( cimage->width + 2 ) );
 	next  = ( int* )lmalloc( sizeof( int ) * ( cimage->width + 2 ) );
-	curr += 1;
-	next += 1;
+	curr = curr + (1);
+	next = next + (1);
 	memset( ( byte* )curr, 0, cimage->width * sizeof( *curr ) );
 	memset( ( byte* )next, 0, cimage->width * sizeof( *next ) );
 
@@ -120,7 +120,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 		// copy the row into the current line
 		for ( j=0; j<cimage->width; j++ ) {
 			color = memToVal( src, spl );
-			src  += spl;
+			src = src + (spl);
 
 			if ( RGBP( cimage ) ) {
 				if ( grey == NULL ) {
@@ -135,7 +135,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 				                               ( TRUE_GREEN( color ) << 8 ),
 				                               ( TRUE_BLUE( color ) << 8 ) );
 			}
-			curr[j] += level;
+			curr[j] = curr[j] + (level);
 		}
 
 		// dither the current line
@@ -148,10 +148,10 @@ Image* dither( Image* cimage, unsigned int verbose )
 		// copy the dithered line to the destination image
 		for ( j=0; j<cimage->width; j++ ) {
 			if ( curr[j] < Threshold ) {
-				dst[j / 8] |= 1 << ( 7 - ( j & 7 ) );
+				dst[j / 8] = dst[j / 8] | (1 << ( 7 - ( j & 7 ) ));
 			}
 }
-		dst += dll;
+		dst = dst + (dll);
 
 		// circulate the line buffers
 		swap = curr;
@@ -188,10 +188,10 @@ static void LeftToRight( int* curr, int* next, int width )
 		output       = ( curr[0] > Threshold ) ? MaxGrey : MinGrey;
 		error        = curr[0] - output;
 		curr[0]    = output;
-		next[0]   += error * 5 / 16;
+		next[0] = next[0] + (error * 5 / 16);
 		if ( width > 1 ) {
-			next[1] += error * 1 / 16;
-			curr[1] += error * 7 / 16;
+			next[1] = next[1] + (error * 1 / 16);
+			curr[1] = curr[1] + (error * 7 / 16);
 		}
 	}
 
@@ -199,10 +199,10 @@ static void LeftToRight( int* curr, int* next, int width )
 		output       = ( curr[idx] > Threshold ) ? MaxGrey : MinGrey;
 		error        = curr[idx] - output;
 		curr[idx]    = output;
-		next[idx-1] += error * 3 / 16;
-		next[idx]   += error * 5 / 16;
-		next[idx+1] += error * 1 / 16;
-		curr[idx+1] += error * 7 / 16;
+		next[idx-1] = next[idx-1] + (error * 3 / 16);
+		next[idx] = next[idx] + (error * 5 / 16);
+		next[idx+1] = next[idx+1] + (error * 1 / 16);
+		curr[idx+1] = curr[idx+1] + (error * 7 / 16);
 	}
 
 	idx = width -1;
@@ -210,8 +210,8 @@ static void LeftToRight( int* curr, int* next, int width )
 		output       = ( curr[idx] > Threshold ) ? MaxGrey : MinGrey;
 		error        = curr[idx] - output;
 		curr[idx]    = output;
-		next[idx-1] += error * 3 / 16;
-		next[idx]   += error * 5 / 16;
+		next[idx-1] = next[idx-1] + (error * 3 / 16);
+		next[idx] = next[idx] + (error * 5 / 16);
 	}
 }
 
@@ -230,10 +230,10 @@ static void RightToLeft( int* curr, int* next, int width )
 		output       = ( curr[idx] > Threshold ) ? MaxGrey : MinGrey;
 		error        = curr[idx] - output;
 		curr[idx]    = output;
-		next[idx]   += error * 5 / 16;
+		next[idx] = next[idx] + (error * 5 / 16);
 		if ( idx > 0 ) {
-			next[idx-1] += error * 1 / 16;
-			curr[idx-1] += error * 7 / 16;
+			next[idx-1] = next[idx-1] + (error * 1 / 16);
+			curr[idx-1] = curr[idx-1] + (error * 7 / 16);
 		}
 	}
 
@@ -241,16 +241,16 @@ static void RightToLeft( int* curr, int* next, int width )
 		output       = ( curr[idx] > Threshold ) ? MaxGrey : MinGrey;
 		error        = curr[idx] - output;
 		curr[idx]    = output;
-		next[idx+1] += error * 3 / 16;
-		next[idx]   += error * 5 / 16;
-		next[idx-1] += error * 1 / 16;
-		curr[idx-1] += error * 7 / 16;
+		next[idx+1] = next[idx+1] + (error * 3 / 16);
+		next[idx] = next[idx] + (error * 5 / 16);
+		next[idx-1] = next[idx-1] + (error * 1 / 16);
+		curr[idx-1] = curr[idx-1] + (error * 7 / 16);
 	}
 
 	if ( 0 < width ) {
 		output       = ( curr[0] > Threshold ) ? MaxGrey : MinGrey;
 		error        = curr[0] - output;
 		curr[0]    = output;
-		next[0]   += error * 5 / 16;
+		next[0] = next[0] + (error * 5 / 16);
 	}
 }

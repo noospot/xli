@@ -49,8 +49,8 @@ static int nextInt( ZFILE* zf )
 				case HEXBAD:		// bad
 					return( -1 );
 				default:
-					value += ( c << shift );
-					shift += 4;
+					value = value + (( c << shift ));
+					shift = shift + (4);
 			}
 		}
 	}

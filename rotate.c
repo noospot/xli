@@ -86,7 +86,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 					for ( b = 0; b < 8; b++ ) {
 						if ( sp[i] & bit[b] ) {
 							rotate_bitmap( i, b, simage->width, simage->height, &newi, &newb );
-							dp[newi] |= bit[newb];
+							dp[newi] = dp[newi] | (bit[newb]);
 						}
 }
 }
@@ -120,7 +120,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							register unsigned long temp;
 							temp = memToVal( sp, 1 );
 							valToMem( temp, yptr[x] + ( simage->height - y - 1 ), 1 );
-							sp += 1;
+							sp = sp + (1);
 						} 
 }
 				} else {	// less common
@@ -131,7 +131,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							valToMem( temp,
 							          yptr[x] + ( ( simage->height - y - 1 ) * dimage->pixlen ),
 							          dimage->pixlen );
-							sp += simage->pixlen;
+							sp = sp + (simage->pixlen);
 						}
 }
 }
@@ -162,7 +162,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							register unsigned long temp;
 							temp = memToVal( sp, 3 );
 							valToMem( temp, yptr[x] + ( ( simage->height - y - 1 ) * 3 ), 3 );
-							sp += 3;
+							sp = sp + (3);
 						} 
 }
 				} else {	// less common
@@ -173,7 +173,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							valToMem( temp,
 							          yptr[x] + ( ( simage->height - y - 1 ) * dimage->pixlen ),
 							          dimage->pixlen );
-							sp += simage->pixlen;
+							sp = sp + (simage->pixlen);
 						}
 }
 }
@@ -213,7 +213,7 @@ void mirror_vertical( Image* image, int width, int height )
 					for ( int x = 0; x < width; x++ ) {
 						if ( sp[x / 8] & ( 0x80 >> ( x % 8 ) ) ) {
 							int dx = width - 1 - x;
-							line[dx / 8] |= ( 0x80 >> ( dx % 8 ) );
+							line[dx / 8] = line[dx / 8] | (( 0x80 >> ( dx % 8 ) ));
 						}
 					}
 					memcpy( sp, line, linelen );

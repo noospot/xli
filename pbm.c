@@ -332,7 +332,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 							}
 							break;
 						case 1:
-							*destptr |= destmask;
+							(*destptr) = (*destptr) | (destmask);
 							if ( !( destmask >>= 1 ) ) {
 								destmask = 0x80;
 								destptr = destptr + 1;
@@ -344,7 +344,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 							return ( image );
 					}
 				}
-				destline += linelen;
+				destline = destline + (linelen);
 			}
 			break;
 
@@ -370,7 +370,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				for ( x = 0; x < width; x++ ) {
 					if ( src & srcmask ) {
-						*destptr |= destmask;
+						(*destptr) = (*destptr) | (destmask);
 					}
 					if ( !( destmask >>= 1 ) ) {
 						destmask = 0x80;
@@ -386,7 +386,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						numread = numread + 1;
 					}
 				}
-				destline += linelen;
+				destline = destline + (linelen);
 			}
 			break;
 
@@ -410,7 +410,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				destmask = 0x80;
 				for ( x = 0; x < width; x++ ) {
 					if ( src & srcmask ) {
-						*destptr |= destmask;
+						(*destptr) = (*destptr) | (destmask);
 					}
 					if ( !( destmask >>= 1 ) ) {
 						destmask = 0x80;
@@ -426,7 +426,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						numread = numread + 1;
 					}
 				}
-				destline += linelen;
+				destline = destline + (linelen);
 			}
 			break;
 

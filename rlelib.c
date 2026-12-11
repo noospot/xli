@@ -847,16 +847,16 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 			case RSkipPixelsOp:
 				if ( LONGP( inst ) ) {
 					BREAD2( long_data );
-					scan_x += long_data;
-					scanc += long_data;
+					scan_x = scan_x + (long_data);
+					scanc = scanc + (long_data);
 					if ( debug_f ) {
 						fprintf( stderr, "Skip %d pixels (to %d)\n",
 						         long_data, scan_x );
 }
 
 				} else {
-					scan_x += DATUM( inst );
-					scanc += DATUM( inst );
+					scan_x = scan_x + (DATUM( inst ));
+					scanc = scanc + (DATUM( inst ));
 					if ( debug_f ) {
 						fprintf( stderr, "Skip %d pixels (to %d)\n",
 						         DATUM( inst ), scan_x );
@@ -885,8 +885,8 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 					}
 				}
 
-				scanc += nc;
-				scan_x += nc;
+				scanc = scanc + (nc);
+				scan_x = scan_x + (nc);
 				if ( debug_f ) {
 					if ( SV_BIT( *globals, channel ) ) {
 						rle_pixel* cp = scanc - nc;
@@ -908,7 +908,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 				} else {
 					nc = DATUM( inst );
 				}
-				scan_x += nc + 1;
+				scan_x = scan_x + (nc + 1);
 
 				BREAD2( word );
 				if ( debug_f ) {
@@ -918,7 +918,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 				if ( SV_BIT( *globals, channel ) ) {
 					if ( nc >= 10 ) {	// break point for 785, anyway
 						memset( ( byte* )scanc, word, nc + 1 );
-						scanc += nc + 1;
+						scanc = scanc + (nc + 1);
 					} else {
 						for ( ; nc >= 0; nc--, scanc++ ) {
 							*scanc = word;

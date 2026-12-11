@@ -49,9 +49,9 @@ int zread( ZFILE* zf, byte* buf, int len )
 				readlen = len;
 			}
 			memcpy( buf, zf->bufptr,  readlen );
-			buf += readlen;
-			len -= readlen;
-			zf->bufptr += readlen;
+			buf = buf + (readlen);
+			len = len - (readlen);
+			zf->bufptr = zf->bufptr + (readlen);
 			continue;
 		}
 		// else we have run out of buffered data
@@ -72,7 +72,7 @@ int zread( ZFILE* zf, byte* buf, int len )
 		if ( dataptr == NULL ) {
 			if ( zf->nocache ) {	// If the cache is turned off, read directly
 				if ( len > 1 ) {	// more than a byte being read
-					len -= fread( buf, 1, len, zf->stream );
+					len = len - (fread( buf, 1, len, zf->stream ));
 					if ( len > 0 ) {
 						zf->eof = TRUE;
 					}
@@ -169,8 +169,8 @@ static void _zaptocache( ZFILE* zf, byte* cbuf, int blen )
 			dat->next = newdat;
 			dat->eof = FALSE;
 		}
-		cbuf += len;
-		blen -= len;
+		cbuf = cbuf + (len);
+		blen = blen - (len);
 	}
 }
 #endif
@@ -435,7 +435,7 @@ _zopen( ZFILE* zf )
 			while ( *t ) {
 				if ( '\'' == *t ) {
 					strcpy( s, "'\"'\"'" );
-					s += strlen( s );
+					s = s + (strlen( s ));
 				} else {
 					*s++ = *t;
 				}
@@ -561,7 +561,7 @@ void zunread( ZFILE* zf, byte const* buf, int len )
 		/* sizeaxb = */ noinaxb = nofraxb = 0;
 	}
 	if ( len <= nofraxb ) {	// no need to alloc more
-		zf->bufptr -= len;
+		zf->bufptr = zf->bufptr - (len);
 		memcpy( zf->bufptr, buf, len );
 	} else {		// need some more space
 		int extra = 0;
