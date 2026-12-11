@@ -124,7 +124,10 @@ static tableentry*	g3_hashfind( tableentry** hash, int length, int code, int a, 
 		return( NULL );
 	}
 	te = hash[pos];
-	return ( ( te && te->length == length && te->code == code ) ? te : 0 );
+	if ( te && te->length == length && te->code == code ) {
+    		return te;
+	}
+	return 0;
 }
 
 

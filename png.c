@@ -265,7 +265,10 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		image->rgb.used = np;
 	} else if ( PNG_COLOR_TYPE_GRAY == color_type ) {
 		int i;
-		int depth = orig_depth ? orig_depth : bit_depth;
+		int depth = bit_depth;
+		if ( orig_depth ) {
+		    depth = orig_depth;
+		}
 		int maxval = ( 1 << depth ) - 1;
 
 		image = newRGBImage( png_get_image_width( png, info ),

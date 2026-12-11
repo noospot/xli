@@ -661,7 +661,10 @@ static void img_decode_plane_stream( ZFILE* zf, const IMG_Header* h, const IMG_I
 	unsigned int ictr;
 	unsigned int run_idx;
 	unsigned int write_len;
-	unsigned int unit_bytes = ( info != NULL && info->swap_tc_bgr ) ? 3 : 1;
+	unsigned int unit_bytes = 1;
+	if ( info != NULL && info->swap_tc_bgr ) {
+    		unit_bytes = 3;
+	}
 	unsigned int row_stride = bpl * planes_per_row;
 	unsigned int total_scanlines = ( unsigned int ) h->lines;
 	byte inbuf[256 * 3];
@@ -710,7 +713,7 @@ static void img_decode_plane_stream( ZFILE* zf, const IMG_Header* h, const IMG_I
 					if ( repeat_count == EOF ) {
 						return;
 					}
-					if ( ( repeat_count == 0 ) ) {
+					if ( repeat_count == 0 ) {
 						RowRepeat = 1;
 					} else {
 						RowRepeat = repeat_count;
