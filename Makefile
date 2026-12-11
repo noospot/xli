@@ -135,14 +135,22 @@ sysv-gcc:
 xli: $(OBJS1)
 	$(GCC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) $(GCCFLAGS) -o xli $(OBJS1) $(LIBS)
 
-all:: xli
+all: xli
 
-#.c.o: xli.h
-#	$(GCC) -c $(CFLAGS) $(CPPFLAGS) $*.c
 
-clean::
+.PHONY: clean
+clean:
 	$(RM) *.o *~ xli *.tar *.tar.gz *.orig
+	$(RM) -r debian/xli debian/tmp debian/.debhelper
+	$(RM) debian/files debian/*.substvars debian/*.debhelper* debian/debhelper-build-stamp
+	
+	
+.PHONY: style
+style:
+	astyle --style=1tbs --add-one-line-braces --indent=tab=6 --attach-extern-c --indent-switches --attach-closing-while --indent-preproc-block --min-conditional-indent=1 -D --align-pointer=type -n *.c *.h
 
+	
+	
 .PHONY: debian
 debian:
 	dpkg-buildpackage -rfakeroot -D -b -uc
@@ -157,17 +165,18 @@ $(SYSPATHFILE):
 	echo "extension=.gif .jpg .rle .csun .msun .sun .face .xbm .bm" \
 		>>$(SYSPATHFILE)
 
-# target for making man and text manual entries
+# manual page
 
 xli.1: xli.man
 	$(RM) xli.1
 	nroff -T37 -man xli.man > xli.1
 
+# text manual
 xli.txt: xli.man
 	$(RM) xli.txt
 	nroff -man -Tlp xli.man | col -b > xli.txt
 
-# target for building debuggable versions
+# debuggable versions
 
 debug:
 	@echo Building a debugging version of xli.
