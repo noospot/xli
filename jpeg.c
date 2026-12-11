@@ -290,7 +290,11 @@ static bool check_jpeg_alloc_bounds( unsigned int width, unsigned int height,
                                      int components, size_t* out_pixel_bytes,
                                      size_t* out_rows_bytes )
 {
-	size_t w, h, comp, px_bytes, rows_bytes;
+	size_t w;
+	size_t h;
+	size_t comp;
+	size_t px_bytes;
+	size_t rows_bytes;
 
 	if ( width == 0 || height == 0 || components <= 0 ) {
 		return false;
@@ -330,8 +334,11 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	xli_jpg_err jerr;
 	Image* image = NULL;
 	byte** rows = NULL;
-	unsigned int i, rowbytes, scale_denom;
-	size_t px_bytes = 0, rows_bytes = 0;
+	unsigned int i;
+	unsigned int rowbytes;
+	unsigned int scale_denom;
+	size_t px_bytes = 0;
+	size_t rows_bytes = 0;
 	volatile bool decoder_scaled = false;
 
 	CURRFUNC( "jpegLoad" );

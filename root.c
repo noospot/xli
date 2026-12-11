@@ -65,9 +65,10 @@ static void freePrevious( Display* dpy, Window w )
 	                                 &format, &nitems,
 	                                 &bytes_after, &prop_return );
 	if ( returncode != Success ) {
-		if ( globals.verbose )
+		if ( globals.verbose ) {
 			fprintf( stderr, "failed to look for %s with return code %i.\n",
 			         RETAIN_PROP_NAME, returncode );
+}
 		return;
 	}
 
@@ -91,9 +92,10 @@ static void freePrevious( Display* dpy, Window w )
 	if ( ( nitems != sizeof( Pixmap )/4 ) ||
 	      ( format != 32 ) ||
 	      ( bytes_after != 0 ) ) {
-		if ( globals.verbose )
+		if ( globals.verbose ) {
 			fprintf( stderr, "saw wrong %li / word size %i / architecture %li.\n",
 			         bytes_after, format, nitems );
+}
 		return;
 	}
 
@@ -110,10 +112,12 @@ static void freePrevious( Display* dpy, Window w )
 
 static Window getWmRootWindow( Display* dpy, Window root )
 {
-	Window parent, retv;
+	Window parent;
+	Window retv;
 	Window* nthwindows;
 	unsigned int nwindows;
-	XWindowAttributes rootatt, nthwindowsatt;
+	XWindowAttributes rootatt;
+	XWindowAttributes nthwindowsatt;
 
 	retv = None;
 	if ( !XGetWindowAttributes( dpy, root, &rootatt ) ) {
@@ -156,7 +160,10 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	Pixmap pixmap;
 	XImageInfo* ximageinfo;
 	Atom __SWM_VROOT = None;
-	Window root, rootReturn, parentReturn, *nthwindowsren;
+	Window root;
+	Window rootReturn;
+	Window parentReturn;
+	Window *nthwindowsren;
 	unsigned int numnthwindowsren;
 	unsigned int i;
 	strbyte* s;
@@ -171,11 +178,12 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 		 * (Later DEC OSF/1 releases don't need this stuff)
 		 */
 
-		for ( s = ServerVendor( disp ); *s; s++ )
+		for ( s = ServerVendor( disp ); *s; s++ ) {
 			if ( !strncmp( s, "DECWINDOWS", 10 ) &&
 			      !strstr( s, "OSF/1" ) ) {
 				root = getDECRootWindow( disp, root );
 			}
+}
 
 		/* Added for window managers like swm and tvtwm that follow
 		 * solbourne's virtual root window concept.
@@ -187,7 +195,8 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 		for ( i = 0; i < numnthwindowsren; i++ ) {
 			Atom actual_type;
 			int actual_format;
-			unsigned long nitems, bytesafter;
+			unsigned long nitems;
+			unsigned long bytesafter;
 			byte* newRoot = 0;
 
 			if ( ( XGetWindowProperty ( disp, nthwindowsren[i], __SWM_VROOT,0,1,
@@ -227,6 +236,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	XFreePixmap( disp, pixmap );
 	ximageinfo->rootimage = TRUE;	/* make sure colors arn't freed */
 	freeXImage( image, ximageinfo );
-	 if( root != globals.dest_window ) /* ChK: do not lock resources when drawing on window of external process */
+	 if( root != globals.dest_window ) { /* ChK: do not lock resources when drawing on window of external process */
 		preserveResource( disp, root );
+}
 }

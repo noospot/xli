@@ -219,9 +219,10 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		if ( verbose ) {
 			printf( "WebP image, VP8L, lossless, " );
 		}
-		if ( has_alpha ) if ( verbose ) {
+		if ( has_alpha ) { if ( verbose ) {
 				printf( "with alpha, " );
 			}
+}
 
 		if ( version_number != 0x0 )  {
 			printf( "webp vp8l version!=0 error %0x3 \n",version_number );

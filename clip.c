@@ -16,15 +16,26 @@
 Image* clip( Image* iimage, int clipx, int clipy,
              unsigned int clipw, unsigned int cliph, ImageOptions* imgopp )
 {
-	Image* simage = iimage, *dimage;
-	int  dclipx, dclipy;
-	unsigned int  dclipw, dcliph;
-	unsigned int  x, y;
-	unsigned int  slinelen, dlinelen;
-	unsigned int  start, dstart;
-	byte          startmask, smask;
-	byte          dstartmask, dmask;
-	byte*         sp, *sline, *dp, *dline;
+	Image * simage = iimage;
+	Image *dimage;
+	int  dclipx;
+	int  dclipy;
+	unsigned int  dclipw;
+	unsigned int  dcliph;
+	unsigned int  x;
+	unsigned int  y;
+	unsigned int  slinelen;
+	unsigned int  dlinelen;
+	unsigned int  start;
+	unsigned int  dstart;
+	byte          startmask;
+	byte          smask;
+	byte          dstartmask;
+	byte          dmask;
+	byte *         sp;
+	byte *sline;
+	byte *dp;
+	byte *dline;
 	bool       border_shows = FALSE;
 	Pixel         border_pv = 0;
 
@@ -100,7 +111,9 @@ Image* clip( Image* iimage, int clipx, int clipy,
 	 * resort, convert the image to a true color image
 	 */
 	if ( border_shows ) {
-		Intensity red,green,blue;
+		Intensity red;
+		Intensity green;
+		Intensity blue;
 		if ( imgopp->border ) {
 			red = imgopp->bordercol.red;
 			green = imgopp->bordercol.green;

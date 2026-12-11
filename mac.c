@@ -136,16 +136,20 @@ static int macin_open_image( ZFILE* s )
 			return MACIN_ERR_EOF;
 		}
 
-		if ( mhdr[522] == 0x11 )
+		if ( mhdr[522] == 0x11 ) {
 			if ( mhdr[523] == 0x01 )  {
 				return MACIN_ERR_BAD_SD;
 			} // file Mac Pict v1.0
-		if ( mhdr[522] == 0x00 )
-			if ( mhdr[523] == 0x11 )
-				if ( mhdr[524] == 0x02 )
+}
+		if ( mhdr[522] == 0x00 ) {
+			if ( mhdr[523] == 0x11 ) {
+				if ( mhdr[524] == 0x02 ) {
 					if ( mhdr[525] == 0xFF ) {
 						return MACIN_ERR_BAD_SD;
 					} // file Mac Pict v2.0
+}
+}
+}
 
 		zunread( ins, hp+MAC_HDR_LEN, 20 ) ;
 	}
@@ -199,10 +203,13 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	ZFILE*        zf;
 	strbyte*         name = image_ops->name;
 	Image* image;
-	byte* pixptr, ch;
+	byte * pixptr;
+	byte ch;
 	int	eof;
 	register int scanLine;
-	register unsigned int i, j, k;
+	register unsigned int i;
+	register unsigned int j;
+	register unsigned int k;
 
 	if ( ! ( zf = zopen( fullname ) ) ) {
 		return( NULL );

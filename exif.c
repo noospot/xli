@@ -14,7 +14,8 @@ Image* exif_rotation( Image* image, const strbyte* file )
 	Image* tmpimage;
 	ExifData* ed;
 	ExifEntry* entry;
-	int byte_order, rotation = 0;
+	int byte_order;
+	int rotation = 0;
 	
 	if ( !image ) { return NULL; }
 	if ( !file ) { return NULL; }

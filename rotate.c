@@ -17,8 +17,10 @@ static void rotate_bitmap( int num, int pos, int width, int height,
 {
 	int slen;		/* Length of source line      */
 	int dlen;		/* Length of destination line */
-	int sx, sy;
-	int dx, dy;
+	int sx;
+	int sy;
+	int dx;
+	int dy;
 
 	slen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
 	dlen = ( height / 8 ) + ( height % 8 ? 1 : 0 );
@@ -43,9 +45,12 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 	int slinelen;		/* Length of source line       */
 	int dlinelen;		/* Length of destination line  */
 	int bit[8];		/* Array of hex values         */
-	unsigned int x, y;
-	unsigned int i, b;
-	int newi, newb;
+	unsigned int x;
+	unsigned int y;
+	unsigned int i;
+	unsigned int b;
+	int newi;
+	int newb;
 	byte** yptr;
 
 	bit[0] = 128;
@@ -77,12 +82,14 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				slinelen = ( simage->width / 8 ) + ( simage->width % 8 ? 1 : 0 );
 				sp = simage->data;
 				dp = dimage->data;
-				for ( i = 0; i < ( slinelen * simage->height ); i++ )
-					for ( b = 0; b < 8; b++ )
+				for ( i = 0; i < ( slinelen * simage->height ); i++ ) {
+					for ( b = 0; b < 8; b++ ) {
 						if ( sp[i] & bit[b] ) {
 							rotate_bitmap( i, b, simage->width, simage->height, &newi, &newb );
 							dp[newi] |= bit[newb];
 						}
+}
+}
 				break;
 
 			case IRGB:
@@ -107,16 +114,17 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				 */
 
 				sp = simage->data;
-				if ( simage->pixlen == 1 && dimage->pixlen == 1 )		/* most common */
-					for ( y = 0; y < simage->height; y++ )
+				if ( simage->pixlen == 1 && dimage->pixlen == 1 ) {		/* most common */
+					for ( y = 0; y < simage->height; y++ ) {
 						for ( x = 0; x < simage->width; x++ ) {
 							register unsigned long temp;
 							temp = memToVal( sp, 1 );
 							valToMem( temp, yptr[x] + ( simage->height - y - 1 ), 1 );
 							sp += 1;
 						} 
-				else	/* less common */
-					for ( y = 0; y < simage->height; y++ )
+}
+				} else {	/* less common */
+					for ( y = 0; y < simage->height; y++ ) {
 						for ( x = 0; x < simage->width; x++ ) {
 							register unsigned long temp;
 							temp = memToVal( sp, simage->pixlen );
@@ -125,6 +133,8 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							          dimage->pixlen );
 							sp += simage->pixlen;
 						}
+}
+}
 				lfree( ( byte* ) yptr );
 				break;
 
@@ -146,16 +156,17 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				 */
 
 				sp = simage->data;
-				if ( simage->pixlen == 3 && dimage->pixlen == 3 )		/* most common */
-					for ( y = 0; y < simage->height; y++ )
+				if ( simage->pixlen == 3 && dimage->pixlen == 3 ) {		/* most common */
+					for ( y = 0; y < simage->height; y++ ) {
 						for ( x = 0; x < simage->width; x++ ) {
 							register unsigned long temp;
 							temp = memToVal( sp, 3 );
 							valToMem( temp, yptr[x] + ( ( simage->height - y - 1 ) * 3 ), 3 );
 							sp += 3;
 						} 
-				else	/* less common */
-					for ( y = 0; y < simage->height; y++ )
+}
+				} else {	/* less common */
+					for ( y = 0; y < simage->height; y++ ) {
 						for ( x = 0; x < simage->width; x++ ) {
 							register unsigned long temp;
 							temp = memToVal( sp, simage->pixlen );
@@ -164,6 +175,8 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							          dimage->pixlen );
 							sp += simage->pixlen;
 						}
+}
+}
 				lfree( ( byte* ) yptr );
 				break;
 			default:

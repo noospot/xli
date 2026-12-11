@@ -38,15 +38,24 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 	strbyte          buf[BUFSIZ];
 	float         gamma;
 	Image*        image;
-	unsigned int* xindex, *yindex;
-	unsigned int  xwidth, ywidth;
-	unsigned int  x, y, xsrc, ysrc;
+	unsigned int * xindex;
+	unsigned int *yindex;
+	unsigned int  xwidth;
+	unsigned int  ywidth;
+	unsigned int  x;
+	unsigned int  y;
+	unsigned int  xsrc;
+	unsigned int  ysrc;
 	unsigned int  pixlen;
 	unsigned int  srclinelen;
 	unsigned int  destlinelen;
-	byte*         srcline, *srcptr;
-	byte*         destline, *destptr;
-	byte          srcmask, destmask, bit;
+	byte *         srcline;
+	byte *srcptr;
+	byte *         destline;
+	byte *destptr;
+	byte          srcmask;
+	byte          destmask;
+	byte          bit;
 	Pixel         value;
 
 	CURRFUNC( "zoom" );
@@ -78,12 +87,14 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 			snprintf( buf, BUFSIZ, "%s (%d%% zoom)", oimage->title, xzoom );
 		}
 	} else {
-		if ( verbose )
+		if ( verbose ) {
 			printf( "  Zooming image X axis by %d%% and Y axis by %d%%...",
 			        xzoom, yzoom );
-		if ( changetitle )
+}
+		if ( changetitle ) {
 			snprintf( buf, BUFSIZ, "%s (X zoom %d%% Y zoom %d%%)", oimage->title,
 			          xzoom, yzoom );
+}
 	}
 	buf[BUFSIZ-1] = '\0';
 	if ( !changetitle ) {
@@ -168,7 +179,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 
 				srcptr= srcline;
 				value= memToVal( srcptr, image->pixlen );
-				if( pixlen == 1 && image->pixlen == 1 )	/* common */
+				if( pixlen == 1 && image->pixlen == 1 ) {	/* common */
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
@@ -179,7 +190,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 						}
 						valToMem( value, destptr, 1 );
 						destptr += 1;
-					} else	/* less common */
+					} } else {	/* less common */
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
@@ -191,6 +202,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 						valToMem( value, destptr, pixlen );
 						destptr += pixlen;
 					}
+}
 			}
 			break;
 
@@ -210,7 +222,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 
 				srcptr= srcline;
 				value= memToVal( srcptr, image->pixlen );
-				if( pixlen == 3 && image->pixlen == 3 )	/* common */
+				if( pixlen == 3 && image->pixlen == 3 ) {	/* common */
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
@@ -221,7 +233,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 						}
 						valToMem( value, destptr, 3 );
 						destptr += 3;
-					} else	/* less common */
+					} } else {	/* less common */
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
@@ -233,6 +245,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 						valToMem( value, destptr, pixlen );
 						destptr += pixlen;
 					}
+}
 			}
 			break;
 		default:

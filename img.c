@@ -119,7 +119,9 @@ static void img_apply_xbios_palette( Image* image, const byte* pal_memblock, uns
 static int img_apply_vdi_palette( Image* image, const byte* pal_memblock, unsigned int ncolors )
 {
 	unsigned int i;
-	unsigned int r_vdi, g_vdi, b_vdi;
+	unsigned int r_vdi;
+	unsigned int g_vdi;
+	unsigned int b_vdi;
 
 	i = 0;
 	while ( i < ncolors ) {
@@ -464,7 +466,8 @@ static unsigned int img_tc_src_row_stride( unsigned int width, unsigned int bpp,
 
 static void img_unpack_truecolor_to_rgb( Image* image, const byte* src, unsigned int bpp, unsigned int src_row_stride, unsigned int planes, bool swap_bgr )
 {
-	unsigned int y, x;
+	unsigned int y;
+	unsigned int x;
 	unsigned int dst_row_stride = ( unsigned int ) image->width * image->pixlen;
 
 	if ( src_row_stride == 0 ) {
@@ -502,8 +505,12 @@ static void img_unpack_truecolor_to_rgb( Image* image, const byte* src, unsigned
 					}
 				} else if ( bpp == 2 ) {
 					unsigned short w = img_read_be16( p );
-					unsigned int r5, g, b5;
-					byte r8, g8, b8;
+					unsigned int r5;
+					unsigned int g;
+					unsigned int b5;
+					byte r8;
+					byte g8;
+					byte b8;
 
 					if ( planes == 15 ) {
 						r5 = ( ( unsigned int ) w >> 10 ) & 0x1F;
@@ -544,10 +551,17 @@ static void img_unpack_truecolor_to_rgb( Image* image, const byte* src, unsigned
 
 static void img_pack_15planes_to_rgb555( Image* image, const byte* plane_memblock, const IMG_Info* info, unsigned int bpl )
 {
-	unsigned int y, x, p;
+	unsigned int y;
+	unsigned int x;
+	unsigned int p;
 	unsigned int row_stride = bpl * ( unsigned int ) info->planes;
-	unsigned int bit_offset, bit_mask, src_plane, w15;
-	unsigned int b5, g5, r5;
+	unsigned int bit_offset;
+	unsigned int bit_mask;
+	unsigned int src_plane;
+	unsigned int w15;
+	unsigned int b5;
+	unsigned int g5;
+	unsigned int r5;
 	const byte* src_row;
 	byte* dst_pixel;
 
@@ -588,9 +602,14 @@ static void img_pack_15planes_to_rgb555( Image* image, const byte* plane_membloc
 
 static void img_pack_planes_to_rgb( Image* image, const byte* plane_memblock, const IMG_Info* info, unsigned int bpl )
 {
-	unsigned int y, x, p;
+	unsigned int y;
+	unsigned int x;
+	unsigned int p;
 	unsigned int row_stride = bpl * ( unsigned int ) info->planes;
-	unsigned int bit_moffset, bit_mask, src_plane, pixel_val;
+	unsigned int bit_moffset;
+	unsigned int bit_mask;
+	unsigned int src_plane;
+	unsigned int pixel_val;
 	const byte* src_row;
 	byte* dst_pixel;
 
@@ -623,8 +642,13 @@ static void img_pack_planes_to_rgb( Image* image, const byte* plane_memblock, co
 
 static void img_decode_plane_stream( ZFILE* zf, const IMG_Header* h, const IMG_Info* info, byte* plane_memblock, unsigned int bpl, unsigned int planes_per_row )
 {
-	int i, token_byte, repeat_count;
-	unsigned int byte_repeat, ictr, run_idx, write_len;
+	int i;
+	int token_byte;
+	int repeat_count;
+	unsigned int byte_repeat;
+	unsigned int ictr;
+	unsigned int run_idx;
+	unsigned int write_len;
 	unsigned int unit_bytes = ( info != NULL && info->swap_tc_bgr ) ? 3 : 1;
 	unsigned int row_stride = bpl * planes_per_row;
 	unsigned int total_scanlines = ( unsigned int ) h->lines;

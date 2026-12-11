@@ -273,7 +273,8 @@ static OptionArray Options[] = {
 
 OptionId optionNumber( strbyte* arg )
 {
-	int a, b;
+	int a;
+	int b;
 	size_t len;
 	size_t arg_len;
 	int hyphen_count = 0;
@@ -453,8 +454,6 @@ void help( void )
 
 	printf( "See xli manual page for detailed description of the options.\n" );
 	printf( "\n" );
-
-	return;
 }
 
 
@@ -830,10 +829,11 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 			if ( ( image_ops->rotate % 90 ) != 0 ) {
 				printf( "Argument to -rotate must be a multiple of 90 (ignored)\n" );
 				image_ops->rotate = 0;
-			} else
+			} else {
 				while ( image_ops->rotate < 0 ) {
 					image_ops->rotate += 360;
 				}
+}
 			break;
 
 		case SMOOTH:
@@ -935,15 +935,17 @@ static struct visual_class_name {
 int visualClassFromName( strbyte* name )
 {
 	int a;
-	strbyte* s1, *s2;
+	strbyte * s1;
+	strbyte *s2;
 	int class = -1;
 
 	for ( a = 0; VisualClassName[a].name; a++ ) {
-		for ( s1 = VisualClassName[a].name, s2 = name; *s1 && *s2; s1++, s2++ )
+		for ( s1 = VisualClassName[a].name, s2 = name; *s1 && *s2; s1++, s2++ ) {
 			if ( ( isupper( *s1 ) ? tolower( *s1 ) : *s1 ) !=
 			        ( isupper( *s2 ) ? tolower( *s2 ) : *s2 ) ) {
 				break;
 			}
+}
 
 		if ( ( *s1 == '\0' ) || ( *s2 == '\0' ) ) {
 
@@ -968,9 +970,10 @@ strbyte* nameOfVisualClass( int class )
 {
 	int a;
 
-	for ( a = 0; VisualClassName[a].name; a++ )
+	for ( a = 0; VisualClassName[a].name; a++ ) {
 		if ( VisualClassName[a].class == class ) {
 			return ( VisualClassName[a].name );
 		}
+}
 	return ( "[Unknown Visual Class]" );
 }

@@ -51,7 +51,8 @@ Image* dither( Image* cimage, unsigned int verbose )
 	int*            swap;		/* for swapping line buffers */
 	Pixel           color;	/* pixel color */
 	int             level;	/* grey level */
-	unsigned int    i, j;		/* loop counters */
+	unsigned int    i;
+	unsigned int    j;		/* loop counters */
 
 	CURRFUNC( "dither" );
 	/*
@@ -86,11 +87,12 @@ Image* dither( Image* cimage, unsigned int verbose )
 	 */
 	if ( RGBP( cimage ) && ( cimage->depth <= 16 ) ) {
 		grey = ( int* )lmalloc( sizeof( int ) * cimage->rgb.used );
-		for ( i=0; i<cimage->rgb.used; i++ )
+		for ( i=0; i<cimage->rgb.used; i++ ) {
 			grey[i]=
 			      ( ( int )colorIntensity( cimage->rgb.red[i],
 			                               cimage->rgb.green[i],
 			                               cimage->rgb.blue[i] ) );
+}
 
 	} else {
 		grey = NULL;
@@ -121,11 +123,11 @@ Image* dither( Image* cimage, unsigned int verbose )
 			src  += spl;
 
 			if ( RGBP( cimage ) ) {
-				if ( grey == NULL )
+				if ( grey == NULL ) {
 					level = ( int )colorIntensity( cimage->rgb.red[color],
 					                               cimage->rgb.green[color],
 					                               cimage->rgb.blue[color] );
-				else {
+				} else {
 					level = ( int )grey[color];
 				}
 			} else {
@@ -144,10 +146,11 @@ Image* dither( Image* cimage, unsigned int verbose )
 		}
 
 		/* copy the dithered line to the destination image */
-		for ( j=0; j<cimage->width; j++ )
+		for ( j=0; j<cimage->width; j++ ) {
 			if ( curr[j] < Threshold ) {
 				dst[j / 8] |= 1 << ( 7 - ( j & 7 ) );
 			}
+}
 		dst += dll;
 
 		/* circulate the line buffers */

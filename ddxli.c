@@ -86,7 +86,8 @@ int xliDefaultDepth( void )
 void tellAboutDisplay( DisplayInfo* dinfo )
 {
 	Screen* screen;
-	int a, b;
+	int a;
+	int b;
 	if ( dinfo->disp ) {
 		screen = ScreenOfDisplay( dinfo->disp, dinfo->scrn );
 		printf( "Server: %s Version %d\n", ServerVendor( dinfo->disp ), VendorRelease( dinfo->disp ) );
@@ -123,7 +124,11 @@ int xliParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 
 static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 {
-	int i, n, r, g, b;
+	int i;
+	int n;
+	int r;
+	int g;
+	int b;
 	xliXColorTableEntry* tp;
 	( void )dinfo;
 	xcolor->red = 0;

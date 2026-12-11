@@ -56,9 +56,10 @@ unsigned long colorsToDepth( long unsigned int ncolors )
 {
 	unsigned long a;
 
-	for ( a = 0; ( a < 32 ) && ( DepthToColorsTable[a] < ncolors ); a++ )
+	for ( a = 0; ( a < 32 ) && ( DepthToColorsTable[a] < ncolors ); a++ ) {
 		/* EMPTY */
 		;
+}
 	return ( a );
 }
 
@@ -168,7 +169,8 @@ Image* newBitImage( unsigned width, unsigned height )
 Image* newRGBImage( unsigned int width, unsigned int height, unsigned int depth )
 {
 	Image* image;
-	unsigned int pixlen, numcolors;
+	unsigned int pixlen;
+	unsigned int numcolors;
 
 	CURRFUNC( "newRGBImage" );
 

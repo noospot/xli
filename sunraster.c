@@ -105,13 +105,14 @@ int sunRasterIdent( strbyte* fullname, strbyte* name )
 /* true if encoded file */
 static bool sunread( ZFILE* zf, byte* buf, unsigned int len, unsigned int enc, strbyte* name )
 {
-	static byte rbyte, remaining= 0;
+	static byte rbyte;
+	static byte remaining= 0;
 
 	/* rl-encoded read
 	 */
 
 	if ( enc ) {
-		while ( len-- )
+		while ( len-- ) {
 			if ( remaining ) {
 				remaining--;
 				*( buf++ )= rbyte;
@@ -138,6 +139,7 @@ static bool sunread( ZFILE* zf, byte* buf, unsigned int len, unsigned int enc, s
 					*( buf++ )= rbyte;
 				}
 			}
+}
 	} else {	/* normal read */
 		if ( zread( zf, buf, len ) < ( long int )len ) {
 			fprintf( stderr,"sunRasterLoad: %s - Bad read on standard image data\n",name );
@@ -154,7 +156,9 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	struct rheader  header;
 	unsigned int    mapsize;
 	byte*           map;
-	byte*           mapred, *mapgreen, *mapblue;
+	byte *           mapred;
+	byte *mapgreen;
+	byte *mapblue;
 	unsigned int    depth;
 	unsigned int    linelen;   /* length of raster line in bytes */
 	unsigned int    fillnum;   /* # of fill bytes per raster line */
@@ -162,7 +166,8 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	byte            fillbyte;
 	Image*          image;
 	byte*           lineptr;
-	unsigned int    x, y;
+	unsigned int    x;
+	unsigned int    y;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {
 		perror( "sunRasterLoad" );
@@ -277,7 +282,8 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	 */
 
 	if ( depth >= 24 ) {
-		byte* buf, *bp;
+		byte * buf;
+		byte *bp;
 
 		linelen= image->width * ( depth == 24 ? 3 : 4 );
 		fillnum= ( linelen % 2 ? 1 : 0 );
@@ -322,12 +328,13 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					}
 				}
 			}
-			if ( fillnum )
+			if ( fillnum ) {
 				if ( !sunread( zf, &fillbyte, fillnum, enc, name ) ) {
 					lfree( buf );
 					zclose( zf );
 					return( image );
 				}
+}
 		}
 		lfree( buf );
 	} else {
@@ -344,11 +351,12 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				return( image );
 			}
 			lineptr += linelen;
-			if ( fillnum )
+			if ( fillnum ) {
 				if ( !sunread( zf, &fillbyte, fillnum, enc, name ) ) {
 					zclose( zf );
 					return( image );
 				}
+}
 		}
 	}
 

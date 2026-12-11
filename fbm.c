@@ -219,9 +219,18 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	ZFILE*        zf;
 	strbyte*         name = image_ops->name;
 	Image* image;
-	register int    x, y, j, k, width, rowpad, plnpad;
-	byte* pixptr, *cm;
-	byte* r, *g, *b;
+	register int    x;
+	register int    y;
+	register int    j;
+	register int    k;
+	register int    width;
+	register int    rowpad;
+	register int    plnpad;
+	byte * pixptr;
+	byte *cm;
+	byte * r;
+	byte *g;
+	byte *b;
 	int retv;
 
 	CURRFUNC( "fbmLoad" );
@@ -317,7 +326,8 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	if( fbmin_img_depth == 1 ) {
 		if( fbmin_img_bits==1 ) {
-			int xx,bb;
+			int xx;
+			int bb;
 			byte* rb;
 			rb = ( byte* ) lmalloc( width > rowpad ? width : rowpad );
 			pixptr = image->data;
