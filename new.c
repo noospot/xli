@@ -75,20 +75,20 @@ strbyte* dupString( strbyte* s )
 	return ( d );
 }
 
-void newRGBMapData( RGBMap* rgb, unsigned int size )
+void newCMapData( rgb_cmap_t* rgb, unsigned int size )
 {
-	CURRFUNC( "newRGBMapData" );
+	CURRFUNC( "newCMapData" );
 	rgb->used = 0;
 	rgb->size = size;
-	rgb->compacted_cmap = FALSE;
+	rgb->compacted = FALSE;
 	rgb->red = ( Intensity* ) lmalloc( sizeof( Intensity ) * size );
 	rgb->green = ( Intensity* ) lmalloc( sizeof( Intensity ) * size );
 	rgb->blue = ( Intensity* ) lmalloc( sizeof( Intensity ) * size );
 }
 
-void resizeRGBMapData( RGBMap* rgb, unsigned int size )
+void resizeCMapData( rgb_cmap_t* rgb, unsigned int size )
 {
-	CURRFUNC( "resizeRGBMapData" );
+	CURRFUNC( "resizeCMapData" );
 	rgb->red = ( Intensity* ) lrealloc( ( byte* ) rgb->red,
 	                                    sizeof( Intensity ) * size );
 	rgb->green = ( Intensity* ) lrealloc( ( byte* ) rgb->green,
@@ -98,9 +98,9 @@ void resizeRGBMapData( RGBMap* rgb, unsigned int size )
 	rgb->size = size;
 }
 
-void freeRGBMapData( RGBMap* rgb )
+void freeCMapData( rgb_cmap_t* rgb )
 {
-	CURRFUNC( "freeRGBMapData" );
+	CURRFUNC( "freeCMapData" );
 	lfree( ( byte* ) rgb->red );
 	lfree( ( byte* ) rgb->green );
 	lfree( ( byte* ) rgb->blue );
@@ -151,7 +151,7 @@ Image* newBitImage( unsigned width, unsigned height )
 	CURRFUNC( "newBitImage" );
 	image = newImage( width, height );
 	image->type = IBITMAP;
-	newRGBMapData( &( image->rgb ), ( unsigned int ) 2 );
+	newCMapData( &( image->rgb ), ( unsigned int ) 2 );
 	*( image->rgb.red ) = *( image->rgb.green ) = *( image->rgb.blue ) = 65535;
 	*( image->rgb.red + 1 ) = *( image->rgb.green + 1 ) = *( image->rgb.blue + 1 ) = 0;
 	image->rgb.used = 2;
@@ -166,13 +166,13 @@ Image* newBitImage( unsigned width, unsigned height )
 	return image;
 }
 
-Image* newRGBImage( unsigned int width, unsigned int height, unsigned int depth )
+Image* newCMapImage( unsigned int width, unsigned int height, unsigned int depth )
 {
 	Image* image;
 	unsigned int pixlen;
 	unsigned int numcolors;
 
-	CURRFUNC( "newRGBImage" );
+	CURRFUNC( "newCMapImage" );
 
 	/* special case for `zero' depth image, which is sometimes
 	 * interpreted as `one color'
@@ -182,13 +182,13 @@ Image* newRGBImage( unsigned int width, unsigned int height, unsigned int depth 
 	}
 	if ( depth > XLI_MAX_DEPTH ) {
 		depth = XLI_MAX_DEPTH;
-		fprintf( stderr, "newRGBImage: depth should be <= 256\n" );
+		fprintf( stderr, "newCMapImage: depth should be <= 256\n" );
 	}
 	pixlen = ( ( depth + 7 ) / 8 );
 	numcolors = depthToColors( depth );
 	image = newImage( width, height );
-	image->type = IRGB;
-	newRGBMapData( &( image->rgb ), numcolors );
+	image->type = ICMAP;
+	newCMapData( &( image->rgb ), numcolors );
 	image->depth = depth;
 	image->pixlen = pixlen;
 	image->data =
@@ -220,7 +220,7 @@ void freeImageData( Image* image )
 		image->title = NULL;
 	}
 	if ( !TRUEP( image ) ) {
-		freeRGBMapData( &( image->rgb ) );
+		freeCMapData( &( image->rgb ) );
 	}
 	lfree( image->data );
 }

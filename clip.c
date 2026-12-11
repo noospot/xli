@@ -129,7 +129,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 
 		switch ( simage->type ) {
 			case IBITMAP:
-			case IRGB:
+			case ICMAP:
 
 				for ( border_pv= 0; border_pv < simage->rgb.used; border_pv++ ) {
 					if ( *( simage->rgb.red + border_pv ) == red
@@ -153,11 +153,11 @@ Image* clip( Image* iimage, int clipx, int clipy,
 						simage->rgb.used = simage->rgb.used + 1;
 					} else {	// else need more color space
 						Image* tmp;
-						if ( simage->depth >= 16 ) {	// don't create irgb with depth > 16
+						if ( simage->depth >= 16 ) {	// don't create ICMAP with depth > 16
 							tmp = expandtotrue( simage );
 							border_pv =  RGB_TO_TRUE( red,green,blue );
 						} else {	// add more depth (copes with bitmap)
-							tmp = expandirgbdepth( simage,simage->depth+1 );
+							tmp = expandICMAPdepth( simage,simage->depth+1 );
 							*( tmp->rgb.red + border_pv ) = red;
 							*( tmp->rgb.green + border_pv ) = green;
 							*( tmp->rgb.blue + border_pv ) = blue;
@@ -228,10 +228,10 @@ Image* clip( Image* iimage, int clipx, int clipy,
 			}
 			break;
 
-		case IRGB:
+		case ICMAP:
 		case ITRUE:
-			if ( RGBP( simage ) ) {
-				dimage= newRGBImage( clipw, cliph, simage->depth );
+			if ( CMAPP( simage ) ) {
+				dimage= newCMapImage( clipw, cliph, simage->depth );
 				for ( x= 0; x < simage->rgb.used; x++ ) {
 					*( dimage->rgb.red + x )= *( simage->rgb.red + x );
 					*( dimage->rgb.green + x )= *( simage->rgb.green + x );

@@ -454,7 +454,7 @@ static Image* loadXYPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 	int px_off;
 	unsigned long cur;
 
-	image = newRGBImage( header.pixmap_width, header.pixmap_height,
+	image = newCMapImage( header.pixmap_width, header.pixmap_height,
 	                     header.pixmap_depth );
 	if ( image == NULL ) {
 		return NULL;
@@ -583,7 +583,7 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 	unsigned long pixmask;	// bit mask within pixel
 	unsigned long pixel;	// pixel we're working on
 
-	image = newRGBImage( header.pixmap_width, header.pixmap_height,
+	image = newCMapImage( header.pixmap_width, header.pixmap_height,
 	                     header.pixmap_depth );
 
 	// for pixmaps that aren't simple depths, we round to a depth of 8.  this

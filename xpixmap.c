@@ -312,7 +312,7 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	for ( depth = 1, value = 2; value < ncolors; value <<= 1, depth++ ) {
 		;
 	}
-	image = newRGBImage( w, h, depth );
+	image = newCMapImage( w, h, depth );
 	image->rgb.used = ncolors;
 
 	if ( imagetitle != NULL ) {

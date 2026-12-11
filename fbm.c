@@ -256,7 +256,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		if( fbmin_img_bits==1 ) {
 			image= newBitImage( fbmin_img_width, fbmin_img_height );
 		} else {
-			image = newRGBImage( fbmin_img_width, fbmin_img_height, fbmin_img_bits );
+			image = newCMapImage( fbmin_img_width, fbmin_img_height, fbmin_img_bits );
 		}
 	} else {	// must be 3
 		image = newTrueImage( fbmin_img_width, fbmin_img_height );

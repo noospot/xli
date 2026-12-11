@@ -979,7 +979,7 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		unsigned int plane_mem_bytes = bpl * ( unsigned int ) header.lines * total_planes;
 		byte* plane_memblock;
 
-		image = newRGBImage( width, header.lines, total_planes );
+		image = newCMapImage( width, header.lines, total_planes );
 		image->title = dupString( name );
 
 		if ( img_load_color_palette( image, &fmt_info, ext_memblock, ext_bytes ) != 0 ) {

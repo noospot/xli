@@ -134,7 +134,7 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	initLEHexTable();
 
 	znocache( zf );
-	image= newRGBImage( w, h, d );
+	image= newCMapImage( w, h, d );
 
 	if ( ( !*fname && !*lname ) || ( '\n' == *fname && '\n' == *lname ) ) {
 		image->title = dupString( name );

@@ -12,35 +12,34 @@
 
 #include "xli.h"
 
-typedef struct rgbmap {
-	unsigned int size;	// size of RGB map
-	unsigned int used;	// number of colors used in RGB map
-	bool compacted_cmap;	// image uses colormap fully
-	byte reserved0;          // padding
-	byte reserved1;          // padding
-	byte reserved2;          // padding
+typedef struct rgbcmap {
+	unsigned int size;	// size of RGB cmap
+	unsigned int used;	// number of colors used in RGB cmap
+	bool compacted;	        // 1 if colormap was compacted
+	byte reserved0;         // padding
+	byte reserved1;         // padding
+	byte reserved2;         // padding
 	Intensity* red;		// color values in X style
 	Intensity* green;
 	Intensity* blue;
-} RGBMap;
+} rgb_cmap_t;
 
 // image structure
-
 typedef struct {
 	strbyte* title;		// name of image
 	unsigned int type;	// type of image
-	RGBMap rgb;		// RGB map of image if IRGB type
+	rgb_cmap_t rgb;		// RGB map of image if ICMAP type
 	unsigned int width;	// width of image in pixels
 	unsigned int height;	// height of image in pixels
-	unsigned int depth;	// depth of image in bits if IRGB type
-	unsigned int pixlen;	// length of pixel if IRGB type
+	unsigned int depth;	// depth of image in bits if ICMAP type
+	unsigned int pixlen;	// length of pixel if ICMAP type
 	byte* data;		// data rounded to full byte for each row
 	float gamma;		// gamma of display the image is adjusted for
 	unsigned long flags;	// sundry flags
 } Image;
 
 #define IBITMAP 0		// image is a bitmap
-#define IRGB    1		// image is RGB
+#define ICMAP    1		// image is RGB
 #define ITRUE   2		// image is true color
 
 #define FLAG_ISCALE 1		// image scaled by decoder
@@ -62,13 +61,13 @@ static inline bool BITMAPP( const Image* image )
 	return ( image->type == IBITMAP );
 }
 
-// d: check whether image is indexed RGB type
-static inline bool RGBP( const Image* image )
+// d: check whether image is indexed type
+static inline bool CMAPP( const Image* image )
 {
 	if ( image == NULL ) {
 		return FALSE;
 	}
-	return ( image->type == IRGB );
+	return ( image->type == ICMAP );
 }
 
 // d: check whether image is true-color type
@@ -117,7 +116,8 @@ static inline unsigned long RGB_TO_TRUE( unsigned int r, unsigned int g, unsigne
 	return ( red_part | green_part | blue_part );
 }
 
-// d: compute approximate intensity sum from 16-bit RGB channels
+
+// d: intensity sum with 16-bit RGB channels
 static inline unsigned int colorIntensity( unsigned int r, unsigned int g, unsigned int b )
 {
 	unsigned int r_idx;
@@ -134,9 +134,10 @@ static inline unsigned int colorIntensity( unsigned int r, unsigned int g, unsig
 	return total;
 }
 
-/* Architecture independent memory to value conversions.
- * Note the "Normal" internal format is big endian.
- */
+
+// Architecture independent memory to value conversions.
+// Note the "Normal" internal format is big endian.
+
 
 // d: read 1 to 4 bytes in network byte order (most-significant byte first)
 static inline unsigned long memToVal( const void* ptr, unsigned int len )

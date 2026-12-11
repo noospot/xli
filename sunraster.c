@@ -208,7 +208,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			                    memToVal( header.height, 4 ) );
 			break;
 		case 8:
-			image= newRGBImage( memToVal( header.width, 4 ),
+			image= newCMapImage( memToVal( header.width, 4 ),
 			                    memToVal( header.height, 4 ),
 			                    memToVal( header.depth, 4 ) );
 			break;

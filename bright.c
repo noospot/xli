@@ -37,7 +37,7 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 	fperc= ( float )percent / 100.0;
 
 	switch ( image->type ) {
-		case IRGB:
+		case ICMAP:
 			a= 0;
 			while ( a < image->rgb.used ) {
 				newrgb= *( image->rgb.red + a ) * fperc;
@@ -102,7 +102,7 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 	make_gamma( target_gam/image->gamma,gammamap );
 
 	switch ( image->type ) {
-		case IRGB:
+		case ICMAP:
 			for ( a= 0; a < image->rgb.used; a++ ) {
 				*( image->rgb.red + a )= gammamap[( *( image->rgb.red + a ) )>>8]<<8;
 				*( image->rgb.green + a )= gammamap[( *( image->rgb.green + a ) )>>8]<<8;
@@ -139,7 +139,7 @@ void defaultgamma( Image* image )
 		}
 		return;
 	}
-	if ( RGBP( image ) ) {
+	if ( CMAPP( image ) ) {
 		return;
 	}
 	if ( TRUEP( image ) ) {
@@ -212,7 +212,7 @@ Image* normalize( Image* image, unsigned int verbose )
 		fflush( stdout );
 	}
 	switch ( image->type ) {
-		case IRGB:
+		case ICMAP:
 			min= 256;
 			max = 0;
 			for ( a= 0; a < image->rgb.used; a++ ) {
@@ -342,7 +342,7 @@ void gray( Image* image, int verbose )
 		fflush( stdout );
 	}
 	switch ( image->type ) {
-		case IRGB:
+		case ICMAP:
 			a= 0;
 			while (  a < image->rgb.used ) {
 				intensity= colorIntensity( image->rgb.red[a],

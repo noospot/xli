@@ -261,7 +261,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image->title = dupString( name );
 	} else {
 		depth = 1;
-		image = newRGBImage( x_len, y_len, 8 * depth );
+		image = newCMapImage( x_len, y_len, 8 * depth );
 		image->title = dupString( name );
 	}
 

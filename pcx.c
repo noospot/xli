@@ -294,7 +294,7 @@ static void pcxPlanesToPixels( byte* pixels, const byte* bitplanes, unsigned int
 	}
 }
 
-// d: populate xli RGBMap across 16-bit pixel indices when pixlen is 2
+// d: populate xli rgb_cmap_t across 16-bit pixel indices when pixlen is 2
 static void pcxCMap16Wide( Image* image, const struct PcxRgb8* active_map, unsigned int max_idx )
 {
 	unsigned int val_idx;
@@ -322,7 +322,7 @@ static void pcxCMap16Wide( Image* image, const struct PcxRgb8* active_map, unsig
 	image->rgb.used = image->rgb.size;
 }
 
-// d: populate xli RGBMap for 16-color/planar PCX images
+// d: populate xli rgb_cmap_t for 16-color/planar PCX images
 static void pcxApply16Map( Image* image, const struct PcxRgb8* hdr_cmap, bool has_cmap, unsigned int bpp, unsigned int planes )
 {
 	const struct PcxRgb8* active_map;
@@ -516,7 +516,7 @@ static bool pcxDecode16Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo*
 	return !hit_eof;
 }
 
-// d: decode 8-bit 1-plane 256-color PCX with trailing palette into IRGB Image
+// d: decode 8-bit 1-plane 256-color PCX with trailing palette into ICMAP Image
 static bool pcxDecode256Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo* hdr, unsigned int width, unsigned int height )
 {
 	unsigned int bpr;
@@ -783,10 +783,10 @@ Image* pcxLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	} else if ( ( hdr.bitsPerPixel == 1 || hdr.bitsPerPixel == 2 || hdr.bitsPerPixel == 4 ) &&
 	            ( hdr.planeCt >= 1 && hdr.planeCt <= 4 ) ) {
 		depth = ( unsigned int ) hdr.bitsPerPixel * ( unsigned int ) hdr.planeCt;
-		image = newRGBImage( width, height, depth );
+		image = newCMapImage( width, height, depth );
 		is_16_or_pal = TRUE;
 	} else if ( hdr.bitsPerPixel == 8 && hdr.planeCt == 1 ) {
-		image = newRGBImage( width, height, 8U );
+		image = newCMapImage( width, height, 8U );
 	} else if ( hdr.bitsPerPixel == 8 && ( hdr.planeCt == 3 || hdr.planeCt == 4 ) ) {
 		image = newTrueImage( width, height );
 	} else {

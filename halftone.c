@@ -204,7 +204,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 	 * on a per-pixel basis if the colormap is too big.
 	 */
 
-	if ( RGBP( cimage ) && ( cimage->depth <= 16 ) ) {
+	if ( CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
 		index = ( unsigned int* ) lmalloc( sizeof( unsigned int ) * cimage->rgb.used );
 		for ( x = 0; x < cimage->rgb.used; x++ ) {
 			*( index + x ) =
@@ -227,7 +227,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 		for ( x = 0; x < cimage->width; x++ ) {
 			dp2 = dp + ( x >> 1 );
 			color = memToVal( sp, spl );
-			if ( RGBP( cimage ) ) {
+			if ( CMAPP( cimage ) ) {
 				if ( index ) {
 					dindex = *( index + color );
 				} else {
@@ -266,7 +266,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 		}
 		dp = dp + ( ( dll << 2 ) );	// (dll * 4) but I like shifts
 	}
-	if ( RGBP( cimage ) && ( cimage->depth <= 16 ) ) {
+	if ( CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
 		lfree( ( byte* ) index );
 	}
 	if ( verbose ) {
