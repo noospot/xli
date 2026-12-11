@@ -405,7 +405,7 @@ static int CutBoxes( Box* boxes, int colors )
 			break;      // all are un-cutable
 		}
 		if ( CutBox( &boxes[n], &boxes[curbox] ) ) {
-			curbox++;      // cut successfully
+			curbox = curbox + 1;      // cut successfully
 		}
 	}
 
@@ -567,7 +567,7 @@ static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 )
 			optweight = curweight;
 		}
 	}
-	cutpoint++;
+	cutpoint = cutpoint + 1;
 	*newbox1 = *newbox2 = *box;
 	newbox1->weight = optweight;
 	newbox2->weight -= optweight;
@@ -760,33 +760,33 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 	// (unroll this loop 4 times)
 	for ( ds = dists, de = ds + outimage->rgb.used; ds < ( de - 3 ); ) {
 		*ds = QERR( rval, gval, bval, *red, *green, *blue );
-		ds++;
-		red++;
-		green++;
-		blue++;
+		ds = ds + 1;
+		red = red + 1;
+		green = green + 1;
+		blue = blue + 1;
 		*ds = QERR( rval, gval, bval, *red, *green, *blue );
-		ds++;
-		red++;
-		green++;
-		blue++;
+		ds = ds + 1;
+		red = red + 1;
+		green = green + 1;
+		blue = blue + 1;
 		*ds = QERR( rval, gval, bval, *red, *green, *blue );
-		ds++;
-		red++;
-		green++;
-		blue++;
+		ds = ds + 1;
+		red = red + 1;
+		green = green + 1;
+		blue = blue + 1;
 		*ds = QERR( rval, gval, bval, *red, *green, *blue );
-		ds++;
-		red++;
-		green++;
-		blue++;
+		ds = ds + 1;
+		red = red + 1;
+		green = green + 1;
+		blue = blue + 1;
 	}
 	// finish off remaining
 	while ( ds < de ) {
 		*ds = QERR( rval, gval, bval, *red, *green, *blue );
-		ds++;
-		red++;
-		green++;
-		blue++;
+		ds = ds + 1;
+		red = red + 1;
+		green = green + 1;
+		blue = blue + 1;
 	}
 
 	// find nearest colormap colour to the center
@@ -795,31 +795,31 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 		if ( *ds < bdist ) {
 			goto found_small;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds < bdist ) {
 			goto found_small;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds < bdist ) {
 			goto found_small;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds < bdist ) {
 			goto found_small;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds < bdist ) {
 			goto found_small;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds < bdist ) {
 			goto found_small;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds < bdist ) {
 			goto found_small;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds >= bdist ) {
 			continue;
 		}
@@ -831,7 +831,7 @@ found_small:
 		if ( *ds < bdist ) {
 			bdist = *ds;
 		}
-		ds++;
+		ds = ds + 1;
 	}
 
 	// figure out the maximum distance from center
@@ -845,31 +845,31 @@ found_small:
 		if ( *ds <= mdist ) {
 			goto found_neighbor;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds <= mdist ) {
 			goto found_neighbor;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds <= mdist ) {
 			goto found_neighbor;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds <= mdist ) {
 			goto found_neighbor;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds <= mdist ) {
 			goto found_neighbor;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds <= mdist ) {
 			goto found_neighbor;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds <= mdist ) {
 			goto found_neighbor;
 		}
-		ds++;
+		ds = ds + 1;
 		if ( *ds > mdist ) {
 			continue;
 		}
@@ -957,52 +957,52 @@ static unsigned short find_nearest( int rval, int gval, int bval, NN* nna,
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
-		i--;
-		red--;
-		green--;
-		blue--;
+		i = i - 1;
+		red = red - 1;
+		green = green - 1;
+		blue = blue - 1;
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
-		i--;
-		red--;
-		green--;
-		blue--;
+		i = i - 1;
+		red = red - 1;
+		green = green - 1;
+		blue = blue - 1;
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
-		i--;
-		red--;
-		green--;
-		blue--;
+		i = i - 1;
+		red = red - 1;
+		green = green - 1;
+		blue = blue - 1;
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
-		i--;
-		red--;
-		green--;
-		blue--;
+		i = i - 1;
+		red = red - 1;
+		green = green - 1;
+		blue = blue - 1;
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
-		i--;
-		red--;
-		green--;
-		blue--;
+		i = i - 1;
+		red = red - 1;
+		green = green - 1;
+		blue = blue - 1;
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
-		i--;
-		red--;
-		green--;
-		blue--;
+		i = i - 1;
+		red = red - 1;
+		green = green - 1;
+		blue = blue - 1;
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
-		i--;
-		red--;
-		green--;
-		blue--;
+		i = i - 1;
+		red = red - 1;
+		green = green - 1;
+		blue = blue - 1;
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) >= bdist ) {
 			continue;
 		}
@@ -1045,8 +1045,8 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							temp = TLA_TO_15BIT( &inimage->rgb, *pixel );
 							temp = rgbmap[temp];
 							valToMem( temp, dpixel, 1 );
-							pixel++;
-							dpixel++;
+							pixel = pixel + 1;
+							dpixel = dpixel + 1;
 						} 
 }
 				} else {	// less common
@@ -1071,49 +1071,49 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 						x = inimage->width;
 						while ( x >= 4 ) {	// Unroll 4 times
 							temp = ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits + Bits - cBits );
-							pixel++;
+							pixel = pixel + 1;
 							temp |= ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits );
-							pixel++;
+							pixel = pixel + 1;
 							temp |= ( ( unsigned long ) *pixel ) >> cBits;
 							*dpixel = rgbmap[temp];
-							pixel++;
-							dpixel++;
+							pixel = pixel + 1;
+							dpixel = dpixel + 1;
 							temp = ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits + Bits - cBits );
-							pixel++;
+							pixel = pixel + 1;
 							temp |= ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits );
-							pixel++;
+							pixel = pixel + 1;
 							temp |= ( ( unsigned long ) *pixel ) >> cBits;
 							*dpixel = rgbmap[temp];
-							pixel++;
-							dpixel++;
+							pixel = pixel + 1;
+							dpixel = dpixel + 1;
 							temp = ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits + Bits - cBits );
-							pixel++;
+							pixel = pixel + 1;
 							temp |= ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits );
-							pixel++;
+							pixel = pixel + 1;
 							temp |= ( ( unsigned long ) *pixel ) >> cBits;
 							*dpixel = rgbmap[temp];
-							pixel++;
-							dpixel++;
+							pixel = pixel + 1;
+							dpixel = dpixel + 1;
 							temp = ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits + Bits - cBits );
-							pixel++;
+							pixel = pixel + 1;
 							temp |= ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits );
-							pixel++;
+							pixel = pixel + 1;
 							temp |= ( ( unsigned long ) *pixel ) >> cBits;
 							*dpixel = rgbmap[temp];
-							pixel++;
-							dpixel++;
+							pixel = pixel + 1;
+							dpixel = dpixel + 1;
 							x -= 4;
 						}
 						while ( x >= 1 ) {	// Finish remaining
 							temp = ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits + Bits - cBits );
-							pixel++;
+							pixel = pixel + 1;
 							temp |= ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits );
-							pixel++;
+							pixel = pixel + 1;
 							temp |= ( ( unsigned long ) *pixel ) >> cBits;
 							*dpixel = rgbmap[temp];
-							pixel++;
-							dpixel++;
-							x--;
+							pixel = pixel + 1;
+							dpixel = dpixel + 1;
+							x = x - 1;
 						}
 					}
 				} else {	// less common
@@ -1263,7 +1263,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							if ( color == 0xffff ) {	// Create nearest color mapping on demand
 								*dpixel = color = rgbmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
-							dpixel++;
+							dpixel = dpixel + 1;
 							rval -= ored[color];
 							nextr = *ip++ + err7[rval];	// this line, next pixel
 							ip[-1] = err1[rval];	// next line, next pixel
@@ -1357,7 +1357,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							if ( color == 0xffff ) {	// Create nearest color mapping on demand
 								*dpixel = color = rgbmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
-							dpixel++;
+							dpixel = dpixel + 1;
 							rval -= ored[color];
 							nextr = *ip++ + err7[rval];	// this line, next pixel
 							ip[-1] = err1[rval];	// next line, next pixel
@@ -1486,7 +1486,7 @@ Image* expandtotrue( Image* image )
 						mask >>= 1;
 						if ( !mask ) {
 							mask = 0x80;
-							spixel++;
+							spixel = spixel + 1;
 						}
 						dpixel += 3;
 					} } else {	// less common
@@ -1495,7 +1495,7 @@ Image* expandtotrue( Image* image )
 						mask >>= 1;
 						if ( !mask ) {
 							mask = 0x80;
-							spixel++;
+							spixel = spixel + 1;
 						}
 						dpixel += new_image->pixlen;
 					}
@@ -1579,7 +1579,7 @@ Image* expandbittoirgb( Image* image, unsigned int depth )
 				mask >>= 1;
 				if ( !mask ) {
 					mask = 0x80;
-					spixel++;
+					spixel = spixel + 1;
 				}
 				dpixel += 1;
 			} } else {		// less common
@@ -1588,7 +1588,7 @@ Image* expandbittoirgb( Image* image, unsigned int depth )
 				mask >>= 1;
 				if ( !mask ) {
 					mask = 0x80;
-					spixel++;
+					spixel = spixel + 1;
 				}
 				dpixel += new_image->pixlen;
 			}

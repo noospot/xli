@@ -244,9 +244,9 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						break;
 					}
 					*pixptr++ = ( byte ) eof;
-					k++;
+					k = k + 1;
 					if ( !( k %= BYTES_LINE ) ) {
-						scanLine++;
+						scanLine = scanLine + 1;
 					}
 				}
 			}
@@ -258,9 +258,9 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			for ( j = 0; j <= 256 - i; j++ ) {
 				if ( scanLine < macin_img_height ) {
 					*pixptr++ = ( byte ) ch;
-					k++;
+					k = k + 1;
 					if ( !( k %= BYTES_LINE ) ) {
-						scanLine++;
+						scanLine = scanLine + 1;
 					}
 				}
 			}

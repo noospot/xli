@@ -45,7 +45,7 @@ static void freeCtable( strbyte** ctable, int ncolors )
 static strbyte* nword( strbyte* s, strbyte* b )
 {
 	while ( *s != '\0' && ( *s == ' ' || *s == '\t' ) ) {
-		s++;
+		s = s + 1;
 	}
 	if ( *s == '\0' ) {
 		return NULL;
@@ -128,7 +128,7 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 			if ( !( p = strrchr( what, '_' ) ) ) {
 				p = what;
 			} else {
-				p++;
+				p = p + 1;
 			}
 			if ( !strcmp( p, "format" ) ) {
 				*format = value;
@@ -538,7 +538,7 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			cmax = val;
 		}
 	}
-	cmax++;			// point one past cmax
+	cmax = cmax + 1;			// point one past cmax
 	if( cmin>cmax ) {
 		cmin=0;      // should not happen
 		cmax=1;

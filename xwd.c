@@ -31,10 +31,10 @@ static byte xwd_extract_channel( unsigned long pixel, unsigned int mask )
 	}
 
 	while ( ( ( mask >> shift ) & 1U ) == 0U && shift < 32U ) {
-		shift++;
+		shift = shift + 1;
 	}
 	while ( ( ( mask >> ( shift + span ) ) & 1U ) != 0U && ( shift + span ) < 32U ) {
-		span++;
+		span = span + 1;
 	}
 	if ( span == 0U ) {
 		return 0;
@@ -364,7 +364,7 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 	xunits = ( header.pixmap_width / ( unit * 8 ) ) +
 	         ( header.pixmap_width % ( unit * 8 ) ? 1 : 0 );
 	trailer = unit - ( ( xunits * unit ) - ilinelen );
-	xunits--;		// we want to use one less than the actual # of units
+	xunits = xunits - 1;		// we want to use one less than the actual # of units
 	shift = ( unit - trailer ) * 8;
 	line = ( byte* ) lmalloc( dlinelen );
 

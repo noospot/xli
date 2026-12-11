@@ -211,7 +211,7 @@ int main( int argc, strbyte* argv[] )
 			images[nimages].yzoom = persist_ops.yzoom;
 			images[nimages].zoom_auto = persist_ops.zoom_auto;
 			images[nimages].iscale_auto = persist_ops.iscale_auto;
-			nimages++;
+			nimages = nimages + 1;
 			INIT_IMAGE_OPTS( images[nimages] );
 		} else if ( isGeneralOption( opid ) ) {
 			i += doGeneralOption( opid, &argv[i], &persist_ops,

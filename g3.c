@@ -83,7 +83,7 @@ static int g3_addtohash( tableentry** hash, tableentry* te, int n, int a,
 			return( -1 );
 		}
 		hash[pos] = te;
-		te++;
+		te = te + 1;
 	}
 
 	return 0;
@@ -104,10 +104,10 @@ static int g3_bitson( bit* b, int c, int n )
 	while( col <= ( c+n ) ) {
 		for( ; col <= ( c+n ) && i < 8; i++ ) {
 			*bP |= bitmask[i];
-			col++;
+			col = col + 1;
 		}
 		i = 0;
-		bP++;
+		bP = bP + 1;
 	}
 	return( 0 );
 }
@@ -175,7 +175,7 @@ static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 			}
 
 			curcode = ( curcode<<1 ) + nextbit;
-			curlen++;
+			curlen = curlen + 1;
 		} while ( curcode <= 0 );
 
 		// No codewords are greater than 13 bytes
@@ -277,10 +277,10 @@ static int g3_rawgetbit( ZFILE* fd )
 		g3_rawzeros = 0;
 		b = 1;
 	} else {
-		g3_rawzeros++;
+		g3_rawzeros = g3_rawzeros + 1;
 		b = 0;
 	}
-	curbit++;
+	curbit = curbit + 1;
 	return b;
 }
 

@@ -177,7 +177,7 @@ static unsigned int xli_jpg_getc( j_decompress_ptr cinfo )
 	if ( datasrc->bytes_in_buffer == 0 ) {
 		( *datasrc->fill_input_buffer ) ( cinfo );
 	}
-	datasrc->bytes_in_buffer--;
+	datasrc->bytes_in_buffer = datasrc->bytes_in_buffer - 1;
 
 	return GETJOCTET( *datasrc->next_input_byte++ );
 }

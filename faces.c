@@ -38,7 +38,7 @@ static int nextInt( ZFILE* zf, unsigned int len )
 					return( -1 );
 				default:
 					value= ( value << 4 ) + c;
-					count++;
+					count = count + 1;
 			}
 		}
 	}

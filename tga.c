@@ -13,24 +13,6 @@
 #include "imagetypes.h"
 #include "tga.h"
 
-// apply alpha to a single register R, G or B
-static inline byte tga_reg_applyalpha( byte colorreg, byte alpha )
-{
-	if( alpha==0x00 ) {
-		return 0x00;
-	}
-	if( alpha==0xFF ) {
-		return colorreg;
-	}
-	double tmp= ( double )( ( double )colorreg*( double )alpha )/255.0;
-	if ( tmp<0.0 ) {
-		tmp=0.0;
-	}
-	if ( tmp>255.0 ) {
-		tmp=255.0;
-	}
-	return ( byte )round( tmp );
-}
 
 // Read the header of the file, and
 // Return TRUE if it looks like a tga file
@@ -422,7 +404,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						}
 						break;
 				}
-				rd_count--;
+				rd_count = rd_count - 1;
 			}
 			switch ( image->pixlen ) {
 				case 1:					// 8 bit pseudo or gray
@@ -447,7 +429,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					
 					break;
 			}
-			wr_count--;
+			wr_count = wr_count - 1;
 		}
 		//if (data==eoi) printf("adjust\n");
 	}
