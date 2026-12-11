@@ -179,7 +179,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 
 				srcptr= srcline;
 				value= memToVal( srcptr, image->pixlen );
-				if( pixlen == 1 && image->pixlen == 1 ) {	/* common */
+				if( pixlen == 1 && image->pixlen == 1 ) {	// common
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
@@ -190,7 +190,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 						}
 						valToMem( value, destptr, 1 );
 						destptr += 1;
-					} } else {	/* less common */
+					} } else {	// less common
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
@@ -222,7 +222,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 
 				srcptr= srcline;
 				value= memToVal( srcptr, image->pixlen );
-				if( pixlen == 3 && image->pixlen == 3 ) {	/* common */
+				if( pixlen == 3 && image->pixlen == 3 ) {	// common
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
@@ -233,7 +233,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 						}
 						valToMem( value, destptr, 3 );
 						destptr += 3;
-					} } else {	/* less common */
+					} } else {	// less common
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {

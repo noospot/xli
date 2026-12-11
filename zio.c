@@ -23,10 +23,10 @@
 #include <limits.h>
 
 #ifdef VMS
-	#define NO_UNCOMPRESS		/* VMS doesn't have uncompress */
+	#define NO_UNCOMPRESS		// VMS doesn't have uncompress
 #endif
 
-/* ANSI C doesn't declare popen in stdio.h ! */
+// ANSI C doesn't declare popen in stdio.h !
 FILE* popen( const strbyte*, const strbyte* );
 
 #define MAX_ZFILES 32
@@ -42,7 +42,7 @@ int zread( ZFILE* zf, byte* buf, int len )
 	struct cache* dataptr = zf->dataptr;
 
 	while ( len > 0 && !zf->eof ) {
-		/* Read any data in cache buffers or aux buffer */
+		// Read any data in cache buffers or aux buffer
 		if ( zf->bufptr < zf->endptr ) {
 			int readlen = zf->endptr - zf->bufptr;
 			if ( readlen > len ) {
@@ -54,32 +54,32 @@ int zread( ZFILE* zf, byte* buf, int len )
 			zf->bufptr += readlen;
 			continue;
 		}
-		/* else we have run out of buffered data */
+		// else we have run out of buffered data
 
-		/* If we were reading from an aux buffer, */
-		/* retore the previous state */
-		if ( zf->auxb != NULL ) {		/* restore previous buffer */
-			if ( zf->auxb != zf->buf ) {	/* if not getc buffer */
-				lfree( zf->auxb );      /* was un-read buffer */
+		// If we were reading from an aux buffer,
+		// retore the previous state
+		if ( zf->auxb != NULL ) {		// restore previous buffer
+			if ( zf->auxb != zf->buf ) {	// if not getc buffer
+				lfree( zf->auxb );      // was un-read buffer
 			}
 			zf->auxb = NULL;
 			zf->bufptr = zf->oldbufptr;
 			zf->endptr = zf->oldendptr;
 			continue;
 		}
-		/* If this is a newly opened file or we are */
-		/* no longer reading previously cached data */
+		// If this is a newly opened file or we are
+		// no longer reading previously cached data
 		if ( dataptr == NULL ) {
-			if ( zf->nocache ) {	/* If the cache is turned off, read directly */
-				if ( len > 1 ) {	/* more than a byte being read */
+			if ( zf->nocache ) {	// If the cache is turned off, read directly
+				if ( len > 1 ) {	// more than a byte being read
 					len -= fread( buf, 1, len, zf->stream );
 					if ( len > 0 ) {
 						zf->eof = TRUE;
 					}
 					continue;
 				}
-				/* else we are reading one byte directly - this is a little */
-				/* inefficient :-). Buffer it instead. */
+				// else we are reading one byte directly - this is a little
+				// inefficient :-). Buffer it instead.
 				zf->bufptr = zf->buf;
 				zf->endptr = zf->bufptr + fread( zf->bufptr, 1, BUFSIZ, zf->stream );
 				if ( zf->endptr == zf->bufptr ) {
@@ -87,48 +87,48 @@ int zread( ZFILE* zf, byte* buf, int len )
 				}
 				continue;
 			}
-			/* else fall through to deal with first cached buffered read */
-		} else {	/* we must move on to the next cache buffer */
-			if ( zf->bufptr == NULL ) {	/* If this is a first re-read of the cache */
-				zf->bufptr = dataptr->buf;	/* init the pointers */
+			// else fall through to deal with first cached buffered read
+		} else {	// we must move on to the next cache buffer
+			if ( zf->bufptr == NULL ) {	// If this is a first re-read of the cache
+				zf->bufptr = dataptr->buf;	// init the pointers
 				zf->endptr = dataptr->end;
 				continue;
 			}
-			/* If there are more buffers, then advance */
-			/* to the next one */
+			// If there are more buffers, then advance
+			// to the next one
 			if ( dataptr->next != NULL ) {
-				/* advance to the next buffer */
+				// advance to the next buffer
 				dataptr = zf->dataptr = dataptr->next;
 				zf->bufptr = dataptr->buf;
 				zf->endptr = dataptr->end;
 				continue;
 			}
-			/* There are no more buffers */
+			// There are no more buffers
 			if ( dataptr->eof ) {
-				zf->eof = TRUE;		/* we know that was the last one */
+				zf->eof = TRUE;		// we know that was the last one
 				continue;
 			}
 		}
 
-		/* We have come to the end of the cache buffers or */
-		/* we are doing the first cached read. */
+		// We have come to the end of the cache buffers or
+		// we are doing the first cached read.
 
-		/* If the cache is off, switch it fully */
-		/* out of the picture from now on */
-		if ( zf->nocache ) {	/* read directly */
+		// If the cache is off, switch it fully
+		// out of the picture from now on
+		if ( zf->nocache ) {	// read directly
 			zf->dataptr = dataptr = NULL;
 			zf->bufptr = NULL;
 			zf->endptr = NULL;
 			continue;
 		}
-		/* We are caching and have to read another buffer or maybe we have */
-		/* to read the very first buffer (zf->data and dataptr == NULL) */
+		// We are caching and have to read another buffer or maybe we have
+		// to read the very first buffer (zf->data and dataptr == NULL)
 		zf->dataptr = ( struct cache* ) lmalloc( sizeof( struct cache ) );
 		zf->dataptr->next = NULL;
 		zf->dataptr->eof = FALSE;
-		if ( zf->data == NULL ) {	/* If very first read */
-			zf->data = zf->dataptr;      /* set to first allocated buffer */
-		} else {	/* link buffer into chain */
+		if ( zf->data == NULL ) {	// If very first read
+			zf->data = zf->dataptr;      // set to first allocated buffer
+		} else {	// link buffer into chain
 			dataptr->next = zf->dataptr;
 		}
 		dataptr = zf->dataptr;
@@ -140,32 +140,32 @@ int zread( ZFILE* zf, byte* buf, int len )
 }
 
 #ifdef ZAPTOCACHE
-/* append the given buffer data to the files read cache */
-/* (Allows reading blocks directly from input stream while */
-/*  maintaining cache data) */
+// append the given buffer data to the files read cache
+// (Allows reading blocks directly from input stream while
+// maintaining cache data)
 static void _zaptocache( ZFILE* zf, byte* cbuf, int blen )
 {
 	struct cache* newdat, *dat;
 	int len;
-	while ( blen > 0 ) {	/* until we've stashed all of input */
+	while ( blen > 0 ) {	// until we've stashed all of input
 		len = blen;
 		if ( len > BUFSIZ ) {
 			len = BUFSIZ;
 		}
 
-		/* create new cache data block */
+		// create new cache data block
 		newdat = ( struct cache* ) lmalloc( sizeof( struct cache ) );
 		memcpy( newdat->buf, cbuf,  len );
 		newdat->end = newdat->buf + len;
 		newdat->next = NULL;
 		newdat->eof = FALSE;
 
-		/* append it to cache buffers */
-		if ( zf->data == NULL ) {		/* nothing read yet */
+		// append it to cache buffers
+		if ( zf->data == NULL ) {		// nothing read yet
 			zf->data = newdat;
 			zf->dataptr = zf->data;
 		} else {
-			for ( dat = zf->data; dat->next != NULL; dat = dat->next );	/* go to end of chain */
+			for ( dat = zf->data; dat->next != NULL; dat = dat->next );	// go to end of chain
 			dat->next = newdat;
 			dat->eof = FALSE;
 		}
@@ -174,7 +174,7 @@ static void _zaptocache( ZFILE* zf, byte* cbuf, int blen )
 	}
 }
 #endif
-/* Return the files EOF status */
+// Return the files EOF status
 
 int zeof( ZFILE* zf )
 {
@@ -216,14 +216,14 @@ void zreset( strbyte* filename )
 		}
 }
 
-	if ( zf == ( ZFileTable + MAX_ZFILES ) ) {	/* no go joe */
+	if ( zf == ( ZFileTable + MAX_ZFILES ) ) {	// no go joe
 		return;
 	}
 
 	_zreset( zf );
 }
 
-/* reset by file descriptor */
+// reset by file descriptor
 void _zreset( ZFILE* zf )
 {
 	struct cache* old;
@@ -257,7 +257,7 @@ void _zreset( ZFILE* zf )
 		case ZPIPE:
 			pclose( zf->stream );
 			break;
-#endif				/* NO_UNCOMPRESS */
+#endif				// NO_UNCOMPRESS
 		case ZSTDIN:
 			break;
 		default:
@@ -266,7 +266,7 @@ void _zreset( ZFILE* zf )
 	}
 }
 
-/* discard all data that has been read. Return to state just after file was opened */
+// discard all data that has been read. Return to state just after file was opened
 void _zclear( ZFILE* zf )
 {
 	struct cache* old;
@@ -310,13 +310,13 @@ ZFILE* zopen( strbyte* name )
 					return ( NULL );
 				}
 				fprintf( stderr, "zopen: warning: caching was disabled by previous caller\n" );
-				zreset( zf->filename );	/* remove entry and treat like new open */
+				zreset( zf->filename );	// remove entry and treat like new open
 				break;
 			}
 			if ( zf->dataptr != zf->data ) {
 				fprintf( stderr, "zopen: warning: file doubly opened\n" );
 			}
-			zf->dataptr = zf->data;		/* re-start with cache if it exists */
+			zf->dataptr = zf->data;		// re-start with cache if it exists
 			if ( zf->auxb != NULL && zf->auxb != zf->buf ) {
 				lfree( ( byte* ) zf->auxb );
 			}
@@ -331,7 +331,7 @@ ZFILE* zopen( strbyte* name )
 	 */
 
 	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ) && zf->filename; zf++ ) {
-		/* EMPTY */
+		// EMPTY
 		;
 }
 
@@ -340,7 +340,7 @@ ZFILE* zopen( strbyte* name )
 		exit( 1 );
 	}
 	zf->filename = dupString( name );
-	if ( !_zopen( zf ) ) {	/* failed */
+	if ( !_zopen( zf ) ) {	// failed
 		lfree( ( byte* )zf->filename );
 		zf->filename = NULL;
 		return ( NULL );
@@ -348,8 +348,8 @@ ZFILE* zopen( strbyte* name )
 	return ( zf );
 }
 
-/* Do an open given a file pointer */
-/* Return TRUE if open suceeded */
+// Do an open given a file pointer
+// Return TRUE if open suceeded
 bool
 _zopen( ZFILE* zf )
 {
@@ -380,7 +380,7 @@ _zopen( ZFILE* zf )
 		 */
 
 #ifdef HAVE_GUNZIP
-		/* use gunzip with both .gz and .Z */
+		// use gunzip with both .gz and .Z
 		if (
 		      ( strlen( name ) > 3 &&
 		        !strcasecmp( ".gz", name + strlen( name ) - 3 ) ) ||
@@ -390,19 +390,19 @@ _zopen( ZFILE* zf )
 			cmd = "gunzip -c ";
 		}
 #else
-		/* it's a unix .Z compressed file, so use uncompress */
+		// it's a unix .Z compressed file, so use uncompress
 		if ( ( strlen( name ) > ( unsigned ) 2 ) &&
 		      !strcmp( ".Z", name + ( strlen( name ) - 2 ) ) ) {
 			cmd = "uncompress -c ";
 		}
-#endif /* HAVE_GUNZIP */
+#endif // HAVE_GUNZIP
 #ifdef HAVE_BUNZIP2
 		if ( strlen( name ) > 4 &&
 		      !strcasecmp( ".bz2", name + strlen( name ) - 4 ) ) {
 			cmd = "bunzip2 -c ";
 		}
-#endif /* HAVE_BUNZIP2 */
-#endif /* NO_UNCOMPRESS */
+#endif // HAVE_BUNZIP2
+#endif // NO_UNCOMPRESS
 
 		if ( cmd ) {
 			strbyte * buf;
@@ -466,7 +466,7 @@ _zopen( ZFILE* zf )
 	return ( TRUE );
 }
 
-/* The function zgetc, rather than the macro */
+// The function zgetc, rather than the macro
 int _zgetc( ZFILE* zf )
 {
 	byte c;
@@ -498,7 +498,7 @@ strbyte* zgets( strbyte* buf, unsigned int size, ZFILE* zf )
 			return NULL;
 		}
 		unsigned int ssize = zf->endptr - zf->bufptr;
-		if ( ssize > 0 ) {	/* can do this fast */
+		if ( ssize > 0 ) {	// can do this fast
 			register byte * bp = zf->bufptr;
 			register byte *be;
 			if ( size < ssize ) {
@@ -519,7 +519,7 @@ strbyte* zgets( strbyte* buf, unsigned int size, ZFILE* zf )
 			}
 		}
 	}
-	/* do this slower */
+	// do this slower
 	{
 		register strbyte* cp = buf;
 		register int c;
@@ -529,7 +529,7 @@ strbyte* zgets( strbyte* buf, unsigned int size, ZFILE* zf )
 				break;
 			}
 		}
-		if ( cp > buf ) {	/* we read something */
+		if ( cp > buf ) {	// we read something
 			*cp = '\000';
 			return ( buf );
 		}
@@ -544,33 +544,33 @@ strbyte* zgets( strbyte* buf, unsigned int size, ZFILE* zf )
 void zunread( ZFILE* zf, byte const* buf, int len )
 {
 	byte* new;
-	/* int sizeaxb;	*/	/*  size of aux buffer */
-	int noinaxb;		/* number unread in aux buffer */
-	int nofraxb;		/* number free in aux buffer */
+	// int sizeaxb;	*/	/*  size of aux buffer
+	int noinaxb;		// number unread in aux buffer
+	int nofraxb;		// number free in aux buffer
 
 	if ( len <= 0 ) {
 		return;
 	}
 	if ( zf->auxb != NULL ) {
-		/* sizeaxb = zf->endptr - zf->auxb; */	/* size of aux buffer */
-		noinaxb = zf->endptr - zf->bufptr;	/* number unread in aux buffer */
-		nofraxb = zf->bufptr - zf->auxb;	/* number free in aux buffer */
+		// sizeaxb = zf->endptr - zf->auxb; */	/* size of aux buffer
+		noinaxb = zf->endptr - zf->bufptr;	// number unread in aux buffer
+		nofraxb = zf->bufptr - zf->auxb;	// number free in aux buffer
 	} else {
 		zf->oldbufptr = zf->bufptr;
 		zf->oldendptr = zf->endptr;
 		/* sizeaxb = */ noinaxb = nofraxb = 0;
 	}
-	if ( len <= nofraxb ) {	/* no need to alloc more */
+	if ( len <= nofraxb ) {	// no need to alloc more
 		zf->bufptr -= len;
 		memcpy( zf->bufptr, buf, len );
-	} else {		/* need some more space */
+	} else {		// need some more space
 		int extra = 0;
 		if ( len < 100 ) {
 			extra = 100;
 		}
 		new = ( byte* ) lmalloc( extra + noinaxb + len );
-		memcpy( new + extra, buf, len );	/* copy new aux data */
-		if ( noinaxb != 0 ) {	/* copy old data */
+		memcpy( new + extra, buf, len );	// copy new aux data
+		if ( noinaxb != 0 ) {	// copy old data
 			memcpy( new + extra + len, zf->bufptr, noinaxb );
 		}
 		if ( zf->auxb != NULL && zf->auxb != zf->buf ) {
@@ -616,8 +616,8 @@ void zclose( ZFILE* zf )
 	zf->eof = FALSE;
 }
 
-/* close the file and then re-open it. */
-/* Return TRUE on sucess. */
+// close the file and then re-open it.
+// Return TRUE on sucess.
 bool
 _zreopen( ZFILE* zf )
 {
@@ -625,7 +625,7 @@ _zreopen( ZFILE* zf )
 	tname = dupString( zf->filename );
 	_zreset( zf );
 	zf->filename = tname;
-	if ( !_zopen( zf ) ) {	/* failed */
+	if ( !_zopen( zf ) ) {	// failed
 		lfree( ( byte* )zf->filename );
 		zf->filename = NULL;
 		return ( FALSE );

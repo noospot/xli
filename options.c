@@ -23,7 +23,7 @@
  */
 static OptionArray Options[] = {
 
-	/* general options */
+	// general options
 
 	{
 		"debug", DBUG, NULL, "Turn on synchronous mode for debugging. Dump core on error. ",
@@ -150,7 +150,7 @@ static OptionArray Options[] = {
 		"focus", FOCUS, NULL, "Take keyboard focus when viewing in window. ",
 	},
 
-	/* image options */
+	// image options
 
 	{
 		"at", AT, NULL, "Load the image onto the base image (if using -merge) or the root window (if "
@@ -461,7 +461,7 @@ void help( void )
  * Code to process options and set up options structures.
  */
 
-/* Do general options and return no of argv's advanced */
+// Do general options and return no of argv's advanced
 int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
                      ImageOptions* image_ops )
 {
@@ -469,7 +469,7 @@ int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
 	switch ( opid ) {
 		case ONROOT:
 			globals.onroot = 1;
-			globals.fit = TRUE;	/* assume -fit */
+			globals.fit = TRUE;	// assume -fit
 			break;
 
 		case DBUG:
@@ -493,7 +493,7 @@ int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
 			if ( image_ops->delay < 0 ) {
 				printf( "Bad argument to -delay\n" );
 				usage( globals.argv0 );
-				/* NOTREACHED */
+				// NOTREACHED
 				break;
 			}
 			break;
@@ -524,7 +524,7 @@ int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
 
 		case FORK:
 			globals.do_fork = TRUE;
-			/* background processes should be seen but not heard */
+			// background processes should be seen but not heard
 			globals.verbose = FALSE;
 			break;
 
@@ -605,10 +605,10 @@ int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
 			if ( sscanf( argv[a], "0x%x", &globals.dest_window ) != 1 ) {
 				printf( "Bad argument to -windowid\n" );
 				usage( globals.argv0 );
-				/* NOTREACHED */
+				// NOTREACHED
 			}
-			globals.onroot = TRUE;	/* means "on special root" */
-			globals.fit = TRUE;	/* assume -fit */
+			globals.onroot = TRUE;	// means "on special root"
+			globals.fit = TRUE;	// assume -fit
 			break;
 
 		case CACHE:
@@ -632,7 +632,7 @@ int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
 	return a;
 }
 
-/* Do locals and return no of argv's advanced */
+// Do locals and return no of argv's advanced
 int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
                    ImageOptions* persist_ops, ImageOptions* image_ops )
 {
@@ -648,7 +648,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 			             &image_ops->atx, &image_ops->aty ) != 2 ) {
 				printf( "Bad argument to -at\n" );
 				usage( globals.argv0 );
-				/* NOTREACHED */
+				// NOTREACHED
 			} else {
 				image_ops->ats = TRUE;
 			}
@@ -707,7 +707,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 			             &image_ops->clipw, &image_ops->cliph ) != 4 ) {
 				printf( "Bad argument to -clip\n" );
 				usage( globals.argv0 );
-				/* NOTREACHED */
+				// NOTREACHED
 			}
 			break;
 
@@ -770,7 +770,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 			if ( image_ops->delay < 0 ) {
 				printf( "Bad argument to -idelay\n" );
 				usage( globals.argv0 );
-				/* NOTREACHED */
+				// NOTREACHED
 			}
 			break;
 
@@ -919,8 +919,8 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
  */
 
 static struct visual_class_name {
-	int class;		/* numerical value of class */
-	strbyte* name;		/* actual name of class */
+	int class;		// numerical value of class
+	strbyte* name;		// actual name of class
 } VisualClassName[] = {
 	{TrueColor,	"TrueColor"},
 	{DirectColor,	"DirectColor"},

@@ -29,10 +29,10 @@
  **
  ****/
 
-static byte file_open = 0;	/* status flags */
+static byte file_open = 0;	// status flags
 static byte image_open = 0;
 
-static ZFILE* ins;		/* input stream */
+static ZFILE* ins;		// input stream
 
 /****
  **
@@ -40,28 +40,28 @@ static ZFILE* ins;		/* input stream */
  **
  ****/
 
-static int  macin_img_width;           /* image width */
-static int  macin_img_height;          /* image height */
-static int  macin_img_depth;	       /* image depth */
-static int  macin_img_planes;	       /* image planes */
-static int  macin_img_BPL;	       /* image bytes per line */
+static int  macin_img_width;           // image width
+static int  macin_img_height;          // image height
+static int  macin_img_depth;	       // image depth
+static int  macin_img_planes;	       // image planes
+static int  macin_img_BPL;	       // image bytes per line
 
 /*
  * open MAC image in the input stream; returns MACIN_SUCCESS if
  * successful. (might also return various MACIN_ERR codes.)
  */
-/* ARGSUSED */
+// ARGSUSED
 static int macin_open_image( ZFILE* s )
 {
 	byte mhdr[MAC_HDR_LEN+20];
-	byte* hp;		/* header pointer */
+	byte* hp;		// header pointer
 
-	/* make sure there isn't already a file open */
+	// make sure there isn't already a file open
 	if ( file_open ) {
 		return( MACIN_ERR_FAO );
 	}
 
-	/* remember that we've got this file open */
+	// remember that we've got this file open
 	file_open = 1;
 	ins = s;
 
@@ -73,7 +73,7 @@ static int macin_open_image( ZFILE* s )
 	 * type the image is and read the right amount of file
 	 * header (512 or 640 bytes).
 	 */
-	/* read in the mac file header */
+	// read in the mac file header
 	hp = ( byte* ) mhdr;
 	if ( zread( ins, hp, ADD_HDR_LEN ) != ADD_HDR_LEN ) {
 		return MACIN_ERR_EOF;
@@ -106,7 +106,7 @@ static int macin_open_image( ZFILE* s )
 		}
 	}  else {
 
-		/* has no macbin2header, so get remainder of regular header */
+		// has no macbin2header, so get remainder of regular header
 		if ( zread( ins, hp+ADD_HDR_LEN, MAC_HDR_LEN - ADD_HDR_LEN ) != MAC_HDR_LEN - ADD_HDR_LEN ) {
 			return MACIN_ERR_EOF;
 		}
@@ -154,11 +154,11 @@ static int macin_open_image( ZFILE* s )
 		zunread( ins, hp+MAC_HDR_LEN, 20 ) ;
 	}
 
-	/* Now set relevant values */
+	// Now set relevant values
 	macin_img_width  = BYTES_LINE * 8;
 	macin_img_height = MAX_LINES;
-	macin_img_depth  = 1;		/* always monochrome */
-	macin_img_planes = 1;		/* always 1 */
+	macin_img_depth  = 1;		// always monochrome
+	macin_img_planes = 1;		// always 1
 	macin_img_BPL    = BYTES_LINE;
 
 	return MACIN_SUCCESS;
@@ -170,16 +170,16 @@ static int macin_open_image( ZFILE* s )
 
 static int macin_close_file( void )
 {
-	/* make sure there's a file open */
+	// make sure there's a file open
 	if ( !file_open ) {
 		return MACIN_ERR_NFO;
 	}
 
-	/* mark file (and image) as closed */
+	// mark file (and image) as closed
 	file_open  = 0;
 	image_open = 0;
 
-	/* done! */
+	// done!
 	return MACIN_SUCCESS;
 }
 
@@ -214,7 +214,7 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( ! ( zf = zopen( fullname ) ) ) {
 		return( NULL );
 	}
-	if ( macin_open_image( zf ) != MACIN_SUCCESS ) { /* read image header */
+	if ( macin_open_image( zf ) != MACIN_SUCCESS ) { // read image header
 		macin_close_file();
 		zclose( zf );
 		return( NULL );
@@ -235,9 +235,9 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		if ( ( eof = zgetc( zf ) ) == -1 ) {
 			break;
 		}
-		ch = ( byte ) eof;	/* Count byte */
+		ch = ( byte ) eof;	// Count byte
 		i = ( unsigned int ) ch;
-		if ( ch < 0x80 ) {	/* Unpack next (I+1) bytes as is */
+		if ( ch < 0x80 ) {	// Unpack next (I+1) bytes as is
 			for ( j = 0; j <= i; j++ ) {
 				if ( scanLine < macin_img_height ) {
 					if ( ( eof = zgetc( zf ) ) == -1 ) {
@@ -250,7 +250,7 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					}
 				}
 			}
-		} else {	/* Repeat next byte (2's comp I) times */
+		} else {	// Repeat next byte (2's comp I) times
 			if ( ( eof = zgetc( zf ) ) == -1 ) {
 				break;
 			}

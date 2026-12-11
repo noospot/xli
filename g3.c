@@ -33,7 +33,7 @@
  **
  ****/
 
-#define BITS_TO_BYTES(bits)	(((bits)+7)/8)	/* Bytes to contain bits */
+#define BITS_TO_BYTES(bits)	(((bits)+7)/8)	// Bytes to contain bits
 #define TABSIZE(tab) (sizeof(tab)/sizeof(struct tableentry))
 #ifdef VMS
 	#define cols vmscols
@@ -138,7 +138,7 @@ static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 	int color;
 	tableentry* te;
 
-	/* First make the whole row white... */
+	// First make the whole row white...
 	memset( bitrow, 0, maxlinelen );
 
 	col = 0;
@@ -161,7 +161,7 @@ static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 				nextbit = g3_rawgetbit( fd );
 				if ( nextbit==1 ) {
 					if ( col == 0 )
-						/* 6 consecutive EOLs mean end of document */
+						// 6 consecutive EOLs mean end of document
 					{
 						g3_eof = ( ++g3_eols >= 5 );
 					} else {
@@ -178,20 +178,20 @@ static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 			curlen++;
 		} while ( curcode <= 0 );
 
-		/* No codewords are greater than 13 bytes */
+		// No codewords are greater than 13 bytes
 		if ( curlen > 13 ) {
 			g3_error = "G3: Bad code word, skipping to EOL";
 			g3_skiptoeol( fd );
 			return ( col );
 		}
 		if ( color ) {
-			/* White codewords are at least 4 bits long */
+			// White codewords are at least 4 bits long
 			if ( curlen < 4 ) {
 				continue;
 			}
 			te = g3_hashfind( whash, curlen, curcode, WHASHA, WHASHB );
 		} else {
-			/* Black codewords are at least 2 bits long */
+			// Black codewords are at least 2 bits long
 			if ( curlen < 2 ) {
 				continue;
 			}
@@ -296,7 +296,7 @@ static int g3_rawgetbit( ZFILE* fd )
  * to after the hash table init.  -nazgul
  */
 
-/* Return TRUE if g3 image */
+// Return TRUE if g3 image
 static bool	g3_ident( ZFILE* fd )
 {
 	int		 ret = FALSE;
@@ -311,7 +311,7 @@ static bool	g3_ident( ZFILE* fd )
 	col1 = col2 = col3 = 0;
 	tmpline = ( byte* ) lmalloc( maxlinelen );
 
-	/* In case this got reset by a previous pass through here */
+	// In case this got reset by a previous pass through here
 	for ( i = 0; i < 8; ++i ) {
 		bmask[7-i] = 1 << i;
 	}
@@ -371,7 +371,7 @@ tryagain:
 	} else {
 		ret = FALSE;
 	}
-	/* if (ret) printf("%d = %d\n", col1, col2); */
+	// if (ret) printf("%d = %d\n", col1, col2);
 
 	/* This bogus hack is to accomodate some fax modems which apparently
 	 * use a chip with a different byte order.  We simply try again with
@@ -386,7 +386,7 @@ tryagain:
 	}
 	lfree( tmpline );
 
-	/* Reset file so we don't loose lines */
+	// Reset file so we don't loose lines
 	if ( !zrewind( fd ) ) {
 		return FALSE;
 	}
@@ -416,7 +416,7 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( firstTime ) {
 		firstTime = 0;
 
-		/* Initialize and load the hash tables */
+		// Initialize and load the hash tables
 		for ( i = 0; i < HASHSIZE; ++i ) {
 			whash[i] = bhash[i] = ( tableentry* ) 0;
 		}
@@ -463,7 +463,7 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	image->title= dupString( name );
 	image->width = cols;
 	image->height = rows;
-	if ( !image->width || !image->height ) { /* sanity check */
+	if ( !image->width || !image->height ) { // sanity check
 		zclose( fd );
 		freeImage( image );
 		return( NULL );
@@ -495,7 +495,7 @@ int	g3Ident( strbyte* fullname, strbyte* name )
 	if ( firstTime ) {
 		firstTime = 0;
 
-		/* Initialize and load the hash tables */
+		// Initialize and load the hash tables
 		for ( i = 0; i < HASHSIZE; ++i ) {
 			whash[i] = bhash[i] = ( tableentry* ) 0;
 		}

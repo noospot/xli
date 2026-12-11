@@ -69,7 +69,7 @@ static int xli_jpg_fill_buf( j_decompress_ptr cinfo )
 
 	if ( n <= 0 ) {
 		WARNMS( cinfo, JWRN_JPEG_EOF );
-		/* Insert a fake EOI marker */
+		// Insert a fake EOI marker
 		src->buf[0] = ( JOCTET ) 0xFF;
 		src->buf[1] = ( JOCTET ) JPEG_EOI;
 		n = 2;
@@ -104,7 +104,7 @@ provide a resync_to_restart function here?
 
 static void xli_jpg_term( j_decompress_ptr cinfo )
 {
-	/* return unread input to the zstream */
+	// return unread input to the zstream
 	xli_jpg_src* src = ( xli_jpg_src* ) cinfo->src;
 
 	if ( src->zfp && src->pub.bytes_in_buffer > 0 ) {
@@ -127,11 +127,11 @@ static void xli_jpg_zio_src( j_decompress_ptr cinfo, ZFILE* zfp )
 	src->pub.init_source = xli_jpg_init_src;
 	src->pub.fill_input_buffer = xli_jpg_fill_buf;
 	src->pub.skip_input_data = xli_jpg_skip;
-	src->pub.resync_to_restart = jpeg_resync_to_restart;	/* use default */
+	src->pub.resync_to_restart = jpeg_resync_to_restart;	// use default
 	src->pub.term_source = xli_jpg_term;
 	src->zfp = zfp;
-	src->pub.bytes_in_buffer = 0;	/* forces fill_input_buffer on first read */
-	src->pub.next_input_byte = NULL;	/* until buffer loaded */
+	src->pub.bytes_in_buffer = 0;	// forces fill_input_buffer on first read
+	src->pub.next_input_byte = NULL;	// until buffer loaded
 }
 
 
@@ -191,7 +191,7 @@ static int xli_jpg_com( j_decompress_ptr cinfo )
 
 	length = xli_jpg_getc( cinfo ) << 8;
 	length += xli_jpg_getc( cinfo );
-	length -= 2;		/* discount the length word itself */
+	length -= 2;		// discount the length word itself
 
 	printf( "Comment, length %ld:\n", ( long ) length );
 
@@ -250,7 +250,7 @@ static void configure_jpeg_memory_budget( j_decompress_ptr cinfo )
 		return;
 	}
 
-	/* Keep 3/4 of available memory for desktop/file manager and xli display buffers */
+	// Keep 3/4 of available memory for desktop/file manager and xli display buffers
 	budget = avail / 4;
 	if ( budget < 1024 * 1024 ) {
 		budget = ( avail < 1024 * 1024 ) ? avail : 1024 * 1024;
@@ -274,13 +274,13 @@ static bool has_enough_jpeg_memory( size_t px_bytes, size_t rows_bytes )
 		return true;
 	}
 
-	/* Account for row pointers plus downstream XImage/display headroom (~2x image data) */
+	// Account for row pointers plus downstream XImage/display headroom (~2x image data)
 	if ( px_bytes > ( SIZE_MAX - rows_bytes ) / 3 ) {
 		return false;
 	}
 	needed = px_bytes * 3 + rows_bytes;
 
-	/* Allow at most half of currently available memory for a single decoded image */
+	// Allow at most half of currently available memory for a single decoded image
 	allowed = avail / 2;
 	return needed <= allowed;
 }
@@ -347,14 +347,14 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		return NULL;
 	}
 
-	/* Quick check to see if file starts with JPEG SOI marker */
+	// Quick check to see if file starts with JPEG SOI marker
 	if ( zgetc( zfp ) != 0xFF || zgetc( zfp ) != 0xD8 ) {
 		zclose( zfp );
 		return NULL;
 	}
 	zrewind( zfp );
 
-	/* set default error handlers and override error_exit */
+	// set default error handlers and override error_exit
 	cinfo.err = jpeg_std_error( &jerr.pub );
 	jerr.pub.error_exit = xli_jpg_error_exit;
 
@@ -384,7 +384,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		describe_jpeg( &cinfo, fullname );
 	}
 
-	/* CPU libjpeg-turbo decode tuning: fast IDCT/upsampling by default */
+	// CPU libjpeg-turbo decode tuning: fast IDCT/upsampling by default
 	
 	/* DCT (Discrete Cosine Transform) scaling in libjpeg shrinks decoded output
 	* during the inverse DCT stage (typically 1/2, 1/4, or 1/8 size) instead of
@@ -410,7 +410,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		cinfo.scale_denom = 1U;
 	}
 
-	/* Calculate decoded output dimensions before checking bounds */
+	// Calculate decoded output dimensions before checking bounds
 	jpeg_calc_output_dimensions( &cinfo );
 
 	if ( !check_jpeg_alloc_bounds( cinfo.output_width, cinfo.output_height,
@@ -509,14 +509,14 @@ int jpegIdent( strbyte* fullname, strbyte* name )
 		return 0;
 	}
 
-	/* Quick check to see if file starts with JPEG SOI marker */
+	// Quick check to see if file starts with JPEG SOI marker
 	if ( zgetc( zfp ) != 0xFF || zgetc( zfp ) != 0xD8 ) {
 		zclose( zfp );
 		return 0;
 	}
 	zrewind( zfp );
 
-	/* set default error handlers and override error_exit */
+	// set default error handlers and override error_exit
 	cinfo.err = jpeg_std_error( &jerr.pub );
 	jerr.pub.error_exit = xli_jpg_error_exit;
 

@@ -30,9 +30,9 @@ static int nextInt( ZFILE* zf, unsigned int len )
 		} else {
 			c= LEHexTable[c & 0xff];
 			switch( c ) {
-				case HEXDELIM_IGNORE:	/* ignore */
+				case HEXDELIM_IGNORE:	// ignore
 					break;
-				case HEXBAD:		/* bad */
+				case HEXBAD:		// bad
 				case HEXSTART_BAD:
 				case HEXDELIM_BAD:
 					return( -1 );

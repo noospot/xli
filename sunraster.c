@@ -13,8 +13,8 @@
 #include "imagetypes.h"
 #include "sunraster.h"
 
-/* SUPPRESS 558 */
-/* SUPPRESS 560 */
+// SUPPRESS 558
+// SUPPRESS 560
 
 static void babble( strbyte* name, struct rheader* header )
 {
@@ -32,7 +32,7 @@ static void babble( strbyte* name, struct rheader* header )
 			printf( "run-length encoded " );
 			break;
 		case RRGB:
-			printf( "RGB " ); /* RGB format instead of BGR */
+			printf( "RGB " ); // RGB format instead of BGR
 			break;
 		case RTIFF:
 			printf( "TIFF " );
@@ -102,7 +102,7 @@ int sunRasterIdent( strbyte* fullname, strbyte* name )
 /* read either rl-encoded or normal image data
  * Return TRUE if read was ok
  */
-/* true if encoded file */
+// true if encoded file
 static bool sunread( ZFILE* zf, byte* buf, unsigned int len, unsigned int enc, strbyte* name )
 {
 	static byte rbyte;
@@ -140,7 +140,7 @@ static bool sunread( ZFILE* zf, byte* buf, unsigned int len, unsigned int enc, s
 				}
 			}
 }
-	} else {	/* normal read */
+	} else {	// normal read
 		if ( zread( zf, buf, len ) < ( long int )len ) {
 			fprintf( stderr,"sunRasterLoad: %s - Bad read on standard image data\n",name );
 			return FALSE;
@@ -160,8 +160,8 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	byte *mapgreen;
 	byte *mapblue;
 	unsigned int    depth;
-	unsigned int    linelen;   /* length of raster line in bytes */
-	unsigned int    fillnum;   /* # of fill bytes per raster line */
+	unsigned int    linelen;   // length of raster line in bytes
+	unsigned int    fillnum;   // # of fill bytes per raster line
 	unsigned int    enc;
 	byte            fillbyte;
 	Image*          image;
@@ -196,7 +196,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			break;
 	}
 
-	znocache( zf ); /* turn off caching; we don't need it anymore */
+	znocache( zf ); // turn off caching; we don't need it anymore
 
 	/* get an image to put the data in
 	 */
@@ -241,10 +241,10 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		mapsize /= 3;
 		if ( depth > 8 ) {
 			fprintf( stderr,"sunRasterLoad: %s - Warning, true color image colormap being ignored\n",name );
-		} else {	/* can handle 8 bit indexed rgb */
+		} else {	// can handle 8 bit indexed rgb
 			if ( mapsize > image->rgb.size ) {
 				fprintf( stderr,"sunRasterLoad: %s - Warning, colormap is too big for depth\n",name );
-				mapsize = image->rgb.size;	/* rgb.size is set from depth */
+				mapsize = image->rgb.size;	// rgb.size is set from depth
 			}
 			mapred= map;
 			mapgreen= mapred + mapsize;
@@ -298,32 +298,32 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			if ( memToVal( header.type, 4 ) != RRGB ) {
 				if ( depth == 24 ) {
 					for ( x= 0; x < image->width; x++ ) {
-						*( lineptr++ )= *( bp + 2 ); /* red */
-						*( lineptr++ )= *( bp + 1 ); /* green */
-						*( lineptr++ )= *bp;     /* blue */
+						*( lineptr++ )= *( bp + 2 ); // red
+						*( lineptr++ )= *( bp + 1 ); // green
+						*( lineptr++ )= *bp;     // blue
 						bp += 3;
 					}
 				} else {
 					for ( x= 0; x < image->width; x++ ) {
-						*( lineptr++ )= *( bp + 3 ); /* red */
-						*( lineptr++ )= *( bp + 2 ); /* green */
-						*( lineptr++ )= *( bp + 1 ); /* blue */
+						*( lineptr++ )= *( bp + 3 ); // red
+						*( lineptr++ )= *( bp + 2 ); // green
+						*( lineptr++ )= *( bp + 1 ); // blue
 						bp += 4;
 					}
 				}
-			} else {	/* RGB */
+			} else {	// RGB
 				if ( depth == 24 ) {
 					for ( x= 0; x < image->width; x++ ) {
-						*( lineptr++ )= *bp;     /* red */
-						*( lineptr++ )= *( bp + 1 ); /* green */
-						*( lineptr++ )= *( bp + 2 ); /* blue */
+						*( lineptr++ )= *bp;     // red
+						*( lineptr++ )= *( bp + 1 ); // green
+						*( lineptr++ )= *( bp + 2 ); // blue
 						bp += 3;
 					}
 				} else {
 					for ( x= 0; x < image->width; x++ ) {
-						*( lineptr++ )= *bp;     /* red */
-						*( lineptr++ )= *( bp + 1 ); /* green */
-						*( lineptr++ )= *( bp + 2 ); /* blue */
+						*( lineptr++ )= *bp;     // red
+						*( lineptr++ )= *( bp + 1 ); // green
+						*( lineptr++ )= *( bp + 2 ); // blue
 						bp += 4;
 					}
 				}

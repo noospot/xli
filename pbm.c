@@ -29,15 +29,15 @@ static unsigned int Initialized = 0;
 #define SPACE   -3
 #define NEWLINE -4
 
-#define BADREAD    0		/* read error */
-#define NOTPBM     1		/* not a pbm file */
-#define PBMPLAIN   2		/* pbm plain type file */
-#define PBMCOMPACT 3		/* pbm compact type file */
-#define PBMRAW     4		/* pbm raw type file */
-#define PGMPLAIN   5		/* pgm plain type file */
-#define PGMRAW     6		/* pgm raw type file */
-#define PPMPLAIN   7		/* ppm plain type file */
-#define PPMRAW     8		/* ppm raw bytes type file */
+#define BADREAD    0		// read error
+#define NOTPBM     1		// not a pbm file
+#define PBMPLAIN   2		// pbm plain type file
+#define PBMCOMPACT 3		// pbm compact type file
+#define PBMRAW     4		// pbm raw type file
+#define PGMPLAIN   5		// pgm plain type file
+#define PGMRAW     6		// pgm raw type file
+#define PPMPLAIN   7		// ppm plain type file
+#define PPMRAW     8		// ppm raw bytes type file
 
 static void initializeTable( void )
 {
@@ -354,7 +354,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			destline = image->data;
 			linelen = ( width + 7 ) / 8;
 			numbytes = linelen * height;
-			srcmask = 0;	/* force initial read */
+			srcmask = 0;	// force initial read
 			numread = 0;
 			for ( y = 0; y < height; y++ ) {
 				destptr = destline;
@@ -437,20 +437,20 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			depth = colorsToDepth( maxval + 1 );
 			image = newRGBImage( width, height, depth );
-			/* use simple ramp for grey scale */
+			// use simple ramp for grey scale
 			for ( y = 0; y <= maxval; y++ ) {
 				*( image->rgb.red + y ) = PM_SCALE( y, maxval, 0xffff );
 				*( image->rgb.green + y ) = PM_SCALE( y, maxval, 0xffff );
 				*( image->rgb.blue + y ) = PM_SCALE( y, maxval, 0xffff );
 			}
 			image->rgb.used = maxval + 1;
-			//image->gamma = DEFAULT_DISPLAY_GAMMA;	/* xli default */
+			//image->gamma = DEFAULT_DISPLAY_GAMMA;	// xli default
 			image->gamma = image_ops->gamma;
 			image->title = dupString( name );
 			size = height * width;
 
 			if ( fmaxval <= 0xff ) {
-				/* read in the image in a chunk */
+				// read in the image in a chunk
 				if ( zread( zf, image->data, size ) != size ) {
 					fprintf( stderr, "pbmLoad: %s - Short image\n", name );
 					zclose( zf );
@@ -478,13 +478,13 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			depth = colorsToDepth( maxval + 1 );
 			image = newRGBImage( width, height, depth );
 			for ( y = 0; y <= maxval; y++ ) {
-				/* As in sunraster.c, use simple ramp for grey scale */
+				// As in sunraster.c, use simple ramp for grey scale
 				*( image->rgb.red + y ) = PM_SCALE( y, maxval, 0xffff );
 				*( image->rgb.green + y ) = PM_SCALE( y, maxval, 0xffff );
 				*( image->rgb.blue + y ) = PM_SCALE( y, maxval, 0xffff );
 			}
 			image->rgb.used = maxval + 1;
-			image->gamma = 1.0;	/* overide xli IRGB guess */
+			image->gamma = 1.0;	// overide xli IRGB guess
 			image->title = dupString( name );
 			destptr = image->data;
 			size = height * width;

@@ -12,7 +12,7 @@
 
 #define TITLE_KEYWORD "Title"
 
-/* check to see if a file is a png file using png_check_sig() */
+// check to see if a file is a png file using png_check_sig()
 static int check_png( strbyte* file_name )
 {
 	ZFILE* zfp;
@@ -122,7 +122,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	int bit_depth;
 	int color_type;
 
-	/* open the file */
+	// open the file
 	if ( !check_png( fullname ) ) {
 		return ( Image* ) 0;
 	}
@@ -147,7 +147,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		return ( Image* ) 0;
 	}
 
-	/* scary non-local transfer of control action */
+	// scary non-local transfer of control action
 	if ( setjmp( jmpbuf ) ) {
 		png_destroy_read_struct( &png, &info, ( png_infopp ) 0 );
 		zclose( zfp );
@@ -157,10 +157,10 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		return image;
 	}
 
-	/* set up the input control */
+	// set up the input control
 	png_set_read_fn( png, ( void* ) zfp, xli_png_read_data );
 
-	/* read the file information */
+	// read the file information
 	png_read_info( png, info );
 
 	if ( verbose ) {
@@ -184,7 +184,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		png_set_expand( png );
 	}
 
-	/* Set the background color to draw transparent and alpha images over */
+	// Set the background color to draw transparent and alpha images over
 	if ( ( color_type & PNG_COLOR_MASK_ALPHA ) ||
 	      ( png_get_valid( png, info, PNG_INFO_tRNS ) && ( opt->bg ||
 	                  png_get_valid( png, info, PNG_INFO_bKGD ) ) ) ) {
@@ -228,7 +228,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		}
 		png_set_packing( png );
 	}
-	/* tell libpng to strip 16 bit depth files down to 8 bits */
+	// tell libpng to strip 16 bit depth files down to 8 bits
 	if ( bit_depth > 8 ) {
 		png_set_strip_16( png );
 	}
@@ -237,7 +237,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		png_set_interlace_handling( png );
 	}
 
-	/* update palette with transformations, update the info structure */
+	// update palette with transformations, update the info structure
 	png_read_update_info( png, info );
 	bit_depth = png_get_bit_depth( png, info );
 	color_type = png_get_color_type( png, info );
@@ -291,7 +291,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 			image->gamma = opt->gamma;
 		}
 	}
-	/* read the image */
+	// read the image
 	if ( IBITMAP == image->type ) {
 		assert( ( image->width + 7 ) / 8 == png_get_rowbytes( png, info ) );
 	} else {
@@ -310,7 +310,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 
 	png_read_image( png, row );
 
-	/* read the rest of the file, getting any additional chunks in info */
+	// read the rest of the file, getting any additional chunks in info
 	png_read_end( png, info );
 
 	if ( verbose && png_get_valid( png, info, PNG_INFO_tIME ) ) {
@@ -341,16 +341,16 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		image->title = dupString( title );
 	}
 
-	/* clean up after the read, and free any memory allocated */
+	// clean up after the read, and free any memory allocated
 	png_destroy_read_struct( &png, &info, ( png_infopp ) 0 );
 
-	/* free the structures */
+	// free the structures
 	lfree( ( byte* ) row );
 
-	/* close the file */
+	// close the file
 	zclose( zfp );
 
-	/* that's it */
+	// that's it
 	return image;
 }
 
@@ -366,13 +366,13 @@ int pngIdent( strbyte* fullname, strbyte* name )
 		return 0;
 	}
 
-	/* open the file */
+	// open the file
 	zfp = zopen( fullname );
 	if ( !zfp ) {
 		perror( "pngIdent" );
 		return 0;
 	}
-	/* allocate the necessary structures */
+	// allocate the necessary structures
 	png = png_create_read_struct( PNG_LIBPNG_VER_STRING,
 	                              ( void* ) &jmpbuf, xli_png_error, ( png_error_ptr ) 0 );
 
@@ -386,26 +386,26 @@ int pngIdent( strbyte* fullname, strbyte* name )
 		png_destroy_read_struct( &png, ( png_infopp ) 0, ( png_infopp ) 0 );
 		return 0;
 	}
-	/* set error handling */
+	// set error handling
 	if ( setjmp( jmpbuf ) ) {
 		png_destroy_read_struct( &png, &info, ( png_infopp ) 0 );
 		zclose( zfp );
 		return 0;
 	}
-	/* set up the input control */
+	// set up the input control
 	png_set_read_fn( png, ( void* ) zfp, xli_png_read_data );
 
-	/* read the file information */
+	// read the file information
 	png_read_info( png, info );
 
 	describe_png( fullname, png, info );
 
-	/* clean up after the read, and free any memory allocated */
+	// clean up after the read, and free any memory allocated
 	png_destroy_read_struct( &png, &info, ( png_infopp ) 0 );
 
-	/* close the file */
+	// close the file
 	zclose( zfp );
 
-	/* that's it */
+	// that's it
 	return 1;
 }

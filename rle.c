@@ -15,21 +15,21 @@
 #include "imagetypes.h"
 #include "rle.h"
 
-/* input file stuff */
-static int ptype;		/* picture type : */
-#define BW_NM	0		/* black and white, no map */
-#define BW_M	1		/* black and white, and a map */
-#define SC_M	2		/* single color channel and color map */
-#define C_NM	3		/* full color, no maps */
-#define C_M		4	/* full color with color maps */
-static rle_pixel** fmaps;	/* file color maps from buildmap() */
-static byte** scan;	/* buffer for input data */
-static int x_min;		/* copy of picture x_min */
-static int y_min;		/* copy of picture y_min */
+// input file stuff
+static int ptype;		// picture type :
+#define BW_NM	0		// black and white, no map
+#define BW_M	1		// black and white, and a map
+#define SC_M	2		// single color channel and color map
+#define C_NM	3		// full color, no maps
+#define C_M		4	// full color with color maps
+static rle_pixel** fmaps;	// file color maps from buildmap()
+static byte** scan;	// buffer for input data
+static int x_min;		// copy of picture x_min
+static int y_min;		// copy of picture y_min
 
-/* option stuff (Not functional) */
-static float img_gam = UNSET_GAMMA;	/* default image gamma (== don't know) */
-static int background[3] = {0, 0, 0};			/* our background color */
+// option stuff (Not functional)
+static float img_gam = UNSET_GAMMA;	// default image gamma (== don't know)
+static int background[3] = {0, 0, 0};			// our background color
 
 int rleIdent( strbyte* fullname, strbyte* name )
 {
@@ -49,7 +49,7 @@ int rleIdent( strbyte* fullname, strbyte* name )
 	rle_free_setup( &sv_globals );
 	switch ( rv ) {
 		case 0:
-			/* now figure out the picture type */
+			// now figure out the picture type
 			x_len = sv_globals.sv_xmax - sv_globals.sv_xmin + 1;
 			y_len = sv_globals.sv_ymax - sv_globals.sv_ymin + 1;
 			printf( "%s is a %dx%d", name, x_len, y_len );
@@ -60,15 +60,15 @@ int rleIdent( strbyte* fullname, strbyte* name )
 				case 1:
 					switch ( sv_globals.sv_ncmap ) {
 						case 0:
-							/* black and white, no map */
+							// black and white, no map
 							printf( " 8 bit grey scale Utah RLE image with no map\n" );
 							break;
 						case 1:
-							/* black and white with a map */
+							// black and white with a map
 							printf( " 8 bit grey scale Utah RLE image with map\n" );
 							break;
 						case 3:
-							/* single channel encoded color with decoding map */
+							// single channel encoded color with decoding map
 							printf( " 8 bit color Utah RLE image with color map\n" );
 							break;
 						default:
@@ -94,8 +94,8 @@ int rleIdent( strbyte* fullname, strbyte* name )
 					return 0;
 			}
 			return 1;
-		case -1:		/* Not rle format */
-		default:		/* Some sort of error */
+		case -1:		// Not rle format
+		default:		// Some sort of error
 			return 0;
 	}
 }
@@ -108,7 +108,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	int i;
 	int j;
 	ZFILE* rlefile;
-	int ncol;		/* number of colors */
+	int ncol;		// number of colors
 	int depth;
 	byte* bufp;
 	Image* image;
@@ -125,20 +125,20 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		rle_free_setup( &sv_globals );
 		return ( NULL );
 	}
-	/* Check comments in file for gamma specification */
+	// Check comments in file for gamma specification
 	{
 		strbyte* v;
 		if ( ( v = rle_getcom( "image_gamma", &sv_globals ) ) != NULL ) {
 			img_gam = atof( v );
-			/* Protect against bogus information */
+			// Protect against bogus information
 			if ( img_gam == UNSET_GAMMA ) {
 				img_gam = image_ops->gamma;
 			} else {
-				img_gam = 1.0 / img_gam;      /* convert to display gamma */
+				img_gam = 1.0 / img_gam;      // convert to display gamma
 			}
 		} else if ( ( v = rle_getcom( "display_gamma", &sv_globals ) ) != NULL ) {
 			img_gam = atof( v );
-			/* Protect */
+			// Protect
 			if ( img_gam == UNSET_GAMMA ) {
 				img_gam = DEFAULT_DISPLAY_GAMMA;
 			}
@@ -152,22 +152,22 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	x_min = sv_globals.sv_xmin;
 	y_min = sv_globals.sv_ymin;
 
-	/* fix this so that we don't waste space */
+	// fix this so that we don't waste space
 	sv_globals.sv_xmax -= sv_globals.sv_xmin;
 	sv_globals.sv_xmin = 0;
 
-	/* turn off the alpha channel (don't waste time and space) */
+	// turn off the alpha channel (don't waste time and space)
 	sv_globals.sv_alpha = 0;
 	SV_CLR_BIT( sv_globals, SV_ALPHA );
 
-	/* for now, force background clear */
-	if ( sv_globals.sv_background == 1 ) {	/* danger setting */
+	// for now, force background clear
+	if ( sv_globals.sv_background == 1 ) {	// danger setting
 		sv_globals.sv_background = 2;
-		if ( sv_globals.sv_bg_color == 0 ) {	/* if none allocated */
-			sv_globals.sv_bg_color = background;      /* use this one */
+		if ( sv_globals.sv_bg_color == 0 ) {	// if none allocated
+			sv_globals.sv_bg_color = background;      // use this one
 		}
 	}
-	/* now figure out the picture type */
+	// now figure out the picture type
 	switch ( sv_globals.sv_ncolors ) {
 		case 0:
 			fprintf( stderr, "rleLoad: %s - no color channels to display\n", name );
@@ -177,13 +177,13 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		case 1:
 			switch ( sv_globals.sv_ncmap ) {
 				case 0:
-					ptype = BW_NM;	/* black and white, no map */
+					ptype = BW_NM;	// black and white, no map
 					break;
 				case 1:
-					ptype = BW_M;	/* black and white with a map */
+					ptype = BW_M;	// black and white with a map
 					break;
 				case 3:
-					ptype = SC_M;	/* single channel encoded color with decoding map */
+					ptype = SC_M;	// single channel encoded color with decoding map
 					break;
 				default:
 					fprintf( stderr, "rleLoad: %s - Illegal number of maps for one color channel\n", name );
@@ -195,10 +195,10 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		case 3:
 			switch ( sv_globals.sv_ncmap ) {
 				case 0:
-					ptype = C_NM;	/* color, no map */
+					ptype = C_NM;	// color, no map
 					break;
 				case 3:
-					ptype = C_M;	/* color with maps */
+					ptype = C_M;	// color with maps
 					break;
 				default:
 					fprintf( stderr, "rleLoad: %s - Illegal number of maps for color picture\n", name );
@@ -241,13 +241,13 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 	znocache( rlefile );
 
-	/* get hold of the color maps */
+	// get hold of the color maps
 	fmaps = buildmap( &sv_globals, sv_globals.sv_ncolors, 1.0 );
 
-	/* now we had better sort out the picture data */
+	// now we had better sort out the picture data
 
-	/* rle stufff */
-	/* Get space for a full color scan line */
+	// rle stufff
+	// Get space for a full color scan line
 	if ( ptype != SC_M && ptype != BW_NM ) {
 		scan = ( byte** ) lmalloc( sv_globals.sv_ncolors *
 		                                    sizeof( byte* ) );
@@ -255,7 +255,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			scan[i] = ( byte* ) lmalloc( x_len );
 		}
 	}
-	if ( ptype == C_NM || ptype == C_M ) {	/* 24 bit color type result */
+	if ( ptype == C_NM || ptype == C_M ) {	// 24 bit color type result
 		depth = 3;
 		image = newTrueImage( x_len, y_len );
 		image->title = dupString( name );
@@ -327,17 +327,17 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 	}
 	if ( ptype != SC_M && ptype != BW_NM ) {
-		/* Free line buffer */
+		// Free line buffer
 		for ( i = 0; i < sv_globals.sv_ncolors; i++ ) {
 			lfree( scan[i] );
 		}
 		lfree( ( byte* ) scan );
 	}
-	/* Deal with color maps */
-	/* now load an appropriate color map */
+	// Deal with color maps
+	// now load an appropriate color map
 	if ( ptype == SC_M ) {
-		/* use their maps */
-		ncol = 1 << sv_globals.sv_cmaplen;	/* number of entries */
+		// use their maps
+		ncol = 1 << sv_globals.sv_cmaplen;	// number of entries
 		for ( i = 0; i < ncol; i++ ) {
 			*( image->rgb.red + i ) = fmaps[0][i] << 8;
 			*( image->rgb.green + i ) = fmaps[1][i] << 8;
@@ -345,7 +345,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 		image->rgb.used = ncol;
 	} else if ( ptype == BW_NM || ptype == BW_M ) {
-		ncol = 256;	/* don't know whats been used */
+		ncol = 256;	// don't know whats been used
 		for ( i = 0; i < ncol; i++ ) {
 			*( image->rgb.red + i ) =
 			      *( image->rgb.green + i ) =
@@ -353,7 +353,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 		image->rgb.used = ncol;
 	}
-	/* record the image gamma in the image structure */
+	// record the image gamma in the image structure
 	if ( FILE_GAMMA ) {
 		image->gamma = img_gam;
  	} else {

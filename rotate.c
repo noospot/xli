@@ -15,8 +15,8 @@
 static void rotate_bitmap( int num, int pos, int width, int height,
                            int* new_num, int* new_pos )
 {
-	int slen;		/* Length of source line      */
-	int dlen;		/* Length of destination line */
+	int slen;		// Length of source line
+	int dlen;		// Length of destination line
 	int sx;
 	int sy;
 	int dx;
@@ -37,14 +37,14 @@ static void rotate_bitmap( int num, int pos, int width, int height,
  */
 Image* rotate( Image* iimage, int rotate, int verbose )
 {
-	int rot;		/* Actual rotation             */
-	Image* simage;		/* Source image                */
-	Image* dimage;		/* Destination image           */
-	byte* sp;		/* Pointer to source data      */
-	byte* dp;		/* Pointer to destination data */
-	int slinelen;		/* Length of source line       */
-	int dlinelen;		/* Length of destination line  */
-	int bit[8];		/* Array of hex values         */
+	int rot;		// Actual rotation
+	Image* simage;		// Source image
+	Image* dimage;		// Destination image
+	byte* sp;		// Pointer to source data
+	byte* dp;		// Pointer to destination data
+	int slinelen;		// Length of source line
+	int dlinelen;		// Length of destination line
+	int bit[8];		// Array of hex values
 	unsigned int x;
 	unsigned int y;
 	unsigned int i;
@@ -114,7 +114,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				 */
 
 				sp = simage->data;
-				if ( simage->pixlen == 1 && dimage->pixlen == 1 ) {		/* most common */
+				if ( simage->pixlen == 1 && dimage->pixlen == 1 ) {		// most common
 					for ( y = 0; y < simage->height; y++ ) {
 						for ( x = 0; x < simage->width; x++ ) {
 							register unsigned long temp;
@@ -123,7 +123,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							sp += 1;
 						} 
 }
-				} else {	/* less common */
+				} else {	// less common
 					for ( y = 0; y < simage->height; y++ ) {
 						for ( x = 0; x < simage->width; x++ ) {
 							register unsigned long temp;
@@ -156,7 +156,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				 */
 
 				sp = simage->data;
-				if ( simage->pixlen == 3 && dimage->pixlen == 3 ) {		/* most common */
+				if ( simage->pixlen == 3 && dimage->pixlen == 3 ) {		// most common
 					for ( y = 0; y < simage->height; y++ ) {
 						for ( x = 0; x < simage->width; x++ ) {
 							register unsigned long temp;
@@ -165,7 +165,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							sp += 3;
 						} 
 }
-				} else {	/* less common */
+				} else {	// less common
 					for ( y = 0; y < simage->height; y++ ) {
 						for ( x = 0; x < simage->width; x++ ) {
 							register unsigned long temp;

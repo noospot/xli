@@ -84,7 +84,7 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 	#define FABS(x) ((x) < 0.0 ? -(x) : (x))
 #endif
 
-/* merge any to true */
+// merge any to true
 static Image* anyToTrue( Image* src, Image* dst,
                          unsigned int atx, unsigned int aty,
                          unsigned int clipw, unsigned int cliph )
@@ -103,8 +103,8 @@ static Image* anyToTrue( Image* src, Image* dst,
 	byte          srcmask;
 	Pixel         pixval;
 
-	/* The gamma of our two images just need to be equal. */
-	/* Move towards our output gamma to minimize gamma changes */
+	// The gamma of our two images just need to be equal.
+	// Move towards our output gamma to minimize gamma changes
 	if ( GAMMA_NOT_EQUAL( src->gamma, dst->gamma ) ) {
 		if ( FABS( src->gamma-globals.display_gamma ) > FABS( dst->gamma-globals.display_gamma ) ) {
 			gammacorrect( src, dst->gamma, globals.verbose );
@@ -126,7 +126,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 				dstpixel= dstline + dststart;
 				srcpixel= srcline;
 				srcmask= 0x80;
-				if( dst->pixlen == 3 ) {	/* the ususal case */
+				if( dst->pixlen == 3 ) {	// the ususal case
 					for ( x= 0; x < clipw; x++ ) {
 						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, 3 );
 						dstpixel += 3;
@@ -135,7 +135,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 							srcpixel++;
 							srcmask= 0x80;
 						}
-					} } else {	/* less ususal case */
+					} } else {	// less ususal case
 					for ( x= 0; x < clipw; x++ ) {
 						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, dst->pixlen );
 						dstpixel += dst->pixlen;
@@ -158,7 +158,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 			dstline= dst->data + (  ( size_t )aty *  ( size_t )dstlinelen );
 			srcline= src->data;
 
-			if( src->pixlen == 1 ) {	/* the usual case */
+			if( src->pixlen == 1 ) {	// the usual case
 				for ( y= 0; y < cliph; y++ ) {
 					dstpixel= dstline + dststart;
 					srcpixel= srcline;
@@ -177,7 +177,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 					}
 					dstline += dstlinelen;
 					srcline += srclinelen;
-				} } else {	/* the less ususal */
+				} } else {	// the less ususal
 				for ( y= 0; y < cliph; y++ ) {
 					dstpixel= dstline + dststart;
 					srcpixel= srcline;
@@ -250,7 +250,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 	if ( ( ( long long ) atx + ( long long ) clipw ) <= 0 ||
 	     ( ( long long ) aty + ( long long ) cliph ) <= 0 ||
 	     ( long long ) atx >= ( long long ) dst->width ||
-	     ( long long ) aty >= ( long long ) dst->height ) { /* not on dst, ignore */
+	     ( long long ) aty >= ( long long ) dst->height ) { // not on dst, ignore
 		return dst;
 	}
 
@@ -289,7 +289,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 		if ( tmp == NULL ) {
 			memoryExhausted();
 		}
-		if ( src != tmp && src != isrc ) {	/* free imtermediate, but preserve input */
+		if ( src != tmp && src != isrc ) {	// free imtermediate, but preserve input
 			freeImage( src );
 		}
 		src = tmp;
@@ -298,7 +298,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 	if ( BITMAPP( dst ) && BITMAPP( src ) ) {
 		outimage= bitmapToBitmap( src, dst, ( unsigned int )atx, ( unsigned int )aty, clipw, cliph );
 	} else {
-		if ( !TRUEP( dst ) ) {		/* convert to true */
+		if ( !TRUEP( dst ) ) {		// convert to true
 			Image* tmp;
 			tmp = expandtotrue( dst );
 			if ( tmp == NULL ) {
@@ -311,7 +311,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 		}
 		outimage = anyToTrue( src, dst, ( unsigned int )atx, ( unsigned int )aty, clipw, cliph );
 	}
-	/* do the right thing */
+	// do the right thing
 	if ( dst != outimage && dst != idst ) {
 		freeImage( dst );
 	}

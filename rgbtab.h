@@ -1,6 +1,6 @@
-/* A default X11 colorname to RGB values table */
-/* to allow X11 colors to be found when not running */
-/* in an X11 environment. */
+// A default X11 colorname to RGB values table
+// to allow X11 colors to be found when not running
+// in an X11 environment.
 
 typedef struct {
 	strbyte* name;

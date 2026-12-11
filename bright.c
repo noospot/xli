@@ -90,7 +90,7 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 	unsigned int size;
 	byte*        destptr;
 
-	if ( BITMAPP( image ) ) {	/* bitmap gamma looks ok on any screen */
+	if ( BITMAPP( image ) ) {	// bitmap gamma looks ok on any screen
 		image->gamma = target_gam;
 		return;
 	}
@@ -132,7 +132,7 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
  */
 void defaultgamma( Image* image )
 {
-	if ( BITMAPP( image ) ) { /* We can't change the gamma of a bitmap */
+	if ( BITMAPP( image ) ) { // We can't change the gamma of a bitmap
 		image->gamma = globals.display_gamma;
 		if ( globals.verbose ) {
 			printf( "  Default gamma is arbitrary for bitmap\n" );
@@ -364,9 +364,9 @@ void gray( Image* image, int verbose )
 				green= *( destptr + 1 ) << 8;
 				blue= *( destptr + 2 ) << 8;
 				intensity= ( ( Intensity )colorIntensity( red, green, blue ) ) >> 8;
-				*( destptr++ )= intensity; /* red */
-				*( destptr++ )= intensity; /* green */
-				*( destptr++ )= intensity; /* blue */
+				*( destptr++ )= intensity; // red
+				*( destptr++ )= intensity; // green
+				*( destptr++ )= intensity; // blue
 			}
 			break;
 	}

@@ -314,7 +314,7 @@ int webpIdent( strbyte* filename_with_path,  strbyte* name )
 	return info_about_webp( filename_with_path,1 );
 }
 
-/* d: decode first frame of an animated VP8X WebP into canvas RGBA buffer */
+// d: decode first frame of an animated VP8X WebP into canvas RGBA buffer
 static int webp_decode_initial_image( const byte* file_data, size_t file_size,
                                     int32_t canvas_w, int32_t canvas_h,
                                     byte* rgba_out, size_t rgba_size )

@@ -11,7 +11,7 @@
 
 static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor );
 
-/* Initialise a display info structure to default values */
+// Initialise a display info structure to default values
 void xliDefaultDispinfo( DisplayInfo* dinfo )
 {
 	dinfo->width = 0;
@@ -21,14 +21,14 @@ void xliDefaultDispinfo( DisplayInfo* dinfo )
 	dinfo->colormap = 0;
 }
 
-/* open up a display and screen, and stick the info away */
-/* Return FALSE on failure */
+// open up a display and screen, and stick the info away
+// Return FALSE on failure
 bool xliOpenDisplay( DisplayInfo* dinfo, strbyte* name )
 {
 	Display* disp;
 	int scrn;
 	if ( !( disp = XOpenDisplay( globals.dname ) ) ) {
-		return FALSE;      /* failed */
+		return FALSE;      // failed
 	}
 	scrn = DefaultScreen( disp );
 	dinfo->disp = disp;
@@ -41,7 +41,7 @@ bool xliOpenDisplay( DisplayInfo* dinfo, strbyte* name )
 	return TRUE;
 }
 
-/* report display name when connection fails */
+// report display name when connection fails
 strbyte* xliDisplayName( strbyte* name )
 {
 	return XDisplayName( name );
@@ -70,19 +70,19 @@ int errorHandler( Display* disp, XErrorEvent* error )
 	}
 }
 
-/* Return the default visual class */
+// Return the default visual class
 int xliDefaultVisual( void )
 {
 	return ( DefaultVisual( globals.dinfo.disp, globals.dinfo.scrn )->class );
 }
 
-/* return the default depth of the default visual */
+// return the default depth of the default visual
 int xliDefaultDepth( void )
 {
 	return DefaultDepth( globals.dinfo.disp, globals.dinfo.scrn );
 }
 
-/* Print some information about the display */
+// Print some information about the display
 void tellAboutDisplay( DisplayInfo* dinfo )
 {
 	Screen* screen;
@@ -104,10 +104,10 @@ void tellAboutDisplay( DisplayInfo* dinfo )
 	}
 }
 
-/* A standalone color name to RGB lookup routine */
-#include "rgbtab.h"		/* Equivalent of an X color table */
+// A standalone color name to RGB lookup routine
+#include "rgbtab.h"		// Equivalent of an X color table
 
-/* parse an X like color. */
+// parse an X like color.
 int xliParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 {
 	int stat;
@@ -209,7 +209,7 @@ static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 		}
 	}
 
-	/* default - return black */
+	// default - return black
 	xcolor->red = 0;
 	xcolor->green = 0;
 	xcolor->blue = 0;
@@ -218,7 +218,7 @@ static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 }
 
 
-/* gamma correct an XColor */
+// gamma correct an XColor
 void xliGammaCorrectXColor( XColor* xlicolor, double gamma )
 {
 	xlicolor->red = ( int ) ( 0.5 + 65535.0 * pow( ( double ) xlicolor->red / 65535.0, gamma ) );
