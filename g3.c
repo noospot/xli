@@ -99,11 +99,11 @@ static int g3_bitson( bit* b, int c, int n )
 
 	bP = b;
 	col = c;
-	bP = bP + (( c/8 ));
+	bP = bP + ( ( c/8 ) );
 	i = ( c - ( ( c/8 )*8 ) );
 	while( col <= ( c+n ) ) {
 		for( ; col <= ( c+n ) && i < 8; i++ ) {
-			(*bP) = (*bP) | (bitmask[i]);
+			( *bP ) = ( *bP ) | ( bitmask[i] );
 			col = col + 1;
 		}
 		i = 0;
@@ -203,13 +203,13 @@ static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 		switch ( te->tabid ) {
 			case TWTABLE:
 			case TBTABLE:
-				count = count + (te->count);
+				count = count + ( te->count );
 				if ( col+count > MAXCOLS ) {
 					count = MAXCOLS-col;
 				}
 				if ( count > 0 ) {
 					if ( color ) {
-						col = col + (count);
+						col = col + ( count );
 						count = 0;
 					} else {
 						g3_bitson( bitrow, col, count );
@@ -221,12 +221,12 @@ static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 				break;
 			case MWTABLE:
 			case MBTABLE:
-				count = count + (te->count);
+				count = count + ( te->count );
 				curcode = 0;
 				curlen = 0;
 				break;
 			case EXTABLE:
-				count = count + (te->count);
+				count = count + ( te->count );
 				curcode = 0;
 				curlen = 0;
 				break;
@@ -247,8 +247,9 @@ static int g3_skiptoeol( ZFILE* fd )
 	}
 	if( maxbits ) {
 		maxbits = MAXCOLS/2;
-		while( !g3_rawgetbit( fd ) && !g3_eof && maxbits-- ) {;
-}
+		while( !g3_rawgetbit( fd ) && !g3_eof && maxbits-- ) {
+			;
+		}
 	}
 	if ( !maxbits ) {
 		g3_error = "G3: unable to skip to eol";
@@ -329,8 +330,9 @@ tryagain:
 	/* If we have the zeros we're off to a good start, otherwise,
 	 * skip some lines
 	 */
-	for ( g3_rawzeros = 0; !g3_eof && !g3_rawgetbit( fd ) && g3_rawzeros < 16; ) {;
-}
+	for ( g3_rawzeros = 0; !g3_eof && !g3_rawgetbit( fd ) && g3_rawzeros < 16; ) {
+		;
+	}
 	if ( g3_eof || g3_Xrawzeros < 11 || g3_Xrawzeros > 15 ) {
 		if ( g3_eof || !zrewind( fd ) ) {
 			lfree( tmpline );
@@ -457,7 +459,7 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		if ( col > cols ) {
 			cols = col;
 		}
-		currline = currline + (BITS_TO_BYTES( cols ));
+		currline = currline + ( BITS_TO_BYTES( cols ) );
 	}
 
 	image->title= dupString( name );

@@ -1,4 +1,4 @@
-// 
+//
 //  xli.c
 //  generic X11 image loader cli
 //
@@ -8,7 +8,7 @@
 //  19980930 smar@reptiles.org
 //  19930224 Graeme Gill
 //  19890927 Originally xloadimage Copyright 1989, 1990, 1991 Jim Frost, see included file "copyright.h"
-// 
+//
 
 
 #include <signal.h>
@@ -169,7 +169,7 @@ int main( int argc, strbyte* argv[] )
 
 	nimages = 0;
 	INIT_IMAGE_OPTS( images[nimages] );
-	i = 1; 
+	i = 1;
 	while ( i < argc ) {
 		OptionId opid;
 
@@ -190,10 +190,10 @@ int main( int argc, strbyte* argv[] )
 			}
 
 			if ( nimages + 1 >= maximages ) {
-				maximages = maximages * (2);
+				maximages = maximages * ( 2 );
 				images = ( ImageOptions* ) lrealloc(
-				                 ( byte* ) images,
-				                 maximages * sizeof( ImageOptions ) );
+				               ( byte* ) images,
+				               maximages * sizeof( ImageOptions ) );
 			}
 
 			images[nimages].name = argv[i];
@@ -301,8 +301,8 @@ int main( int argc, strbyte* argv[] )
 	i = 0;
 	while (  i < nimages ) {
 		ImageOptions* io;
-		Image * inew;
-		Image *itmp;
+		Image* inew;
+		Image* itmp;
 
 		if ( i < 0 ) {
 			dir = 1;
@@ -318,9 +318,9 @@ int main( int argc, strbyte* argv[] )
 			}
 			io->yzoom = io->xzoom ;
 		}
-		
+
 		i = i + dir;
-		
+
 		if ( !( inew = loadImage( io, globals.verbose ) ) ) {
 			continue;
 		}
@@ -349,9 +349,9 @@ int main( int argc, strbyte* argv[] )
 		// if first image and we're putting it on the root window
 		// in fullscreen mode, set zoom factors to something reasonable
 		if ( ( first || globals.forall ) &&
-		        ( ( globals.onroot && globals.fullscreen ) ||
-		          globals.fillscreen ) && !io->xzoom &&
-		        !io->yzoom && !io->center ) {
+		      ( ( globals.onroot && globals.fullscreen ) ||
+		        globals.fillscreen ) && !io->xzoom &&
+		      !io->yzoom && !io->center ) {
 			double wr;
 			double hr;
 
@@ -390,9 +390,9 @@ int main( int argc, strbyte* argv[] )
 		// else if this is the first image on root
 		// set its position and any border needed
 		if ( ( first || globals.forall ) &&
-		        globals.onroot && ( winwidth || winheight ||
-		                            io->center || io->ats || globals.fullscreen ||
-		                            globals.fillscreen ) ) {
+		      globals.onroot && ( winwidth || winheight ||
+		                          io->center || io->ats || globals.fullscreen ||
+		                          globals.fillscreen ) ) {
 			int atx = io->atx;
 			int aty = io->aty;
 
@@ -567,8 +567,8 @@ int main( int argc, strbyte* argv[] )
 					io->rotate = io->rotate + 360;
 				}
 				if ( globals.forall
-				&& ( ( globals.onroot && globals.fullscreen ) || globals.fillscreen )
-				&& !io->center ) {
+				      && ( ( globals.onroot && globals.fullscreen ) || globals.fillscreen )
+				      && !io->center ) {
 					double wr;
 					double hr;
 					double f;
@@ -580,7 +580,7 @@ int main( int argc, strbyte* argv[] )
 				}
 				if ( globals.verbose ) {
 					printf( "Image rotation is now %d\n", io->rotate );
-}
+				}
 				// re-load image
 				i=i-1;
 				break;

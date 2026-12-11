@@ -9,7 +9,7 @@
  * "kljcpyrght.h" for complete copyright information)
  *
  * TODO
- *        **FIXME**  fix table overflow, maybe silently ignore new additions 
+ *        **FIXME**  fix table overflow, maybe silently ignore new additions
  */
 
 /*
@@ -113,7 +113,7 @@ strbyte* gif_version_name[] = {
 
 // limits
 #define MIN_GIF_WIDTH 0                // could be used to store palette
-#define MIN_GIF_HEIGHT 0 
+#define MIN_GIF_HEIGHT 0
 #define MAX_GIF_WIDTH 65535
 #define MAX_GIF_HEIGHT 65535
 #define MIN_GIF_COLORS 1

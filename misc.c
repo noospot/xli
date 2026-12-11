@@ -29,7 +29,7 @@ static const strbyte* signalName( int sig )
 		case SIGILL:
 			return ( "ILL" );
 		default:
-			snprintf( buf, sizeof(buf), "Signal %d", sig );
+			snprintf( buf, sizeof( buf ), "Signal %d", sig );
 			return ( buf );
 	}
 }
@@ -52,7 +52,7 @@ void internalError( int sig )
 		case 0:
 			printf( "\n********************************************************************************\n" );
 			printf( "An internal error (%s) has occurred. Last function was %s.\n", signalName( sig ), globals.lastfunc );
-			printf( "xli version %s.%s.%s \n", VERSION, PATCHLEVEL, REVISION);
+			printf( "xli version %s.%s.%s \n", VERSION, PATCHLEVEL, REVISION );
 			//tellAboutDisplay(&globals.dinfo);
 			printf( "********************************************************************************\n\n" );
 			break;
@@ -71,8 +71,8 @@ information about the error is available, sorry.\n" );
 }
 
 void version( void )
-{	
-	printf( "xli version %s.%s.%s  Copyright (c) 1989-2026 xli developers\n", VERSION, PATCHLEVEL, REVISION);
+{
+	printf( "xli version %s.%s.%s  Copyright (c) 1989-2026 xli developers\n", VERSION, PATCHLEVEL, REVISION );
 }
 
 void usage( strbyte* name )
@@ -119,7 +119,7 @@ static void applyMonoColors( DisplayInfo* dinfo, Image* image, ImageOptions* opt
 	if ( image->rgb.red == NULL || image->rgb.green == NULL || image->rgb.blue == NULL ) {
 		return;
 	}
-	
+
 	xcolor.flags = DoRed | DoGreen | DoBlue;
 
 	// figure out background map number - xwd can make it what it likes
@@ -438,8 +438,8 @@ void initLEHexTable( void )
 
 
 //  ascii hex string as integer
-// return HEXBAD if string invalid, 
-// HEXBAD is defined in xli.h 
+// return HEXBAD if string invalid,
+// HEXBAD is defined in xli.h
 int hstoi( strbyte* s, int n )
 {
 	unsigned int accum = 0;
@@ -450,7 +450,7 @@ int hstoi( strbyte* s, int n )
 	}
 
 	while ( i < n ) {
-		byte ch = (byte) s[i];
+		byte ch = ( byte ) s[i];
 		if ( ch == '\0' ) {
 			break;
 		}

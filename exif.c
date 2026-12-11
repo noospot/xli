@@ -16,10 +16,10 @@ Image* exif_rotation( Image* image, const strbyte* file )
 	ExifEntry* entry;
 	int byte_order;
 	int rotation = 0;
-	
+
 	if ( !image ) { return NULL; }
 	if ( !file ) { return NULL; }
-	
+
 	if ( ( ed = exif_data_new_from_file( file ) ) == NULL ) {
 		return image;
 	}

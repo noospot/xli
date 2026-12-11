@@ -68,7 +68,7 @@ static void freePrevious( Display* dpy, Window w )
 		if ( globals.verbose ) {
 			fprintf( stderr, "failed to look for %s with return code %i.\n",
 			         RETAIN_PROP_NAME, returncode );
-}
+		}
 		return;
 	}
 
@@ -95,7 +95,7 @@ static void freePrevious( Display* dpy, Window w )
 		if ( globals.verbose ) {
 			fprintf( stderr, "saw wrong %li / word size %i / architecture %li.\n",
 			         bytes_after, format, nitems );
-}
+		}
 		return;
 	}
 
@@ -163,7 +163,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	Window root;
 	Window rootReturn;
 	Window parentReturn;
-	Window *nthwindowsren;
+	Window* nthwindowsren;
 	unsigned int numnthwindowsren;
 	unsigned int i;
 	strbyte* s;
@@ -183,7 +183,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 			      !strstr( s, "OSF/1" ) ) {
 				root = getDECRootWindow( disp, root );
 			}
-}
+		}
 
 		/* Added for window managers like swm and tvtwm that follow
 		 * solbourne's virtual root window concept.
@@ -236,7 +236,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	XFreePixmap( disp, pixmap );
 	ximageinfo->rootimage = TRUE;	// make sure colors arn't freed
 	freeXImage( image, ximageinfo );
-	 if( root != globals.dest_window ) { // ChK: do not lock resources when drawing on window of external process
+	if( root != globals.dest_window ) { // ChK: do not lock resources when drawing on window of external process
 		preserveResource( disp, root );
-}
+	}
 }

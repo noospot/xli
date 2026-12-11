@@ -23,13 +23,13 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 	unsigned int  flip;
 	unsigned int  x;
 	unsigned int  y;
-	byte *         dstline;
-	byte *srcline;
+	byte*          dstline;
+	byte* srcline;
 	byte          dststartmask;
 	byte          dstmask;
 	byte          srcmask;
-	byte *         dstpixel;
-	byte *srcpixel;
+	byte*          dstpixel;
+	byte* srcpixel;
 
 	dstlinelen= ( dst->width / 8 ) + ( dst->width % 8 ? 1 : 0 );
 	srclinelen= ( src->width / 8 ) + ( src->width % 8 ? 1 : 0 );
@@ -43,7 +43,7 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 		        ( *dst->rgb.blue == *( src->rgb.blue + 1 ) ) );
 	} else {
 		flip= 0;
-	}	
+	}
 	for ( y= 0; y < cliph; y++ ) {
 		dstpixel= dstline + dststart;
 		srcpixel= srcline;
@@ -52,16 +52,17 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 		for ( x= 0; x < clipw; x++ ) {
 			if ( flip ) {
 				if ( *srcpixel & srcmask ) {
-					(*dstpixel) = (*dstpixel) & (~dstmask);
+					( *dstpixel ) = ( *dstpixel ) & ( ~dstmask );
 				} else {
-					(*dstpixel) = (*dstpixel) | (dstmask);
-				} } else if ( *srcpixel & srcmask ) {
-				(*dstpixel) = (*dstpixel) | (dstmask);
+					( *dstpixel ) = ( *dstpixel ) | ( dstmask );
+				}
+			} else if ( *srcpixel & srcmask ) {
+				( *dstpixel ) = ( *dstpixel ) | ( dstmask );
 			} else {
-				(*dstpixel) = (*dstpixel) & (~dstmask);
+				( *dstpixel ) = ( *dstpixel ) & ( ~dstmask );
 			}
-			dstmask = dstmask >> (1);
-			srcmask = srcmask >> (1);
+			dstmask = dstmask >> ( 1 );
+			srcmask = srcmask >> ( 1 );
 			if ( dstmask == 0 ) {
 				dstmask= 0x80;
 				dstpixel = dstpixel + 1;
@@ -71,8 +72,8 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 				srcpixel = srcpixel + 1;
 			}
 		}
-		dstline = dstline + (dstlinelen);
-		srcline = srcline + (srclinelen);
+		dstline = dstline + ( dstlinelen );
+		srcline = srcline + ( srclinelen );
 	}
 	if ( globals.verbose ) {
 		printf( "done\n" );
@@ -96,10 +97,10 @@ static Image* anyToTrue( Image* src, Image* dst,
 	unsigned int  dststart;
 	unsigned int  x;
 	unsigned int  y;
-	byte *         dstline;
-	byte *srcline;
-	byte *         dstpixel;
-	byte *srcpixel;
+	byte*          dstline;
+	byte* srcline;
+	byte*          dstpixel;
+	byte* srcpixel;
 	byte          srcmask;
 	Pixel         pixval;
 
@@ -129,25 +130,26 @@ static Image* anyToTrue( Image* src, Image* dst,
 				if( dst->pixlen == 3 ) {	// the ususal case
 					for ( x= 0; x < clipw; x++ ) {
 						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, 3 );
-						dstpixel = dstpixel + (3);
-						srcmask = srcmask >> (1);
-						if ( srcmask == 0 ) {
-							srcpixel = srcpixel + 1;
-							srcmask= 0x80;
-						}
-					} } else {	// less ususal case
-					for ( x= 0; x < clipw; x++ ) {
-						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, dst->pixlen );
-						dstpixel = dstpixel + (dst->pixlen);
-						srcmask = srcmask >> (1);
+						dstpixel = dstpixel + ( 3 );
+						srcmask = srcmask >> ( 1 );
 						if ( srcmask == 0 ) {
 							srcpixel = srcpixel + 1;
 							srcmask= 0x80;
 						}
 					}
-}
-				dstline = dstline + (dstlinelen);
-				srcline = srcline + (srclinelen);
+				} else {	// less ususal case
+					for ( x= 0; x < clipw; x++ ) {
+						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, dst->pixlen );
+						dstpixel = dstpixel + ( dst->pixlen );
+						srcmask = srcmask >> ( 1 );
+						if ( srcmask == 0 ) {
+							srcpixel = srcpixel + 1;
+							srcmask= 0x80;
+						}
+					}
+				}
+				dstline = dstline + ( dstlinelen );
+				srcline = srcline + ( srclinelen );
 			}
 			break;
 
@@ -173,11 +175,12 @@ static Image* anyToTrue( Image* src, Image* dst,
 							*( dstpixel++ )= 0;
 							*( dstpixel++ )= 0;
 						}
-						srcpixel = srcpixel + (1);
+						srcpixel = srcpixel + ( 1 );
 					}
-					dstline = dstline + (dstlinelen);
-					srcline = srcline + (srclinelen);
-				} } else {	// the less ususal
+					dstline = dstline + ( dstlinelen );
+					srcline = srcline + ( srclinelen );
+				}
+			} else {	// the less ususal
 				for ( y= 0; y < cliph; y++ ) {
 					dstpixel= dstline + dststart;
 					srcpixel= srcline;
@@ -192,12 +195,12 @@ static Image* anyToTrue( Image* src, Image* dst,
 							*( dstpixel++ )= 0;
 							*( dstpixel++ )= 0;
 						}
-						srcpixel = srcpixel + (src->pixlen);
+						srcpixel = srcpixel + ( src->pixlen );
 					}
-					dstline = dstline + (dstlinelen);
-					srcline = srcline + (srclinelen);
+					dstline = dstline + ( dstlinelen );
+					srcline = srcline + ( srclinelen );
 				}
-}
+			}
 			break;
 
 		case ITRUE:
@@ -215,8 +218,8 @@ static Image* anyToTrue( Image* src, Image* dst,
 					*( dstpixel++ )= *( srcpixel++ );
 					*( dstpixel++ )= *( srcpixel++ );
 				}
-				dstline = dstline + (dstlinelen);
-				srcline = srcline + (srclinelen);
+				dstline = dstline + ( dstlinelen );
+				srcline = srcline + ( srclinelen );
 			}
 			break;
 	}
@@ -233,9 +236,9 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 {
 	unsigned int clipw;
 	unsigned int cliph;
-	Image * src = isrc;
-	Image *dst = idst;
-	Image *outimage;
+	Image* src = isrc;
+	Image* dst = idst;
+	Image* outimage;
 
 	if ( globals.verbose ) {
 		printf( "  Merging..." );
@@ -248,9 +251,9 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 	clipw= src->width;
 	cliph= src->height;
 	if ( ( ( long long ) atx + ( long long ) clipw ) <= 0 ||
-	     ( ( long long ) aty + ( long long ) cliph ) <= 0 ||
-	     ( long long ) atx >= ( long long ) dst->width ||
-	     ( long long ) aty >= ( long long ) dst->height ) { // not on dst, ignore
+	      ( ( long long ) aty + ( long long ) cliph ) <= 0 ||
+	      ( long long ) atx >= ( long long ) dst->width ||
+	      ( long long ) aty >= ( long long ) dst->height ) { // not on dst, ignore
 		return dst;
 	}
 
@@ -271,7 +274,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 
 		if ( atx < 0 ) {
 			clipx = -atx;
-			clipw = clipw + (atx);
+			clipw = clipw + ( atx );
 			atx = 0;
 		} else {
 			clipx = 0;
@@ -279,7 +282,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 
 		if ( aty < 0 ) {
 			clipy = -aty;
-			cliph = cliph + (aty);
+			cliph = cliph + ( aty );
 			aty = 0;
 		} else {
 			clipy = 0;

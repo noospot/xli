@@ -119,25 +119,25 @@ static inline int gifin_push_string( int code, int* pstk_idx, byte* pstk, int* p
 
 	ps_code = code;
 
-	while ( ((unsigned int)ps_code) < STRING_TABLE_SIZE && prefix[ps_code] != NULL_CODE ) {
-		push_status = push_pixel( pstk_idx, pstk, (byte)extnsn[ps_code] );
+	while ( ( ( unsigned int )ps_code ) < STRING_TABLE_SIZE && prefix[ps_code] != NULL_CODE ) {
+		push_status = push_pixel( pstk_idx, pstk, ( byte )extnsn[ps_code] );
 		if ( push_status != GIFIN_OK ) {
 			return push_status;
 		}
 		ps_code = prefix[ps_code];
 	}
 
-	if ( ((unsigned int)ps_code) >= STRING_TABLE_SIZE ) {
+	if ( ( ( unsigned int )ps_code ) >= STRING_TABLE_SIZE ) {
 		return GIFIN_ERR_TAO;
 	}
 
-	push_status = push_pixel( pstk_idx, pstk, (byte)extnsn[ps_code] );
+	push_status = push_pixel( pstk_idx, pstk, ( byte )extnsn[ps_code] );
 	if ( push_status != GIFIN_OK ) {
 		return push_status;
 	}
 
 	*ps_rslt = extnsn[ps_code];
-	if ( ((unsigned int)*ps_rslt) >= STRING_TABLE_SIZE ) {
+	if ( ( ( unsigned int )*ps_rslt ) >= STRING_TABLE_SIZE ) {
 		return GIFIN_ERR_TAO;
 	}
 
@@ -247,7 +247,7 @@ static int gifin_open_file( ZFILE* s, bool verbose )
 	// decode screen descriptor
 	gifin_rast_width   = ( buf[1] << 8 ) + buf[0];
 	gifin_rast_height  = ( buf[3] << 8 ) + buf[2];
-	
+
 	if ( ( errno = verify_boundaries( gifin_rast_width, gifin_rast_height ) ) != GIFIN_OK ) {
 		fprintf( stderr, "gifin_open_file: %s\n", GIFIN_ERR_BAD_DIM_STR );
 		return errno;
@@ -491,7 +491,7 @@ static inline int gifin_add_string( int p, int e )
 
 	table_size = table_size + 1;
 	if ( table_size > STRING_TABLE_SIZE ) {
-		fprintf( stderr, "gifin_add_string: %s, %i\n", GIFIN_ERR_TAO_STR, table_size);
+		fprintf( stderr, "gifin_add_string: %s, %i\n", GIFIN_ERR_TAO_STR, table_size );
 		return GIFIN_ERR_TAO;
 	}
 	return GIFIN_OK;
@@ -526,14 +526,14 @@ static int gifin_get_pixel( int* pel )
 				}
 			}
 
-			work_data = work_data | (( ( long ) buf[buf_idx] ) << work_bits);
+			work_data = work_data | ( ( ( long ) buf[buf_idx] ) << work_bits );
 			buf_idx = buf_idx + 1;
 			work_bits = work_bits + 8;
 		}
 
 		// get the next code
 		code        = work_data & code_mask;
-		work_data = work_data >> (code_size);
+		work_data = work_data >> ( code_size );
 		work_bits  = work_bits - code_size;
 
 		// interpret the code
@@ -571,7 +571,7 @@ static int gifin_get_pixel( int* pel )
 				}
 			} else {
 				place = pstk_idx;
-				push_res = push_pixel( &pstk_idx, pstk, (byte)NULL_CODE );
+				push_res = push_pixel( &pstk_idx, pstk, ( byte )NULL_CODE );
 				if ( push_res != GIFIN_OK ) {
 					if ( push_res == GIFIN_ERR_PSO ) {
 						fprintf( stderr, "gifin_get_pixel: %s\n", GIFIN_ERR_PSO_STR );
@@ -587,7 +587,7 @@ static int gifin_get_pixel( int* pel )
 					}
 					return push_res;
 				}
-				pstk[place] = (byte)first;
+				pstk[place] = ( byte )first;
 			}
 
 			if( ( errno = gifin_add_string( prev_code, first ) ) != GIFIN_OK ) {
@@ -654,8 +654,8 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	int    pixel;
 	int    pass;
 	int    scanlen;
-	byte *  pixptr;
-	byte *pixline;
+	byte*   pixptr;
+	byte* pixline;
 	int errno;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {
@@ -728,12 +728,12 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						goto skip_interlace_row;
 					}
 					valToMem( pixel, pixptr, image->pixlen );
-					pixptr = pixptr + (image->pixlen);
+					pixptr = pixptr + ( image->pixlen );
 					x = x + 1;
 				}
-				skip_interlace_row:
-				y = y + (interlace_rate[pass]);
-				pixline = pixline + (scanlen);
+skip_interlace_row:
+				y = y + ( interlace_rate[pass] );
+				pixline = pixline + ( scanlen );
 			}
 			pass = pass + 1;
 		}
@@ -756,10 +756,10 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						goto skip_seq_row1;
 					}
 					valToMem( pixel, pixptr, 1 );
-					pixptr = pixptr + (1);
+					pixptr = pixptr + ( 1 );
 					x = x + 1;
 				}
-				skip_seq_row1:
+skip_seq_row1:
 				y = y + 1;
 			}
 		} else {	// less ususal case
@@ -775,10 +775,10 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						goto skip_seq_row2;
 					}
 					valToMem( pixel, pixptr, image->pixlen );
-					pixptr = pixptr + (image->pixlen);
+					pixptr = pixptr + ( image->pixlen );
 					x = x + 1;
 				}
-				skip_seq_row2:
+skip_seq_row2:
 				y = y + 1;
 			}
 		}

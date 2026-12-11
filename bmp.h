@@ -34,27 +34,27 @@
 #define BMP_V4INFOHEADER_LEN		108 // Windows 95 / NT 4.0 with color spaces
 #define BMP_V5INFOHEADER_LEN		124 // Windows 98 / 2000 with ICC
 
-// limits 
+// limits
 // depth supporting a color palette
 #define BMP_PAL_MAX_DEPTH 8
-// dimesions 
+// dimesions
 #define BMP_MAX_WIDTH  65535
 #define BMP_MAX_HEIGHT 65535
 
 typedef struct {
-	     strbyte* name;		// image name
+	strbyte* name;		// image name
 // file header
-	          int bfType;		// Windows or OS/2
+	int bfType;		// Windows or OS/2
 	unsigned long bfFileSize;	// size of file in bytes
-	 unsigned int bfxHotSpot;	// not used
-	 unsigned int bfyHotSpot;	// not used
+	unsigned int bfxHotSpot;	// not used
+	unsigned int bfyHotSpot;	// not used
 	unsigned long bfImageOffset;	// offset of image from start of header
 // info header
 	unsigned long biInfoHeaderSize;	// size of info header in bytes
 	unsigned long biWidth;		// image width in pixels
-	      int32_t biHeight;		// image height in pixels  !! can be negative !!
-	 unsigned int biPlanes;		// planes. must == 1
-	 unsigned int biPixelSize;	// bits per pixels. must be one of 1 2 4 8 16 24 32 64
+	int32_t biHeight;		// image height in pixels  !! can be negative !!
+	unsigned int biPlanes;		// planes. must == 1
+	unsigned int biPixelSize;	// bits per pixels. must be one of 1 2 4 8 16 24 32 64
 	unsigned long biCompression;	// compression type
 	unsigned long biSizeImage;	// size of image in bytes
 	unsigned long biXPelsPerMeter;	// x pixels per meter
@@ -62,10 +62,10 @@ typedef struct {
 	unsigned long biClrUsed;	// colormap entries number (0 == max)
 	unsigned long biClrImportant;	// important colors number
 // masks header
-	unsigned long redMask;		// red channel mask   
-	unsigned long greenMask;	// green channel mask 
-	unsigned long blueMask;		// blue channel mask  
-	unsigned long alphaMask;	// alpha channel mask 
+	unsigned long redMask;		// red channel mask
+	unsigned long greenMask;	// green channel mask
+	unsigned long blueMask;		// blue channel mask
+	unsigned long alphaMask;	// alpha channel mask
 // resolved
 	unsigned long masks_header_len;		// mask header size
 	unsigned long all_headers_len;		// headers and masks cumulative size
@@ -74,12 +74,12 @@ typedef struct {
 	unsigned long resolved_clr_used;	// colormap entries number
 	unsigned long resolved_image_offset;	// image data offset
 	unsigned long abs_height;               // image absolute height
-	
-	unsigned long resolved_redMask;		// red channel mask   
-	unsigned long resolved_greenMask;	// green channel mask 
-	unsigned long resolved_blueMask;	// blue channel mask  
-	unsigned long resolved_alphaMask;	// alpha channel mask 	
-	
+
+	unsigned long resolved_redMask;		// red channel mask
+	unsigned long resolved_greenMask;	// green channel mask
+	unsigned long resolved_blueMask;	// blue channel mask
+	unsigned long resolved_alphaMask;	// alpha channel mask
+
 } bmpHeader;
 
 
@@ -127,7 +127,7 @@ static inline const strbyte* bmp_comp_label( const bmpHeader* hp )
 {
 	if ( hp->biCompression == BI_RLE8 ) {
 		return "RLE8";
-	} else if ( hp->biCompression == BI_RLE4 ) {	
+	} else if ( hp->biCompression == BI_RLE4 ) {
 		return "RLE4";
 	} else if ( ( hp->bfType != C_OS2 && hp->bfType != C_OS2_V2 ) && hp->biCompression == BI_JPEG ) {
 		return "includes JPEG";
@@ -143,7 +143,7 @@ static inline const strbyte* bmp_comp_label( const bmpHeader* hp )
 		return "fields masks with alpha";
 	} else if ( hp->biCompression == BI_RGB ) {
 		return "literal";
-	}else {
+	} else {
 		return "non-standard comp.";
 	}
 

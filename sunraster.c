@@ -139,7 +139,7 @@ static bool sunread( ZFILE* zf, byte* buf, unsigned int len, unsigned int enc, s
 					*( buf++ )= rbyte;
 				}
 			}
-}
+		}
 	} else {	// normal read
 		if ( zread( zf, buf, len ) < ( long int )len ) {
 			fprintf( stderr,"sunRasterLoad: %s - Bad read on standard image data\n",name );
@@ -156,9 +156,9 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	struct rheader  header;
 	unsigned int    mapsize;
 	byte*           map;
-	byte *           mapred;
-	byte *mapgreen;
-	byte *mapblue;
+	byte*            mapred;
+	byte* mapgreen;
+	byte* mapblue;
 	unsigned int    depth;
 	unsigned int    linelen;   // length of raster line in bytes
 	unsigned int    fillnum;   // # of fill bytes per raster line
@@ -238,7 +238,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			zclose( zf );
 			return NULL;
 		}
-		mapsize = mapsize / (3);
+		mapsize = mapsize / ( 3 );
 		if ( depth > 8 ) {
 			fprintf( stderr,"sunRasterLoad: %s - Warning, true color image colormap being ignored\n",name );
 		} else {	// can handle 8 bit indexed rgb
@@ -282,8 +282,8 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	 */
 
 	if ( depth >= 24 ) {
-		byte * buf;
-		byte *bp;
+		byte* buf;
+		byte* bp;
 
 		linelen= image->width * ( depth == 24 ? 3 : 4 );
 		fillnum= ( linelen % 2 ? 1 : 0 );
@@ -301,14 +301,14 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						*( lineptr++ )= *( bp + 2 ); // red
 						*( lineptr++ )= *( bp + 1 ); // green
 						*( lineptr++ )= *bp;     // blue
-						bp = bp + (3);
+						bp = bp + ( 3 );
 					}
 				} else {
 					for ( x= 0; x < image->width; x++ ) {
 						*( lineptr++ )= *( bp + 3 ); // red
 						*( lineptr++ )= *( bp + 2 ); // green
 						*( lineptr++ )= *( bp + 1 ); // blue
-						bp = bp + (4);
+						bp = bp + ( 4 );
 					}
 				}
 			} else {	// RGB
@@ -317,14 +317,14 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						*( lineptr++ )= *bp;     // red
 						*( lineptr++ )= *( bp + 1 ); // green
 						*( lineptr++ )= *( bp + 2 ); // blue
-						bp = bp + (3);
+						bp = bp + ( 3 );
 					}
 				} else {
 					for ( x= 0; x < image->width; x++ ) {
 						*( lineptr++ )= *bp;     // red
 						*( lineptr++ )= *( bp + 1 ); // green
 						*( lineptr++ )= *( bp + 2 ); // blue
-						bp = bp + (4);
+						bp = bp + ( 4 );
 					}
 				}
 			}
@@ -334,7 +334,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					zclose( zf );
 					return( image );
 				}
-}
+			}
 		}
 		lfree( buf );
 	} else {
@@ -350,13 +350,13 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				zclose( zf );
 				return( image );
 			}
-			lineptr = lineptr + (linelen);
+			lineptr = lineptr + ( linelen );
 			if ( fillnum ) {
 				if ( !sunread( zf, &fillbyte, fillnum, enc, name ) ) {
 					zclose( zf );
 					return( image );
 				}
-}
+			}
 		}
 	}
 

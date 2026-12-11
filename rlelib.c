@@ -41,7 +41,7 @@
  * and the reason for such modification.
  *
  */
- 
+
 /*
  * Runsv.h - Definitions for Run Length Encoding.
  *
@@ -267,8 +267,8 @@ struct sv_globals sv_globals = {
 rle_pixel**
 buildmap( struct sv_globals* globals, int minmap, double gamma )
 {
-	rle_pixel ** cmap;
-	rle_pixel * gammap;
+	rle_pixel** cmap;
+	rle_pixel* gammap;
 	register int i;
 	register int j;
 	int32_t maplen;
@@ -283,7 +283,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			nmap = minmap;
 		}
 		cmap = ( rle_pixel** )lcalloc( ( nmap +1 ) * sizeof( rle_pixel* ) );
-		cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 ); 
+		cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 		cmap = cmap + 1;	// keep size in cmap[-1]
 		cmap[0] = ( rle_pixel* )lmalloc( 256 * sizeof( rle_pixel ) );
 		for ( i = 0; i < 256; i++ ) {
@@ -294,7 +294,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 		}
 		maplen = 256;
 		ncmap = 1;		// number of unique rows
-	} else {		// make map from globals 
+	} else {		// make map from globals
 		// Map is at least 256 long
 		cmaplen = ( 1 << globals->sv_cmaplen );
 		if ( cmaplen < 256 ) {
@@ -307,7 +307,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			nmap = ( minmap < globals->sv_ncolors ) ?
 			       globals->sv_ncolors : minmap;
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
-			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 ); 
+			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 			cmap = cmap + 1;	// keep size in cmap[-1]
 			cmap[0] = ( rle_pixel* )lmalloc( maplen * sizeof( rle_pixel ) );
 			for ( i = 0; i < maplen; i++ ) {
@@ -316,7 +316,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 				} else {
 					cmap[0][i] = i;
 				}
-}
+			}
 			for ( i = 1; i < nmap; i++ ) {
 				cmap[i] = cmap[0];
 			}
@@ -328,7 +328,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 				nmap = minmap;
 			}
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
-			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 ); 
+			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 			cmap = cmap + 1;	// keep size in cmap[-1]
 			for ( j = 0; j < globals->sv_ncmap; j++ ) {
 				cmap[j] = ( rle_pixel* )lmalloc( maplen * sizeof( rle_pixel ) );
@@ -338,7 +338,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 					} else {
 						cmap[j][i] = i;
 					}
-}
+				}
 			}
 			for ( i = j, j--; i < nmap; i++ ) {
 				cmap[i] = cmap[j];
@@ -348,7 +348,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			nmap = ( minmap < globals->sv_ncolors ) ?
 			       globals->sv_ncolors : minmap;
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
-			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 ); 
+			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 			cmap = cmap + 1;	// keep size in cmap[-1]
 			for ( j = 0; j < globals->sv_ncmap; j++ ) {
 				cmap[j] = ( rle_pixel* )lmalloc( maplen * sizeof( rle_pixel ) );
@@ -358,7 +358,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 					} else {
 						cmap[j][i] = i;
 					}
-}
+				}
 			}
 			for( i = j, j--; i < nmap; i++ ) {
 				cmap[i] = cmap[j];
@@ -377,25 +377,25 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			for ( j = 0; j < maplen; j++ ) {
 				cmap[i][j] = gammap[cmap[i][j]];
 			}
-}
+		}
 		lfree( ( byte* ) gammap );		// clean up
 	}
 	return cmap;
 }
 
-// Free up the memory used in the cmap 
+// Free up the memory used in the cmap
 void freemap( rle_pixel** cmap )
 {
 	int32_t i;
 	int32_t j;
 
 	if( cmap != NULL ) {	// be careful
-		j = ( int32_t )((uintptr_t)cmap[-1]-1);	// recover size of cmap
+		j = ( int32_t )( ( uintptr_t )cmap[-1]-1 );	// recover size of cmap
 		for( i=j-1; i>=0; i-- ) {
 			if( cmap[i] != NULL && ( i == 0 || cmap[i] != cmap[0] ) ) {
 				lfree( ( byte* )cmap[i] );      // free all its elements
 			}
-}
+		}
 		lfree( ( byte* ) ( --cmap ) );	// free it
 	}
 }
@@ -434,7 +434,7 @@ match( register strbyte* n, register strbyte* v )
 {
 	for ( ; *n != '\0' && *n != '=' && *n == *v; n++, v++ ) {
 		;
-}
+	}
 	if ( *n == '\0' || *n == '=' ) {
 		if ( *v == '\0' ) {
 			return v;
@@ -474,7 +474,7 @@ rle_getcom( strbyte* name, struct sv_globals* globals )
 		if ( ( v = match( name, *cp ) ) != NULL ) {
 			return v;
 		}
-}
+	}
 
 	return NULL;
 }
@@ -644,7 +644,7 @@ int rle_get_setup( struct sv_globals* globals )
 			if ( *cp == 0 ) {
 				i = i + 1;
 			}
-}
+		}
 		i = i + 1;			// extra for NULL pointer at end
 		// Get space to put pointers to comments
 		globals->sv_comments =
@@ -661,7 +661,7 @@ int rle_get_setup( struct sv_globals* globals )
 			if ( *( cp - 1 ) == 0 ) {
 				globals->sv_comments[i++] = cp;
 			}
-}
+		}
 		globals->sv_comments[i] = NULL;
 	} else {
 		globals->sv_comments = NULL;
@@ -763,7 +763,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 	register ZFILE* infile = globals->svfb_fd;
 	int scan_x = globals->sv_xmin;
 	int // current X position
-	    channel = 0;			// current color channel
+	channel = 0;			// current color channel
 	short word;
 	short long_data;
 	struct inst inst;
@@ -771,14 +771,14 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 	// Clear to background if specified
 	if ( globals->sv_background == 2 ) {
 		if ( globals->sv_alpha && SV_BIT( *globals, -1 ) ) {
-			memset( (byte* )scanline[-1], 0, globals->sv_xmax + 1 );
+			memset( ( byte* )scanline[-1], 0, globals->sv_xmax + 1 );
 		}
 		for ( nc = 0; nc < globals->sv_ncolors; nc++ ) {
 			if ( SV_BIT( *globals, nc ) ) {
 				memset( ( byte* )scanline[nc],
 				        globals->sv_bg_color[nc], globals->sv_xmax+1 ); // FIXME globals->sv_bg_color[nc] is an int
-}
-}
+			}
+		}
 	}
 
 	// If skipping, then just return
@@ -833,7 +833,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 					         globals->sv_private.get.vert_skip,
 					         globals->sv_private.get.scan_y +
 					         globals->sv_private.get.vert_skip );
-}
+				}
 
 				break;			// need to break for() here, too
 
@@ -849,26 +849,26 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 				if ( debug_f ) {
 					fprintf( stderr, "Set color to %d (reset x to %d)\n",
 					         channel, scan_x );
-}
+				}
 				break;
 
 			case RSkipPixelsOp:
 				if ( LONGP( inst ) ) {
 					BREAD2( long_data );
-					scan_x = scan_x + (long_data);
-					scanc = scanc + (long_data);
+					scan_x = scan_x + ( long_data );
+					scanc = scanc + ( long_data );
 					if ( debug_f ) {
 						fprintf( stderr, "Skip %d pixels (to %d)\n",
 						         long_data, scan_x );
-}
+					}
 
 				} else {
-					scan_x = scan_x + (DATUM( inst ));
-					scanc = scanc + (DATUM( inst ));
+					scan_x = scan_x + ( DATUM( inst ) );
+					scanc = scanc + ( DATUM( inst ) );
 					if ( debug_f ) {
 						fprintf( stderr, "Skip %d pixels (to %d)\n",
 						         DATUM( inst ), scan_x );
-}
+					}
 				}
 				break;
 
@@ -893,8 +893,8 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 					}
 				}
 
-				scanc = scanc + (nc);
-				scan_x = scan_x + (nc);
+				scanc = scanc + ( nc );
+				scan_x = scan_x + ( nc );
 				if ( debug_f ) {
 					if ( SV_BIT( *globals, channel ) ) {
 						rle_pixel* cp = scanc - nc;
@@ -916,22 +916,22 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 				} else {
 					nc = DATUM( inst );
 				}
-				scan_x = scan_x + (nc + 1);
+				scan_x = scan_x + ( nc + 1 );
 
 				BREAD2( word );
 				if ( debug_f ) {
 					fprintf( stderr, "Run length %d (to %d), data %02x\n",
 					         nc + 1, scan_x, word );
-}
+				}
 				if ( SV_BIT( *globals, channel ) ) {
 					if ( nc >= 10 ) {	// break point for 785, anyway
 						memset( ( byte* )scanc, word, nc + 1 );
-						scanc = scanc + (nc + 1);
+						scanc = scanc + ( nc + 1 );
 					} else {
 						for ( ; nc >= 0; nc--, scanc++ ) {
 							*scanc = word;
 						}
-}
+					}
 				}
 				break;
 

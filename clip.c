@@ -16,8 +16,8 @@
 Image* clip( Image* iimage, int clipx, int clipy,
              unsigned int clipw, unsigned int cliph, ImageOptions* imgopp )
 {
-	Image * simage = iimage;
-	Image *dimage;
+	Image* simage = iimage;
+	Image* dimage;
 	int  dclipx;
 	int  dclipy;
 	unsigned int  dclipw;
@@ -32,10 +32,10 @@ Image* clip( Image* iimage, int clipx, int clipy,
 	byte          smask;
 	byte          dstartmask;
 	byte          dmask;
-	byte *         sp;
-	byte *sline;
-	byte *dp;
-	byte *dline;
+	byte*          sp;
+	byte* sline;
+	byte* dp;
+	byte* dline;
 	bool       border_shows = FALSE;
 	Pixel         border_pv = 0;
 
@@ -210,9 +210,9 @@ Image* clip( Image* iimage, int clipx, int clipy,
 				dmask= dstartmask;
 				for ( x= 0; x < dclipw; x++ ) {
 					if ( *sp & smask ) {
-						(*dp) = (*dp) | (dmask);
+						( *dp ) = ( *dp ) | ( dmask );
 					} else {
-						(*dp) = (*dp) & (~dmask);
+						( *dp ) = ( *dp ) & ( ~dmask );
 					}
 					if ( ! ( smask >>= 1 ) ) {
 						smask= 0x80;
@@ -223,8 +223,8 @@ Image* clip( Image* iimage, int clipx, int clipy,
 						dp = dp + 1;
 					}
 				}
-				sline = sline + (slinelen);
-				dline = dline + (dlinelen);
+				sline = sline + ( slinelen );
+				dline = dline + ( dlinelen );
 			}
 			break;
 
@@ -253,9 +253,9 @@ Image* clip( Image* iimage, int clipx, int clipy,
 			for ( y= 0; y < dcliph; y++ ) {
 				sp= sline + start;
 				dp= dline + dstart;
-				memcpy( dp, sp, (size_t)simage->pixlen * (size_t)dclipw );
-				sline = sline + (slinelen);
-				dline = dline + (dlinelen);
+				memcpy( dp, sp, ( size_t )simage->pixlen * ( size_t )dclipw );
+				sline = sline + ( slinelen );
+				dline = dline + ( dlinelen );
 			}
 			break;
 		default:

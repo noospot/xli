@@ -1,11 +1,11 @@
 // sgi.c:
-// 
+//
 // Silicon Graphics (SGI) RGB image loader for xli
-// 
-// 
+//
+//
 // 20261210
-// 
-// 
+//
+//
 
 
 #include <string.h>
@@ -22,15 +22,15 @@
 #define SGI_CMAP_NORMAL      0
 
 #ifdef XLI_MAX_WIDTH
-#define SGI_MAX_WIDTH        XLI_MAX_WIDTH
+	#define SGI_MAX_WIDTH        XLI_MAX_WIDTH
 #else
-#define SGI_MAX_WIDTH        65535   // sgi type limit
+	#define SGI_MAX_WIDTH        65535   // sgi type limit
 #endif
 
 #ifdef XLI_MAX_HEIGHT
-#define SGI_MAX_HEIGHT       XLI_MAX_HEIGHT
+	#define SGI_MAX_HEIGHT       XLI_MAX_HEIGHT
 #else
-#define SGI_MAX_HEIGHT       65535    // sgi type limit
+	#define SGI_MAX_HEIGHT       65535    // sgi type limit
 #endif
 
 typedef struct {
@@ -107,7 +107,7 @@ static bool sgiHasTitle( const strbyte* title )
 	i = 0;
 	while ( i < len ) {
 		if ( title[i] != ' ' && title[i] != '\t' &&
-		     title[i] != '\r' && title[i] != '\n' ) {
+		      title[i] != '\r' && title[i] != '\n' ) {
 			return ( TRUE );
 		}
 		i = i + 1;
@@ -155,7 +155,7 @@ static bool sgiReadHeader( ZFILE* zf, SgiHeader* hdr, bool check_only, bool verb
 	}
 
 	if ( hdr->storage != ( byte ) SGI_STORAGE_VERBATIM &&
-	     hdr->storage != ( byte ) SGI_STORAGE_RLE ) {
+	      hdr->storage != ( byte ) SGI_STORAGE_RLE ) {
 		if ( verbose ) {
 			fprintf( stderr, "sgiLoad: unsupported storage %u\n", ( unsigned int ) hdr->storage );
 		}
@@ -183,7 +183,7 @@ static bool sgiReadHeader( ZFILE* zf, SgiHeader* hdr, bool check_only, bool verb
 		return ( FALSE );
 	}
 	if ( ( unsigned int ) hdr->xsize > ( unsigned int ) SGI_MAX_WIDTH ||
-	     ( unsigned int ) hdr->ysize > ( unsigned int ) SGI_MAX_HEIGHT ) {
+	      ( unsigned int ) hdr->ysize > ( unsigned int ) SGI_MAX_HEIGHT ) {
 		if ( verbose ) {
 			fprintf( stderr, "sgiLoad: dimensions %ux%u exceed limit %dx%d\n",
 			         ( unsigned int ) hdr->xsize,

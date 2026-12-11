@@ -22,7 +22,7 @@ static int nextInt( ZFILE* zf, unsigned int len )
 	int value= 0;
 	unsigned int count;
 
-	len = len << (1);
+	len = len << ( 1 );
 	for ( count= 0; count < len; ) {
 		c= zgetc( zf );
 		if ( c == EOF ) {
@@ -103,8 +103,8 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	unsigned int  y;
 	int           value;
 	unsigned int  linelen;
-	byte *         lineptr;
-	byte *dataptr;
+	byte*          lineptr;
+	byte* dataptr;
 	int           nn;
 	int           nd;
 
@@ -129,7 +129,7 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( verbose ) {
 		printf( "%s is a  %dx%d %d-bit grayscale Faces Project image\n",
 		        name, w, h, d );
-}
+	}
 
 	initLEHexTable();
 
@@ -156,7 +156,7 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	for ( x= 0; x < image->rgb.size; x++ ) {
 		*( image->rgb.red + x )= *( image->rgb.green + x )= *( image->rgb.blue + x )=
 		                               ( 65536 / image->rgb.size ) * x;
-}
+	}
 	image->rgb.used= image->rgb.size;
 
 	/* read in image data
@@ -167,7 +167,7 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	nd = 8 - d;
 	w = w / ( 8 / d );
 	for ( y= 0; y < h; y++ ) {
-		lineptr = lineptr - (linelen);
+		lineptr = lineptr - ( linelen );
 		dataptr= lineptr;
 		for ( x= 0; x < w; x++ ) {
 			if ( ( value= nextInt( zf, image->pixlen ) ) < 0 ) {

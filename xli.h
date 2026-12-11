@@ -1,9 +1,9 @@
 // xli.h:
 //
-// 
+//
 //
 // 06.21.89 Copyright 1989 Jim Frost.  See included file "copyright.h"
-// 
+//
 
 #ifndef XLI_H
 #define XLI_H
@@ -60,7 +60,7 @@ typedef struct {
 	bool ats;		// TRUE if atx and aty have been set
 	bool center;		// true if image is to be centered
 	bool colordither;	// true if color reduction is to dither image
-	bool expand;		// true if image should be forced to TrueColor depth	
+	bool expand;		// true if image should be forced to TrueColor depth
 	unsigned int bright;	// brightness multiplier
 	int clipx, clipy;	// Offset and area of image to be used
 	unsigned int clipw, cliph;
@@ -113,7 +113,7 @@ typedef struct {
 
 	unsigned int dest_window;	// window id to put image onto
 	bool do_fork;
-	bool verbose;	
+	bool verbose;
 	bool delete;		// enable deleting current image with 'x'
 	bool focus;		// take keyboard focus when viewing in window
 } GlobalsRec;
@@ -251,7 +251,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options );
 // window.c
 void cleanUpWindow( DisplayInfo* dinfo );
 strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options,
-                    int argc, strbyte** argv );
+                       int argc, strbyte** argv );
 
 // options.c
 int visualClassFromName( strbyte* name );
@@ -280,7 +280,7 @@ Image* dither( Image* cimage, unsigned int verbose );
 
 // exif.c
 #ifdef HAS_EXIF
-Image* exif_rotation( Image* image, const strbyte* file );
+	Image* exif_rotation( Image* image, const strbyte* file );
 #endif
 
 // fill.c

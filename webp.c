@@ -123,22 +123,26 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 	unsigned int f =  fetch_int32( file );
 	// 'RIFF'
 	if ( f != 0x52494646 ) {
-		fclose( file );return 0;
+		fclose( file );
+		return 0;
 	}
 	size_t filesize =  fetch_leint32( file );
 	if( filesize<25 ) {
-		fclose( file );return 0;
+		fclose( file );
+		return 0;
 	}
 	f =  fetch_int32( file );
 	// 'WEBP'
 	if ( f != 0x57454250 ) {
-		fclose( file );return 0;
+		fclose( file );
+		return 0;
 	}
 	f =  fetch_int32( file );
 	// 'VP8 '
 	if ( f == 0x56503820 ) {
 		if( filesize<26 ) {
-			fclose( file );return 0;
+			fclose( file );
+			return 0;
 		}
 		size_t bs_size =  fetch_leint32( file );
 		( void )bs_size;
@@ -149,17 +153,20 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		f = ( fgetc( file )  );
 		if ( f!=0x9d ) {
 			printf( "webp vp8 error byte 0\n" );
-			fclose( file );return 0;
+			fclose( file );
+			return 0;
 		}
 		f = ( fgetc( file )  );
 		if ( f!=0x01 ) {
 			printf( "webp vp8 error byte 1\n" );
-			fclose( file );return 0;
+			fclose( file );
+			return 0;
 		}
 		f = ( fgetc( file )  );
 		if ( f!=0x2a ) {
 			printf( "webp vp8 error byte 2\n" );
-			fclose( file );return 0;
+			fclose( file );
+			return 0;
 		}
 
 		// 14 bits width
@@ -202,7 +209,8 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		f = ( fgetc( file )  );
 		if ( f != 0x2F )  {
 			printf( "webp vp8l error 0x2F\n" );
-			fclose( file );return 0;
+			fclose( file );
+			return 0;
 		}
 
 		f =  fetch_leint32( file );
@@ -219,14 +227,16 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		if ( verbose ) {
 			printf( "WebP image, VP8L, lossless, " );
 		}
-		if ( has_alpha ) { if ( verbose ) {
+		if ( has_alpha ) {
+			if ( verbose ) {
 				printf( "with alpha, " );
 			}
-}
+		}
 
 		if ( version_number != 0x0 )  {
 			printf( "webp vp8l version!=0 error %0x3 \n",version_number );
-			fclose( file );return 0;
+			fclose( file );
+			return 0;
 		}
 
 		if ( verbose ) {
@@ -238,7 +248,8 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 	// 'VP8X'
 	if ( f == 0x56503858 ) {
 		if( filesize<26 ) {
-			fclose( file );return 0;
+			fclose( file );
+			return 0;
 		}
 		size_t bs_size =  fetch_leint32( file );
 		( void )bs_size;
@@ -316,8 +327,8 @@ int webpIdent( strbyte* filename_with_path,  strbyte* name )
 
 // d: decode first frame of an animated VP8X WebP into canvas RGBA buffer
 static int webp_decode_initial_image( const byte* file_data, size_t file_size,
-                                    int32_t canvas_w, int32_t canvas_h,
-                                    byte* rgba_out, size_t rgba_size )
+                                      int32_t canvas_w, int32_t canvas_h,
+                                      byte* rgba_out, size_t rgba_size )
 {
 	WebPData wdata;
 	WebPDemuxer* demux;
@@ -400,8 +411,8 @@ Image* webpLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 		return NULL;
 	}
 
-	if ( !WebPGetInfo( file_data, ( size_t ) file_size, &webp_width, &webp_height ) 
-	||  webp_width <= 0 || webp_height <= 0 ) {
+	if ( !WebPGetInfo( file_data, ( size_t ) file_size, &webp_width, &webp_height )
+	      ||  webp_width <= 0 || webp_height <= 0 ) {
 		free( file_data );
 		return NULL;
 	}
@@ -420,8 +431,8 @@ Image* webpLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 	                                 webp_width * 4 );
 	if ( decoded_ok == NULL ) {
 		if ( !webp_decode_initial_image( file_data, ( size_t ) file_size,
-		                              webp_width, webp_height,
-		                              rgba_tmp, rgba_bytes ) ) {
+		                                 webp_width, webp_height,
+		                                 rgba_tmp, rgba_bytes ) ) {
 			free( rgba_tmp );
 			free( file_data );
 			return NULL;
@@ -432,10 +443,10 @@ Image* webpLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 	file_data = NOTALLOC;
 
 	rec = newTrueImage( webp_width, webp_height );
-	if( rec == NULL) {
+	if( rec == NULL ) {
 		fprintf( stderr, "new xli image error\n" );
 		free( rgba_tmp );
-		return rec;	
+		return rec;
 	}
 	rec->title = dupString( image_ops->name );
 

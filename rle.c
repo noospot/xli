@@ -153,7 +153,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	y_min = sv_globals.sv_ymin;
 
 	// fix this so that we don't waste space
-	sv_globals.sv_xmax = sv_globals.sv_xmax - (sv_globals.sv_xmin);
+	sv_globals.sv_xmax = sv_globals.sv_xmax - ( sv_globals.sv_xmin );
 	sv_globals.sv_xmin = 0;
 
 	// turn off the alpha channel (don't waste time and space)
@@ -250,7 +250,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	// Get space for a full color scan line
 	if ( ptype != SC_M && ptype != BW_NM ) {
 		scan = ( byte** ) lmalloc( sv_globals.sv_ncolors *
-		                                    sizeof( byte* ) );
+		                           sizeof( byte* ) );
 		for ( i = 0; i < sv_globals.sv_ncolors; i++ ) {
 			scan[i] = ( byte* ) lmalloc( x_len );
 		}
@@ -279,8 +279,8 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			break;
 		case BW_M:
 			for ( j = y_len; j > 0; j--, bufp -= ( x_len * depth ) ) {
-				register byte * dp;
-				register byte *r;
+				register byte* dp;
+				register byte* r;
 				register int i;
 				if ( rle_getrow( &sv_globals, scan ) < 0 ) {
 					break;
@@ -293,9 +293,9 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		case C_NM:
 			for ( j = y_len; j > 0; j--, bufp -= ( x_len * depth ) ) {
 				register byte* dp;
-				register byte * r;
-				register byte *g;
-				register byte *b;
+				register byte* r;
+				register byte* g;
+				register byte* b;
 				register int i;
 				if ( rle_getrow( &sv_globals, scan ) < 0 ) {
 					break;
@@ -311,9 +311,9 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		case C_M:
 			for ( j = y_len; j > 0; j--, bufp -= ( x_len * depth ) ) {
 				register byte* dp;
-				register byte * r;
-				register byte *g;
-				register byte *b;
+				register byte* r;
+				register byte* g;
+				register byte* b;
 				register int i;
 				if ( rle_getrow( &sv_globals, scan ) < 0 ) {
 					break;
@@ -356,7 +356,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	// record the image gamma in the image structure
 	if ( FILE_GAMMA ) {
 		image->gamma = img_gam;
- 	} else {
+	} else {
 		image->gamma = image_ops->gamma;
 	}
 

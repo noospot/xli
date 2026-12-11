@@ -120,9 +120,9 @@ void compact_cmap( Image* image, unsigned int verbose )
 			int found_dup = 0;
 			while ( prev_idx < x_map ) {
 				if ( used[prev_idx] &&
-				        r == red[prev_idx] &&
-				        g == green[prev_idx] &&
-				        b == blue[prev_idx] ) {
+				      r == red[prev_idx] &&
+				      g == green[prev_idx] &&
+				      b == blue[prev_idx] ) {
 					found_dup = 1;
 					break;
 				}

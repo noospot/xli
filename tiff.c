@@ -40,14 +40,14 @@ int tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
 	//if( !( magic==0x49492A00 || magic==0x4D4D002A ) ) { return 0; }
 
 	bool II = ( magic[0] == 'I' &&
-	               magic[1] == 'I' &&
-	               magic[2] == 42 &&
-	               magic[3] == 0 );
+	            magic[1] == 'I' &&
+	            magic[2] == 42 &&
+	            magic[3] == 0 );
 
 	bool MM = ( magic[0] == 'M' &&
-	               magic[1] == 'M' &&
-	               magic[2] == 0 &&
-	               magic[3] == 42 );
+	            magic[1] == 'M' &&
+	            magic[2] == 0 &&
+	            magic[3] == 42 );
 
 	if ( !( II || MM ) ) {
 		return 0;
@@ -105,7 +105,7 @@ Image* tiffLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 	CURRFUNC( "tiffLoad" );
 
 	Image* rec = NULL;
-	
+
 	if( !tiff_info( filename_with_path, image_ops->name, verbose ) ) {
 		return rec;
 	}
@@ -124,7 +124,7 @@ Image* tiffLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 	TIFFGetField( tif, TIFFTAG_SAMPLESPERPIXEL, &bpp );
 
 
-	size_t pixel_count = (size_t)width * (size_t)height;
+	size_t pixel_count = ( size_t )width * ( size_t )height;
 	if ( pixel_count > SIZE_MAX / sizeof( uint32_t ) ) {
 		fprintf( stderr, "Couldn't get memory to load Tiff file\n" );
 		return rec;
@@ -147,7 +147,7 @@ Image* tiffLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 
 	byte a=0;
 	size_t i = 0;
-	while ( i < ( (size_t)width * (size_t)height ) ) {
+	while ( i < ( ( size_t )width * ( size_t )height ) ) {
 		if ( bpp % 4==0 ) {
 			a = TIFFGetA( tiff_data[i] );
 			rec->data[i*3 + 0] = byte_applyalpha3( TIFFGetR( tiff_data[i] ), a );

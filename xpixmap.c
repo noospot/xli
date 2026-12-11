@@ -33,7 +33,7 @@ static void freeCtable( strbyte** ctable, int ncolors )
 		if ( ctable[i] != NULL ) {
 			lfree( ( byte* )ctable[i] );
 		}
-}
+	}
 	lfree( ( byte* ) ctable );
 }
 
@@ -207,8 +207,9 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 			return FALSE;
 		}
 		// get to the first string in the array
-		while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {;
-}
+		while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {
+			;
+		}
 		if ( c == EOF ) {
 			if ( *imagetitle ) {
 				lfree( ( byte* )*imagetitle );
@@ -241,7 +242,7 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 		*imagetitle = dupString( what );
 	}
 	// cpp > 4 would cause integer overflow in color lookup calculation
-	if ( !*format || !*w || !*h || !*ncolors || !*cpp || *cpp > 4 || *w > XLI_MAX_WIDTH || *h > XLI_MAX_HEIGHT) {
+	if ( !*format || !*w || !*h || !*ncolors || !*cpp || *cpp > 4 || *w > XLI_MAX_WIDTH || *h > XLI_MAX_HEIGHT ) {
 		if ( *imagetitle ) {
 			lfree( ( byte* )*imagetitle );
 		}
@@ -299,8 +300,9 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		ncolors = tncolors;
 	}
 
-	for ( depth = 1, value = 2; value < ncolors; value <<= 1, depth++ ) {;
-}
+	for ( depth = 1, value = 2; value < ncolors; value <<= 1, depth++ ) {
+		;
+	}
 	image = newRGBImage( w, h, depth );
 	image->rgb.used = ncolors;
 
@@ -313,7 +315,7 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( verbose ) {
 		printf( "%s is a %dx%d X Pixmap image (Version %d) with %d colors titled '%s'\n",
 		        name, w, h, format, ncolors, image->title );
-}
+	}
 
 	/*
 	 * decide which version of the xpm file to read in
@@ -351,8 +353,8 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				if ( ( sscanf( buf, "static char * %s", what ) == 1 ) &&
 				      ( p = strrchr( what, '_' ) ) && ( !strcmp( p + 1, "colors[]" )
-				                                       || !strcmp( p + 1, "mono[]" )
-				                                       || !strcmp( p + 1, "pixels[]" ) ) ) {
+				                                        || !strcmp( p + 1, "mono[]" )
+				                                        || !strcmp( p + 1, "pixels[]" ) ) ) {
 					if ( !strcmp( p + 1, "pixels[]" ) ) {
 						if ( gotkey == XPMKEY_NONE ) {
 							fprintf( stderr, "xpixmapLoad: %s - colormap is missing\n", name );
@@ -397,8 +399,9 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 			*( ctable + a ) = ( strbyte* ) lcalloc( sizeof( strbyte* ) * ncolors );
 			// Find the start of the next string
-			while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {;
-}
+			while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {
+				;
+			}
 			if ( c == EOF ) {
 				fprintf( stderr, "xpixmapLoad: %s - file ended in the colormap\n", name );
 				freeCtable( ctable, ncolors );
@@ -436,8 +439,9 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 			// Locate the start of the next string
 			if ( format == XPM_FORMAT1 ) {
-				while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {;
-}
+				while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {
+					;
+				}
 				if ( c == EOF ) {
 					fprintf( stderr, "xpixmapLoad: %s - file ended in the colormap\n", name );
 					freeCtable( ctable, ncolors );
@@ -544,7 +548,7 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		cmax=1;
 	}
 	clookup = ( int* ) lcalloc( sizeof( int ) * ( cmax - cmin ) );
-	
+
 	for ( a = 0; a < ncolors; a++ ) {
 		int val;
 		for ( b = 0, val = 0; b < cpp; b++ ) {
@@ -563,8 +567,9 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	dptr = image->data;
 	for ( y = 0; y < h; y++ ) {
-		while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {;
-}
+		while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {
+			;
+		}
 		for ( x = 0; x < w; x++ ) {
 			int val;
 			for ( b = 0, val = 0; b < cpp; b++ ) {
@@ -585,7 +590,7 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			a = clookup[val - cmin];
 			valToMem( ( unsigned long ) a, dptr, image->pixlen );
-			dptr = dptr + (image->pixlen);
+			dptr = dptr + ( image->pixlen );
 		}
 		if ( ( c = zgetc( zf ) ) != '"' ) {
 			fprintf( stderr, "xpixmapLoad: %s - Short read of X Pixmap\n", name );

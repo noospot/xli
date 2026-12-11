@@ -159,9 +159,9 @@ static byte DitherBits[GRAYS][4] = {
 Image* halftone( Image* cimage, unsigned int verbose )
 {
 	Image* image;
-	byte * sp;
-	byte *dp;
-	byte *dp2;	// data pointers
+	byte* sp;
+	byte* dp;
+	byte* dp2;	// data pointers
 	unsigned int dindex;	// index into dither array
 	unsigned int spl;	// source pixel length in bytes
 	unsigned int dll;	// destination line length in bytes
@@ -244,7 +244,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 
 			/*
 			 * loop for the four Y bits in the dither pattern,
-			 * putting all four X bits in at once.  
+			 * putting all four X bits in at once.
 			 * if it seems this would be hard to change to be an
 			 * NxN dithering array, that's right, since we're
 			 * banking on the fact that we need only shift the
@@ -255,15 +255,16 @@ Image* halftone( Image* cimage, unsigned int verbose )
 
 			if ( x & 1 ) {
 				for ( a = 0; a < 4; a++, dp2 += dll ) {
-					(*dp2) = (*dp2) | (DitherBits[dindex][a]);
-				} } else {
-				for ( a = 0; a < 4; a++, dp2 += dll ) {
-					(*dp2) = (*dp2) | (( DitherBits[dindex][a] << 4 ));
+					( *dp2 ) = ( *dp2 ) | ( DitherBits[dindex][a] );
 				}
-}
-			sp = sp + (spl);
+			} else {
+				for ( a = 0; a < 4; a++, dp2 += dll ) {
+					( *dp2 ) = ( *dp2 ) | ( ( DitherBits[dindex][a] << 4 ) );
+				}
+			}
+			sp = sp + ( spl );
 		}
-		dp = dp + (( dll << 2 ));	// (dll * 4) but I like shifts
+		dp = dp + ( ( dll << 2 ) );	// (dll * 4) but I like shifts
 	}
 	if ( RGBP( cimage ) && ( cimage->depth <= 16 ) ) {
 		lfree( ( byte* ) index );

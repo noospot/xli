@@ -226,11 +226,11 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	register int    width;
 	register int    rowpad;
 	register int    plnpad;
-	byte * pixptr;
-	byte *cm;
-	byte * r;
-	byte *g;
-	byte *b;
+	byte* pixptr;
+	byte* cm;
+	byte* r;
+	byte* g;
+	byte* b;
 	int retv;
 
 	CURRFUNC( "fbmLoad" );
@@ -291,7 +291,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image->rgb.used = y;
 
 		cm = NULL;
-	// else if has a colormap
+		// else if has a colormap
 	} else if ( fbmin_img_depth == 1 && fbmin_img_bits > 1 ) {
 		unsigned int cmap_entries;
 		unsigned int ramp_step;

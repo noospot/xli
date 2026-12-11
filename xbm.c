@@ -1,17 +1,17 @@
 //
 // xbm.c
-// 
+//
 // at one time this was XRdBitF.c.  it bears very little resemblence to it
 // now.  that was ugly code.  this is cleaner, faster, and more reliable
 // in most cases.
-// 
+//
 //
 //
 // Copyright, 1987, Massachusetts Institute of Technology
 // 19890610 Copyright 1989 Jim Frost.  See file "copyright.h"
-// 
-// 
- 
+//
+//
+
 #include <ctype.h>
 #include <string.h>
 
@@ -49,14 +49,14 @@ static int nextInt( ZFILE* zf )
 				case HEXBAD:		// bad
 					return( -1 );
 				default:
-					value = value + (( c << shift ));
-					shift = shift + (4);
+					value = value + ( ( c << shift ) );
+					shift = shift + ( 4 );
 			}
 		}
 	}
 }
 
- 
+
 // Return TRUE if the given file is an xbm file
 static bool isXbm( ZFILE* zf, unsigned int* w, unsigned int* h, int* v10p, strbyte** title )
 {
@@ -79,7 +79,7 @@ static bool isXbm( ZFILE* zf, unsigned int* w, unsigned int* h, int* v10p, strby
 			return FALSE;
 		}
 
-		// find #define    width/height/hot_x/hot_y 
+		// find #define    width/height/hot_x/hot_y
 		if ( strncmp( line, "#define", 7 ) == 0 ) {
 			if ( sscanf( line, " #define %254s %d", name_and_type, &value ) == 2 ) {
 				// search last '_'
@@ -101,22 +101,23 @@ static bool isXbm( ZFILE* zf, unsigned int* w, unsigned int* h, int* v10p, strby
 
 		// find if  X10 or X11 data
 		if ( ( sscanf( line, " static short %254s = {", name_and_type ) == 1 )
-		||   ( sscanf( line, " static unsigned short %254s = {", name_and_type ) == 1 )
-		) {
+		      ||   ( sscanf( line, " static unsigned short %254s = {", name_and_type ) == 1 )
+		   ) {
 			*v10p = 1;
 			break;
 		}
 		if ( ( sscanf( line, " static byte %254s = {", name_and_type ) == 1 )
-		||   ( sscanf( line, " static BYTE %254s = {", name_and_type ) == 1 ) 
-		||   ( sscanf( line, " static uint8_t %254s = {", name_and_type ) == 1 ) 
-		||   ( sscanf( line, " static char %254s = {", name_and_type ) == 1 ) 
-		||   ( sscanf( line, " static unsigned char %254s = {", name_and_type ) == 1 ) 
-		) {
+		      ||   ( sscanf( line, " static BYTE %254s = {", name_and_type ) == 1 )
+		      ||   ( sscanf( line, " static uint8_t %254s = {", name_and_type ) == 1 )
+		      ||   ( sscanf( line, " static char %254s = {", name_and_type ) == 1 )
+		      ||   ( sscanf( line, " static unsigned char %254s = {", name_and_type ) == 1 )
+		   ) {
 			*v10p = 0;
 			break;
 		}
 
-		next_line:;
+next_line:
+		;
 	}
 
 	if ( !*w || !*h || *w>XLI_MAX_WIDTH || *h>XLI_MAX_HEIGHT ) {
@@ -215,7 +216,7 @@ Image* xbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				*( dataptr++ )= value;
 			}
-}
+		}
 	}
 
 
