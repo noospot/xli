@@ -8,7 +8,7 @@
 //  Copyright (C) 1991 Tim Northrup
 //	(see file "tgncpyrght.h" for complete copyright information)
 //
-//    
+//
 //   20261201 support color images
 //   made with "UNDERSTANDING COLOR IMGS"  A text by 'Dr. Bob' 27 September 1992
 //
@@ -22,10 +22,10 @@
 #include <sys/stat.h>
 
 
-static byte* BitRow;			// working scanline buffer 
+static byte* BitRow;			// working scanline buffer
 static int RowRepeat;			// number of scanline repetitions
-static unsigned int RowCount;		// current scanline (Y) 
-static unsigned int ColCount;		// current byte offset within multi-plane scanline 
+static unsigned int RowCount;		// current scanline (Y)
+static unsigned int ColCount;		// current byte offset within multi-plane scanline
 static unsigned int MaxRows;		// total scanlines (image height)
 static unsigned long DecodedBytes;
 
@@ -177,7 +177,7 @@ static void img_apply_xerox_palette( Image* image, const IMG_Info* info )
 	Intensity shade;
 
 	if ( ( ncolors == 16 && ( !info->has_xerox_flag || info->xerox_flag == 0 ) ) ||
-	        ( info->has_xerox_flag && info->xerox_flag == 0 && ncolors <= 16 ) ) {
+	      ( info->has_xerox_flag && info->xerox_flag == 0 && ncolors <= 16 ) ) {
 		i = 0;
 		while ( i < ncolors ) {
 			image->rgb.red[i] = ( Intensity ) ( ( ( unsigned int ) gem16_rgb[i][0] * 65535 ) / 63 );
@@ -994,18 +994,18 @@ static int IMG_ReadHeader ( ZFILE* zf, IMG_Header* h, byte* ext_memblock, unsign
 	h->lines  = junkbuffer[15] + ( 256 * junkbuffer[14] );
 
 	if ( ( h->vers > MAX_VERSION  )
-	        || ( h->hlen < DEF_HLEN )
-	        || ( h->colors > 256 )
-	        || ( h->patlen > MAX_LITERAL )
-	        || ( h->llen < 1 )
-	        || ( h->llen > ( MAX_SCANLINE * 8 ) )
-	        || ( h->lines < 1 )
-	        || ( h->lines > 8192 ) ) {
+	      || ( h->hlen < DEF_HLEN )
+	      || ( h->colors > 256 )
+	      || ( h->patlen > MAX_LITERAL )
+	      || ( h->llen < 1 )
+	      || ( h->llen > ( MAX_SCANLINE * 8 ) )
+	      || ( h->lines < 1 )
+	      || ( h->lines > 8192 ) ) {
 		return( 2 );
 	}
 
 	if ( h->colors == 0
-	|| ( h->colors > 8 && h->colors != 15 && h->colors != 16 && h->colors != 24 && h->colors != 32 ) ) {
+	      || ( h->colors > 8 && h->colors != 15 && h->colors != 16 && h->colors != 24 && h->colors != 32 ) ) {
 		return( 3 );
 	}
 

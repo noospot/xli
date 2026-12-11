@@ -300,10 +300,10 @@ OptionId optionNumber( strbyte* arg )
 
 	// Iterate Options[] array until NULL
 	a = 0;
-	while ( Options[a].name) {
+	while ( Options[a].name ) {
 		// check if an exact match length-wise
 		if ( strlen( Options[a].name ) == arg_len
-		&& strncmp( arg + hyphen_count, Options[a].name, arg_len )==0 ) {
+		      && strncmp( arg + hyphen_count, Options[a].name, arg_len )==0 ) {
 			return ( Options[a].option_id );
 		}
 
@@ -315,7 +315,7 @@ OptionId optionNumber( strbyte* arg )
 			while (  Options[b].name ) {
 				// if an exact match
 				if ( strlen( Options[b].name ) == arg_len
-				&& strncmp( arg + hyphen_count, Options[b].name, arg_len )==0) {
+				      && strncmp( arg + hyphen_count, Options[b].name, arg_len )==0 ) {
 					return ( Options[b].option_id );
 				}
 				// if another option beininning with the same string is found
@@ -489,7 +489,7 @@ int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
 				break;
 			}
 			persist_ops->delay =
-			        image_ops->delay = atoi( argv[a] );
+			      image_ops->delay = atoi( argv[a] );
 			if ( image_ops->delay < 0 ) {
 				printf( "Bad argument to -delay\n" );
 				usage( globals.argv0 );
@@ -789,7 +789,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 				}
 				if ( setpersist ) {
 					persist_ops->iscale_auto =
-					        image_ops->iscale_auto;
+					      image_ops->iscale_auto;
 				}
 			}
 			break;
@@ -831,9 +831,9 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 				image_ops->rotate = 0;
 			} else {
 				while ( image_ops->rotate < 0 ) {
-					image_ops->rotate = image_ops->rotate + (360);
+					image_ops->rotate = image_ops->rotate + ( 360 );
 				}
-}
+			}
 			break;
 
 		case SMOOTH:
@@ -935,17 +935,17 @@ static struct visual_class_name {
 int visualClassFromName( strbyte* name )
 {
 	int a;
-	strbyte * s1;
-	strbyte *s2;
+	strbyte* s1;
+	strbyte* s2;
 	int class = -1;
 
 	for ( a = 0; VisualClassName[a].name; a++ ) {
 		for ( s1 = VisualClassName[a].name, s2 = name; *s1 && *s2; s1++, s2++ ) {
 			if ( ( isupper( *s1 ) ? tolower( *s1 ) : *s1 ) !=
-			        ( isupper( *s2 ) ? tolower( *s2 ) : *s2 ) ) {
+			      ( isupper( *s2 ) ? tolower( *s2 ) : *s2 ) ) {
 				break;
 			}
-}
+		}
 
 		if ( ( *s1 == '\0' ) || ( *s2 == '\0' ) ) {
 
@@ -974,6 +974,6 @@ strbyte* nameOfVisualClass( int class )
 		if ( VisualClassName[a].class == class ) {
 			return ( VisualClassName[a].name );
 		}
-}
+	}
 	return ( "[Unknown Visual Class]" );
 }

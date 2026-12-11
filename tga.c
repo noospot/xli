@@ -173,8 +173,8 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	int nopix;
 	int x;
 	int y;
-	byte * data;
-	byte *eoi;
+	byte* data;
+	byte* eoi;
 	unsigned int rd_count;
 	unsigned int wr_count;
 
@@ -252,7 +252,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				break;
 			case 24:
-				n = n + (3);
+				n = n + ( 3 );
 				for( i = hdr.Index; i < ( hdr.Index + hdr.Length ); i++ ) {
 					if( zread( zf, buf, n ) != ( long int )n ) {
 						fprintf( stderr, "tgaLoad: %s - Short read within Colormap\n",hdr.name );
@@ -281,7 +281,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					//printf("rgba: %02X%02X%02X%02X -> ",buf[0],buf[1],buf[2],buf[3]);
 					//printf("image rgb: %02X%02X%02X\n",image->rgb.red[i],image->rgb.green[i],image->rgb.blue[i]);
 				}
-				
+
 				break;
 		}
 		for( ; i < used; i++ ) {	// init rest of colormap
@@ -331,9 +331,9 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	nopix = ( hdr.Width * hdr.Height );	// total number of pixels
 
-	hretrace = hretrace * (image->pixlen);	// scale for bytes per pixel
-	vretrace = vretrace * (image->pixlen);
-	span = span * (image->pixlen);
+	hretrace = hretrace * ( image->pixlen );	// scale for bytes per pixel
+	vretrace = vretrace * ( image->pixlen );
+	span = span * ( image->pixlen );
 
 	if( hdr.OrgBit ) {	// if upper left
 		data = image->data;
@@ -342,8 +342,8 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		eoi = image->data + span;
 		data = image->data + ( nopix * image->pixlen ) + span;
 	}
-		
-	
+
+
 	//printf("image pixlen %i\n ",image->pixlen);
 	// Now read in the image data
 	rd_count = wr_count = 0;
@@ -367,7 +367,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				if( buf[0] & 0x80 ) {
 					// repeat count
-					wr_count = ( unsigned int )buf[0] - 0x80 +1;	
+					wr_count = ( unsigned int )buf[0] - 0x80 +1;
 					rd_count = 1;	// need to read 1 pixel to repeat
 				} else {	// number of literal pixels
 					wr_count = rd_count = ( unsigned int )buf[0] + 1;
@@ -419,14 +419,14 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					if ( hdr.AttBits == 8 && hdr.PixelSize == 32 ) {
 						// apply alpha channel
 						buf[4] = buf[4] * buf[5] / 255; // R
-						buf[3] = buf[3] * buf[5] / 255;  // G 
+						buf[3] = buf[3] * buf[5] / 255;  // G
 						buf[2] = buf[2] * buf[5] / 255;  // B
-					} 
-					
+					}
+
 					*data++ = buf[4];	// R
 					*data++ = buf[3];	// G
 					*data++ = buf[2];	// B
-					
+
 					break;
 			}
 			wr_count = wr_count - 1;
@@ -434,7 +434,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		//if (data==eoi) printf("adjust\n");
 	}
 	zclose( zf );
-	
+
 	//printf("max:%i\n",image->width*image->height*(hdr.PixelSize/8) );
 	//unsigned int i=0;
 	//while (i<10316  ) {
@@ -446,7 +446,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	//	//  code here
 	//	i=i+1;
 	//}
-	
+
 	return image;
 
 data_short:

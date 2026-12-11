@@ -1,11 +1,11 @@
-// 
+//
 // window.c:
-// 
+//
 // display an image in a window
-// 
-// 
+//
+//
 // 19890310 Copyright 1989, 1990, 1991 Jim Frost, see file "copyright.h"
-// 
+//
 
 
 #include "xli.h"
@@ -163,23 +163,23 @@ static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int 
 	}
 	if ( x < 0 ) {
 		XClearArea( ximageinfo->disp, ximageinfo->drawable, x, y, -x, h, FALSE );
-		w = w - (( 0 - x ));
+		w = w - ( ( 0 - x ) );
 		x = 0;
 	}
 	if ( y < 0 ) {
 		XClearArea( ximageinfo->disp, ximageinfo->drawable, x, y, w, -y, FALSE );
-		h = h - (( 0 - y ));
+		h = h - ( ( 0 - y ) );
 		y = 0;
 	}
 	if ( x + w > ( long int )width ) {
 		XClearArea( ximageinfo->disp, ximageinfo->drawable,
 		            x + width, y, x + w - width, h, FALSE );
-		w = w - (x + w - width);
+		w = w - ( x + w - width );
 	}
 	if ( y + h > ( long int )height ) {
 		XClearArea( ximageinfo->disp, ximageinfo->drawable,
 		            x, y + height, w, y + h - height, FALSE );
-		h = h - (y + h - height);
+		h = h - ( y + h - height );
 	}
 	sendXImage( ximageinfo, x, y, x, y, w, h );
 }
@@ -287,7 +287,7 @@ static Visual* bestVisualOfClassAndDepth( Display* disp, int scrn, int class, un
 {
 	Visual* best = 0;
 	XVisualInfo template;
-	XVisualInfo *info;
+	XVisualInfo* info;
 	int nvisuals;
 
 	template.screen = scrn;
@@ -315,8 +315,8 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 	int depth;
 	int a;
 	Screen* screen;
-	Visual * visual;
-	Visual *default_visual;
+	Visual* visual;
+	Visual* default_visual;
 
 	/* figure out the best depth the server supports.  note that some servers
 	 * (such as the HP 11.3 server) actually say they support some depths but
@@ -552,10 +552,10 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 			}
 		}
 		if ( user_geometry & XNegative ) {
-			winx = winx - (winwidth);
+			winx = winx - ( winwidth );
 		}
 		if ( user_geometry & YNegative ) {
-			winy = winy - (winheight);
+			winy = winy - ( winheight );
 		}
 	}
 
@@ -648,7 +648,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 			if ( wid ) {
 				XSetTransientForHint( disp, ViewportWin,
 				                      atoi( wid ) );
-}
+			}
 		}
 		paint = 0;
 	} else {
@@ -704,12 +704,12 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		 */
 
 		swa_img.background_pixel = BlackPixel( disp, scrn );
-		wa_mask_img = wa_mask_img | (CWBackPixel);
-		swa_img.event_mask = swa_img.event_mask | (ExposureMask);
-		wa_mask_img = wa_mask_img | (CWEventMask);
+		wa_mask_img = wa_mask_img | ( CWBackPixel );
+		swa_img.event_mask = swa_img.event_mask | ( ExposureMask );
+		wa_mask_img = wa_mask_img | ( CWEventMask );
 		if ( xii->shm.shmid < 0 ) {
 			swa_img.backing_store = WhenMapped;
-			wa_mask_img = wa_mask_img | (CWBackingStore);
+			wa_mask_img = wa_mask_img | ( CWBackingStore );
 		}
 	} else {
 
@@ -718,11 +718,11 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		 */
 
 		swa_img.background_pixmap = pixmap;
-		wa_mask_img = wa_mask_img | (CWBackPixmap);
-		swa_img.event_mask = swa_img.event_mask & (~ExposureMask);	// no exposures please
-		wa_mask_img = wa_mask_img | (CWEventMask);
+		wa_mask_img = wa_mask_img | ( CWBackPixmap );
+		swa_img.event_mask = swa_img.event_mask & ( ~ExposureMask );	// no exposures please
+		wa_mask_img = wa_mask_img | ( CWEventMask );
 		swa_img.backing_store = NotUseful;
-		wa_mask_img = wa_mask_img | (CWBackingStore);
+		wa_mask_img = wa_mask_img | ( CWBackingStore );
 	}
 	XChangeWindowAttributes( disp, ImageWindow, wa_mask_img, &swa_img );
 
@@ -784,17 +784,17 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	sh.height_inc = 1;
 	sh.flags = PMinSize | PMaxSize | PResizeInc;
 	if ( lastx || globals.fullscreen || globals.fillscreen ) {
-		sh.flags = sh.flags | (USSize);
+		sh.flags = sh.flags | ( USSize );
 	} else {
-		sh.flags = sh.flags | (PSize);
+		sh.flags = sh.flags | ( PSize );
 	}
 	if ( globals.fullscreen || globals.fillscreen ) {
 		sh.x = sh.y = 0;
-		sh.flags = sh.flags | (USPosition);
+		sh.flags = sh.flags | ( USPosition );
 	} else if ( user_geometry & ( XValue | YValue ) ) {
 		sh.x = winx;
 		sh.y = winy;
-		sh.flags = sh.flags | (USPosition);
+		sh.flags = sh.flags | ( USPosition );
 	}
 	XSetNormalHints( disp, ViewportWin, &sh );
 	sh.min_width = sh.max_width;
@@ -993,22 +993,22 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 					switch ( ks ) {
 						case XK_Left:
 						case XK_KP_Left:
-							pixx = pixx + (winwidth/10+1);
+							pixx = pixx + ( winwidth/10+1 );
 							placeImage( disp, image->width, image->height, winwidth, winheight, &pixx, &pixy );
 							break;
 						case XK_Right:
 						case XK_KP_Right:
-							pixx = pixx - (winwidth/10+1);
+							pixx = pixx - ( winwidth/10+1 );
 							placeImage( disp, image->width, image->height, winwidth, winheight, &pixx, &pixy );
 							break;
 						case XK_Up:
 						case XK_KP_Up:
-							pixy = pixy + (winheight/10+1);
+							pixy = pixy + ( winheight/10+1 );
 							placeImage( disp, image->width, image->height, winwidth, winheight, &pixx, &pixy );
 							break;
 						case XK_Down:
 						case XK_KP_Down:
-							pixy = pixy - (winheight/10+1);
+							pixy = pixy - ( winheight/10+1 );
 							placeImage( disp, image->width, image->height, winwidth, winheight, &pixx, &pixy );
 							break;
 
@@ -1080,8 +1080,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 					mousex = event.button.x;
 					mousey = event.button.y;
 				}
-				pixx = pixx - (( lastx - mousex ));
-				pixy = pixy - (( lasty - mousey ));
+				pixx = pixx - ( ( lastx - mousex ) );
+				pixy = pixy - ( ( lasty - mousey ) );
 				lastx = mousex;
 				lasty = mousey;
 				placeImage( disp, image->width, image->height, winwidth, winheight,

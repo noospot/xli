@@ -57,25 +57,24 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 				*( image->rgb.blue + a )= newrgb;
 				a=a+1;
 			}
-		break;
+			break;
 
-		case ITRUE:
-			{
-				size_t byte_total;
-				size_t idx;
+		case ITRUE: {
+			size_t byte_total;
+			size_t idx;
 
-				byte_total = ( size_t ) image->width * ( size_t ) image->height * 3;
-				destptr= image->data;
-				idx = 0;
-				while ( idx < byte_total ) {
-					newrgb= *destptr * fperc;
-					if ( newrgb > 255 ) {
-						newrgb= 255;
-					}
-					*( destptr++ )= newrgb;
-					idx = idx + 1;
+			byte_total = ( size_t ) image->width * ( size_t ) image->height * 3;
+			destptr= image->data;
+			idx = 0;
+			while ( idx < byte_total ) {
+				newrgb= *destptr * fperc;
+				if ( newrgb > 255 ) {
+					newrgb= 255;
 				}
+				*( destptr++ )= newrgb;
+				idx = idx + 1;
 			}
+		}
 		break;
 	}
 	if ( verbose ) {
@@ -140,10 +139,10 @@ void defaultgamma( Image* image )
 		}
 		return;
 	}
-	if ( RGBP( image ) ) { 
+	if ( RGBP( image ) ) {
 		return;
 	}
-	if ( TRUEP( image ) ) { 
+	if ( TRUEP( image ) ) {
 		return;
 	}
 }
@@ -165,19 +164,19 @@ static void setupNormalizationArray( unsigned int min, unsigned int max, byte* a
 	if ( array == NULL ) {
 		return;
 	}
-	
+
 	int s= ( max - min );
 	if ( s ==0 ) {
 		s=1;
-}
+	}
 	factor= 256.0 / s ;
 	a= min;
 	while (  a <= max  && a < 256 ) {
 		norm= ( float )( a - min ) * factor;
-		if ( norm > 255 ){
-			array[a]=  255;	
-		}else{
-			array[a]= norm ;	
+		if ( norm > 255 ) {
+			array[a]=  255;
+		} else {
+			array[a]= norm ;
 		}
 		a = a+1;
 	}
@@ -196,8 +195,8 @@ Image* normalize( Image* image, unsigned int verbose )
 	unsigned int  max;
 	Pixel         pixval;
 	Image*        newimage;
-	byte *         srcptr;
-	byte *destptr;
+	byte*          srcptr;
+	byte* destptr;
 	byte          array[256];
 
 	if ( BITMAPP( image ) ) {
@@ -254,7 +253,7 @@ Image* normalize( Image* image, unsigned int verbose )
 					*destptr++ = array[image->rgb.red[pixval] >> 8];
 					*destptr++ = array[image->rgb.green[pixval] >> 8];
 					*destptr++ = array[image->rgb.blue[pixval] >> 8];
-					srcptr = srcptr + (image->pixlen);
+					srcptr = srcptr + ( image->pixlen );
 				}
 			}
 			newimage->title= dupString( image->title );
@@ -289,7 +288,7 @@ Image* normalize( Image* image, unsigned int verbose )
 					}
 					srcptr = srcptr + 1;
 				}
-}
+			}
 			setupNormalizationArray( min, max, array, verbose );
 
 			srcptr= image->data;
@@ -302,7 +301,7 @@ Image* normalize( Image* image, unsigned int verbose )
 					*srcptr= array[*srcptr];
 					srcptr = srcptr + 1;
 				}
-}
+			}
 			newimage= image;
 			break;
 

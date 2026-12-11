@@ -25,11 +25,11 @@
 #define MAX_JPEG_SCALE_DENOM 8U
 
 #ifdef JPEG_MAX_DIMENSION
-#define JPEG_MAX_WIDTH  ( ( unsigned int ) JPEG_MAX_DIMENSION )
-#define JPEG_MAX_HEIGHT ( ( unsigned int ) JPEG_MAX_DIMENSION )
+	#define JPEG_MAX_WIDTH  ( ( unsigned int ) JPEG_MAX_DIMENSION )
+	#define JPEG_MAX_HEIGHT ( ( unsigned int ) JPEG_MAX_DIMENSION )
 #else
-#define JPEG_MAX_WIDTH  65500U
-#define JPEG_MAX_HEIGHT 65500U
+	#define JPEG_MAX_WIDTH  65500U
+	#define JPEG_MAX_HEIGHT 65500U
 #endif
 
 
@@ -87,11 +87,11 @@ static void xli_jpg_skip( j_decompress_ptr cinfo, long int n )
 
 	if ( n > 0 ) {
 		while ( n > ( long ) src->pub.bytes_in_buffer ) {
-			n = n - (( long ) src->pub.bytes_in_buffer);
+			n = n - ( ( long ) src->pub.bytes_in_buffer );
 			xli_jpg_fill_buf( cinfo );
 		}
-		src->pub.next_input_byte = src->pub.next_input_byte + (( size_t ) n);
-		src->pub.bytes_in_buffer = src->pub.bytes_in_buffer - (( size_t ) n);
+		src->pub.next_input_byte = src->pub.next_input_byte + ( ( size_t ) n );
+		src->pub.bytes_in_buffer = src->pub.bytes_in_buffer - ( ( size_t ) n );
 	}
 }
 
@@ -190,8 +190,8 @@ static int xli_jpg_com( j_decompress_ptr cinfo )
 	unsigned int lastch = 0;
 
 	length = xli_jpg_getc( cinfo ) << 8;
-	length = length + (xli_jpg_getc( cinfo ));
-	length = length - (2);		// discount the length word itself
+	length = length + ( xli_jpg_getc( cinfo ) );
+	length = length - ( 2 );		// discount the length word itself
 
 	printf( "Comment, length %ld:\n", ( long ) length );
 
@@ -318,7 +318,7 @@ static bool check_jpeg_alloc_bounds( unsigned int width, unsigned int height,
 	if ( px_bytes > SIZE_MAX / comp ) {
 		return false;
 	}
-	px_bytes = px_bytes * (comp);
+	px_bytes = px_bytes * ( comp );
 
 	if ( h > SIZE_MAX / sizeof( byte* ) ) {
 		return false;
@@ -389,7 +389,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	// CPU libjpeg-turbo decode tuning: fast IDCT/upsampling by default
-	
+
 	/* DCT (Discrete Cosine Transform) scaling in libjpeg shrinks decoded output
 	* during the inverse DCT stage (typically 1/2, 1/4, or 1/8 size) instead of
 	* decoding full resolution first. It reduces CPU work and memory for downscaled
@@ -470,7 +470,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	if ( decoder_scaled ) {
-		image->flags = image->flags | (FLAG_ISCALE);
+		image->flags = image->flags | ( FLAG_ISCALE );
 	}
 	if ( image_ops ) {
 		image->gamma = image_ops->gamma;

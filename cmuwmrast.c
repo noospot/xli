@@ -19,7 +19,7 @@
 static void babble( strbyte* name, struct cmuwm_header* headerp )
 {
 	printf( "%s is a %ldx%ld %ld plane CMU WM raster\n", name,
-		memToVal( headerp->width, sizeof( headerp->width ) ),
+	        memToVal( headerp->width, sizeof( headerp->width ) ),
 	        memToVal( headerp->height, sizeof( headerp->height ) ),
 	        memToVal( headerp->depth, sizeof( headerp->depth ) ) );
 }
@@ -37,7 +37,7 @@ int cmuwmIdent( strbyte* fullname, strbyte* name )
 	}
 	switch ( zread( zf, ( byte* ) & header, sizeof( struct cmuwm_header ) ) ) {
 		case sizeof( struct cmuwm_header ):
-			if ( memToVal( header.magic, sizeof(header.magic) ) != CMUWM_MAGIC ) {
+			if ( memToVal( header.magic, sizeof( header.magic ) ) != CMUWM_MAGIC ) {
 				r = 0;
 				break;
 			}
@@ -80,7 +80,7 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	switch ( zread( zf, ( byte* ) & header, sizeof( struct cmuwm_header ) ) ) {
 		case sizeof( struct cmuwm_header ):
-			if ( memToVal( header.magic, sizeof(header.magic) ) != CMUWM_MAGIC ) {
+			if ( memToVal( header.magic, sizeof( header.magic ) ) != CMUWM_MAGIC ) {
 				zclose( zf );
 				return ( Image* ) 0;
 			}
@@ -101,8 +101,8 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		         name, depth );
 		return ( Image* ) 0;
 	}
-	image = newBitImage( width = memToVal( header.width, sizeof(header.width) ),
-	                     height = memToVal( header.height, sizeof(header.height) ) );
+	image = newBitImage( width = memToVal( header.width, sizeof( header.width ) ),
+	                     height = memToVal( header.height, sizeof( header.height ) ) );
 
 	image->title = dupString( name );
 	linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
@@ -119,10 +119,10 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 
 		for ( r = 0; r < linelen; r++ ) {
-			lineptr[r] = lineptr[r] ^ (0xff);
+			lineptr[r] = lineptr[r] ^ ( 0xff );
 		}
 
-		lineptr = lineptr + (linelen);
+		lineptr = lineptr + ( linelen );
 	}
 
 

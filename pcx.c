@@ -1,34 +1,34 @@
 //
-// pcx.c - load ZSoft PC Paintbrush (PCX) files 
+// pcx.c - load ZSoft PC Paintbrush (PCX) files
 //
-// 
+//
 // made next work by:
-// 
+//
 // Mike Macgirvin  pcx2rf.c, pcxtopbm.c
 // Copyright (C) 1988 by Jef Poskanzer   pcxtopbm.c
 // Copyright (c) 1990 by Michael Davidson  pcxtoppm.c
 // Copyright (c) 1991 Tim Northrup xli pcx.c
 // 1994-1995 Ingo Wilken (Ingo.Wilken@informatik.uni-oldenburg.de) pcxtopbm.c
 // 2001 Alexandre Duret-Lutz <duret_g@epita.fr>  xli pcx.c
-// 2026 adaptation of netpbm pcxtoppm.c made by gemini 3.6  
-// 
-// 
-// 
+// 2026 adaptation of netpbm pcxtoppm.c made by gemini 3.6
+//
+//
+//
 // Permission to use, copy, modify, and distribute this software and its
 // documentation for any purpose and without fee is hereby granted, provided
 // that the above copyright notice appear in all copies and that both that
 // copyright notice and this permission notice appear in supporting
 // documentation.  This software is provided "as is" without express or
 // implied warranty.
-// 
+//
 // This file is provided AS IS with no warranties of any kind.  The author
 // shall have no liability with respect to the infringement of copyrights,
 // trade secrets or any patents by this file or any part thereof.  In no
 // event will the author be liable for any lost revenue or profits or
 // other special, indirect and consequential damages.
-// 
-// 
-// 
+//
+//
+//
 
 #include "xli.h"
 #include "imagetypes.h"
@@ -131,8 +131,8 @@ static bool pcxPaletteSame16( const struct PcxRgb8* cmap16, unsigned int max_idx
 	i = 0;
 	while ( i < max_idx ) {
 		if ( cmap16[i].red != cmap16[i + 1].red ||
-		     cmap16[i].grn != cmap16[i + 1].grn ||
-		     cmap16[i].blu != cmap16[i + 1].blu ) {
+		      cmap16[i].grn != cmap16[i + 1].grn ||
+		      cmap16[i].blu != cmap16[i + 1].blu ) {
 			return FALSE;
 		}
 		i = i + 1;
@@ -231,14 +231,22 @@ static void pcxUnpackPixels( byte* pixels, const byte* bitplanes, unsigned int b
 			pixels[( i * 4 ) + 2] = ( byte ) ( ( bits >> 2 ) & 0x03 );
 			pixels[( i * 4 ) + 3] = ( byte ) ( bits & 0x03 );
 		} else if ( bpp == 1 ) {
-			if ( ( bits & 0x80 ) != 0 ) { pixels[( i * 8 ) + 0] = 1; } else { pixels[( i * 8 ) + 0] = 0; }
-			if ( ( bits & 0x40 ) != 0 ) { pixels[( i * 8 ) + 1] = 1; } else { pixels[( i * 8 ) + 1] = 0; }
-			if ( ( bits & 0x20 ) != 0 ) { pixels[( i * 8 ) + 2] = 1; } else { pixels[( i * 8 ) + 2] = 0; }
-			if ( ( bits & 0x10 ) != 0 ) { pixels[( i * 8 ) + 3] = 1; } else { pixels[( i * 8 ) + 3] = 0; }
-			if ( ( bits & 0x08 ) != 0 ) { pixels[( i * 8 ) + 4] = 1; } else { pixels[( i * 8 ) + 4] = 0; }
-			if ( ( bits & 0x04 ) != 0 ) { pixels[( i * 8 ) + 5] = 1; } else { pixels[( i * 8 ) + 5] = 0; }
-			if ( ( bits & 0x02 ) != 0 ) { pixels[( i * 8 ) + 6] = 1; } else { pixels[( i * 8 ) + 6] = 0; }
-			if ( ( bits & 0x01 ) != 0 ) { pixels[( i * 8 ) + 7] = 1; } else { pixels[( i * 8 ) + 7] = 0; }
+			if ( ( bits & 0x80 ) != 0 ) { pixels[( i * 8 ) + 0] = 1; }
+			else { pixels[( i * 8 ) + 0] = 0; }
+			if ( ( bits & 0x40 ) != 0 ) { pixels[( i * 8 ) + 1] = 1; }
+			else { pixels[( i * 8 ) + 1] = 0; }
+			if ( ( bits & 0x20 ) != 0 ) { pixels[( i * 8 ) + 2] = 1; }
+			else { pixels[( i * 8 ) + 2] = 0; }
+			if ( ( bits & 0x10 ) != 0 ) { pixels[( i * 8 ) + 3] = 1; }
+			else { pixels[( i * 8 ) + 3] = 0; }
+			if ( ( bits & 0x08 ) != 0 ) { pixels[( i * 8 ) + 4] = 1; }
+			else { pixels[( i * 8 ) + 4] = 0; }
+			if ( ( bits & 0x04 ) != 0 ) { pixels[( i * 8 ) + 5] = 1; }
+			else { pixels[( i * 8 ) + 5] = 0; }
+			if ( ( bits & 0x02 ) != 0 ) { pixels[( i * 8 ) + 6] = 1; }
+			else { pixels[( i * 8 ) + 6] = 0; }
+			if ( ( bits & 0x01 ) != 0 ) { pixels[( i * 8 ) + 7] = 1; }
+			else { pixels[( i * 8 ) + 7] = 0; }
 		}
 		i = i + 1;
 	}

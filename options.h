@@ -8,7 +8,7 @@
  * copyright information.
  */
 
-/* enum with the options in it.  
+/* enum with the options in it.
  * If adding an option here, adding its information to Options[] in options.c is
  * required before it becomes available.
  */
@@ -91,7 +91,7 @@ typedef enum option_id {
 	XZOOM,
 	YZOOM,
 	ZOOM,
-	
+
 	LOCAL_OPTIONS_END	// marker
 
 } OptionId;

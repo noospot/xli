@@ -49,9 +49,9 @@ int zread( ZFILE* zf, byte* buf, int len )
 				readlen = len;
 			}
 			memcpy( buf, zf->bufptr,  readlen );
-			buf = buf + (readlen);
-			len = len - (readlen);
-			zf->bufptr = zf->bufptr + (readlen);
+			buf = buf + ( readlen );
+			len = len - ( readlen );
+			zf->bufptr = zf->bufptr + ( readlen );
 			continue;
 		}
 		// else we have run out of buffered data
@@ -72,7 +72,7 @@ int zread( ZFILE* zf, byte* buf, int len )
 		if ( dataptr == NULL ) {
 			if ( zf->nocache ) {	// If the cache is turned off, read directly
 				if ( len > 1 ) {	// more than a byte being read
-					len = len - (fread( buf, 1, len, zf->stream ));
+					len = len - ( fread( buf, 1, len, zf->stream ) );
 					if ( len > 0 ) {
 						zf->eof = TRUE;
 					}
@@ -169,8 +169,8 @@ static void _zaptocache( ZFILE* zf, byte* cbuf, int blen )
 			dat->next = newdat;
 			dat->eof = FALSE;
 		}
-		cbuf = cbuf + (len);
-		blen = blen - (len);
+		cbuf = cbuf + ( len );
+		blen = blen - ( len );
 	}
 }
 #endif
@@ -207,14 +207,14 @@ void zreset( strbyte* filename )
 			if ( ZFileTable[a].filename ) {
 				zreset( ZFileTable[a].filename );
 			}
-}
+		}
 		return;
 	}
 	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ); zf++ ) {
 		if ( zf->filename && !strcmp( filename, zf->filename ) ) {
 			break;
 		}
-}
+	}
 
 	if ( zf == ( ZFileTable + MAX_ZFILES ) ) {	// no go joe
 		return;
@@ -230,7 +230,7 @@ void _zreset( ZFILE* zf )
 	if ( zf->dataptr != zf->data ) {
 		fprintf( stderr, "zreset: warning: ZFILE for %s was not closed properly\n",
 		         zf->filename );
-}
+	}
 	while ( zf->data ) {
 		old = zf->data;
 		zf->data = zf->data->next;
@@ -326,14 +326,14 @@ ZFILE* zopen( strbyte* name )
 			zf->eof = FALSE;
 			return ( zf );
 		}
-}
+	}
 	/* find unused ZFileTable entry
 	 */
 
 	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ) && zf->filename; zf++ ) {
 		// EMPTY
 		;
-}
+	}
 
 	if ( zf >= ( ZFileTable + MAX_ZFILES ) ) {
 		fprintf( stderr, "zopen: no more files available\n" );
@@ -375,7 +375,7 @@ _zopen( ZFILE* zf )
 
 #ifndef NO_UNCOMPRESS
 		/* if filename ends in `.Z' '.gz' or '.bz2', assign command to cmd
-		 * if the system doesn't have uncompress, 
+		 * if the system doesn't have uncompress,
 		 * NO_UNCOMPRESS can be defined and it just won't try.
 		 */
 
@@ -405,10 +405,10 @@ _zopen( ZFILE* zf )
 #endif // NO_UNCOMPRESS
 
 		if ( cmd ) {
-			strbyte * buf;
-			strbyte *s;
-			strbyte *t;
-			
+			strbyte* buf;
+			strbyte* s;
+			strbyte* t;
+
 			int i;
 
 			i = 0;
@@ -423,7 +423,7 @@ _zopen( ZFILE* zf )
 				}
 				i = i + 1;
 			}
-			
+
 			/* protect in single quotes, replacing single quotes
 			 * with '"'"', so worst-case expansion is 5x
 			 */
@@ -435,7 +435,7 @@ _zopen( ZFILE* zf )
 			while ( *t ) {
 				if ( '\'' == *t ) {
 					strcpy( s, "'\"'\"'" );
-					s = s + (strlen( s ));
+					s = s + ( strlen( s ) );
 				} else {
 					*s++ = *t;
 				}
@@ -492,15 +492,15 @@ strbyte* zgets( strbyte* buf, unsigned int size, ZFILE* zf )
 	if ( ( size ) <= 0 ) {
 		return NULL;
 	}
-	{	
-		if ( !(zf->endptr >=  zf->bufptr) ) {
+	{
+		if ( !( zf->endptr >=  zf->bufptr ) ) {
 			fprintf( stderr, "zgets: end address below address\n" );
 			return NULL;
 		}
 		unsigned int ssize = zf->endptr - zf->bufptr;
 		if ( ssize > 0 ) {	// can do this fast
-			register byte * bp = zf->bufptr;
-			register byte *be;
+			register byte* bp = zf->bufptr;
+			register byte* be;
 			if ( size < ssize ) {
 				be = zf->bufptr + size ;
 			} else {
@@ -561,7 +561,7 @@ void zunread( ZFILE* zf, byte const* buf, int len )
 		/* sizeaxb = */ noinaxb = nofraxb = 0;
 	}
 	if ( len <= nofraxb ) {	// no need to alloc more
-		zf->bufptr = zf->bufptr - (len);
+		zf->bufptr = zf->bufptr - ( len );
 		memcpy( zf->bufptr, buf, len );
 	} else {		// need some more space
 		int extra = 0;

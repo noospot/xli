@@ -14,9 +14,9 @@
 
 static Image* doSmooth( Image* isrc )
 {
-	Image * src = isrc;
-	Image *dest;
-	Image *tmp;
+	Image* src = isrc;
+	Image* dest;
+	Image* tmp;
 	unsigned int    x;
 	unsigned int    y;
 	unsigned int    x1;
@@ -24,8 +24,8 @@ static Image* doSmooth( Image* isrc )
 	unsigned int    linelen;
 	int    xindex[3];
 	byte*  yindex[3];
-	byte *  srcptr;
-	byte *destptr;
+	byte*   srcptr;
+	byte* destptr;
 	unsigned long avgred;
 	unsigned long avggreen;
 	unsigned long avgblue;
@@ -42,7 +42,7 @@ static Image* doSmooth( Image* isrc )
 	}
 	src = tmp;
 
-	dest = newTrueImage( src->width, src->height );	
+	dest = newTrueImage( src->width, src->height );
 	if ( dest == NULL ) {
 		memoryExhausted();
 	}
@@ -93,9 +93,9 @@ static Image* doSmooth( Image* isrc )
 				for ( y1= 0; y1 < 3; y1++ ) {
 					for ( x1= 0; x1 < 3; x1++ ) {
 						srcptr = yindex[y1] + xindex[x1];
-						avgred = avgred + (*srcptr);
-						avggreen = avggreen + (*( srcptr + 1 ));
-						avgblue = avgblue + (*( srcptr + 2 ));
+						avgred = avgred + ( *srcptr );
+						avggreen = avggreen + ( *( srcptr + 1 ) );
+						avgblue = avgblue + ( *( srcptr + 2 ) );
 					}
 				}
 
@@ -129,9 +129,9 @@ static Image* doSmooth( Image* isrc )
 				for ( y1= 0; y1 < 3; y1++ ) {
 					for ( x1= 0; x1 < 3; x1++ ) {
 						pixval= memToVal( yindex[y1] + xindex[x1], src->pixlen );
-						avgred = avgred + (TRUE_RED( pixval ));
-						avggreen = avggreen + (TRUE_GREEN( pixval ));
-						avgblue = avgblue + (TRUE_BLUE( pixval ));
+						avgred = avgred + ( TRUE_RED( pixval ) );
+						avggreen = avggreen + ( TRUE_GREEN( pixval ) );
+						avgblue = avgblue + ( TRUE_BLUE( pixval ) );
 					}
 				}
 
@@ -143,7 +143,7 @@ static Image* doSmooth( Image* isrc )
 				avgblue= ( ( avgblue + 8 ) / 9 );
 				pixval= ( avgred << 16 ) | ( avggreen << 8 ) | avgblue;
 				valToMem( pixval, destptr, dest->pixlen );
-				destptr = destptr + (dest->pixlen);
+				destptr = destptr + ( dest->pixlen );
 			}
 		}
 	}
@@ -156,8 +156,8 @@ static Image* doSmooth( Image* isrc )
 Image* smooth( Image* isrc, int iterations, int verbose )
 {
 	int a;
-	Image * src=isrc;
-	Image *tmp;
+	Image* src=isrc;
+	Image* tmp;
 
 	if( GAMMA_NOT_EQUAL( src->gamma, 1.0 ) ) {
 		gammacorrect( src, 1.0, verbose );

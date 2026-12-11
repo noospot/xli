@@ -72,7 +72,7 @@ static void describe_png( strbyte* name, png_struct* png, png_info* info )
 			int np;
 
 			png_get_PLTE( png, info, &bp, &np );
-			bp = bp + (bg->index);
+			bp = bp + ( bg->index );
 			printf( "index %d: #%02x%02x%02x", bg->index,
 			        bp->red, bp->green, bp->blue );
 		} else {
@@ -284,10 +284,10 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		double g;
 		if ( png_get_valid( png, info, PNG_INFO_gAMA ) && image->type != IBITMAP ) {
 			png_get_gAMA( png, info, &g );
-		} 
+		}
 		if ( FILE_GAMMA ) {
 			image->gamma = 1.0 / g;
- 		} else {
+		} else {
 			image->gamma = opt->gamma;
 		}
 	}

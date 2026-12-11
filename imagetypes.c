@@ -50,7 +50,7 @@ static struct {
 	{fbmIdent,	fbmLoad, 	"FBM Image"},
 	{rleIdent,	rleLoad,	"Utah RLE Image RLE"},
 	{imgIdent,	imgLoad,	"GEM Raster Image IMG"},
-	{sgiIdent,	sgiLoad,	"Silicon Graphics Image SGI"},	
+	{sgiIdent,	sgiLoad,	"Silicon Graphics Image SGI"},
 	{macIdent,	macLoad,	"MacPaint Image"},
 	{NULL,		NULL,		NULL}
 };
@@ -75,9 +75,9 @@ Image* loadImage( ImageOptions* image_ops, bool verbose )
 	}
 
 	image_ops->fullname = dupString( fullname );
-	
+
 	// We've done this before !!
-	int max_loaders = ( int ) ( ( sizeof(ImageTypes) / sizeof(ImageTypes[0]) ) -2 );
+	int max_loaders = ( int ) ( ( sizeof( ImageTypes ) / sizeof( ImageTypes[0] ) ) -2 );
 	if ( image_ops->loader_idx >= 0 && image_ops->loader_idx < max_loaders ) {
 		image = ImageTypes[image_ops->loader_idx].loader( fullname, image_ops, verbose );
 		if ( image ) {

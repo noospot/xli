@@ -295,7 +295,7 @@ void listImages( void )
 		struct dirent* ent = readdir( dir );
 		while ( ent != NULL ) {
 			if ( strcmp( ent->d_name, "." ) == 0 ||
-			     strcmp( ent->d_name, ".." ) == 0 ) {
+			      strcmp( ent->d_name, ".." ) == 0 ) {
 				goto next_dir_entry;
 			}
 

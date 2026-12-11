@@ -9,8 +9,8 @@
  *
  * patched by Ian MacPhedran (macphed@dvinci.usask.ca) to support
  * PGM and PPM files (03-July-1990)
- * 
- * 
+ *
+ *
  * 20261105 align terminology with netpbm manual pages
  *
  *
@@ -76,7 +76,7 @@ static int pbmReadStrByte( ZFILE* zf )
 				return ( -1 );
 			}
 		} while ( IntTable[c] != NEWLINE );
-}
+	}
 	return ( c );
 }
 
@@ -140,8 +140,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( memToVal( ( byte* ) buf, 2 ) == memToVal( ( byte* ) "P1", 2 ) ) {
-		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 ) 
-		||   ( ( *height = pbmReadStrInt( zf ) ) < 0 ) ) {
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( NOTPBM );
 		}
 
@@ -154,8 +154,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( memToVal( ( byte* ) buf, 2 ) == memToVal( ( byte* ) "P4", 2 ) ) {
-		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 ) 
-		||   ( ( *height = pbmReadStrInt( zf ) ) < 0 ) ) {
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( NOTPBM );
 		}
 
@@ -163,7 +163,7 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		if ( verbose ) {
 			printf( "%s is a %dx%d raw PBM image, binary\n",
 			        name, *width, *height );
-}
+		}
 		return ( PBMRAW     );
 	}
 
@@ -184,8 +184,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P2", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
-		||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( NOTPBM );
 		}
 
@@ -198,22 +198,22 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P5", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
-		||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( NOTPBM );
 		}
 
 		if ( verbose ) {
 			printf( "%s is a %dx%d raw PGM image, binary, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
-}
+		}
 		return ( PGMRAW );
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P3", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
-		||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( NOTPBM );
 		}
 
@@ -226,8 +226,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P6", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
-		||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( NOTPBM );
 		}
 
@@ -276,8 +276,8 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	unsigned int linelen;
 	byte srcmask;
 	byte destmask;
-	byte * destptr = 0;
-	byte *destline;
+	byte* destptr = 0;
+	byte* destline;
 	int src = -1;
 	int size;
 	unsigned int numbytes;
@@ -292,13 +292,13 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		zclose( zf );
 		return ( NULL );
 	}
-	
-	if ( width > XLI_MAX_WIDTH || height > XLI_MAX_HEIGHT) {
+
+	if ( width > XLI_MAX_WIDTH || height > XLI_MAX_HEIGHT ) {
 		fprintf( stderr, "pbmLoad: %s -image too big\n", name );
 		zclose( zf );
 		return ( NULL );
 	}
-	
+
 	znocache( zf );
 
 	switch ( pbm_type ) {
@@ -332,7 +332,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 							}
 							break;
 						case 1:
-							(*destptr) = (*destptr) | (destmask);
+							( *destptr ) = ( *destptr ) | ( destmask );
 							if ( !( destmask >>= 1 ) ) {
 								destmask = 0x80;
 								destptr = destptr + 1;
@@ -344,7 +344,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 							return ( image );
 					}
 				}
-				destline = destline + (linelen);
+				destline = destline + ( linelen );
 			}
 			break;
 
@@ -370,7 +370,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				for ( x = 0; x < width; x++ ) {
 					if ( src & srcmask ) {
-						(*destptr) = (*destptr) | (destmask);
+						( *destptr ) = ( *destptr ) | ( destmask );
 					}
 					if ( !( destmask >>= 1 ) ) {
 						destmask = 0x80;
@@ -386,7 +386,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						numread = numread + 1;
 					}
 				}
-				destline = destline + (linelen);
+				destline = destline + ( linelen );
 			}
 			break;
 
@@ -410,7 +410,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				destmask = 0x80;
 				for ( x = 0; x < width; x++ ) {
 					if ( src & srcmask ) {
-						(*destptr) = (*destptr) | (destmask);
+						( *destptr ) = ( *destptr ) | ( destmask );
 					}
 					if ( !( destmask >>= 1 ) ) {
 						destmask = 0x80;
@@ -426,7 +426,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						numread = numread + 1;
 					}
 				}
-				destline = destline + (linelen);
+				destline = destline + ( linelen );
 			}
 			break;
 

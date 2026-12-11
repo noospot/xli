@@ -59,7 +59,7 @@ unsigned long colorsToDepth( long unsigned int ncolors )
 	for ( a = 0; ( a < 32 ) && ( DepthToColorsTable[a] < ncolors ); a++ ) {
 		// EMPTY
 		;
-}
+	}
 	return ( a );
 }
 
@@ -120,7 +120,7 @@ static inline unsigned int ovmul( unsigned int a, unsigned int b )
 	r = result;
 #else
 	r = a * b;
-	if ( (a != 0) && (( r / a ) != b) ) {
+	if ( ( a != 0 ) && ( ( r / a ) != b ) ) {
 		memoryExhausted();
 	}
 #endif
@@ -156,7 +156,7 @@ Image* newBitImage( unsigned width, unsigned height )
 	*( image->rgb.red + 1 ) = *( image->rgb.green + 1 ) = *( image->rgb.blue + 1 ) = 0;
 	image->rgb.used = 2;
 	image->depth = 1;
-	if ( width > XLI_MAX_WIDTH) {
+	if ( width > XLI_MAX_WIDTH ) {
 		width = XLI_MAX_WIDTH;
 		fprintf( stderr, "newBitImage: width should be <= %d\n",XLI_MAX_WIDTH );
 	}

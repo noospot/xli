@@ -12,7 +12,7 @@
 //  TODO
 //   - find and report if any data found between header, palette and image
 //   - use fixed width types
-//   - cleanup and optimise 
+//   - cleanup and optimise
 //   - support OS/2 files with magics BA CI CP IC PT
 //   - support bmp v4 v5 and OS/2 extra fields, load gamma value
 //
@@ -127,22 +127,22 @@ static void resolve_bmp_masks( bmpHeader* hp )
 	if (  hp->biCompression == BI_FIELDS && hp->bfType != C_OS2_V2 ) {
 		hp->resolved_redMask = hp->redMask;
 		hp->resolved_greenMask = hp->greenMask;
-		hp->resolved_blueMask = hp->blueMask;	
+		hp->resolved_blueMask = hp->blueMask;
 		if ( hp->biInfoHeaderSize >= BMP_V3INFOHEADER_LEN ) {
 			hp->resolved_alphaMask = hp->alphaMask;
 		} else {
 			hp->resolved_alphaMask = 0x0;
-		}		
-	
+		}
+
 		return;
-	} 	
+	}
 	if (  hp->biCompression == BI_ALPHAFIELDS ) {
 		hp->resolved_redMask = hp->redMask;
 		hp->resolved_greenMask = hp->greenMask;
-		hp->resolved_blueMask = hp->blueMask;	
+		hp->resolved_blueMask = hp->blueMask;
 		hp->resolved_alphaMask = hp->alphaMask;
 		return;
-	} 
+	}
 
 	if ( hp->biPixelSize == 16 ) {
 		// a0r5g5b5
@@ -171,8 +171,8 @@ static bool load_bmp_masks( ZFILE* zf, bmpHeader* hp, const byte* infobuf )
 	hp->blueMask = 0;
 	hp->alphaMask = 0;
 
-	if ( ( hp->biCompression == BI_FIELDS && hp->bfType != C_OS2_V2 ) 
-	|| hp->biCompression == BI_ALPHAFIELDS ) {
+	if ( ( hp->biCompression == BI_FIELDS && hp->bfType != C_OS2_V2 )
+	      || hp->biCompression == BI_ALPHAFIELDS ) {
 		if ( hp->biInfoHeaderSize == WIN_INFOHEADER_LEN ) {
 			unsigned int mask_bytes = 12;
 			byte maskbuf[16];
@@ -223,15 +223,15 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 	// magic
 	if ( infobuf[0] == 'B' && infobuf[1] == 'M' ) {
 		// standard bmp
-	} else if(infobuf[0] == 'B' && infobuf[1] == 'A' ) {
+	} else if( infobuf[0] == 'B' && infobuf[1] == 'A' ) {
 		//  OS/2 bmp array, not supported
-	} else if(infobuf[0] == 'C' && infobuf[1] == 'I' ) {
+	} else if( infobuf[0] == 'C' && infobuf[1] == 'I' ) {
 		//  OS/2 color icon
-	} else if(infobuf[0] == 'C' && infobuf[1] == 'P' ) {	
+	} else if( infobuf[0] == 'C' && infobuf[1] == 'P' ) {
 		//  OS/2 color pointer
-	} else if(infobuf[0] == 'I' && infobuf[1] == 'C' ) {		
+	} else if( infobuf[0] == 'I' && infobuf[1] == 'C' ) {
 		//  OS/2 icon
-	} else if(infobuf[0] == 'P' && infobuf[1] == 'T' ) {	
+	} else if( infobuf[0] == 'P' && infobuf[1] == 'T' ) {
 		//  OS/2  pointer
 	} else {
 		return FALSE;      // bad magic number
@@ -242,11 +242,11 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 	hp->bfyHotSpot = GUINT2( &infobuf[8] );
 	hp->bfImageOffset = GULONG4( &infobuf[10] );
 
-	// Read enough of info header to figure the type out 
+	// Read enough of info header to figure the type out
 	if ( zread( zf, infobuf, 4 ) != 4 ) {
 		return FALSE;
 	}
-	
+
 	// type
 	hp->biInfoHeaderSize = GULONG4( &infobuf[0] );
 	if ( hp->biInfoHeaderSize == WIN_INFOHEADER_LEN ) {
@@ -256,9 +256,9 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 	} else if ( hp->biInfoHeaderSize == BMP_V2INFOHEADER_LEN ) {
 		hp->bfType = C_WIN_V2; // **FIXME** also could be OS/2 v2
 	} else if ( hp->biInfoHeaderSize == BMP_V3INFOHEADER_LEN ) {
-		hp->bfType = C_WIN_V3; // **FIXME** also could be OS/2 v2		
-	} else if ( hp->biInfoHeaderSize >= OS2_V2_INFOHEADER_MIN_LEN 
-	       &&   hp->biInfoHeaderSize <= OS2_V2_INFOHEADER_MAX_LEN ) {
+		hp->bfType = C_WIN_V3; // **FIXME** also could be OS/2 v2
+	} else if ( hp->biInfoHeaderSize >= OS2_V2_INFOHEADER_MIN_LEN
+	            &&   hp->biInfoHeaderSize <= OS2_V2_INFOHEADER_MAX_LEN ) {
 		hp->bfType = C_OS2_V2;
 	} else if ( hp->biInfoHeaderSize == BMP_V4INFOHEADER_LEN ) {
 		hp->bfType = C_WIN_V4;
@@ -267,12 +267,12 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 	} else {
 		return FALSE;
 	}
-	
+
 	// read in the rest of info header depending on type
-	if ( hp->bfType == C_OS2 ) {  
+	if ( hp->bfType == C_OS2 ) {
 		// OS/2 v1.x
-		if ( zread( zf, infobuf + 4, OS2_INFOHEADER_LEN - 4 ) 
-			!= OS2_INFOHEADER_LEN - 4 ) {
+		if ( zread( zf, infobuf + 4, OS2_INFOHEADER_LEN - 4 )
+		      != OS2_INFOHEADER_LEN - 4 ) {
 			return FALSE;
 		}
 
@@ -289,7 +289,7 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 	} else if ( hp->bfType == C_OS2_V2 && hp->biInfoHeaderSize < OS2_V2_INFOHEADER_MAX_LEN ) {
 		// OS/2 v2.x, 16 to 63 bytes
 		if ( zread( zf, infobuf + 4, hp->biInfoHeaderSize - 4 )
-		        != ( int )( hp->biInfoHeaderSize - 4 ) ) {
+		      != ( int )( hp->biInfoHeaderSize - 4 ) ) {
 			return FALSE;
 		}
 
@@ -346,11 +346,11 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 		hp->redMask = 0;
 		hp->greenMask = 0;
 		hp->blueMask = 0;
-		hp->alphaMask = 0; 
-	} else {		
+		hp->alphaMask = 0;
+	} else {
 		// Windows or OS/2 V2+ full 64
 		if ( zread( zf, infobuf + 4, hp->biInfoHeaderSize - 4 )
-		        != ( int )( hp->biInfoHeaderSize - 4 ) ) {
+		      != ( int )( hp->biInfoHeaderSize - 4 ) ) {
 			return FALSE;
 		}
 
@@ -365,7 +365,7 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 		hp->biClrUsed = GULONG4( &infobuf[32] );
 		hp->biClrImportant = GULONG4( &infobuf[36] );
 	}
-	
+
 	// PNG compression could not have image dimensions in bmp header
 	if ( hp->biCompression == BI_PNG  ) {
 		fprintf( stderr, "bmpLoad: %s - PNG compression not supported\n", hp->name );
@@ -375,65 +375,65 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 	if (  hp->bfType != C_OS2_V2 && hp->biCompression == BI_JPEG  ) {
 		fprintf( stderr, "bmpLoad: %s - JPEG compression not supported\n", hp->name );
 		return FALSE;
-	}	
-	
+	}
+
 	//
 	if (       hp->biPixelSize != 1
-	        && hp->biPixelSize != 2
-	        && hp->biPixelSize != 4
-	        && hp->biPixelSize != 8
-	        && hp->biPixelSize != 16
-	        && hp->biPixelSize != 24
-	        && hp->biPixelSize != 32
-	        && hp->biPixelSize != 64   ) {
+	           && hp->biPixelSize != 2
+	           && hp->biPixelSize != 4
+	           && hp->biPixelSize != 8
+	           && hp->biPixelSize != 16
+	           && hp->biPixelSize != 24
+	           && hp->biPixelSize != 32
+	           && hp->biPixelSize != 64   ) {
 		fprintf( stderr, "bmpLoad: %s - image PixelSize error\n", hp->name );
 		return FALSE;
 	}
 	//
 	if  (      hp->biCompression != BI_RGB
-	        && hp->biCompression != BI_RLE8
-	        && hp->biCompression != BI_RLE4
-	        && hp->biCompression != BI_FIELDS  // !! also BI_HUFF1D
-	        && hp->biCompression != BI_JPEG    // !! also BI_RLE24
-	        && hp->biCompression != BI_PNG
-	        && hp->biCompression != BI_ALPHAFIELDS	) {
+	           && hp->biCompression != BI_RLE8
+	           && hp->biCompression != BI_RLE4
+	           && hp->biCompression != BI_FIELDS  // !! also BI_HUFF1D
+	           && hp->biCompression != BI_JPEG    // !! also BI_RLE24
+	           && hp->biCompression != BI_PNG
+	           && hp->biCompression != BI_ALPHAFIELDS	) {
 		fprintf( stderr, "bmpLoad: %s - image compression type error\n", hp->name );
 		return FALSE;
 	}
-	
+
 	// Read or extract bitmasks if BI_FIELDS or BI_ALPHAFIELDS
 	load_bmp_masks( zf, hp, infobuf );
-	
+
 	if ( hp->bfType == C_OS2_V2 && hp->biCompression == BI_HUFF1D && hp->biPixelSize != 1 ) {
 		fprintf( stderr, "bmpLoad: %s - OS/2 V2 HUFF1D compression requires depth 1\n", hp->name );
 		return FALSE;
 	}
-	
+
 	if (  hp->bfType == C_OS2_V2 && hp->biCompression == BI_HUFF1D  ) {
 		fprintf( stderr, "bmpLoad: %s - HUFF1D compression not supported\n", hp->name );
 		return FALSE;
 	}
-	
+
 	if ( hp->biCompression == BI_RLE4 && hp->biPixelSize != 4 ) {
 		fprintf( stderr, "bmpLoad: %s - RLE4 compression requires depth 4\n", hp->name );
 		return FALSE;
 	}
-	
+
 	if ( hp->biCompression == BI_RLE8 && hp->biPixelSize != 8 ) {
 		fprintf( stderr, "bmpLoad: %s - RLE8 compression requires depth 8\n", hp->name );
 		return FALSE;
 	}
-	
+
 	if ( hp->bfType == C_OS2_V2 && hp->biCompression == BI_RLE24 && hp->biPixelSize != 24 ) {
 		fprintf( stderr, "bmpLoad: %s - OS/2 V2 RLE24 compression requires depth 24\n", hp->name );
 		return FALSE;
 	}
-	
+
 	if ( hp->biPlanes != 1 ) {
 		fprintf( stderr, "bmpLoad: %s - image Planes value error\n", hp->name );
 		return FALSE;
-	}	
-	
+	}
+
 	// 0 width and/or 0 height image no supported
 	if ( hp->biWidth == 0 || hp->biHeight == 0  ) {
 		fprintf( stderr, "bmpLoad: %s - Image dimension is 0 \n", hp->name );
@@ -443,11 +443,11 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 	if ( hp->biHeight == ( int32_t )0x80000000 ) {
 		fprintf( stderr, "bmpLoad: %s - Image dimension is invalid\n", hp->name );
 		return FALSE;
-	}	
-	
+	}
+
 	// top to bottom images cannot be RLE
-	if ( hp->biHeight < 0 && ( hp->biCompression == BI_RLE8 || hp->biCompression == BI_RLE4  
-	||  (  hp->bfType == C_OS2_V2 && hp->biCompression == BI_RLE24 ) ) ) {
+	if ( hp->biHeight < 0 && ( hp->biCompression == BI_RLE8 || hp->biCompression == BI_RLE4
+	                           ||  (  hp->bfType == C_OS2_V2 && hp->biCompression == BI_RLE24 ) ) ) {
 		fprintf( stderr, "bmpLoad: %s - top to bottom with RLE not supported\n", hp->name );
 		return FALSE;
 	}
@@ -458,24 +458,24 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 		unsigned long masks_header_len = 0;
 		unsigned long all_headers_len = 0;
 		unsigned long palette_len = 0;
-		
+
 		if ( hp->biHeight < 0 ) {
 			hp->abs_height = ( unsigned long )( -hp->biHeight );
 		} else {
 			hp->abs_height = ( unsigned long )hp->biHeight;
 		}
-		
+
 		if ( hp->biWidth > BMP_MAX_WIDTH || hp->abs_height > BMP_MAX_HEIGHT ) {
 			fprintf( stderr, "bmpLoad: %s - Image dimensions exceed bounds\n", hp->name );
 			return FALSE;
 		}
-		
+
 		if ( hp->biCompression == BI_FIELDS && hp->biInfoHeaderSize == WIN_INFOHEADER_LEN ) {
 			masks_header_len = 12;
 		} else if ( hp->biCompression == BI_ALPHAFIELDS && hp->biInfoHeaderSize == WIN_INFOHEADER_LEN ) {
 			masks_header_len = 16;
 		}
-		
+
 		// **FIXME**  should depend on type, maybe at other locations
 		all_headers_len = BMP_FILEHEADER_LEN + hp->biInfoHeaderSize + masks_header_len;
 
@@ -513,7 +513,7 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 				fprintf( stderr, "bmpLoad: %s - biClrUsed (%lu) exceeds depth maximum colors (%lu)\n", hp->name, effective_clr_used, max_colors );
 				effective_clr_used = max_colors;
 			}
-			
+
 			// Try to find number of colors with distance between header and image data
 			if ( palette_len > 0 && color_entry_len > 0 && ( palette_len % color_entry_len == 0 ) ) {
 				unsigned long colors_num = palette_len / color_entry_len;
@@ -522,7 +522,7 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 				} else {
 					effective_clr_used = max_colors;
 				}
-			} 
+			}
 			// Fallback to header field or absolute bit-depth limit
 			else if ( effective_clr_used == 0 ) {
 				effective_clr_used = max_colors;
@@ -539,7 +539,7 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 				real_file_size = ( unsigned long )st.st_size;
 			}
 		}
-		
+
 		if ( hp->bfFileSize > 0 && real_file_size > 0 && hp->bfFileSize != real_file_size ) {
 			fprintf( stderr, "bmpLoad: %s - header file size value (%lu) does not match real file size (%lu)\n", hp->name, hp->bfFileSize, real_file_size );
 		}
@@ -626,7 +626,7 @@ static void bmp_masks_layout( const bmpHeader* hp, strbyte* printout, size_t pri
 	a_mask = hp->alphaMask;
 
 	if ( r_mask == 0 && g_mask == 0 && b_mask == 0 && a_mask == 0
-	     && hp->biCompression == BI_RGB ) {
+	      && hp->biCompression == BI_RGB ) {
 		if ( hp->biPixelSize == 16 ) {
 			r_mask = 0x7c00UL;
 			g_mask = 0x03e0UL;
@@ -703,22 +703,22 @@ static void bmp_masks_layout( const bmpHeader* hp, strbyte* printout, size_t pri
 static void tell_about_bmp( bmpHeader* hp )
 {
 	const strbyte* typelabel = bmp_type_label( hp );
-	const strbyte* colormode = bmp_color_mode_label(hp );
+	const strbyte* colormode = bmp_color_mode_label( hp );
 	const strbyte* topbot = bmp_vertical_order_label( hp );
 	const strbyte* complabel = bmp_comp_label( hp );
 
 	strbyte layout_str[32];
 	bmp_masks_layout( hp, layout_str, sizeof( layout_str ) );
-	
+
 	printf( "%s is a %lux%lu BMP image, depth %d, %s, %s, %s %s, %s\n", hp->name,
 	        hp->biWidth, hp->abs_height, hp->biPixelSize, topbot, complabel, layout_str, colormode, typelabel );
 }
 
 // d: print detailed developer header information including decoded labels and flags
 static void print_bmp_hdr( bmpHeader* hp )
-{	
+{
 	const strbyte* typelabel = bmp_type_label( hp );
-	const strbyte* colormode = bmp_color_mode_label(hp );
+	const strbyte* colormode = bmp_color_mode_label( hp );
 	const strbyte* topbot = bmp_vertical_order_label( hp );
 	const strbyte* complabel = bmp_comp_label( hp );
 
@@ -751,9 +751,9 @@ static void print_bmp_hdr( bmpHeader* hp )
 	printf( " blue channel mask blueMask:          0x%08lx\n", hp->blueMask );
 	printf( " alpha channel mask alphaMask:        0x%08lx\n", hp->alphaMask );
 	printf( " ==============================================\n" );
-	printf( " resolved:\n" );	
-	printf( " resolved image offset:               %lu bytes\n", hp->resolved_image_offset );	
-	printf( " resolved colormap entries:           %lu      \n", hp->resolved_clr_used );	
+	printf( " resolved:\n" );
+	printf( " resolved image offset:               %lu bytes\n", hp->resolved_image_offset );
+	printf( " resolved colormap entries:           %lu      \n", hp->resolved_clr_used );
 	printf( " resolved palette length:             %lu bytes\n", hp->palette_len );
 	printf( " resolved color entry length:         %lu bytes\n", hp->color_entry_len );
 	printf( " resolved red channel mask:           0x%08lx  \n", hp->resolved_redMask );
@@ -780,7 +780,7 @@ int bmpIdent( strbyte* fullname, strbyte* name )
 	return 1;
 }
 
-// d: get image data, depth 1  
+// d: get image data, depth 1
 static bool get_bmp_pixels_depth1( ZFILE* zf, Image* image, bmpHeader* hp )
 {
 	byte data_bytes[4];
@@ -800,7 +800,7 @@ static bool get_bmp_pixels_depth1( ZFILE* zf, Image* image, bmpHeader* hp )
 
 	while ( rowcount > 0 ) {
 		if ( zread( zf, memblock, src_row_bytelen ) != src_row_bytelen
-		        || zread( zf, data_bytes, src_padlen ) != src_padlen ) {
+		      || zread( zf, data_bytes, src_padlen ) != src_padlen ) {
 			return FALSE;
 		}
 		rowcount = rowcount - 1;
@@ -809,7 +809,7 @@ static bool get_bmp_pixels_depth1( ZFILE* zf, Image* image, bmpHeader* hp )
 	return TRUE;
 }
 
-// d: get image data, depth 2 
+// d: get image data, depth 2
 static bool get_bmp_pixels_depth2( ZFILE* zf, Image* image, bmpHeader* hp )
 {
 	byte* memblock;
@@ -973,7 +973,7 @@ static bool get_bmp_pixels_depth4( ZFILE* zf, Image* image, bmpHeader* hp, bool*
 				x = next_x;
 				y = next_y;
 				memblock = image->data + ( ( hp->abs_height - 1 - y ) * ( unsigned long )src_row_bytelen )
-					+ ( ( unsigned long )x * ( unsigned long )image->pixlen );
+				           + ( ( unsigned long )x * ( unsigned long )image->pixlen );
 				goto skip_iter_rle4;
 			}
 			{
@@ -1026,7 +1026,7 @@ static bool get_bmp_pixels_depth4( ZFILE* zf, Image* image, bmpHeader* hp, bool*
 					bytes_read = bytes_read + 1;
 				}
 			}
-			skip_iter_rle4:
+skip_iter_rle4:
 			;
 		}
 	} else {
@@ -1088,7 +1088,7 @@ static bool get_bmp_pixels_depth4( ZFILE* zf, Image* image, bmpHeader* hp, bool*
 	return TRUE;
 }
 
-// d: get image data, depth 8  with or without RLE8 
+// d: get image data, depth 8  with or without RLE8
 static bool get_bmp_pixels_depth8( ZFILE* zf, Image* image, bmpHeader* hp, bool* data_bounds )
 {
 	byte* memblock;
@@ -1174,7 +1174,7 @@ static bool get_bmp_pixels_depth8( ZFILE* zf, Image* image, bmpHeader* hp, bool*
 				x = next_x;
 				y = next_y;
 				memblock = image->data + ( ( hp->abs_height - 1 - y ) * ( unsigned long )src_row_bytelen )
-					+ ( ( unsigned long )x * ( unsigned long )image->pixlen );
+				           + ( ( unsigned long )x * ( unsigned long )image->pixlen );
 				goto skip_iter_rle8;
 			}
 			{
@@ -1214,7 +1214,7 @@ static bool get_bmp_pixels_depth8( ZFILE* zf, Image* image, bmpHeader* hp, bool*
 					bytes_read = bytes_read + 1;
 				}
 			}
-			skip_iter_rle8:
+skip_iter_rle8:
 			;
 		}
 	} else {
@@ -1223,7 +1223,7 @@ static bool get_bmp_pixels_depth8( ZFILE* zf, Image* image, bmpHeader* hp, bool*
 		long dest_row_bytelen_signed;
 
 		src_padlen = ( ( ( int )image->width + 3 ) & ~3 ) - ( int )src_row_bytelen;
-		
+
 		if ( top_bot ) {
 			dest_row_bytelen_signed = ( long )src_row_bytelen;
 			memblock = image->data;
@@ -1236,7 +1236,7 @@ static bool get_bmp_pixels_depth8( ZFILE* zf, Image* image, bmpHeader* hp, bool*
 
 		while ( y > 0 ) {
 			if ( zread( zf, memblock, src_row_bytelen ) != ( int )src_row_bytelen
-			        || zread( zf, pad, src_padlen ) != src_padlen ) {
+			      || zread( zf, pad, src_padlen ) != src_padlen ) {
 				return FALSE;
 			}
 			y = y - 1;
@@ -1276,8 +1276,8 @@ static bool get_bmp_pixels_depth16( ZFILE* zf, Image* image, bmpHeader* hp )
 	unsigned int green_flags = get_mask_factors( hp->resolved_greenMask );
 	unsigned int blue_flags = get_mask_factors( hp->resolved_blueMask );
 	unsigned int alpha_flags = get_mask_factors( hp->resolved_alphaMask );
-	
-	
+
+
 	int y = ( int )hp->abs_height;
 
 	pixel_row = ( byte* )calloc( ( size_t )src_row_bytelen + 4, 1 );
@@ -1287,15 +1287,15 @@ static bool get_bmp_pixels_depth16( ZFILE* zf, Image* image, bmpHeader* hp )
 	// d: verify destination row pointer remains within image->data bounds during 16-bit decode
 	size_t total_dst_bytes = ( size_t )image->width * ( size_t )image->pixlen * ( size_t )hp->abs_height;
 	byte* dst_limit = image->data + total_dst_bytes;
-	
-	
+
+
 	while ( y > 0 ) {
 		if ( zread( zf, pixel_row, src_row_bytelen ) != src_row_bytelen
-		|| ( src_padlen > 0 && zread( zf, pad_bytes, src_padlen ) != src_padlen ) ) {
+		      || ( src_padlen > 0 && zread( zf, pad_bytes, src_padlen ) != src_padlen ) ) {
 			free( pixel_row );
 			return FALSE;
 		}
-		
+
 		{
 			unsigned int x = 0;
 			src_madress = pixel_row;
@@ -1330,21 +1330,21 @@ static bool get_bmp_pixels_depth16( ZFILE* zf, Image* image, bmpHeader* hp )
 
 				// d: guard destination row write address against image->data range
 				if ( dest_row_madress < image->data || ( dest_row_madress + 3 ) > dst_limit ) {
-					fprintf(stderr,"BMP get_bmp_pixels_depth16: read outside image data\n");
+					fprintf( stderr,"BMP get_bmp_pixels_depth16: read outside image data\n" );
 					free( pixel_row );
 					return FALSE;
 				}
-				
-				if ( alpha_flags == 0  ) {	
+
+				if ( alpha_flags == 0  ) {
 					dest_row_madress[0] = r;
 					dest_row_madress[1] = g;
-					dest_row_madress[2] = b;				
+					dest_row_madress[2] = b;
 				} else {
 					dest_row_madress[0] = colorreg_applyalpha( r, a );
 					dest_row_madress[1] = colorreg_applyalpha( g, a );
 					dest_row_madress[2] = colorreg_applyalpha( b, a );
 				}
-				
+
 				src_madress = src_madress + 2;
 				dest_row_madress = dest_row_madress + 3;
 				x = x + 1;
@@ -1353,7 +1353,7 @@ static bool get_bmp_pixels_depth16( ZFILE* zf, Image* image, bmpHeader* hp )
 		y = y - 1;
 		dst_madress = dst_madress + dest_row_bytelen_signed;
 	}
-	
+
 	free( pixel_row );
 	return TRUE;
 }
@@ -1450,7 +1450,7 @@ static bool get_bmp_pixels_depth24( ZFILE* zf, Image* image, bmpHeader* hp, bool
 				x = next_x;
 				y = next_y;
 				memblock = image->data + ( ( hp->abs_height - 1 - y ) * ( unsigned long )src_row_bytelen )
-					+ ( ( unsigned long )x * ( unsigned long )image->pixlen );
+				           + ( ( unsigned long )x * ( unsigned long )image->pixlen );
 				goto skip_iter_rle24;
 			}
 			{
@@ -1494,7 +1494,7 @@ static bool get_bmp_pixels_depth24( ZFILE* zf, Image* image, bmpHeader* hp, bool
 					bytes_read = bytes_read + 1;
 				}
 			}
-			skip_iter_rle24:
+skip_iter_rle24:
 			;
 		}
 	} else {
@@ -1516,7 +1516,7 @@ static bool get_bmp_pixels_depth24( ZFILE* zf, Image* image, bmpHeader* hp, bool
 		while ( y > 0 ) {
 			int i;
 			if ( zread( zf, memblock, src_row_bytelen ) != src_row_bytelen
-			|| zread( zf, pad, src_padlen ) != src_padlen ) {
+			      || zread( zf, pad, src_padlen ) != src_padlen ) {
 				return FALSE;
 			}
 			i = 3 * ( int )image->width - 1;
@@ -1533,7 +1533,7 @@ static bool get_bmp_pixels_depth24( ZFILE* zf, Image* image, bmpHeader* hp, bool
 	return TRUE;
 }
 
-// d: get image data, depth 32 
+// d: get image data, depth 32
 static bool get_bmp_pixels_depth32( ZFILE* zf, Image* image, bmpHeader* hp )
 {
 	byte* memblock;
@@ -1545,7 +1545,7 @@ static bool get_bmp_pixels_depth32( ZFILE* zf, Image* image, bmpHeader* hp )
 	int y;
 	long dest_row_bytelen_signed;
 	bool top_bot = ( hp->biHeight < 0 );
-	
+
 	// resolved masks fields
 	unsigned int red_shift = get_mask_shift( hp->resolved_redMask );
 	unsigned int green_shift = get_mask_shift( hp->resolved_greenMask );
@@ -1576,7 +1576,7 @@ static bool get_bmp_pixels_depth32( ZFILE* zf, Image* image, bmpHeader* hp )
 	y = ( int )hp->abs_height;
 	while ( y > 0 ) {
 		if ( zread( zf, src_row, src_row_bytelen ) != src_row_bytelen
-		        || ( src_padlen > 0 && zread( zf, pad, src_padlen ) != src_padlen ) ) {
+		      || ( src_padlen > 0 && zread( zf, pad, src_padlen ) != src_padlen ) ) {
 			free( src_row );
 			return FALSE;
 		}
@@ -1594,7 +1594,7 @@ static bool get_bmp_pixels_depth32( ZFILE* zf, Image* image, bmpHeader* hp )
 				byte g;
 				byte b;
 				byte a;
-				
+
 				if ( red_flags > 0 ) {
 					r_v = ( pixelval & hp->resolved_redMask ) >> red_shift;
 					r = ( byte )( ( r_v * 255 ) / ( ( 1 << red_flags ) - 1 ) );
@@ -1629,16 +1629,16 @@ static bool get_bmp_pixels_depth32( ZFILE* zf, Image* image, bmpHeader* hp )
 
 
 				//if ( alpha_flags == 0 && a == 0x00 ) {
-				if ( alpha_flags == 0 ) {	
+				if ( alpha_flags == 0 ) {
 					dst_madress[0] = r;
 					dst_madress[1] = g;
-					dst_madress[2] = b;				
+					dst_madress[2] = b;
 				} else {
 					dst_madress[0] = colorreg_applyalpha( r, a );
 					dst_madress[1] = colorreg_applyalpha( g, a );
 					dst_madress[2] = colorreg_applyalpha( b, a );
 				}
-				
+
 				src_madress = src_madress + 4;
 				dst_madress = dst_madress + 3;
 				x = x + 1;
@@ -1698,7 +1698,7 @@ Image* bmpLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 		image->title = dupString( hdr.name );
 		image->gamma = UNSET_GAMMA;
-		
+
 		i = 0;
 		while ( i < hdr.resolved_clr_used ) {
 			if ( zread( zf, buf, n ) != n ) {

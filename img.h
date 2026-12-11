@@ -23,13 +23,13 @@
 */
 
 typedef struct {
-	unsigned short	vers,		// image version number 
-	            hlen,		// header length (in words) 8 or 9 
-	            colors,		// number of color planes 1=mono 4=16 colors 8=greyscale 
-	            patlen,		// encoding pattern length 1-8 
-	            pixw, pixh,		// pixel dimensions, microns 
-	            llen, 		// pixels/line, line width in pixels 
-	            lines;		// number of lines 
+	unsigned short	vers,		// image version number
+	            hlen,		// header length (in words) 8 or 9
+	            colors,		// number of color planes 1=mono 4=16 colors 8=greyscale
+	            patlen,		// encoding pattern length 1-8
+	            pixw, pixh,		// pixel dimensions, microns
+	            llen, 		// pixels/line, line width in pixels
+	            lines;		// number of lines
 } IMG_Header;
 
 // d: color IMG dialect and plane layout identifiers
@@ -88,7 +88,7 @@ typedef struct {
 **	Program limits and other constants
 */
 
-#define MAX_VERSION	5                 
+#define MAX_VERSION	5
 #define MAX_SCANLINE	2048		// max bytes for 1 scanline
 
 #define MAX_SLREPEAT	255		// max repetitions of scanline

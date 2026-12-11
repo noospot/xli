@@ -86,10 +86,10 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 					for ( b = 0; b < 8; b++ ) {
 						if ( sp[i] & bit[b] ) {
 							rotate_bitmap( i, b, simage->width, simage->height, &newi, &newb );
-							dp[newi] = dp[newi] | (bit[newb]);
+							dp[newi] = dp[newi] | ( bit[newb] );
 						}
-}
-}
+					}
+				}
 				break;
 
 			case IRGB:
@@ -120,9 +120,9 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							register unsigned long temp;
 							temp = memToVal( sp, 1 );
 							valToMem( temp, yptr[x] + ( simage->height - y - 1 ), 1 );
-							sp = sp + (1);
-						} 
-}
+							sp = sp + ( 1 );
+						}
+					}
 				} else {	// less common
 					for ( y = 0; y < simage->height; y++ ) {
 						for ( x = 0; x < simage->width; x++ ) {
@@ -131,10 +131,10 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							valToMem( temp,
 							          yptr[x] + ( ( simage->height - y - 1 ) * dimage->pixlen ),
 							          dimage->pixlen );
-							sp = sp + (simage->pixlen);
+							sp = sp + ( simage->pixlen );
 						}
-}
-}
+					}
+				}
 				lfree( ( byte* ) yptr );
 				break;
 
@@ -162,9 +162,9 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							register unsigned long temp;
 							temp = memToVal( sp, 3 );
 							valToMem( temp, yptr[x] + ( ( simage->height - y - 1 ) * 3 ), 3 );
-							sp = sp + (3);
-						} 
-}
+							sp = sp + ( 3 );
+						}
+					}
 				} else {	// less common
 					for ( y = 0; y < simage->height; y++ ) {
 						for ( x = 0; x < simage->width; x++ ) {
@@ -173,10 +173,10 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 							valToMem( temp,
 							          yptr[x] + ( ( simage->height - y - 1 ) * dimage->pixlen ),
 							          dimage->pixlen );
-							sp = sp + (simage->pixlen);
+							sp = sp + ( simage->pixlen );
 						}
-}
-}
+					}
+				}
 				lfree( ( byte* ) yptr );
 				break;
 			default:
@@ -203,41 +203,39 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 void mirror_vertical( Image* image, int width, int height )
 {
 	switch ( image->type ) {
-		case IBITMAP:
-			{
-				int linelen = ( width + 7 ) / 8;
-				byte* line = ( byte* )lmalloc( linelen );
-				for ( int y = 0; y < height; y++ ) {
-					byte* sp = image->data + ( y * linelen );
-					memset( line, 0, linelen );
-					for ( int x = 0; x < width; x++ ) {
-						if ( sp[x / 8] & ( 0x80 >> ( x % 8 ) ) ) {
-							int dx = width - 1 - x;
-							line[dx / 8] = line[dx / 8] | (( 0x80 >> ( dx % 8 ) ));
-						}
-					}
-					memcpy( sp, line, linelen );
-				}
-				lfree( line );
-			}
-			break;
-		case IRGB:
-			{
-				int pixlen = image->pixlen;
-				byte* pix = ( byte* )lmalloc( pixlen );
-				for ( int y = 0; y < height; y++ ) {
-					byte* line = image->data + ( y * width * pixlen );
-					for ( int x = 0; x < width / 2; x++ ) {
-						byte* p1 = line + ( x * pixlen );
-						byte* p2 = line + ( ( width - 1 - x ) * pixlen );
-						memcpy( pix, p1, pixlen );
-						memcpy( p1, p2, pixlen );
-						memcpy( p2, pix, pixlen );
+		case IBITMAP: {
+			int linelen = ( width + 7 ) / 8;
+			byte* line = ( byte* )lmalloc( linelen );
+			for ( int y = 0; y < height; y++ ) {
+				byte* sp = image->data + ( y * linelen );
+				memset( line, 0, linelen );
+				for ( int x = 0; x < width; x++ ) {
+					if ( sp[x / 8] & ( 0x80 >> ( x % 8 ) ) ) {
+						int dx = width - 1 - x;
+						line[dx / 8] = line[dx / 8] | ( ( 0x80 >> ( dx % 8 ) ) );
 					}
 				}
-				lfree( pix );
+				memcpy( sp, line, linelen );
 			}
-			break;
+			lfree( line );
+		}
+		break;
+		case IRGB: {
+			int pixlen = image->pixlen;
+			byte* pix = ( byte* )lmalloc( pixlen );
+			for ( int y = 0; y < height; y++ ) {
+				byte* line = image->data + ( y * width * pixlen );
+				for ( int x = 0; x < width / 2; x++ ) {
+					byte* p1 = line + ( x * pixlen );
+					byte* p2 = line + ( ( width - 1 - x ) * pixlen );
+					memcpy( pix, p1, pixlen );
+					memcpy( p1, p2, pixlen );
+					memcpy( p2, pix, pixlen );
+				}
+			}
+			lfree( pix );
+		}
+		break;
 		case ITRUE:
 
 			for ( int row = 0; row < height; row++ ) {
@@ -267,34 +265,32 @@ void mirror_vertical( Image* image, int width, int height )
 void mirror_horizontal( Image* image, int width, int height )
 {
 	switch ( image->type ) {
-		case IBITMAP:
-			{
-				int linelen = ( width + 7 ) / 8;
-				byte* line = ( byte* )lmalloc( linelen );
-				for ( int y = 0; y < height / 2; y++ ) {
-					byte* l1 = image->data + ( y * linelen );
-					byte* l2 = image->data + ( ( height - 1 - y ) * linelen );
-					memcpy( line, l1, linelen );
-					memcpy( l1, l2, linelen );
-					memcpy( l2, line, linelen );
-				}
-				lfree( line );
+		case IBITMAP: {
+			int linelen = ( width + 7 ) / 8;
+			byte* line = ( byte* )lmalloc( linelen );
+			for ( int y = 0; y < height / 2; y++ ) {
+				byte* l1 = image->data + ( y * linelen );
+				byte* l2 = image->data + ( ( height - 1 - y ) * linelen );
+				memcpy( line, l1, linelen );
+				memcpy( l1, l2, linelen );
+				memcpy( l2, line, linelen );
 			}
-			break;
-		case IRGB:
-			{
-				int linelen = width * image->pixlen;
-				byte* line = ( byte* )lmalloc( linelen );
-				for ( int y = 0; y < height / 2; y++ ) {
-					byte* l1 = image->data + ( y * linelen );
-					byte* l2 = image->data + ( ( height - 1 - y ) * linelen );
-					memcpy( line, l1, linelen );
-					memcpy( l1, l2, linelen );
-					memcpy( l2, line, linelen );
-				}
-				lfree( line );
+			lfree( line );
+		}
+		break;
+		case IRGB: {
+			int linelen = width * image->pixlen;
+			byte* line = ( byte* )lmalloc( linelen );
+			for ( int y = 0; y < height / 2; y++ ) {
+				byte* l1 = image->data + ( y * linelen );
+				byte* l2 = image->data + ( ( height - 1 - y ) * linelen );
+				memcpy( line, l1, linelen );
+				memcpy( l1, l2, linelen );
+				memcpy( l2, line, linelen );
 			}
-			break;
+			lfree( line );
+		}
+		break;
 		case ITRUE:
 			for ( int row = 0; row < height / 2; row++ ) {
 				for ( int col = 0; col < width; col++ ) {

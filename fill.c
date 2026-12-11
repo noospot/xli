@@ -1,12 +1,12 @@
 //  fill.c:
-//  
+//
 //  fill an image area with a particular pixel value
-//  
-//  
+//
+//
 //  1989-2026 the xli developers
 
-//  Copyright 1989, 1991 Jim Frost 10.02.89   See included file "copyright.h" 
-//  
+//  Copyright 1989, 1991 Jim Frost 10.02.89   See included file "copyright.h"
+//
 
 #include "xli.h"
 
@@ -18,8 +18,8 @@ static void fill_2c( Image* image, unsigned int fx, unsigned int fy, unsigned in
 	unsigned int  y;
 	unsigned int  linelen;
 	unsigned int  start;
-	byte *         lineptr;
-	byte *pixptr;
+	byte*          lineptr;
+	byte* pixptr;
 	byte          startmask;
 	byte          mask;
 
@@ -51,7 +51,7 @@ static void fill_2c( Image* image, unsigned int fx, unsigned int fy, unsigned in
 				}
 				x = x + 1;
 			}
-		// clear when pixval is zero
+			// clear when pixval is zero
 		} else {
 			x = 0;
 			while ( x < fw ) {
@@ -77,8 +77,8 @@ static void fill_cmap_true( Image* image, unsigned int fx, unsigned int fy, unsi
 	unsigned int  y;
 	unsigned int  linelen;
 	unsigned int  start;
-	byte *         lineptr;
-	byte *pixptr;
+	byte*          lineptr;
+	byte* pixptr;
 
 	linelen = image->width * image->pixlen;
 	start = image->pixlen * fx;
@@ -115,13 +115,13 @@ static void fill_cmap_true( Image* image, unsigned int fx, unsigned int fy, unsi
 
 // d: fill a rectangular region
 void fill( Image* image, unsigned int fx, unsigned int fy, unsigned int fw, unsigned int fh, Pixel pixval )
-{	
-	
+{
+
 	if ( image == NULL || image->data == NULL ) {
 		fprintf( stderr, "fill: null image or image data, ignored\n" );
 		return;
 	}
-	
+
 	if ( fw == 0 || fh == 0 ) {
 		return;
 	}
