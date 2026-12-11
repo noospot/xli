@@ -253,7 +253,11 @@ static void configure_jpeg_memory_budget( j_decompress_ptr cinfo )
 	// Keep 3/4 of available memory for desktop/file manager and xli display buffers
 	budget = avail / 4;
 	if ( budget < 1024 * 1024 ) {
-		budget = ( avail < 1024 * 1024 ) ? avail : 1024 * 1024;
+		if ( ( avail < 1024 * 1024 ) ) {
+			budget = avail;
+		} else {
+			budget = 1024 * 1024;
+		}
 	}
 	if ( budget > ( size_t ) LONG_MAX ) {
 		budget = ( size_t ) LONG_MAX;
@@ -468,7 +472,11 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( decoder_scaled ) {
 		image->flags = image->flags | (FLAG_ISCALE);
 	}
-	image->gamma = image_ops ? image_ops->gamma : DEFAULT_DISPLAY_GAMMA;
+	if ( image_ops ) {
+		image->gamma = image_ops->gamma;
+	} else {
+		image->gamma = DEFAULT_DISPLAY_GAMMA;
+	}
 
 	rowbytes = cinfo.output_width * ( unsigned int ) cinfo.out_color_components;
 	assert( image->pixlen * image->width == rowbytes );

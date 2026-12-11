@@ -253,7 +253,11 @@ static int gifin_open_file( ZFILE* s, bool verbose )
 		return errno;
 	}
 
-	gifin_g_cmap_flag  = ( buf[4] & 0x80 ) ? 1 : 0;
+	if ( ( buf[4] & 0x80 ) ) {
+		gifin_g_cmap_flag = 1;
+	} else {
+		gifin_g_cmap_flag = 0;
+	}
 	gifin_color_bits   = ( ( ( int )( buf[4] & 0x70 ) ) >> 4 ) + 1;
 	gifin_g_pixel_bits = ( buf[4] & 0x07 ) + 1;
 	gifin_bg_color     = buf[5];
@@ -409,8 +413,16 @@ static int gifin_open_image( void )
 		return errno;
 	}
 
-	gifin_l_cmap_flag    = ( buf[8] & 0x80 ) ? 1 : 0;
-	gifin_interlace_flag = ( buf[8] & 0x40 ) ? 1 : 0;
+	if ( ( buf[8] & 0x80 ) ) {
+		gifin_l_cmap_flag = 1;
+	} else {
+		gifin_l_cmap_flag = 0;
+	}
+	if ( ( buf[8] & 0x40 ) ) {
+		gifin_interlace_flag = 1;
+	} else {
+		gifin_interlace_flag = 0;
+	}
 	gifin_l_pixel_bits   = ( buf[8] & 0x07 ) + 1;
 
 	// load local colormap

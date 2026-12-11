@@ -277,7 +277,11 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 	int32_t nmap;
 
 	if ( globals->sv_ncmap == 0 ) {	// make identity map
-		nmap = ( minmap < globals->sv_ncolors ) ? globals->sv_ncolors : minmap;
+		if ( ( minmap < globals->sv_ncolors ) ) {
+			nmap = globals->sv_ncolors;
+		} else {
+			nmap = minmap;
+		}
 		cmap = ( rle_pixel** )lcalloc( ( nmap +1 ) * sizeof( rle_pixel* ) );
 		cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 ); 
 		cmap = cmap + 1;	// keep size in cmap[-1]
@@ -318,7 +322,11 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			}
 			ncmap = 1;
 		} else if ( globals->sv_ncolors <= globals->sv_ncmap ) {
-			nmap = ( minmap < globals->sv_ncmap ) ? globals->sv_ncmap : minmap;
+			if ( ( minmap < globals->sv_ncmap ) ) {
+				nmap = globals->sv_ncmap;
+			} else {
+				nmap = minmap;
+			}
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
 			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 ); 
 			cmap = cmap + 1;	// keep size in cmap[-1]
