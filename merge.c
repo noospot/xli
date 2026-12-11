@@ -64,11 +64,11 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 			srcmask >>= 1;
 			if ( dstmask == 0 ) {
 				dstmask= 0x80;
-				dstpixel++;
+				dstpixel = dstpixel + 1;
 			}
 			if ( srcmask == 0 ) {
 				srcmask= 0x80;
-				srcpixel++;
+				srcpixel = srcpixel + 1;
 			}
 		}
 		dstline += dstlinelen;
@@ -132,7 +132,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 						dstpixel += 3;
 						srcmask >>= 1;
 						if ( srcmask == 0 ) {
-							srcpixel++;
+							srcpixel = srcpixel + 1;
 							srcmask= 0x80;
 						}
 					} } else {	// less ususal case
@@ -141,7 +141,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 						dstpixel += dst->pixlen;
 						srcmask >>= 1;
 						if ( srcmask == 0 ) {
-							srcpixel++;
+							srcpixel = srcpixel + 1;
 							srcmask= 0x80;
 						}
 					}

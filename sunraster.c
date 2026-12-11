@@ -114,7 +114,7 @@ static bool sunread( ZFILE* zf, byte* buf, unsigned int len, unsigned int enc, s
 	if ( enc ) {
 		while ( len-- ) {
 			if ( remaining ) {
-				remaining--;
+				remaining = remaining - 1;
 				*( buf++ )= rbyte;
 			} else {
 				if ( zread( zf, &rbyte, 1 ) != 1 ) {

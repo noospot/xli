@@ -127,7 +127,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 			srclinelen= ( oimage->width / 8 ) + ( oimage->width % 8 ? 1 : 0 );
 			for ( y= 0, ysrc= *( yindex + y ); y < ywidth; y++ ) {
 				while ( ysrc != *( yindex + y ) ) {
-					ysrc++;
+					ysrc = ysrc + 1;
 					srcline += srclinelen;
 				}
 				srcptr= srcline;
@@ -138,10 +138,10 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 				for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 					if ( xsrc != *( xindex + x ) ) {
 						do {
-							xsrc++;
+							xsrc = xsrc + 1;
 							if ( !( srcmask >>= 1 ) ) {
 								srcmask= 0x80;
-								srcptr++;
+								srcptr = srcptr + 1;
 							}
 						} while ( xsrc != *( xindex + x ) );
 						bit= srcmask & *srcptr;
@@ -151,7 +151,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 					}
 					if ( !( destmask >>= 1 ) ) {
 						destmask= 0x80;
-						destptr++;
+						destptr = destptr + 1;
 					}
 				}
 				destline += destlinelen;
@@ -173,7 +173,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 			srclinelen= oimage->width * pixlen;
 			for ( y= 0, ysrc= *( yindex + y ); y < ywidth; y++ ) {
 				while ( ysrc != *( yindex + y ) ) {
-					ysrc++;
+					ysrc = ysrc + 1;
 					srcline += srclinelen;
 				}
 
@@ -183,7 +183,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
-								xsrc++;
+								xsrc = xsrc + 1;
 								srcptr += 1;
 							} while ( xsrc != *( xindex + x ) );
 							value= memToVal( srcptr, 1 );
@@ -194,7 +194,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
-								xsrc++;
+								xsrc = xsrc + 1;
 								srcptr += image->pixlen;
 							} while ( xsrc != *( xindex + x ) );
 							value= memToVal( srcptr, image->pixlen );
@@ -216,7 +216,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 			srclinelen= oimage->width * pixlen;
 			for ( y= 0, ysrc= *( yindex + y ); y < ywidth; y++ ) {
 				while ( ysrc != *( yindex + y ) ) {
-					ysrc++;
+					ysrc = ysrc + 1;
 					srcline += srclinelen;
 				}
 
@@ -226,7 +226,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
-								xsrc++;
+								xsrc = xsrc + 1;
 								srcptr += 3;
 							} while ( xsrc != *( xindex + x ) );
 							value= memToVal( srcptr, 3 );
@@ -237,7 +237,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 					for ( x= 0, xsrc= *( xindex + x ); x < xwidth; x++ ) {
 						if ( xsrc != *( xindex + x ) ) {
 							do {
-								xsrc++;
+								xsrc = xsrc + 1;
 								srcptr += image->pixlen;
 							} while ( xsrc != *( xindex + x ) );
 							value= memToVal( srcptr, image->pixlen );

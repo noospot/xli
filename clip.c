@@ -150,7 +150,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 						*( simage->rgb.red + border_pv ) = red;
 						*( simage->rgb.green + border_pv ) = green;
 						*( simage->rgb.blue + border_pv ) = blue;
-						simage->rgb.used++;
+						simage->rgb.used = simage->rgb.used + 1;
 					} else {	// else need more color space
 						Image* tmp;
 						if ( simage->depth >= 16 ) {	// don't create irgb with depth > 16
@@ -161,7 +161,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 							*( tmp->rgb.red + border_pv ) = red;
 							*( tmp->rgb.green + border_pv ) = green;
 							*( tmp->rgb.blue + border_pv ) = blue;
-							tmp->rgb.used++;
+							tmp->rgb.used = tmp->rgb.used + 1;
 						}
 						// free intemediate image, but preserve input
 						if ( simage != tmp && simage != iimage ) {
@@ -216,11 +216,11 @@ Image* clip( Image* iimage, int clipx, int clipy,
 					}
 					if ( ! ( smask >>= 1 ) ) {
 						smask= 0x80;
-						sp++;
+						sp = sp + 1;
 					}
 					if ( ! ( dmask >>= 1 ) ) {
 						dmask= 0x80;
-						dp++;
+						dp = dp + 1;
 					}
 				}
 				sline += slinelen;

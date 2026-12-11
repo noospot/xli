@@ -116,7 +116,7 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 			destptr= image->data;
 			for ( a= 0; a < size; a++ ) {
 				*destptr= gammamap[*destptr];
-				destptr++;
+				destptr = destptr + 1;
 			}
 			break;
 	}
@@ -273,21 +273,21 @@ Image* normalize( Image* image, unsigned int verbose )
 					if ( *srcptr > max ) {
 						max= *srcptr;
 					}
-					srcptr++;
+					srcptr = srcptr + 1;
 					if ( *srcptr < min ) {
 						min= *srcptr;
 					}
 					if ( *srcptr > max ) {
 						max= *srcptr;
 					}
-					srcptr++;
+					srcptr = srcptr + 1;
 					if ( *srcptr < min ) {
 						min= *srcptr;
 					}
 					if ( *srcptr > max ) {
 						max= *srcptr;
 					}
-					srcptr++;
+					srcptr = srcptr + 1;
 				}
 }
 			setupNormalizationArray( min, max, array, verbose );
@@ -296,11 +296,11 @@ Image* normalize( Image* image, unsigned int verbose )
 			for ( y= 0; y < image->height; y++ ) {
 				for ( x= 0; x < image->width; x++ ) {
 					*srcptr= array[*srcptr];
-					srcptr++;
+					srcptr = srcptr + 1;
 					*srcptr= array[*srcptr];
-					srcptr++;
+					srcptr = srcptr + 1;
 					*srcptr= array[*srcptr];
-					srcptr++;
+					srcptr = srcptr + 1;
 				}
 }
 			newimage= image;

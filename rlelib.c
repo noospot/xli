@@ -280,7 +280,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 		nmap = ( minmap < globals->sv_ncolors ) ? globals->sv_ncolors : minmap;
 		cmap = ( rle_pixel** )lcalloc( ( nmap +1 ) * sizeof( rle_pixel* ) );
 		cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 ); 
-		cmap++;	// keep size in cmap[-1]
+		cmap = cmap + 1;	// keep size in cmap[-1]
 		cmap[0] = ( rle_pixel* )lmalloc( 256 * sizeof( rle_pixel ) );
 		for ( i = 0; i < 256; i++ ) {
 			cmap[0][i] = i;
@@ -304,7 +304,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			       globals->sv_ncolors : minmap;
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
 			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 ); 
-			cmap++;	// keep size in cmap[-1]
+			cmap = cmap + 1;	// keep size in cmap[-1]
 			cmap[0] = ( rle_pixel* )lmalloc( maplen * sizeof( rle_pixel ) );
 			for ( i = 0; i < maplen; i++ ) {
 				if ( i < cmaplen ) {
@@ -321,7 +321,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			nmap = ( minmap < globals->sv_ncmap ) ? globals->sv_ncmap : minmap;
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
 			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 ); 
-			cmap++;	// keep size in cmap[-1]
+			cmap = cmap + 1;	// keep size in cmap[-1]
 			for ( j = 0; j < globals->sv_ncmap; j++ ) {
 				cmap[j] = ( rle_pixel* )lmalloc( maplen * sizeof( rle_pixel ) );
 				for ( i = 0; i < maplen; i++ ) {
@@ -341,7 +341,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			       globals->sv_ncolors : minmap;
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
 			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 ); 
-			cmap++;	// keep size in cmap[-1]
+			cmap = cmap + 1;	// keep size in cmap[-1]
 			for ( j = 0; j < globals->sv_ncmap; j++ ) {
 				cmap[j] = ( rle_pixel* )lmalloc( maplen * sizeof( rle_pixel ) );
 				for ( i = 0; i < maplen; i++ ) {
@@ -634,10 +634,10 @@ int rle_get_setup( struct sv_globals* globals )
 		// Count the comments
 		for ( i = 0, cp = comment_buf; cp < comment_buf + comlen; cp++ ) {
 			if ( *cp == 0 ) {
-				i++;
+				i = i + 1;
 			}
 }
-		i++;			// extra for NULL pointer at end
+		i = i + 1;			// extra for NULL pointer at end
 		// Get space to put pointers to comments
 		globals->sv_comments =
 		      ( strbyte** )lmalloc( ( unsigned )( i * sizeof( strbyte* ) ) );
@@ -775,8 +775,8 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 
 	// If skipping, then just return
 	if ( globals->sv_private.get.vert_skip > 0 ) {
-		globals->sv_private.get.vert_skip--;
-		globals->sv_private.get.scan_y++;
+		globals->sv_private.get.vert_skip = globals->sv_private.get.vert_skip - 1;
+		globals->sv_private.get.scan_y = globals->sv_private.get.scan_y + 1;
 		if ( globals->sv_private.get.vert_skip > 0 ) {
 			if ( debug_f ) {
 				fprintf( stderr, "Skipping a line\n" );
@@ -871,7 +871,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 				} else {
 					nc = DATUM( inst );
 				}
-				nc++;
+				nc = nc + 1;
 				if ( SV_BIT( *globals, channel ) ) {
 					zread( infile, ( byte* )scanc, nc );
 					if ( nc & 1 ) {
