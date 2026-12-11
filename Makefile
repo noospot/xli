@@ -141,7 +141,7 @@ all:: xli
 #	$(GCC) -c $(CFLAGS) $(CPPFLAGS) $*.c
 
 clean::
-	$(RM) *.o *~ xli *.tar *.tar.gz
+	$(RM) *.o *~ xli *.tar *.tar.gz *.orig
 
 .PHONY: debian
 debian:
