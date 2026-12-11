@@ -130,7 +130,7 @@ unsigned short BlueIntensity[256] = {
 /* 4x4 arrays used for dithering, arranged by nybble
  */
 
-#define GRAYS    17		/* ((4 * 4) + 1) patterns for a good dither */
+#define GRAYS    17		// ((4 * 4) + 1) patterns for a good dither
 #define GRAYSTEP ((unsigned long)(65536 / GRAYS))
 
 static byte DitherBits[GRAYS][4] = {
@@ -161,15 +161,15 @@ Image* halftone( Image* cimage, unsigned int verbose )
 	Image* image;
 	byte * sp;
 	byte *dp;
-	byte *dp2;	/* data pointers */
-	unsigned int dindex;	/* index into dither array */
-	unsigned int spl;	/* source pixel length in bytes */
-	unsigned int dll;	/* destination line length in bytes */
-	Pixel color;		/* pixel color */
-	unsigned int* index;	/* index into dither array for a given pixel */
+	byte *dp2;	// data pointers
+	unsigned int dindex;	// index into dither array
+	unsigned int spl;	// source pixel length in bytes
+	unsigned int dll;	// destination line length in bytes
+	Pixel color;		// pixel color
+	unsigned int* index;	// index into dither array for a given pixel
 	unsigned int a;
 	unsigned int x;
-	unsigned int y;	/* random counters */
+	unsigned int y;	// random counters
 
 	CURRFUNC( "halftone" );
 	if ( BITMAPP( cimage ) ) {
@@ -211,7 +211,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 			      ( ( unsigned long ) colorIntensity( *( cimage->rgb.red + x ),
 			                  *( cimage->rgb.green + x ),
 			                  *( cimage->rgb.blue + x ) ) ) / GRAYSTEP;
-			if ( *( index + x ) >= GRAYS ) {	/* rounding errors can do this */
+			if ( *( index + x ) >= GRAYS ) {	// rounding errors can do this
 				*( index + x ) = GRAYS - 1;
 			}
 		}
@@ -219,7 +219,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 		index = NULL;
 	}
 
-	/* dither each pixel */
+	// dither each pixel
 
 	sp = cimage->data;
 	dp = image->data;
@@ -238,7 +238,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 				dindex =
 				      ( ( unsigned long ) colorIntensity( ( TRUE_RED( color ) << 8 ), ( TRUE_GREEN( color ) << 8 ), ( TRUE_BLUE( color ) << 8 ) ) ) / GRAYSTEP;
 			}
-			if ( dindex >= GRAYS ) {	/* rounding errors can do this */
+			if ( dindex >= GRAYS ) {	// rounding errors can do this
 				dindex = GRAYS - 1;
 			}
 
@@ -263,7 +263,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 }
 			sp += spl;
 		}
-		dp += ( dll << 2 );	/* (dll * 4) but I like shifts */
+		dp += ( dll << 2 );	// (dll * 4) but I like shifts
 	}
 	if ( RGBP( cimage ) && ( cimage->depth <= 16 ) ) {
 		lfree( ( byte* ) index );

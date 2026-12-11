@@ -32,10 +32,10 @@ static inline byte tga_reg_applyalpha( byte colorreg, byte alpha )
 	return ( byte )round( tmp );
 }
 
-/* Read the header of the file, and */
-/* Return TRUE if it looks like a tga file */
-/* Note that since Targa files don't have a magic number, */
-/* we have to be pickey about it. */
+// Read the header of the file, and
+// Return TRUE if it looks like a tga file
+// Note that since Targa files don't have a magic number,
+// we have to be pickey about it.
 static bool read_tgaHeader( ZFILE* zf, tgaHeader* hp, strbyte* name )
 {
 	byte buf[18];
@@ -60,7 +60,7 @@ static bool read_tgaHeader( ZFILE* zf, tgaHeader* hp, strbyte* name )
 	hp->OrgBit = ( ( unsigned int )buf[17] & 0x20 ) >> 5;
 	hp->IntrLve = ( ( unsigned int )buf[17] & 0xc0 ) >> 6;
 
-	/* See if it is consistent with a tga files */
+	// See if it is consistent with a tga files
 
 	if(   hp->CoMapType != 0
 	      && hp->CoMapType != 1 ) {
@@ -98,32 +98,32 @@ static bool read_tgaHeader( ZFILE* zf, tgaHeader* hp, strbyte* name )
 		return FALSE;
 	}
 
-	/* Do a few more consistency checks */
+	// Do a few more consistency checks
 	if( hp->ImgType == TGA_Map || hp->ImgType == TGA_RLEMap ) {
 		if( hp->CoMapType != 1 || hp->CoSize == 0 ) {
-			return FALSE;      /* map types must have map */
+			return FALSE;      // map types must have map
 		}
 	}
-	/* non-map types could have map, it will be ignored */
+	// non-map types could have map, it will be ignored
 	/* else	{
 		if(hp->CoMapType != 0 || hp->CoSize != 0)
 			return FALSE;
 		}
 	*/
 
-	/* can only handle 8, or 16 data PixelSize in  pseudo color  */
+	// can only handle 8, or 16 data PixelSize in  pseudo color
 	if( hp->CoMapType != 0 && !( hp->PixelSize==8 ||  hp->PixelSize == 16 ) ) {
 		printf( "can only 8 or 16 data PixelSize in  pseudo color images \n" );
 		return FALSE;
 	}
-	/* other numbers mustn't be silly */
+	// other numbers mustn't be silly
 	if(   ( hp->Index + hp->Length ) > 65535
 	      || ( hp->X_org + hp->Width ) > 65535
 	      || ( hp->Y_org + hp->Height ) > 65535 ) {
 		return FALSE;
 	}
 
-	/* setup run-length encoding flag */
+	// setup run-length encoding flag
 	if(   hp->ImgType == TGA_RLEMap
 	      || hp->ImgType == TGA_RLERGB
 	      || hp->ImgType == TGA_RLEMono ) {
@@ -136,7 +136,7 @@ static bool read_tgaHeader( ZFILE* zf, tgaHeader* hp, strbyte* name )
 	return TRUE;
 }
 
-/* Print a brief description of the image */
+// Print a brief description of the image
 static void
 tell_about_tga( tgaHeader* hp )
 {
@@ -173,7 +173,7 @@ int tgaIdent( strbyte* fullname, strbyte* name )
 	}
 	if ( !read_tgaHeader( zf,&hdr,name ) ) {
 		zclose( zf );
-		return 0;		/* Nope, not a Targa file */
+		return 0;		// Nope, not a Targa file
 	}
 	tell_about_tga( &hdr );
 	zclose( zf );
@@ -202,14 +202,14 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 	if( !read_tgaHeader( zf,&hdr,image_ops->name ) ) {
 		zclose( zf );
-		return NULL;		/* Nope, not a Targa file */
+		return NULL;		// Nope, not a Targa file
 	}
 	if( verbose ) {
 		tell_about_tga( &hdr );
 	}
 	znocache( zf );
 
-	/* Skip the identifier string */
+	// Skip the identifier string
 	if( hdr.IDLength ) {
 		byte buf[256];
 		if( zread( zf, buf, hdr.IDLength ) != ( long int )hdr.IDLength ) {
@@ -219,14 +219,14 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 	}
 
-	/* Create the appropriate image and colormap */
-	if( hdr.CoMapType != 0 ) {	/* color mapped  */
+	// Create the appropriate image and colormap
+	if( hdr.CoMapType != 0 ) {	// color mapped
 		unsigned int i;
 		unsigned int n=0;
 		byte buf[4];
 		//printf("got image Colormap Size %i\n ",hdr.CoSize);
 		//printf("got image Pixel Size %i\n ",hdr.PixelSize);
-		unsigned int used = ( 1<<hdr.PixelSize );	/* maximum numnber of colors */
+		unsigned int used = ( 1<<hdr.PixelSize );	// maximum numnber of colors
 
 		byte depth=hdr.CoSize;
 		if ( depth>24 ) {
@@ -236,13 +236,13 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		// new cmap dest image
 		image= newRGBImage( hdr.Width, hdr.Height, hdr.PixelSize );
 		image->title= dupString( hdr.name );
-		for( i = 0; i < hdr.Index; i++ ) {	/* init bottom of colormap */
+		for( i = 0; i < hdr.Index; i++ ) {	// init bottom of colormap
 			image->rgb.red[i]=
 			      image->rgb.green[i]=
 			            image->rgb.blue[i]= 0;
 		}
 		switch ( hdr.CoSize ) {
-			case 8:		/* Gray scale color map */
+			case 8:		// Gray scale color map
 				for( ; i < ( hdr.Index + hdr.Length ); i++ ) {
 					if( zread( zf, buf, 1 ) != 1 ) {
 						fprintf( stderr, "tgaLoad: %s - Short read within Colormap\n",hdr.name );
@@ -256,7 +256,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				break;
 			case 15:
-			case 16:	/* 5 bits of RGB */
+			case 16:	// 5 bits of RGB
 				for( i = hdr.Index; i < ( hdr.Index + hdr.Length ); i++ ) {
 					if( zread( zf, buf, 2 ) != 2 ) {
 						fprintf( stderr, "tgaLoad: %s - Short read within Colormap\n",hdr.name );
@@ -283,7 +283,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					image->rgb.blue[i]= buf[0] << 8;
 				}
 				break;
-			case 32:	/* 8 bits of RGB */
+			case 32:	// 8 bits of RGB
 				n = 4;
 				for( i = hdr.Index; i < ( hdr.Index + hdr.Length ); i++ ) {
 					if( zread( zf, buf, n ) != ( long int )n ) {
@@ -292,7 +292,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						zclose( zf );
 						return NULL;
 					}
-					/* apply alpha channel */
+					// apply alpha channel
 					image->rgb.red[i] = buf[2] * buf[3] / 255;
 					image->rgb.green[i] = buf[1] * buf[3] / 255;
 					image->rgb.blue[i] = buf[0] * buf[3] / 255;
@@ -302,20 +302,20 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				
 				break;
 		}
-		for( ; i < used; i++ ) {	/* init rest of colormap */
+		for( ; i < used; i++ ) {	// init rest of colormap
 			image->rgb.red[i]=
 			      image->rgb.green[i]=
 			            image->rgb.blue[i]= 0;
 		}
-		/* Don't know how many colors are actually used. */
-		/* (the header could cause a fault) */
-		/* compress() will figure it out. */
-		image->rgb.used= used;		/* so use max possible */
+		// Don't know how many colors are actually used.
+		// (the header could cause a fault)
+		// compress() will figure it out.
+		image->rgb.used= used;		// so use max possible
 		//printf("image has cmap, image depth %i\n ",image->depth);
 		//printf("image pixlen %i\n ",image->pixlen);
 		//printf("image cmap colors num %i\n ",image->rgb.used);
 		//printf("image cmap size %i\n ",image->rgb.size);
-	} else if( hdr.PixelSize == 8 ) {	/* Have to handle gray as pseudocolor */
+	} else if( hdr.PixelSize == 8 ) {	// Have to handle gray as pseudocolor
 		int i;
 
 		image= newRGBImage( hdr.Width, hdr.Height, 8 );
@@ -326,13 +326,13 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			            image->rgb.blue[i]= i << 8;
 		}
 		image->rgb.used= 256;
-	} else {	/* else must be a true color image */
+	} else {	// else must be a true color image
 		image= newTrueImage( hdr.Width, hdr.Height );
 		image->title= dupString( hdr.name );
 	}
 
-	/* work out vertical advance and retrace */
-	if( hdr.OrgBit ) {	/* if upper left */
+	// work out vertical advance and retrace
+	if( hdr.OrgBit ) {	// if upper left
 		span = hdr.Width;
 	} else {
 		span = -hdr.Width;
@@ -347,13 +347,13 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 	vretrace = ( hdr.Height-1 ) * -span;
 
-	nopix = ( hdr.Width * hdr.Height );	/* total number of pixels */
+	nopix = ( hdr.Width * hdr.Height );	// total number of pixels
 
-	hretrace *= image->pixlen;	/* scale for bytes per pixel */
+	hretrace *= image->pixlen;	// scale for bytes per pixel
 	vretrace *= image->pixlen;
 	span *= image->pixlen;
 
-	if( hdr.OrgBit ) {	/* if upper left */
+	if( hdr.OrgBit ) {	// if upper left
 		data = image->data;
 		eoi = image->data + ( nopix * image->pixlen );
 	} else {
@@ -363,60 +363,60 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		
 	
 	//printf("image pixlen %i\n ",image->pixlen);
-	/* Now read in the image data */
+	// Now read in the image data
 	rd_count = wr_count = 0;
-	if ( !hdr.RLE ) {	/* If not rle, all are literal */
+	if ( !hdr.RLE ) {	// If not rle, all are literal
 		wr_count = rd_count = nopix;
 	}
 	for( y = hdr.Height; y > 0; y--, data += hretrace ) {
-		byte buf[6];	/* 0, 1 for pseudo, 2, 3, 4 for BGR, 5 alpha */
+		byte buf[6];	// 0, 1 for pseudo, 2, 3, 4 for BGR, 5 alpha
 
-		if ( data == eoi ) {	/* adjust for possible retrace */
+		if ( data == eoi ) {	// adjust for possible retrace
 			data = data + vretrace;
 			eoi = eoi + span;
 		}
 
-		/* Do another line of pixels */
+		// Do another line of pixels
 		for( x = hdr.Width; x > 0; x-- ) {
 			if( wr_count == 0 ) {
-				/* Deal with run length encoded. */
+				// Deal with run length encoded.
 				if( zread( zf, buf, 1 ) != 1 ) {
 					goto data_short;
 				}
 				if( buf[0] & 0x80 ) {
-					/* repeat count */
+					// repeat count
 					wr_count = ( unsigned int )buf[0] - 0x80 +1;	
-					rd_count = 1;	/* need to read 1 pixel to repeat */
-				} else {	/* number of literal pixels */
+					rd_count = 1;	// need to read 1 pixel to repeat
+				} else {	// number of literal pixels
 					wr_count = rd_count = ( unsigned int )buf[0] + 1;
 				}
 			}
 			if( rd_count != 0 ) {
-				/* read a pixel and decode into RGB */
+				// read a pixel and decode into RGB
 				switch ( hdr.PixelSize ) {
-					case 8:	/* source Pseudo or Gray */
+					case 8:	// source Pseudo or Gray
 						if( zread( zf, buf, 1 ) != 1 ) {
 							goto data_short;
 						}
 						break;
-					case 15:	/* source 15 bits of RGB */
-					case 16:	/* source 16 bits of RGB  */
+					case 15:	// source 15 bits of RGB
+					case 16:	// source 16 bits of RGB
 						// FIXME find if pseudo or true
 						// get source in buf 0, 1
 						if( zread( zf, buf, 2 ) != 2 ) {
 							goto data_short;
 						}
 						// convert as rgb into buf 2,3,4
-						buf[2] = ( buf[0] & 0x1F ) <<3  ;		/* B */
-						buf[3] = ( ( ( buf[1] & 0x03 ) << 3 ) + ( ( unsigned )( buf[0] & 0xE0 ) >> 5 ) ) <<3 ;	/* G */
-						buf[4] = ( ( unsigned )( buf[1] & 0x7C ) >> 2 ) <<3;	/* R */
+						buf[2] = ( buf[0] & 0x1F ) <<3  ;		// B
+						buf[3] = ( ( ( buf[1] & 0x03 ) << 3 ) + ( ( unsigned )( buf[0] & 0xE0 ) >> 5 ) ) <<3 ;	// G
+						buf[4] = ( ( unsigned )( buf[1] & 0x7C ) >> 2 ) <<3;	// R
 						break;
-					case 24:	/* source 8 bits of B G R */
+					case 24:	// source 8 bits of B G R
 						if( zread( zf, &buf[2], 3 ) != 3 ) {
 							goto data_short;
 						}
 						break;
-					case 32:	/* source 8 bits of B G R + alpha */
+					case 32:	// source 8 bits of B G R + alpha
 						if( zread( zf, &buf[2], 4 ) != 4 ) {
 							goto data_short;
 						}
@@ -425,25 +425,25 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				rd_count--;
 			}
 			switch ( image->pixlen ) {
-				case 1:					/* 8 bit pseudo or gray */
+				case 1:					// 8 bit pseudo or gray
 					*data++ = buf[0];
 					break;
-				case 2:					/* 16 bit  */
+				case 2:					// 16 bit
 					// FIXME find if pseudo or true
-					*data++ = buf[1];	/* tga is little endian, */
-					*data++ = buf[0];	/* xli is big endian */
+					*data++ = buf[1];	// tga is little endian,
+					*data++ = buf[0];	// xli is big endian
 					break;
-				case 3:					/* True color */
+				case 3:					// True color
 					if ( hdr.AttBits == 8 && hdr.PixelSize == 32 ) {
-						/* apply alpha channel */
+						// apply alpha channel
 						buf[4] = buf[4] * buf[5] / 255; // R
 						buf[3] = buf[3] * buf[5] / 255;  // G 
 						buf[2] = buf[2] * buf[5] / 255;  // B
 					} 
 					
-					*data++ = buf[4];	/* R */
-					*data++ = buf[3];	/* G */
-					*data++ = buf[2];	/* B */
+					*data++ = buf[4];	// R
+					*data++ = buf[3];	// G
+					*data++ = buf[2];	// B
 					
 					break;
 			}

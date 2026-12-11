@@ -16,7 +16,7 @@
 
 
 
-/* some of these are order-dependent */
+// some of these are order-dependent
 
 static struct {
 	int ( *identifier ) ( strbyte*, strbyte* );
@@ -56,7 +56,7 @@ static struct {
 };
 
 
-/* load a named image */
+// load a named image
 Image* loadImage( ImageOptions* image_ops, bool verbose )
 {
 	strbyte fullname[BUFSIZ];
@@ -76,7 +76,7 @@ Image* loadImage( ImageOptions* image_ops, bool verbose )
 
 	image_ops->fullname = dupString( fullname );
 	
-	/* We've done this before !! */
+	// We've done this before !!
 	int max_loaders = ( int ) ( ( sizeof(ImageTypes) / sizeof(ImageTypes[0]) ) -2 );
 	if ( image_ops->loader_idx >= 0 && image_ops->loader_idx < max_loaders ) {
 		image = ImageTypes[image_ops->loader_idx].loader( fullname, image_ops, verbose );
@@ -101,7 +101,7 @@ Image* loadImage( ImageOptions* image_ops, bool verbose )
 	return ( NULL );
 }
 
-/* identify what kind of image a named image is */
+// identify what kind of image a named image is
 void identifyImage( strbyte* name )
 {
 	strbyte fullname[BUFSIZ];
@@ -127,7 +127,7 @@ void identifyImage( strbyte* name )
 	printf( "%s: unknown or unsupported image type\n", fullname );
 }
 
-/* tell user what image types we support */
+// tell user what image types we support
 void supportedImageTypes( void )
 {
 	int a;

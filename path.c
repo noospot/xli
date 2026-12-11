@@ -159,7 +159,7 @@ void loadPathsAndExts( void )
 
 #ifdef VMS
 	homedir = "/sys$scratch";
-#else /* !VMS */
+#else // !VMS
 	homedir = getenv( "HOME" );
 	if ( homedir == NULL || homedir[0] == '\0' ) {
 		struct passwd* pw = getpwuid( getuid() );
@@ -170,7 +170,7 @@ void loadPathsAndExts( void )
 			homedir = pw->pw_dir;
 		}
 	}
-#endif /* !VMS */
+#endif // !VMS
 
 	if ( homedir != NULL ) {
 		snprintf( buf, sizeof( buf ), "%s/.xlirc", homedir );

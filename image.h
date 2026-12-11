@@ -13,37 +13,37 @@
 #include "xli.h"
 
 typedef struct rgbmap {
-	unsigned int size;	/* size of RGB map */
-	unsigned int used;	/* number of colors used in RGB map */
-	bool compacted_cmap;	/* image uses colormap fully */
+	unsigned int size;	// size of RGB map
+	unsigned int used;	// number of colors used in RGB map
+	bool compacted_cmap;	// image uses colormap fully
 	byte reserved0;          // padding
 	byte reserved1;          // padding
 	byte reserved2;          // padding
-	Intensity* red;		/* color values in X style */
+	Intensity* red;		// color values in X style
 	Intensity* green;
 	Intensity* blue;
 } RGBMap;
 
-/* image structure */
+// image structure
 
 typedef struct {
-	strbyte* title;		/* name of image */
-	unsigned int type;	/* type of image */
-	RGBMap rgb;		/* RGB map of image if IRGB type */
-	unsigned int width;	/* width of image in pixels */
-	unsigned int height;	/* height of image in pixels */
-	unsigned int depth;	/* depth of image in bits if IRGB type */
-	unsigned int pixlen;	/* length of pixel if IRGB type */
-	byte* data;		/* data rounded to full byte for each row */
-	float gamma;		/* gamma of display the image is adjusted for */
-	unsigned long flags;	/* sundry flags */
+	strbyte* title;		// name of image
+	unsigned int type;	// type of image
+	RGBMap rgb;		// RGB map of image if IRGB type
+	unsigned int width;	// width of image in pixels
+	unsigned int height;	// height of image in pixels
+	unsigned int depth;	// depth of image in bits if IRGB type
+	unsigned int pixlen;	// length of pixel if IRGB type
+	byte* data;		// data rounded to full byte for each row
+	float gamma;		// gamma of display the image is adjusted for
+	unsigned long flags;	// sundry flags
 } Image;
 
-#define IBITMAP 0		/* image is a bitmap */
-#define IRGB    1		/* image is RGB */
-#define ITRUE   2		/* image is true color */
+#define IBITMAP 0		// image is a bitmap
+#define IRGB    1		// image is RGB
+#define ITRUE   2		// image is true color
 
-#define FLAG_ISCALE 1		/* image scaled by decoder */
+#define FLAG_ISCALE 1		// image scaled by decoder
 
 #define UNSET_GAMMA 0.0
 
@@ -222,7 +222,7 @@ static inline unsigned long memToValLSB( const void* ptr, unsigned int len )
 	return result;
 }
 
-/* this is provided for orthagonality */
+// this is provided for orthagonality
 
 // d: write 1 to 4 bytes in LSB-first byte order (least-significant byte first)
 static inline void valToMemLSB( unsigned long val, void* ptr, unsigned int len )
@@ -250,4 +250,4 @@ static inline void valToMemLSB( unsigned long val, void* ptr, unsigned int len )
 	}
 }
 
-#endif /* XLI_IMAGE_H */
+#endif // XLI_IMAGE_H

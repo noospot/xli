@@ -26,8 +26,8 @@
 #include "xli.h"
 #include <string.h>
 
-#define MaxGrey       65280         /* limits on the grey levels used */
-#define Threshold     (MaxGrey/2)	/* in the dithering process */
+#define MaxGrey       65280         // limits on the grey levels used
+#define Threshold     (MaxGrey/2)	// in the dithering process
 #define MinGrey           0
 
 static void         LeftToRight( int* curr, int* next, int width );
@@ -40,19 +40,19 @@ static void         RightToLeft( int* curr, int* next, int width );
 
 Image* dither( Image* cimage, unsigned int verbose )
 {
-	Image*          image;	/* destination image */
-	int*            grey;		/* grey map for source image */
-	unsigned int    spl;		/* source pixel length in bytes */
-	unsigned int    dll;		/* destination line length in bytes */
-	byte*  src;		/* source data */
-	byte*  dst;		/* destination data */
-	int*            curr;		/* current line buffer */
-	int*            next;		/* next line buffer */
-	int*            swap;		/* for swapping line buffers */
-	Pixel           color;	/* pixel color */
-	int             level;	/* grey level */
+	Image*          image;	// destination image
+	int*            grey;		// grey map for source image
+	unsigned int    spl;		// source pixel length in bytes
+	unsigned int    dll;		// destination line length in bytes
+	byte*  src;		// source data
+	byte*  dst;		// destination data
+	int*            curr;		// current line buffer
+	int*            next;		// next line buffer
+	int*            swap;		// for swapping line buffers
+	Pixel           color;	// pixel color
+	int             level;	// grey level
 	unsigned int    i;
-	unsigned int    j;		/* loop counters */
+	unsigned int    j;		// loop counters
 
 	CURRFUNC( "dither" );
 	/*
@@ -117,7 +117,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 	 * primary dither loop
 	 */
 	for ( i=0; i<cimage->height; i++ ) {
-		/* copy the row into the current line */
+		// copy the row into the current line
 		for ( j=0; j<cimage->width; j++ ) {
 			color = memToVal( src, spl );
 			src  += spl;
@@ -138,14 +138,14 @@ Image* dither( Image* cimage, unsigned int verbose )
 			curr[j] += level;
 		}
 
-		/* dither the current line */
+		// dither the current line
 		if ( i & 0x01 ) {
 			RightToLeft( curr, next, cimage->width );
 		} else {
 			LeftToRight( curr, next, cimage->width );
 		}
 
-		/* copy the dithered line to the destination image */
+		// copy the dithered line to the destination image
 		for ( j=0; j<cimage->width; j++ ) {
 			if ( curr[j] < Threshold ) {
 				dst[j / 8] |= 1 << ( 7 - ( j & 7 ) );
@@ -153,7 +153,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 }
 		dst += dll;
 
-		/* circulate the line buffers */
+		// circulate the line buffers
 		swap = curr;
 		curr = next;
 		next = swap;

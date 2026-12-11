@@ -15,23 +15,23 @@
 /*
  * gifin return codes
  */
-#define GIFIN_OK            0   /* ok */
-#define GIFIN_DONE          1   /* no more images */
+#define GIFIN_OK            0   // ok
+#define GIFIN_DONE          1   // no more images
 
-#define GIFIN_ERR_BAD_SD   -1   /* bad screen descriptor */
-#define GIFIN_ERR_BAD_SEP  -2   /* bad image separator */
-#define GIFIN_ERR_BAD_SIG  -3   /* bad signature */
-#define GIFIN_ERR_EOD      -4   /* unexpected end of raster data */
-#define GIFIN_ERR_EOF      -5   /* unexpected end of input stream */
-#define GIFIN_ERR_FAO      -6   /* file already open */
-#define GIFIN_ERR_IAO      -7   /* image already open */
-#define GIFIN_ERR_NFO      -8   /* no file open */
-#define GIFIN_ERR_NIO      -9   /* no image open */
-#define GIFIN_ERR_PSO      -10  /* pixel stack overflow */
-#define GIFIN_ERR_TAO      -11  /* table overflow */
-#define GIFIN_ERR_BAD_DES  -12  /* bad image descriptor */
-#define GIFIN_ERR_BAD_DIM  -13  /* image dimensions error */
-#define GIFIN_ERR_BAD_NCL  -14  /* colors count error */
+#define GIFIN_ERR_BAD_SD   -1   // bad screen descriptor
+#define GIFIN_ERR_BAD_SEP  -2   // bad image separator
+#define GIFIN_ERR_BAD_SIG  -3   // bad signature
+#define GIFIN_ERR_EOD      -4   // unexpected end of raster data
+#define GIFIN_ERR_EOF      -5   // unexpected end of input stream
+#define GIFIN_ERR_FAO      -6   // file already open
+#define GIFIN_ERR_IAO      -7   // image already open
+#define GIFIN_ERR_NFO      -8   // no file open
+#define GIFIN_ERR_NIO      -9   // no image open
+#define GIFIN_ERR_PSO      -10  // pixel stack overflow
+#define GIFIN_ERR_TAO      -11  // table overflow
+#define GIFIN_ERR_BAD_DES  -12  // bad image descriptor
+#define GIFIN_ERR_BAD_DIM  -13  // image dimensions error
+#define GIFIN_ERR_BAD_NCL  -14  // colors count error
 
 #define GIFIN_ERR_BAD_SD_STR   "Bad screen descriptor"
 #define GIFIN_ERR_BAD_SEP_STR  "Bad image separator"
@@ -82,26 +82,26 @@ gif_err_string gif_err_strings[] = {
 #define GIF_BLU  2
 
 
-/* #defines, typedefs, and such */
+// #defines, typedefs, and such
 
 #define GIF_SIG      "GIF87a"
 #define GIF_SIG_89   "GIF89a"
 
-#define GIF87a 0                /* Gif file version type */
-#define GIF89a 1                /* Gif file version type */
+#define GIF87a 0                // Gif file version type
+#define GIF89a 1                // Gif file version type
 
-#define GIF_SIG_LEN  6          /* GIF signature length */
-#define GIF_SD_SIZE  7          /* GIF screen descriptor size */
-#define GIF_ID_SIZE  9          /* GIF image descriptor size */
+#define GIF_SIG_LEN  6          // GIF signature length
+#define GIF_SD_SIZE  7          // GIF screen descriptor size
+#define GIF_ID_SIZE  9          // GIF image descriptor size
 
-#define GIF_SEPARATOR   ','     /* GIF image separator */
-#define GIF_EXTENSION   '!'     /* GIF extension block marker */
-#define GIF_TERMINATOR  ';'     /* GIF terminator */
+#define GIF_SEPARATOR   ','     // GIF image separator
+#define GIF_EXTENSION   '!'     // GIF extension block marker
+#define GIF_TERMINATOR  ';'     // GIF terminator
 
-#define STRING_TABLE_SIZE  4096 /* string table size */
-#define PIXEL_STACK_SIZE  4096         /* pixel stack size */
+#define STRING_TABLE_SIZE  4096 // string table size
+#define PIXEL_STACK_SIZE  4096         // pixel stack size
 
-#define NULL_CODE  -1           /* string table null code */
+#define NULL_CODE  -1           // string table null code
 
 #ifdef GIF_C
 strbyte* gif_version_name[] = {

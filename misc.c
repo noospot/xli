@@ -62,7 +62,7 @@ An internal error has occurred within the internal error handler.  No more\n\
 information about the error is available, sorry.\n" );
 			break;
 	}
-	if ( globals._Xdebug ) {	/* dump core if -debug is on */
+	if ( globals._Xdebug ) {	// dump core if -debug is on
 		abort();
 	}
 	printf( "If running xli again with the -dumpcore flag, then it will core dump\n" );
@@ -122,7 +122,7 @@ static void applyMonoColors( DisplayInfo* dinfo, Image* image, ImageOptions* opt
 	
 	xcolor.flags = DoRed | DoGreen | DoBlue;
 
-	/* figure out background map number - xwd can make it what it likes */
+	// figure out background map number - xwd can make it what it likes
 	if ( *image->rgb.red == 0 && *image->rgb.green == 0 && *image->rgb.blue == 0 ) {
 		backgmap = 1;
 	}
@@ -153,9 +153,9 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		return image;
 	}
 
-	/* Pre-processing */
+	// Pre-processing
 
-	/* clip the image if requested */
+	// clip the image if requested
 	if ( ( options->clipx != 0 ) || ( options->clipy != 0 ) ||
 	      ( options->clipw != 0 ) || ( options->cliph != 0 ) ) {
 		tmpimage = clip( image, options->clipx, options->clipy,
@@ -182,7 +182,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		}
 	}
 
-	/* zoom image */
+	// zoom image
 	if ( options->zoom_auto ) {
 		if ( image->width > 0 && ( double ) image->width > globals.dinfo.width * .9 ) {
 			int scaled_w = globals.dinfo.width * 90;
@@ -196,11 +196,11 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		} else {
 			options->yzoom = 100;
 		}
-		/* both dimensions should be shrunk by the same factor */
+		// both dimensions should be shrunk by the same factor
 		options->xzoom = options->yzoom = MIN( options->xzoom, options->yzoom );
 	}
 	if ( options->xzoom || options->yzoom ) {
-		/* if the image is to be blown up, compress before doing it */
+		// if the image is to be blown up, compress before doing it
 		if ( !options->colors && RGBP( image ) &&
 		      ( ( !options->xzoom && ( options->yzoom > 100 ) ) ||
 		        ( !options->yzoom && ( options->xzoom > 100 ) ) ||
@@ -217,11 +217,11 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		}
 	}
 
-	/* set foreground and background colors of mono image */
+	// set foreground and background colors of mono image
 	applyMonoColors( dinfo, image, options );
 
-	/* General image processing */
-	if ( options->smooth > 0 ) {	/* image is to be smoothed */
+	// General image processing
+	if ( options->smooth > 0 ) {	// image is to be smoothed
 		tmpimage = smooth( image, options->smooth, globals.verbose );
 		if ( tmpimage != image && iimage != image ) {
 			freeImage( image );
@@ -232,12 +232,12 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		}
 	}
 
-	/* Post-processing */
-	if ( options->gray ) {	/* convert image to grayscale */
+	// Post-processing
+	if ( options->gray ) {	// convert image to grayscale
 		gray( image, globals.verbose );
 	}
 
-	if ( options->normalize ) {	/* normalize image */
+	if ( options->normalize ) {	// normalize image
 		tmpimage = normalize( image, globals.verbose );
 		if ( tmpimage != image && iimage != image ) {
 			freeImage( image );
@@ -248,11 +248,11 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		}
 	}
 
-	if ( options->bright ) {	/* alter image brightness */
+	if ( options->bright ) {	// alter image brightness
 		brighten( image, options->bright, globals.verbose );
 	}
 
-	/* forcibly reduce colormap */
+	// forcibly reduce colormap
 	if ( options->colors && ( TRUEP( image ) || ( RGBP( image ) && ( options->colors < image->rgb.used ) ) ) ) {
 		tmpimage = reduce( image, options->colors, options->colordither, UNSET_GAMMA, globals.verbose );
 		if ( tmpimage != image && iimage != image ) {
@@ -265,7 +265,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 	}
 
 	if ( options->dither && ( image->depth > 1 ) ) {
-		/* image is to be dithered */
+		// image is to be dithered
 		if ( options->dither == 1 ) {
 			tmpimage = dither( image, globals.verbose );
 		} else {
@@ -279,13 +279,13 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 			return NULL;
 		}
 
-		/* Hmmm - if foreground or -background is used, */
-		/* make sure it applies here as well */
+		// Hmmm - if foreground or -background is used,
+		// make sure it applies here as well
 		applyMonoColors( dinfo, image, options );
 	}
 
 	if ( options->expand && !TRUEP( image ) ) {
-		/* expand image to truecolor */
+		// expand image to truecolor
 		if ( globals.verbose ) {
 			fprintf( stderr, "  Expanding image to TRUE color\n" );
 		}
@@ -300,7 +300,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 	}
 
 	if ( RGBP( image ) && !image->rgb.compacted_cmap ) {
-		/* make sure colormap is minimized */
+		// make sure colormap is minimized
 		compact_cmap( image, globals.verbose );
 	}
 
@@ -309,14 +309,14 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 
 
 
-/* An ascii to hex table */
+// An ascii to hex table
 
-short BEHexTable[256];		/* Big endian conversion value */
+short BEHexTable[256];		// Big endian conversion value
 static bool BEHexTableInitialized = FALSE;
-short LEHexTable[256];		/* Little endian conversion value */
+short LEHexTable[256];		// Little endian conversion value
 static bool LEHexTableInitialized = FALSE;
 
-#define b0000 0			/* things make more sense if seeing them by bit */
+#define b0000 0			// things make more sense if seeing them by bit
 #define b0001 1                 // **FIXME** around year ~2050, maybe use boolean numbers expression 0b0001 instead
 #define b0010 2
 #define b0011 3

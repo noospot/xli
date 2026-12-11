@@ -27,42 +27,42 @@
  **
  ****/
 
-static int interlace_start[4]= { /* start line for interlacing */
+static int interlace_start[4]= { // start line for interlacing
 	0, 4, 2, 1
 };
 
-static int interlace_rate[4]= { /* rate at which we accelerate vertically */
+static int interlace_rate[4]= { // rate at which we accelerate vertically
 	8, 8, 4, 2
 };
 
-static byte file_open  = 0;     /* status flags */
+static byte file_open  = 0;     // status flags
 static byte image_open = 0;
 
-static ZFILE* ins;              /* input stream */
+static ZFILE* ins;              // input stream
 
-static int  root_size;          /* root code size */
-static int  clr_code;           /* clear code */
-static int  eoi_code;           /* end of information code */
-static int  code_size;          /* current code size */
-static int  code_mask;          /* current code mask */
-static int  prev_code;          /* previous code */
+static int  root_size;          // root code size
+static int  clr_code;           // clear code
+static int  eoi_code;           // end of information code
+static int  code_size;          // current code size
+static int  code_mask;          // current code mask
+static int  prev_code;          // previous code
 
 /*
  * NOTE: a long is assumed to be at least 32 bits wide
  */
-static long work_data;          /* working bit buffer */
-static int  work_bits;          /* working bit count */
+static long work_data;          // working bit buffer
+static int  work_bits;          // working bit count
 
-static byte buf[256];           /* byte buffer */
-static int  buf_cnt;            /* byte count */
-static int  buf_idx;            /* buffer index */
+static byte buf[256];           // byte buffer
+static int  buf_cnt;            // byte count
+static int  buf_idx;            // buffer index
 
-static int table_size;          /* string table size */
-static int prefix[STRING_TABLE_SIZE];   /* string table : prefixes */
-static int extnsn[STRING_TABLE_SIZE];   /* string table : extensions */
+static int table_size;          // string table size
+static int prefix[STRING_TABLE_SIZE];   // string table : prefixes
+static int extnsn[STRING_TABLE_SIZE];   // string table : extensions
 
-static byte pstk[PIXEL_STACK_SIZE];    /* pixel stack */
-static int  pstk_idx;           /* pixel stack pointer */
+static byte pstk[PIXEL_STACK_SIZE];    // pixel stack
+static int  pstk_idx;           // pixel stack pointer
 
 
 /****
@@ -71,27 +71,27 @@ static int  pstk_idx;           /* pixel stack pointer */
  **
  ****/
 
-static int  gifin_rast_width;          /* raster width */
-static int  gifin_rast_height;         /* raster height */
-static byte gifin_g_cmap_flag;         /* global colormap flag */
-static int  gifin_g_pixel_bits;        /* bits per pixel, global colormap */
-static int  gifin_g_ncolors;           /* number of colors, global colormap */
-static byte gifin_g_cmap[3][256];      /* global colormap */
-static byte gifin_g_cmap_sorted;       /* global colormap sorted (GIF89a only) */
-static int  gifin_bg_color;            /* background color index */
-static int  gifin_color_bits;          /* bits of color resolution */
-static double  gifin_aspect;           /* pixel aspect ratio (width/height) */
-static int  gifin_version;             /* gif file version */
+static int  gifin_rast_width;          // raster width
+static int  gifin_rast_height;         // raster height
+static byte gifin_g_cmap_flag;         // global colormap flag
+static int  gifin_g_pixel_bits;        // bits per pixel, global colormap
+static int  gifin_g_ncolors;           // number of colors, global colormap
+static byte gifin_g_cmap[3][256];      // global colormap
+static byte gifin_g_cmap_sorted;       // global colormap sorted (GIF89a only)
+static int  gifin_bg_color;            // background color index
+static int  gifin_color_bits;          // bits of color resolution
+static double  gifin_aspect;           // pixel aspect ratio (width/height)
+static int  gifin_version;             // gif file version
 
-static int  gifin_img_left;            /* image position on raster */
-static int  gifin_img_top;             /* image position on raster */
-static int  gifin_img_width;           /* image width */
-static int  gifin_img_height;          /* image height */
-static byte gifin_l_cmap_flag;         /* local colormap flag */
-static int  gifin_l_pixel_bits;        /* bits per pixel, local colormap */
-static int  gifin_l_ncolors;           /* number of colors, local colormap */
-static byte gifin_l_cmap[3][256];      /* local colormap */
-static byte gifin_interlace_flag;      /* interlace image format flag */
+static int  gifin_img_left;            // image position on raster
+static int  gifin_img_top;             // image position on raster
+static int  gifin_img_width;           // image width
+static int  gifin_img_height;          // image height
+static byte gifin_l_cmap_flag;         // local colormap flag
+static int  gifin_l_pixel_bits;        // bits per pixel, local colormap
+static int  gifin_l_ncolors;           // number of colors, local colormap
+static byte gifin_l_cmap[3][256];      // local colormap
+static byte gifin_interlace_flag;      // interlace image format flag
 
 
 
@@ -185,7 +185,7 @@ static inline int gifin_load_cmap( byte ( *cmap )[256], int ncolors )
 		i = i + 1;
 	}
 
-	/* done! */
+	// done!
 	return GIFIN_OK;
 }
 
@@ -212,17 +212,17 @@ static inline int verify_boundaries( int rwidth, int rheight )
 static int gifin_open_file( ZFILE* s, bool verbose )
 {
 	int errno;
-	/* make sure there isn't already a file open */
+	// make sure there isn't already a file open
 	if ( file_open ) {
 		fprintf( stderr, "gifin_open_file: %s\n", GIFIN_ERR_FAO_STR );
 		return GIFIN_ERR_FAO;
 	}
 
-	/* remember that we've got this file open */
+	// remember that we've got this file open
 	file_open = 1;
 	ins       = s;
 
-	/* check GIF signature */
+	// check GIF signature
 	if ( zread( ins, buf, GIF_SIG_LEN ) != GIF_SIG_LEN ) {
 		//fprintf( stderr, "gifin_open_file: %s\n", GIFIN_ERR_EOF_STR );
 		return GIFIN_ERR_EOF;
@@ -238,13 +238,13 @@ static int gifin_open_file( ZFILE* s, bool verbose )
 		return GIFIN_ERR_BAD_SIG;
 	}
 
-	/* read screen descriptor */
+	// read screen descriptor
 	if ( zread( ins, buf, GIF_SD_SIZE ) != GIF_SD_SIZE ) {
 		fprintf( stderr, "gifin_open_file: %s\n", GIFIN_ERR_EOF_STR );
 		return GIFIN_ERR_EOF;
 	}
 
-	/* decode screen descriptor */
+	// decode screen descriptor
 	gifin_rast_width   = ( buf[1] << 8 ) + buf[0];
 	gifin_rast_height  = ( buf[3] << 8 ) + buf[2];
 	
@@ -272,7 +272,7 @@ static int gifin_open_file( ZFILE* s, bool verbose )
 		}
 	}
 
-	/* load global colormap */
+	// load global colormap
 	if ( gifin_g_cmap_flag ) {
 		gifin_g_ncolors = ( 1 << gifin_g_pixel_bits );
 
@@ -289,7 +289,7 @@ static int gifin_open_file( ZFILE* s, bool verbose )
 		gifin_g_ncolors = 0;
 	}
 
-	/* done! */
+	// done!
 	return GIFIN_OK;
 }
 
@@ -300,7 +300,7 @@ static int gifin_open_file( ZFILE* s, bool verbose )
 
 static int gifin_read_data_block( void )
 {
-	/* read the data block header */
+	// read the data block header
 	buf_cnt = zgetc( ins );
 
 	if ( buf_cnt < 0 || buf_cnt > MAX_GIF_BLOCKSIZE ) {
@@ -308,7 +308,7 @@ static int gifin_read_data_block( void )
 		return GIFIN_ERR_BAD_DES;
 	}
 
-	/* read the data block body */
+	// read the data block body
 	if ( zread( ins, buf, buf_cnt ) != buf_cnt ) {
 		fprintf( stderr, "gifin_read_data_block: %s\n", GIFIN_ERR_EOF_STR );
 		return GIFIN_ERR_EOF;
@@ -316,7 +316,7 @@ static int gifin_read_data_block( void )
 
 	buf_idx = 0;
 
-	/* done! */
+	// done!
 	return GIFIN_OK;
 }
 
@@ -329,17 +329,17 @@ static inline int gifin_skip_extension( void )
 {
 	int errno;
 
-	/* get the extension function byte */
+	// get the extension function byte
 	zgetc( ins );
 
-	/* skip any remaining raster data */
+	// skip any remaining raster data
 	do {
 		if ( ( errno = gifin_read_data_block() ) != GIFIN_OK ) {
 			return errno;
 		}
 	} while ( buf_cnt > 0 );
 
-	/* done! */
+	// done!
 	return GIFIN_OK;
 }
 
@@ -356,22 +356,22 @@ static int gifin_open_image( void )
 	int separator;
 	int errno;
 
-	/* make sure there's a file open */
+	// make sure there's a file open
 	if ( !file_open ) {
 		fprintf( stderr, "gifin_open_image: %s\n", GIFIN_ERR_NFO_STR );
 		return GIFIN_ERR_NFO;
 	}
 
-	/* make sure there isn't already an image open */
+	// make sure there isn't already an image open
 	if ( image_open ) {
 		fprintf( stderr, "gifin_open_image: %s\n", GIFIN_ERR_IAO_STR );
 		return GIFIN_ERR_IAO;
 	}
 
-	/* remember that we've got this image open */
+	// remember that we've got this image open
 	image_open = 1;
 
-	/* skip over any extension blocks */
+	// skip over any extension blocks
 	do {
 		separator = zgetc( ins );
 		if ( separator == GIF_EXTENSION ) {
@@ -381,24 +381,24 @@ static int gifin_open_image( void )
 		}
 	} while ( separator == GIF_EXTENSION );
 
-	/* check for end of file marker */
+	// check for end of file marker
 	if ( separator == GIF_TERMINATOR ) {
 		return GIFIN_DONE;
 	}
 
-	/* make sure we've got an image separator */
+	// make sure we've got an image separator
 	if ( separator != GIF_SEPARATOR ) {
 		fprintf( stderr, "gifin_open_image: %s\n", GIFIN_ERR_BAD_SEP_STR );
 		return GIFIN_ERR_BAD_SEP;
 	}
 
-	/* read image descriptor */
+	// read image descriptor
 	if ( zread( ins, buf, GIF_ID_SIZE ) != GIF_ID_SIZE ) {
 		fprintf( stderr, "gifin_open_image: %s\n", GIFIN_ERR_EOF_STR );
 		return GIFIN_ERR_EOF;
 	}
 
-	/* decode image descriptor */
+	// decode image descriptor
 	gifin_img_left       = ( buf[1] << 8 ) + buf[0];
 	gifin_img_top        = ( buf[3] << 8 ) + buf[2];
 	gifin_img_width      = ( buf[5] << 8 ) + buf[4];
@@ -413,7 +413,7 @@ static int gifin_open_image( void )
 	gifin_interlace_flag = ( buf[8] & 0x40 ) ? 1 : 0;
 	gifin_l_pixel_bits   = ( buf[8] & 0x07 ) + 1;
 
-	/* load local colormap */
+	// load local colormap
 	if ( gifin_l_cmap_flag ) {
 		gifin_l_ncolors = ( 1 << gifin_l_pixel_bits );
 
@@ -430,7 +430,7 @@ static int gifin_open_image( void )
 		gifin_l_ncolors = 0;
 	}
 
-	/* initialize raster data stream decoder */
+	// initialize raster data stream decoder
 	root_size = zgetc( ins );
 
 	if ( root_size < MIN_GIF_CODESIZE || root_size > MAX_GIF_CODESIZE ) {
@@ -447,7 +447,7 @@ static int gifin_open_image( void )
 	buf_cnt   = 0;
 	buf_idx   = 0;
 
-	/* initialize string table */
+	// initialize string table
 	i = 0;
 	while ( i < STRING_TABLE_SIZE ) {
 		prefix[i] = NULL_CODE;
@@ -455,10 +455,10 @@ static int gifin_open_image( void )
 		i = i + 1;
 	}
 
-	/* initialize pixel stack */
+	// initialize pixel stack
 	pstk_idx = 0;
 
-	/* done! */
+	// done!
 	return GIFIN_OK;
 }
 
@@ -498,12 +498,12 @@ static int gifin_get_pixel( int* pel )
 	int  errno;
 	int  push_res;
 
-	/* decode until there are some pixels on the pixel stack */
+	// decode until there are some pixels on the pixel stack
 	while ( pstk_idx == 0 ) {
-		/* load bytes until we have enough bits for another code */
+		// load bytes until we have enough bits for another code
 		while ( work_bits < code_size ) {
 			if ( buf_idx == buf_cnt ) {
-				/* read a new data block */
+				// read a new data block
 				if ( ( errno = gifin_read_data_block() ) != GIFIN_OK ) {
 					return errno;
 				}
@@ -519,20 +519,20 @@ static int gifin_get_pixel( int* pel )
 			work_bits = work_bits + 8;
 		}
 
-		/* get the next code */
+		// get the next code
 		code        = work_data & code_mask;
 		work_data >>= code_size;
 		work_bits  = work_bits - code_size;
 
-		/* interpret the code */
+		// interpret the code
 		if ( code == clr_code ) {
-			/* reset decoder stream */
+			// reset decoder stream
 			code_size  = root_size + 1;
 			code_mask  = ( 1 << code_size ) - 1;
 			prev_code  = NULL_CODE;
 			table_size = eoi_code + 1;
 		} else if ( code == eoi_code ) {
-			/* Ooops! no more pixels */
+			// Ooops! no more pixels
 			fprintf( stderr, "gifin_get_pixel: %s\n", GIFIN_ERR_EOF_STR );
 			return GIFIN_ERR_EOF;
 		} else if ( prev_code == NULL_CODE ) {
@@ -585,11 +585,11 @@ static int gifin_get_pixel( int* pel )
 		}
 	}
 
-	/* pop a pixel off the pixel stack */
+	// pop a pixel off the pixel stack
 	pstk_idx = pstk_idx - 1;
 	*pel = ( int ) pstk[pstk_idx];
 
-	/* done! */
+	// done!
 	return GIFIN_OK;
 }
 
@@ -600,17 +600,17 @@ static int gifin_get_pixel( int* pel )
 
 static int gifin_close_file( void )
 {
-	/* make sure there's a file open */
+	// make sure there's a file open
 	if ( !file_open ) {
 		fprintf( stderr, "gifin_close_file: %s\n", GIFIN_ERR_NFO_STR );
 		return GIFIN_ERR_NFO;
 	}
 
-	/* mark file (and image) as closed */
+	// mark file (and image) as closed
 	file_open  = 0;
 	image_open = 0;
 
-	/* done! */
+	// done!
 	return GIFIN_OK;
 }
 
@@ -650,8 +650,8 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		perror( "gifLoad" );
 		return( NULL );
 	}
-	if ( ( gifin_open_file( zf, verbose ) != GIFIN_OK ) || /* read GIF header */
-	      ( gifin_open_image() != GIFIN_OK ) ) { /* read image header */
+	if ( ( gifin_open_file( zf, verbose ) != GIFIN_OK ) || // read GIF header
+	      ( gifin_open_image() != GIFIN_OK ) ) { // read image header
 		gifin_close_file();
 		zclose( zf );
 		return( NULL );
@@ -731,7 +731,7 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	 */
 
 	else {
-		if( image->pixlen == 1 ) {	/* the usual case */
+		if( image->pixlen == 1 ) {	// the usual case
 			pixptr= image->data;
 			y = 0;
 			while ( y < gifin_img_height ) {
@@ -750,7 +750,7 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				skip_seq_row1:
 				y = y + 1;
 			}
-		} else {	/* less ususal case */
+		} else {	// less ususal case
 			pixptr= image->data;
 			y = 0;
 			while ( y < gifin_img_height ) {
@@ -774,12 +774,12 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	gifin_close_file();
 
 	zclose( zf );
-	if ( gifin_aspect != 1.0 ) {	/* correct for GIF89a aspect ratio */
+	if ( gifin_aspect != 1.0 ) {	// correct for GIF89a aspect ratio
 		Image* timage;
 		printf( "  Correcting for GIF89a pixel aspect ratio of %2.4f...",gifin_aspect );
-		if ( gifin_aspect < 1.0 ) {	/* tall pixels - image will look too short */
+		if ( gifin_aspect < 1.0 ) {	// tall pixels - image will look too short
 			timage = zoom( image, 0, ( int )( 100.0/gifin_aspect + 0.5 ), FALSE, FALSE );
-		} else {	/* wide pixels - image will look too thin */
+		} else {	// wide pixels - image will look too thin
 			timage = zoom( image, ( int )( 100.0 * gifin_aspect + 0.5 ), 0, FALSE, FALSE );
 		}
 		if ( timage != image ) {

@@ -25,11 +25,11 @@
 #define MAXCOLORS	32768
 #define INPUTQUANT	5
 
-#define REDUCE_GAMMA 2.2	/* Work in gamma compressed space */
-/* since this is closer to a linear */
-/* perceptual space */
+#define REDUCE_GAMMA 2.2	// Work in gamma compressed space
+// since this is closer to a linear
+// perceptual space
 
-/* Ansi uses HUGE_VAL. */
+// Ansi uses HUGE_VAL.
 #ifndef HUGE
 	#define HUGE HUGE_VAL
 #endif
@@ -121,10 +121,10 @@ static unsigned long* Histogram;	// image histogram
 static unsigned long NPixels;		// total # of pixels
 #define Bits INPUTQUANT
 #define cBits (8-Bits)
-#define ColormaxI (1 << Bits)	/* 2 ^ Bits */
-#define Colormax (ColormaxI - 1)	/* quantized full-intensity */
-#define ColormaxcI (1 << cBits)	/* 2 ^ (8-Bits) */
-#define Colormaxc (ColormaxcI - 1)	/* quantized bits lost */
+#define ColormaxI (1 << Bits)	// 2 ^ Bits
+#define Colormax (ColormaxI - 1)	// quantized full-intensity
+#define ColormaxcI (1 << cBits)	// 2 ^ (8-Bits)
+#define Colormaxc (ColormaxcI - 1)	// quantized bits lost
 
 /*
  * if "ditherf" is True, apply color disthering
@@ -134,16 +134,16 @@ static unsigned long NPixels;		// total # of pixels
 Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verbose )
 {
 	unsigned short* rgbmap;
-	Box* Boxes;		/* Array of color boxes. */
-	int i;			/* Counter */
-	int OutColors;		/* # of entries computed */
+	Box* Boxes;		// Array of color boxes.
+	int i;			// Counter
+	int OutColors;		// # of entries computed
 	int depth;
 	Image* new_image;
 	strbyte buf[BUFSIZ];
 
 	CURRFUNC( "reduce" );
 
-	if ( colors > MAXCOLORS ) {	/* max # of colors we can handle */
+	if ( colors > MAXCOLORS ) {	// max # of colors we can handle
 		colors = MAXCOLORS;
 	}
 
@@ -155,7 +155,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 		fprintf( stderr, "reduce: true color image has strange pixel length?\n" );
 		return ( image );
 	}
-	/* do color reduction and dithering in linear color space */
+	// do color reduction and dithering in linear color space
 	if ( GAMMA_NOT_EQUAL( image->gamma, REDUCE_GAMMA ) ) {
 		gammacorrect( image, REDUCE_GAMMA, verbose );
 	}
@@ -188,7 +188,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 			lfree( ( byte* ) Histogram );
 			lfree( ( byte* ) Boxes );
 			lfree( ( byte* ) rgbmap );
-			return ( image );   /* not something we can reduce, thanks anyway */
+			return ( image );   // not something we can reduce, thanks anyway
 		}
 	}
 
@@ -302,69 +302,69 @@ static void QuantHistogram( Image* image, Box* box )
 				}
 }
 }
-	} else {		/* assume ITRUE */
+	} else {		// assume ITRUE
 		pixel = image->data;
-		if ( image->pixlen == 3 ) {		/* most common */
+		if ( image->pixlen == 3 ) {		// most common
 			for ( y = image->height; y > 0; y-- ) {
 				for ( x = image->width; x > 0; x-- ) {
 					register unsigned long a;
 					register unsigned long b;
-					while ( x > 4 ) {		/* Unroll 4 times */
-						a = ( *pixel++ ) >> cBits;	/* Red */
+					while ( x > 4 ) {		// Unroll 4 times
+						a = ( *pixel++ ) >> cBits;	// Red
 						rf[a]++;
 						b = a << Bits;
-						a = ( *pixel++ ) >> cBits;	/* Green */
+						a = ( *pixel++ ) >> cBits;	// Green
 						gf[a]++;
 						b = ( b | a ) << Bits;
-						a = ( *pixel++ ) >> cBits;	/* Blue */
+						a = ( *pixel++ ) >> cBits;	// Blue
 						bf[a]++;
 						b |= a;
 						Histogram[b]++;
-						a = ( *pixel++ ) >> cBits;	/* Red */
+						a = ( *pixel++ ) >> cBits;	// Red
 						rf[a]++;
 						b = a << Bits;
-						a = ( *pixel++ ) >> cBits;	/* Green */
+						a = ( *pixel++ ) >> cBits;	// Green
 						gf[a]++;
 						b = ( b | a ) << Bits;
-						a = ( *pixel++ ) >> cBits;	/* Blue */
+						a = ( *pixel++ ) >> cBits;	// Blue
 						bf[a]++;
 						b |= a;
 						Histogram[b]++;
-						a = ( *pixel++ ) >> cBits;	/* Red */
+						a = ( *pixel++ ) >> cBits;	// Red
 						rf[a]++;
 						b = a << Bits;
-						a = ( *pixel++ ) >> cBits;	/* Green */
+						a = ( *pixel++ ) >> cBits;	// Green
 						gf[a]++;
 						b = ( b | a ) << Bits;
-						a = ( *pixel++ ) >> cBits;	/* Blue */
+						a = ( *pixel++ ) >> cBits;	// Blue
 						bf[a]++;
 						b |= a;
 						Histogram[b]++;
-						a = ( *pixel++ ) >> cBits;	/* Red */
+						a = ( *pixel++ ) >> cBits;	// Red
 						rf[a]++;
 						b = a << Bits;
-						a = ( *pixel++ ) >> cBits;	/* Green */
+						a = ( *pixel++ ) >> cBits;	// Green
 						gf[a]++;
 						b = ( b | a ) << Bits;
-						a = ( *pixel++ ) >> cBits;	/* Blue */
+						a = ( *pixel++ ) >> cBits;	// Blue
 						bf[a]++;
 						b |= a;
 						Histogram[b]++;
 						x -= 4;
 					}
-					a = ( *pixel++ ) >> cBits;	/* Red */
+					a = ( *pixel++ ) >> cBits;	// Red
 					rf[a]++;
 					b = a << Bits;
-					a = ( *pixel++ ) >> cBits;	/* Green */
+					a = ( *pixel++ ) >> cBits;	// Green
 					gf[a]++;
 					b = ( b | a ) << Bits;
-					a = ( *pixel++ ) >> cBits;	/* Blue */
+					a = ( *pixel++ ) >> cBits;	// Blue
 					bf[a]++;
 					b |= a;
 					Histogram[b]++;
 				} 
 }
-		} else {		/* less common */
+		} else {		// less common
 			for ( y = image->height; y > 0; y-- ) {
 				for ( x = image->width; x > 0; x-- ) {
 					register byte r;
@@ -402,10 +402,10 @@ static int CutBoxes( Box* boxes, int colors )
 		int n;
 		n = GreatestVariance( boxes, curbox );
 		if ( n == curbox ) {
-			break;      /* all are un-cutable */
+			break;      // all are un-cutable
 		}
 		if ( CutBox( &boxes[n], &boxes[curbox] ) ) {
-			curbox++;      /* cut successfully */
+			curbox++;      // cut successfully
 		}
 	}
 
@@ -432,7 +432,7 @@ static int GreatestVariance( Box* boxes, int n )
 	return whichbox;
 }
 
-/* Compute mean and weighted variance of the given box. */
+// Compute mean and weighted variance of the given box.
 static void BoxStats( Box* box )
 {
 	register int i;
@@ -475,7 +475,7 @@ static bool CutBox( Box* box, Box* newbox )
 		/*
 		 * Can't cut this box.
 		 */
-		box->weightedvar = 0.0;		/* Don't try cutting it again */
+		box->weightedvar = 0.0;		// Don't try cutting it again
 		return FALSE;
 	}
 	/*
@@ -489,7 +489,7 @@ static bool CutBox( Box* box, Box* newbox )
 			totalvar[i] = newboxes[i][0].weightedvar +
 			              newboxes[i][1].weightedvar;
 		} else {
-			totalvar[i] = HUGE;      /* Not cutable on that axis */
+			totalvar[i] = HUGE;      // Not cutable on that axis
 		}
 	}
 
@@ -514,7 +514,7 @@ static bool CutBox( Box* box, Box* newbox )
 		*newbox = newboxes[BLUEI][1];
 		return TRUE;
 	}
-	/* Unable to cut box on any axis - don't try again */
+	// Unable to cut box on any axis - don't try again
 	box->weightedvar = 0.0;
 	return FALSE;
 }
@@ -538,7 +538,7 @@ static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 )
 	unsigned long curweight;
 
 	if ( box->low[color] + 1 == box->high[color] ) {
-		return FALSE;      /* Cannot be cut. */
+		return FALSE;      // Cannot be cut.
 	}
 	minindex = ( int ) ( ( ( float ) box->low[color] + box->mean[color] ) * 0.5 );
 	maxindex = ( int ) ( ( box->mean[color] + ( float ) box->high[color] ) * 0.5 );
@@ -572,7 +572,7 @@ static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 )
 	newbox1->weight = optweight;
 	newbox2->weight -= optweight;
 	if ( newbox1->weight == 0 || newbox2->weight == 0 ) {
-		return FALSE;      /* Unable to cut on this axis */
+		return FALSE;      // Unable to cut on this axis
 	}
 	newbox1->high[color] = cutpoint;
 	newbox2->low[color] = cutpoint;
@@ -580,7 +580,7 @@ static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 )
 	BoxStats( newbox1 );
 	BoxStats( newbox2 );
 
-	return TRUE;		/* Found cutpoint. */
+	return TRUE;		// Found cutpoint.
 }
 
 /*
@@ -633,7 +633,7 @@ static void UpdateFrequencies( Box* box1, Box* box2 )
 		}
 	}
 
-	/* shrink the boxes to fit the new points */
+	// shrink the boxes to fit the new points
 	for ( r = 0; r < 3; r++ ) {
 		register int l1;
 		register int l2;
@@ -667,7 +667,7 @@ static void UpdateFrequencies( Box* box1, Box* box2 )
 	}
 }
 
-/* Compute RGB to colormap index map. */
+// Compute RGB to colormap index map.
 static void ComputeRGBMap( Box* boxes, int colors, unsigned short* rgbmap,
                            int ditherf )
 {
@@ -687,7 +687,7 @@ static void ComputeRGBMap( Box* boxes, int colors, unsigned short* rgbmap,
 		 */
 		memset( ( byte* ) rgbmap, 0xff, ColormaxI * ColormaxI * ColormaxI
 		        * sizeof( *rgbmap ) );
-		/* speed things up by pre-filling boxes with input colors */
+		// speed things up by pre-filling boxes with input colors
 		for ( i = 0; i < colors; i++ ) {
 			SetRGBmap( i, &boxes[i], rgbmap );
 		}
@@ -714,21 +714,21 @@ static void SetRGBmap( int boxnum, Box* box, unsigned short* rgbmap )
 }
 
 
-/* nearest neighbor structure */
+// nearest neighbor structure
 typedef struct {
-	int length;		/* number of colors */
+	int length;		// number of colors
 	byte* red, *green, *blue;
 	unsigned short* pixel;
 } NN;
 
 #define NNBits 3
 #define NNcBits (8-NNBits)
-#define NNmaxI (1 << NNBits)	/* 2 ^ Bits */
-#define NNmax (NNmaxI - 1)	/* quantized full-intensity */
-#define NNmaxcI (1 << NNcBits)	/* 2 ^ (8 - Bits) */
-#define NNmaxc (NNmaxcI - 1)	/* quantized bits lost */
+#define NNmaxI (1 << NNBits)	// 2 ^ Bits
+#define NNmax (NNmaxI - 1)	// quantized full-intensity
+#define NNmaxcI (1 << NNcBits)	// 2 ^ (8 - Bits)
+#define NNmaxc (NNmaxcI - 1)	// quantized bits lost
 
-/* Initialise the appropriate nn cell */
+// Initialise the appropriate nn cell
 static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimage )
 {
 	long bdist;
@@ -745,8 +745,8 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 	int length = 0;
 	double tdouble;
 
-	rval = ( ( rval & ~NNmaxc ) << 1 ) + NNmaxc;	/* closest color to center of cell */
-	gval = ( ( gval & ~NNmaxc ) << 1 ) + NNmaxc;	/* (2 * scaled values) */
+	rval = ( ( rval & ~NNmaxc ) << 1 ) + NNmaxc;	// closest color to center of cell
+	gval = ( ( gval & ~NNmaxc ) << 1 ) + NNmaxc;	// (2 * scaled values)
 	bval = ( ( bval & ~NNmaxc ) << 1 ) + NNmaxc;
 
 #define SQUARE(aa) ((aa) * ( aa))
@@ -755,9 +755,9 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 	 SQUARE(g1 - (g2 >>7)) +  \
 	 SQUARE(b1 - (b2 >>7)))
 
-	/* Calculate the distances of all the colors in the colormap */
-	/* from the center of this nn cell. */
-	/* (unroll this loop 4 times) */
+	// Calculate the distances of all the colors in the colormap
+	// from the center of this nn cell.
+	// (unroll this loop 4 times)
 	for ( ds = dists, de = ds + outimage->rgb.used; ds < ( de - 3 ); ) {
 		*ds = QERR( rval, gval, bval, *red, *green, *blue );
 		ds++;
@@ -780,7 +780,7 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 		green++;
 		blue++;
 	}
-	/* finish off remaining */
+	// finish off remaining
 	while ( ds < de ) {
 		*ds = QERR( rval, gval, bval, *red, *green, *blue );
 		ds++;
@@ -789,8 +789,8 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 		blue++;
 	}
 
-	/* find nearest colormap colour to the center */
-	/* (unroll this loop 8 times) */
+	// find nearest colormap colour to the center
+	// (unroll this loop 8 times)
 	for ( bdist = 0x7fffffff, ds = dists; ds < ( de - 7 ); ds++ ) {
 		if ( *ds < bdist ) {
 			goto found_small;
@@ -826,7 +826,7 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 found_small:
 		bdist = *ds;
 	}
-	/* finish off remaining */
+	// finish off remaining
 	while ( ds < de ) {
 		if ( *ds < bdist ) {
 			bdist = *ds;
@@ -839,8 +839,8 @@ found_small:
 	mdist = ( long ) ( ( tdouble * tdouble ) + 0.5 );	// back to square distance
 
 
-	/* now select the neighborhood groups */
-	/* (unroll this loop 8 times) */
+	// now select the neighborhood groups
+	// (unroll this loop 8 times)
 	for ( is = indexes, ds = dists; ds < ( de - 7 ); ds++ ) {
 		if ( *ds <= mdist ) {
 			goto found_neighbor;
@@ -933,7 +933,7 @@ static unsigned short find_nearest( int rval, int gval, int bval, NN* nna,
 	nnindex = ( ( ( ( rval >> NNcBits ) << NNBits ) | ( gval >> NNcBits ) ) << NNBits ) | ( bval >> NNcBits );
 
 	nnp = nna + nnindex;
-	if ( nnp->length == 0 ) {	/* Create nearest neighbor color mapping on demand */
+	if ( nnp->length == 0 ) {	// Create nearest neighbor color mapping on demand
 		find_nnearest( rval, gval, bval, nnp, outimage );
 	}
 	lastc = nnp->length - 1;
@@ -941,7 +941,7 @@ static unsigned short find_nearest( int rval, int gval, int bval, NN* nna,
 	green = &nnp->green[lastc],
 	blue = &nnp->blue[lastc];
 
-	rval = ( rval & ~Colormaxc ) + ( ColormaxcI >> 1 );		/* closest color to center of 15 bit color */
+	rval = ( rval & ~Colormaxc ) + ( ColormaxcI >> 1 );		// closest color to center of 15 bit color
 	gval = ( gval & ~Colormaxc ) + ( ColormaxcI >> 1 );
 	bval = ( bval & ~Colormaxc ) + ( ColormaxcI >> 1 );
 
@@ -951,8 +951,8 @@ static unsigned short find_nearest( int rval, int gval, int bval, NN* nna,
 	 SQUARE(g1 - g2) +  \
 	 SQUARE(b1 - b2))
 
-	/* now find the the nearest colour */
-	/* (try and unroll this loop 8 times) */
+	// now find the the nearest colour
+	// (try and unroll this loop 8 times)
 	for ( bdist = 0x7fffffff, i = lastc; i >= 7; i--, red--, green--, blue-- ) {
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
@@ -1010,7 +1010,7 @@ found_small:
 		bdist = ndist;
 		bindex = i;
 	}
-	/* finish off remaining */
+	// finish off remaining
 	for ( ; i >= 0; i--, red--, green--, blue-- ) {
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			bdist = ndist;
@@ -1022,7 +1022,7 @@ found_small:
 #undef QERR
 }
 
-/* "rgbmap" is pixel value lookup map */
+// "rgbmap" is pixel value lookup map
 static void CopyToNewImage( Image* inimage, Image* outimage,
                             unsigned short* rgbmap, int ditherf, int colors, float gamma,
                             int verbose )
@@ -1038,7 +1038,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 	if ( !ditherf ) {
 		switch ( inimage->type ) {
 			case IRGB:
-				if ( outimage->pixlen == 1 && inimage->pixlen == 1 ) {	/* most common */
+				if ( outimage->pixlen == 1 && inimage->pixlen == 1 ) {	// most common
 					for ( y = inimage->height; y > 0; y-- ) {
 						for ( x = inimage->width; x > 0; x-- ) {
 							register unsigned long temp;
@@ -1049,7 +1049,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							dpixel++;
 						} 
 }
-				} else {	/* less common */
+				} else {	// less common
 					for ( y = inimage->height; y > 0; y-- ) {
 						for ( x = inimage->width; x > 0; x-- ) {
 							register unsigned long temp;
@@ -1065,11 +1065,11 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 				break;
 
 			case ITRUE:
-				if ( inimage->pixlen == 3 && outimage->pixlen == 1 ) {	/* common */
+				if ( inimage->pixlen == 3 && outimage->pixlen == 1 ) {	// common
 					for ( y = inimage->height; y > 0; y-- ) {
 						register unsigned long temp;
 						x = inimage->width;
-						while ( x >= 4 ) {	/* Unroll 4 times */
+						while ( x >= 4 ) {	// Unroll 4 times
 							temp = ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits + Bits - cBits );
 							pixel++;
 							temp |= ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits );
@@ -1104,7 +1104,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							dpixel++;
 							x -= 4;
 						}
-						while ( x >= 1 ) {	/* Finish remaining */
+						while ( x >= 1 ) {	// Finish remaining
 							temp = ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits + Bits - cBits );
 							pixel++;
 							temp |= ( ( ( unsigned long ) *pixel ) & 0xf8 ) << ( Bits - cBits );
@@ -1116,7 +1116,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							x--;
 						}
 					}
-				} else {	/* less common */
+				} else {	// less common
 					for ( y = inimage->height; y > 0; y-- ) {
 						for ( x = inimage->width; x > 0; x-- ) {
 							register unsigned long temp;
@@ -1131,7 +1131,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 }
 				break;
 		}
-	} else {		/* else use dithering */
+	} else {		// else use dithering
 		NN * nna;
 		NN *nnp;
 		Intensity * ored;
@@ -1158,7 +1158,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 		}
 		nna = ( NN* ) lcalloc( ( NNmaxI * NNmaxI * NNmaxI ) * sizeof( NN ) );
 
-		/* Init saturation table */
+		// Init saturation table
 		for ( x = -256 - 10; x < ( 512 + 10 ); x++ ) {
 			y = x;
 			if ( y < 0 ) {
@@ -1169,9 +1169,9 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 			sat[x] = y;
 		}
 		{
-			int maxerr;	/* Fudge factor */
+			int maxerr;	// Fudge factor
 			maxerr = ( int ) ( 256.0 / pow( ( ( double ) colors ), 0.45 ) );
-			/* Init error lookup array */
+			// Init error lookup array
 			for ( x = -255; x < 256; x++ ) {
 				int err;
 				int ro;
@@ -1186,7 +1186,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 				err3[x] = ( err * 3 ) / 16;
 				err1[x] = ( err * 1 ) / 16;
 				ro = err - err1[x] - err3[x] - err5[x] - err7[x];
-				switch ( err & 3 ) {	/* Distribute round off error */
+				switch ( err & 3 ) {	// Distribute round off error
 					case 0:
 						err1[x] += ro;
 						break;
@@ -1204,7 +1204,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 		}
 		epixel = ( ( int* ) lcalloc( ( inimage->width + 2 ) * 3 * sizeof( int ) ) ) + 3;
 
-		/* set up index mapping tables */
+		// set up index mapping tables
 		ored = ( Intensity* ) lmalloc( sizeof( Intensity ) * outimage->rgb.size );
 		ogreen = ( Intensity* ) lmalloc( sizeof( Intensity ) * outimage->rgb.size );
 		oblue = ( Intensity* ) lmalloc( sizeof( Intensity ) * outimage->rgb.size );
@@ -1214,8 +1214,8 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 				ogreen[x] = outimage->rgb.green[x] >> 8;
 				oblue[x] = outimage->rgb.blue[x] >> 8;
 			} } else {
-			/* Create map that accounts for quantizing effect of output */
-			/* gamma mapping applied to small values. */
+			// Create map that accounts for quantizing effect of output
+			// gamma mapping applied to small values.
 			for ( x = 0; ( unsigned int ) x < outimage->rgb.size; x++ ) {
 				int val;
 				val = outimage->rgb.red[x] >> 8;
@@ -1238,14 +1238,14 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 				Intensity * red = inimage->rgb.red;
 				Intensity *green = inimage->rgb.green;
 				Intensity *blue = inimage->rgb.blue;
-				if ( outimage->pixlen == 1 && inimage->pixlen == 1 ) {	/* most common */
+				if ( outimage->pixlen == 1 && inimage->pixlen == 1 ) {	// most common
 					for ( x = inimage->width, ip = epixel; x > 0; x--, pixel++ ) {
 						*ip++ = red[*pixel] >> 8;;
 						*ip++ = green[*pixel] >> 8;;
 						*ip++ = blue[*pixel] >> 8;;
 					}
 					for ( y = inimage->height; y > 0; y-- ) {
-						if ( y == 1 ) {	/* protect last line */
+						if ( y == 1 ) {	// protect last line
 							pixel = inimage->data;
 						}
 						for ( x = inimage->width, ip = epixel, nextr = *ip, *ip++ = 0,
@@ -1260,28 +1260,28 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							rgbindex |= ( ( gval = sat[nextg] ) & 0xf8 ) << ( Bits - cBits );
 							rgbindex |= ( bval = sat[nextb] ) >> cBits;
 							*dpixel = color = rgbmap[rgbindex];
-							if ( color == 0xffff ) {	/* Create nearest color mapping on demand */
+							if ( color == 0xffff ) {	// Create nearest color mapping on demand
 								*dpixel = color = rgbmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
 							dpixel++;
 							rval -= ored[color];
-							nextr = *ip++ + err7[rval];	/* this line, next pixel */
-							ip[-1] = err1[rval];	/* next line, next pixel */
-							ip[-4] += ( red[*pixel] >> 8 ) + err5[rval];	/* next line, this pixel */
-							ip[-7] += err3[rval];	/* next line, last pixel */
+							nextr = *ip++ + err7[rval];	// this line, next pixel
+							ip[-1] = err1[rval];	// next line, next pixel
+							ip[-4] += ( red[*pixel] >> 8 ) + err5[rval];	// next line, this pixel
+							ip[-7] += err3[rval];	// next line, last pixel
 							gval -= ogreen[color];
-							nextg = *ip++ + err7[gval];	/* this line, next pixel */
-							ip[-1] = err1[gval];	/* next line, next pixel */
-							ip[-4] += ( green[*pixel] >> 8 ) + err5[gval];	/* next line, this pixel */
-							ip[-7] += err3[gval];	/* next line, last pixel */
+							nextg = *ip++ + err7[gval];	// this line, next pixel
+							ip[-1] = err1[gval];	// next line, next pixel
+							ip[-4] += ( green[*pixel] >> 8 ) + err5[gval];	// next line, this pixel
+							ip[-7] += err3[gval];	// next line, last pixel
 							bval -= oblue[color];
-							nextb = *ip++ + err7[bval];	/* this line, next pixel */
-							ip[-1] = err1[bval];	/* next line, next pixel */
-							ip[-4] += ( blue[*pixel++] >> 8 ) + err5[bval];	/* next line, this pixel */
-							ip[-7] += err3[bval];	/* next line, last pixel */
+							nextb = *ip++ + err7[bval];	// this line, next pixel
+							ip[-1] = err1[bval];	// next line, next pixel
+							ip[-4] += ( blue[*pixel++] >> 8 ) + err5[bval];	// next line, this pixel
+							ip[-7] += err3[bval];	// next line, last pixel
 						}
 					}
-				} else {	/* less common */
+				} else {	// less common
 					unsigned long temp;
 					for ( x = inimage->width, ip = epixel; x > 0; x--, pixel += inimage->pixlen ) {
 						temp = memToVal( pixel, inimage->pixlen );
@@ -1290,7 +1290,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 						*ip++ = blue[temp] >> 8;;
 					}
 					for ( y = inimage->height; y > 0; y-- ) {
-						if ( y == 1 ) {	/* protect last line */
+						if ( y == 1 ) {	// protect last line
 							pixel = inimage->data;
 						}
 						for ( x = inimage->width, ip = epixel, nextr = *ip, *ip++ = 0,
@@ -1305,7 +1305,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							rgbindex |= ( ( gval = sat[nextg] ) & 0xf8 ) << ( Bits - cBits );
 							rgbindex |= ( bval = sat[nextb] ) >> cBits;
 							color = rgbmap[rgbindex];
-							if ( color == 0xffff ) {	/* Create nearest color mapping on demand */
+							if ( color == 0xffff ) {	// Create nearest color mapping on demand
 								color = rgbmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
 							valToMem( color, dpixel, outimage->pixlen );
@@ -1313,20 +1313,20 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							temp = memToVal( pixel, inimage->pixlen );
 							pixel += inimage->pixlen;
 							rval -= ored[color];
-							nextr = *ip++ + err7[rval];	/* this line, next pixel */
-							ip[-1] = err1[rval];	/* next line, next pixel */
-							ip[-4] += ( red[temp] >> 8 ) + err5[rval];	/* next line, this pixel */
-							ip[-7] += err3[rval];	/* next line, last pixel */
+							nextr = *ip++ + err7[rval];	// this line, next pixel
+							ip[-1] = err1[rval];	// next line, next pixel
+							ip[-4] += ( red[temp] >> 8 ) + err5[rval];	// next line, this pixel
+							ip[-7] += err3[rval];	// next line, last pixel
 							gval -= ogreen[color];
-							nextg = *ip++ + err7[gval];	/* this line, next pixel */
-							ip[-1] = err1[gval];	/* next line, next pixel */
-							ip[-4] += ( green[temp] >> 8 ) + err5[gval];	/* next line, this pixel */
-							ip[-7] += err3[gval];	/* next line, last pixel */
+							nextg = *ip++ + err7[gval];	// this line, next pixel
+							ip[-1] = err1[gval];	// next line, next pixel
+							ip[-4] += ( green[temp] >> 8 ) + err5[gval];	// next line, this pixel
+							ip[-7] += err3[gval];	// next line, last pixel
 							bval -= oblue[color];
-							nextb = *ip++ + err7[bval];	/* this line, next pixel */
-							ip[-1] = err1[bval];	/* next line, next pixel */
-							ip[-4] += ( blue[temp] >> 8 ) + err5[bval];	/* next line, this pixel */
-							ip[-7] += err3[bval];	/* next line, last pixel */
+							nextb = *ip++ + err7[bval];	// this line, next pixel
+							ip[-1] = err1[bval];	// next line, next pixel
+							ip[-4] += ( blue[temp] >> 8 ) + err5[bval];	// next line, this pixel
+							ip[-7] += err3[bval];	// next line, last pixel
 						}
 					}
 				}
@@ -1334,12 +1334,12 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 			break;
 
 			case ITRUE:
-				if ( inimage->pixlen == 3 && outimage->pixlen == 1 ) {	/* common */
+				if ( inimage->pixlen == 3 && outimage->pixlen == 1 ) {	// common
 					for ( x = inimage->width * 3, ip = epixel; x > 0; x--, ip++, pixel++ ) {
 						*ip = *pixel;
 					}
 					for ( y = inimage->height; y > 0; y-- ) {
-						if ( y == 1 ) {	/* protect last line */
+						if ( y == 1 ) {	// protect last line
 							pixel = inimage->data;
 						}
 						for ( x = inimage->width, ip = epixel, nextr = *ip, *ip++ = 0,
@@ -1354,28 +1354,28 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							rgbindex |= ( ( gval = sat[nextg] ) & 0xf8 ) << ( Bits - cBits );
 							rgbindex |= ( bval = sat[nextb] ) >> cBits;
 							*dpixel = color = rgbmap[rgbindex];
-							if ( color == 0xffff ) {	/* Create nearest color mapping on demand */
+							if ( color == 0xffff ) {	// Create nearest color mapping on demand
 								*dpixel = color = rgbmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
 							dpixel++;
 							rval -= ored[color];
-							nextr = *ip++ + err7[rval];	/* this line, next pixel */
-							ip[-1] = err1[rval];	/* next line, next pixel */
-							ip[-4] += *pixel++ + err5[rval];	/* next line, this pixel */
-							ip[-7] += err3[rval];	/* next line, last pixel */
+							nextr = *ip++ + err7[rval];	// this line, next pixel
+							ip[-1] = err1[rval];	// next line, next pixel
+							ip[-4] += *pixel++ + err5[rval];	// next line, this pixel
+							ip[-7] += err3[rval];	// next line, last pixel
 							gval -= ogreen[color];
-							nextg = *ip++ + err7[gval];	/* this line, next pixel */
-							ip[-1] = err1[gval];	/* next line, next pixel */
-							ip[-4] += *pixel++ + err5[gval];	/* next line, this pixel */
-							ip[-7] += err3[gval];	/* next line, last pixel */
+							nextg = *ip++ + err7[gval];	// this line, next pixel
+							ip[-1] = err1[gval];	// next line, next pixel
+							ip[-4] += *pixel++ + err5[gval];	// next line, this pixel
+							ip[-7] += err3[gval];	// next line, last pixel
 							bval -= oblue[color];
-							nextb = *ip++ + err7[bval];	/* this line, next pixel */
-							ip[-1] = err1[bval];	/* next line, next pixel */
-							ip[-4] += *pixel++ + err5[bval];	/* next line, this pixel */
-							ip[-7] += err3[bval];	/* next line, last pixel */
+							nextb = *ip++ + err7[bval];	// this line, next pixel
+							ip[-1] = err1[bval];	// next line, next pixel
+							ip[-4] += *pixel++ + err5[bval];	// next line, this pixel
+							ip[-7] += err3[bval];	// next line, last pixel
 						}
 					}
-				} else {	/* less common */
+				} else {	// less common
 					unsigned long temp;
 					for ( x = inimage->width, ip = epixel; x > 0; x--, pixel += inimage->pixlen ) {
 						temp = memToVal( pixel, inimage->pixlen );
@@ -1384,7 +1384,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 						*ip++ = TRUE_BLUE( temp );
 					}
 					for ( y = inimage->height; y > 0; y-- ) {
-						if ( y == 1 ) {	/* protect last line */
+						if ( y == 1 ) {	// protect last line
 							pixel = inimage->data;
 						}
 						for ( x = inimage->width, ip = epixel, nextr = *ip, *ip++ = 0,
@@ -1399,7 +1399,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							rgbindex |= ( ( gval = sat[nextg] ) & 0xf8 ) << ( Bits - cBits );
 							rgbindex |= ( bval = sat[nextb] ) >> cBits;
 							color = rgbmap[rgbindex];
-							if ( color == 0xffff ) {	/* Create nearest color mapping on demand */
+							if ( color == 0xffff ) {	// Create nearest color mapping on demand
 								color = rgbmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
 							valToMem( color, dpixel, outimage->pixlen );
@@ -1407,23 +1407,23 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							temp = memToVal( pixel, inimage->pixlen );
 							pixel += inimage->pixlen;
 							rval -= ored[color];
-							nextr = *ip++ + err7[rval];	/* this line, next pixel */
-							ip[-1] = err1[rval];	/* next line, next pixel */
-							ip[-4] += err5[rval]	/* next line, this pixel */
+							nextr = *ip++ + err7[rval];	// this line, next pixel
+							ip[-1] = err1[rval];	// next line, next pixel
+							ip[-4] += err5[rval]	// next line, this pixel
 							          +TRUE_RED( temp );
-							ip[-7] += err3[rval];	/* next line, last pixel */
+							ip[-7] += err3[rval];	// next line, last pixel
 							gval -= ogreen[color];
-							nextg = *ip++ + err7[gval];	/* this line, next pixel */
-							ip[-1] = err1[gval];	/* next line, next pixel */
-							ip[-4] += err5[gval]	/* next line, this pixel */
+							nextg = *ip++ + err7[gval];	// this line, next pixel
+							ip[-1] = err1[gval];	// next line, next pixel
+							ip[-4] += err5[gval]	// next line, this pixel
 							          +TRUE_GREEN( temp );
-							ip[-7] += err3[gval];	/* next line, last pixel */
+							ip[-7] += err3[gval];	// next line, last pixel
 							bval -= oblue[color];
-							nextb = *ip++ + err7[bval];	/* this line, next pixel */
-							ip[-1] = err1[bval];	/* next line, next pixel */
-							ip[-4] += err5[bval]	/* next line, this pixel */
+							nextb = *ip++ + err7[bval];	// this line, next pixel
+							ip[-1] = err1[bval];	// next line, next pixel
+							ip[-4] += err5[bval]	// next line, this pixel
 							          +TRUE_BLUE( temp );
-							ip[-7] += err3[bval];	/* next line, last pixel */
+							ip[-7] += err3[bval];	// next line, last pixel
 						}
 					}
 				}
@@ -1435,10 +1435,10 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 		lfree( ( byte* ) oblue );
 		lfree( ( byte* ) ( epixel - 3 ) );
 
-		/* Clean up nn stuff */
+		// Clean up nn stuff
 		for ( x = NNmaxI * NNmaxI * NNmaxI, nnp = nna; x > 0; x--, nnp++ ) {
 			if ( nnp->length != 0 ) {
-				/* free red, green and blue */
+				// free red, green and blue
 				lfree( ( byte* ) nnp->red );
 				lfree( ( byte* ) nnp->pixel );
 			}
@@ -1447,7 +1447,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 	}
 }
 
-/* expand an image into a true color image */
+// expand an image into a true color image
 Image* expandtotrue( Image* image )
 {
 	Pixel fg;
@@ -1480,7 +1480,7 @@ Image* expandtotrue( Image* image )
 			for ( y = 0; y < image->height; y++ ) {
 				spixel = line;
 				mask = 0x80;
-				if ( new_image->pixlen == 3 ) {	/* most common */
+				if ( new_image->pixlen == 3 ) {	// most common
 					for ( x = 0; x < image->width; x++ ) {
 						valToMem( ( mask & *spixel ? fg : bg ), dpixel, 3 );
 						mask >>= 1;
@@ -1489,7 +1489,7 @@ Image* expandtotrue( Image* image )
 							spixel++;
 						}
 						dpixel += 3;
-					} } else {	/* less common */
+					} } else {	// less common
 					for ( x = 0; x < image->width; x++ ) {
 						valToMem( ( mask & *spixel ? fg : bg ), dpixel, new_image->pixlen );
 						mask >>= 1;
@@ -1502,12 +1502,12 @@ Image* expandtotrue( Image* image )
 }
 				line += linelen;
 			}
-			new_image->gamma = 1.0;		/* will be linear now */
+			new_image->gamma = 1.0;		// will be linear now
 			break;
 		case IRGB:
 			spixel = image->data;
 			dpixel = new_image->data;
-			if ( image->pixlen == 1 && new_image->pixlen == 3 ) {	/* most common */
+			if ( image->pixlen == 1 && new_image->pixlen == 3 ) {	// most common
 				for ( y = 0; y < image->height; y++ ) {
 					for ( x = 0; x < image->width; x++ ) {
 						register unsigned long temp;
@@ -1520,7 +1520,7 @@ Image* expandtotrue( Image* image )
 						dpixel += 3;
 					} 
 }
-			} else {		/* less common */
+			} else {		// less common
 				for ( y = 0; y < image->height; y++ ) {
 					for ( x = 0; x < image->width; x++ ) {
 						register unsigned long temp;
@@ -1539,7 +1539,7 @@ Image* expandtotrue( Image* image )
 	return ( new_image );
 }
 
-/* expand a bitmap image into an indexed RGB pixmap */
+// expand a bitmap image into an indexed RGB pixmap
 Image* expandbittoirgb( Image* image, unsigned int depth )
 {
 	Image* new_image;
@@ -1573,7 +1573,7 @@ Image* expandbittoirgb( Image* image, unsigned int depth )
 	for ( y = 0; y < image->height; y++ ) {
 		spixel = line;
 		mask = 0x80;
-		if ( new_image->pixlen == 1 ) {	/* most common */
+		if ( new_image->pixlen == 1 ) {	// most common
 			for ( x = 0; x < image->width; x++ ) {
 				valToMem( ( mask & *spixel ? 1 : 0 ), dpixel, 1 );
 				mask >>= 1;
@@ -1582,7 +1582,7 @@ Image* expandbittoirgb( Image* image, unsigned int depth )
 					spixel++;
 				}
 				dpixel += 1;
-			} } else {		/* less common */
+			} } else {		// less common
 			for ( x = 0; x < image->width; x++ ) {
 				valToMem( ( mask & *spixel ? 1 : 0 ), dpixel, new_image->pixlen );
 				mask >>= 1;
@@ -1598,7 +1598,7 @@ Image* expandbittoirgb( Image* image, unsigned int depth )
 	return ( new_image );
 }
 
-/* expand an indexed RGB pixmaps depth */
+// expand an indexed RGB pixmaps depth
 Image* expandirgbdepth( Image* image, unsigned int depth )
 {
 	Image* new_image;
@@ -1616,16 +1616,16 @@ Image* expandirgbdepth( Image* image, unsigned int depth )
 		return expandbittoirgb( image, depth );
 	}
 
-	if (  ( ( depth + 7 ) / 8 ) == image->pixlen ) {	/* no change in storage */
+	if (  ( ( depth + 7 ) / 8 ) == image->pixlen ) {	// no change in storage
 		image->depth = depth;
 		resizeRGBMapData( &( image->rgb ), depthToColors( depth ) );
 	}
-	/* change in storage size */
+	// change in storage size
 	new_image = newRGBImage( image->width, image->height, depth );
 	new_image->title = dupString( image->title );
 	new_image->gamma = image->gamma;
 
-	/* copy the color map */
+	// copy the color map
 	for ( i = 0; i < image->rgb.used; i++ ) {
 		new_image->rgb.red[i] = image->rgb.red[i];
 		new_image->rgb.green[i] = image->rgb.green[i];
@@ -1635,16 +1635,16 @@ Image* expandirgbdepth( Image* image, unsigned int depth )
 
 	spixel = image->data;
 	dpixel = new_image->data;
-	if ( image->pixlen == 1 && new_image->pixlen == 2 ) {	/* most common */
+	if ( image->pixlen == 1 && new_image->pixlen == 2 ) {	// most common
 		for ( y = 0; y < image->height; y++ ) {
 			for ( x = 0; x < image->width; x++ ) {
-				*dpixel = 0;	/* sign extend bigendian 8bit to 16 bit */
+				*dpixel = 0;	// sign extend bigendian 8bit to 16 bit
 				*( dpixel + 1 ) = *spixel;
 				spixel += 1;
 				dpixel += 2;
 			} 
 }
-	} else {			/* less common */
+	} else {			// less common
 		for ( y = 0; y < image->height; y++ ) {
 			for ( x = 0; x < image->width; x++ ) {
 				register unsigned long temp;

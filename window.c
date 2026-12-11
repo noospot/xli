@@ -70,7 +70,7 @@ static int getNextEventWithTimeout( Display* disp, XEvent* event )
 #if (defined(SYSV) || defined(SVR4)) && !defined(__hpux) && !defined(_CRAY)
 		pfd[0].fd = ConnectionNumber( disp );
 		pfd[0].events = POLLIN;
-		poll( pfd, 1, -1L );	/* use very long timeout */
+		poll( pfd, 1, -1L );	// use very long timeout
 		switch ( pfd[0].revents ) {
 #else
 		FD_ZERO( &rmask );
@@ -87,7 +87,7 @@ static int getNextEventWithTimeout( Display* disp, XEvent* event )
 					continue;
 				}
 		}
-	}			/* end while ! AlarmWentOff */
+	}			// end while ! AlarmWentOff
 	return ( 0 );
 }
 
@@ -117,7 +117,7 @@ static void setCursor( Display* disp, Window window, unsigned int iw, unsigned i
 static void placeImage( Display* disp, int width, int height, int winwidth, int winheight, int* rx, int* ry )
 
 
-/* supplied and returned */
+// supplied and returned
 {
 	int pixx;
 	int pixy;
@@ -125,14 +125,14 @@ static void placeImage( Display* disp, int width, int height, int winwidth, int 
 	pixx = *rx;
 	pixy = *ry;
 
-	if ( winwidth > width ) {	/* If window bigger than image */
-		pixx = ( winwidth - width ) / 2;      /* center it */
+	if ( winwidth > width ) {	// If window bigger than image
+		pixx = ( winwidth - width ) / 2;      // center it
 	} else {
-		if ( ( pixx < 0 ) && ( pixx + width < winwidth ) ) {	/* if too far left */
-			pixx = winwidth - width;      /* constrain to right hand side */
+		if ( ( pixx < 0 ) && ( pixx + width < winwidth ) ) {	// if too far left
+			pixx = winwidth - width;      // constrain to right hand side
 		}
-		if ( pixx > 0 ) {	/* if too far right */
-			pixx = 0;      /* constrain to left hand side */
+		if ( pixx > 0 ) {	// if too far right
+			pixx = 0;      // constrain to left hand side
 		}
 	}
 	if ( winheight > height ) {
@@ -262,8 +262,8 @@ static strbyte* iconName( strbyte* s )
 	}
 	buf[BUFSIZ - 1] = '\0';
 	strncpy( buf, s, BUFSIZ - 1 );
-	t = strchr( buf, ' ' );	/* strip off stuff following 1st word.  this strips */
-	if ( t ) {		/* info added by processing functions too. */
+	t = strchr( buf, ' ' );	// strip off stuff following 1st word.  this strips
+	if ( t ) {		// info added by processing functions too.
 		*t = '\0';
 	}
 
@@ -273,7 +273,7 @@ static strbyte* iconName( strbyte* s )
 	if ( ( t = strrchr( buf, '/' ) ) ) {
 		memmove( buf, t + 1, strlen( t + 1 ) + 1 );
 	}
-	t = strchr( buf, '.' );	/* look for an extension and strip it off */
+	t = strchr( buf, '.' );	// look for an extension and strip it off
 	if ( t ) {
 		*t = '\0';
 	}
@@ -295,7 +295,7 @@ static Visual* bestVisualOfClassAndDepth( Display* disp, int scrn, int class, un
 	template.depth = depth;
 	if ( !( info = XGetVisualInfo( disp, VisualScreenMask | VisualClassMask |
 	                               VisualDepthMask, &template, &nvisuals ) ) ) {
-		return ( Visual* ) 0;      /* no visuals of this depth */
+		return ( Visual* ) 0;      // no visuals of this depth
 	}
 
 	/* not sure what to do if info has more than one visual of a particular
@@ -334,7 +334,7 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 			depth = screen->depths[a].depth;
 		}
 	}
-	if ( !depth ) {		/* this shouldn't happen */
+	if ( !depth ) {		// this shouldn't happen
 		printf( "bestVisual: didn't find any depths?!?\n" );
 		depth = DefaultDepth( disp, scrn );
 	}
@@ -425,7 +425,7 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 			break;
 	}
 
-	if ( !visual ) {		/* this shouldn't happen */
+	if ( !visual ) {		// this shouldn't happen
 		fprintf( stderr, "bestVisual: couldn't find one?!?\n" );
 		depth = DefaultDepth( disp, scrn );
 		visual = DefaultVisual( disp, scrn );
@@ -538,7 +538,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		winwidth = DisplayWidth( disp, scrn );
 		winheight = DisplayHeight( disp, scrn );
 	} else {
-		lastx = ( winwidth || winheight ); /* user set size flag */
+		lastx = ( winwidth || winheight ); // user set size flag
 		if ( !winwidth ) {
 			winwidth = image->width;
 			if ( winwidth > DisplayWidth( disp, scrn ) * 0.9 ) {
@@ -570,7 +570,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 
 		visual = ( Visual* ) 0;
 		if ( globals.visual_class == -1 ) {
-			/* try to pick the best visual for the image. */
+			// try to pick the best visual for the image.
 
 			bestVisual( disp, scrn, image, &visual, &depth );
 			if ( globals.verbose && ( visual != DefaultVisual( disp,
@@ -578,7 +578,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 				printf( "  Using %s visual\n", nameOfVisualClass( visual->class ) );
 			}
 		} else {
-			/* try to find a visual of the specified class */
+			// try to find a visual of the specified class
 
 			bestVisualOfClass( disp, scrn, image,
 			                   globals.visual_class, &visual, &depth );
@@ -657,13 +657,13 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		paint = 1;
 	}
 
-	/* create image window */
+	// create image window
 
 	swa_img.bit_gravity = NorthWestGravity;
 	swa_img.save_under = FALSE;
 	swa_img.colormap = xii->cmap;
 	swa_img.border_pixel = 0;
-	swa_img.event_mask = KeyPressMask;	/* (Some systems need this) */
+	swa_img.event_mask = KeyPressMask;	// (Some systems need this)
 	ImageWindow = XCreateWindow( disp, ViewportWin, winx, winy,
 	                             image->width, image->height, 0, xii->depth, InputOutput, visual,
 	                             CWBitGravity | CWColormap | CWSaveUnder | CWBorderPixel
@@ -719,7 +719,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 
 		swa_img.background_pixmap = pixmap;
 		wa_mask_img |= CWBackPixmap;
-		swa_img.event_mask &= ~ExposureMask;	/* no exposures please */
+		swa_img.event_mask &= ~ExposureMask;	// no exposures please
 		wa_mask_img |= CWEventMask;
 		swa_img.backing_store = NotUseful;
 		wa_mask_img |= CWBackingStore;
@@ -731,7 +731,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		const Atom NET_WM_NAME = XInternAtom( disp, "_NET_WM_NAME", 0 );
 		const Atom UTF8_STRING = XInternAtom( disp, "UTF8_STRING", 0 );
 		const Atom NET_WM_ICON_NAME = XInternAtom( disp, "_NET_WM_ICON_NAME", 0 );
-		if ( options->title ) {	/* Option overides title */
+		if ( options->title ) {	// Option overides title
 			XStoreName( disp, ViewportWin, options->title );
 			XSetIconName( disp, ViewportWin, iconName( options->title ) );
 
@@ -799,7 +799,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	XSetNormalHints( disp, ViewportWin, &sh );
 	sh.min_width = sh.max_width;
 	sh.min_height = sh.max_height;
-	XSetNormalHints( disp, ImageWindow, &sh );	/* Image doesn't shrink */
+	XSetNormalHints( disp, ImageWindow, &sh );	// Image doesn't shrink
 
 	wmh.input = TRUE;
 	wmh.flags = InputHint;
@@ -826,7 +826,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	// fullscreen
 	if ( globals.fullscreen || globals.fillscreen ) {
 
-		/* a ClientMessage event to go fullscreen */
+		// a ClientMessage event to go fullscreen
 		XEvent xev;
 		memset( &xev, 0, sizeof( xev ) );
 		xev.xclient.type = ClientMessage;
@@ -835,14 +835,14 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		xev.xclient.window = ViewportWin;
 		xev.xclient.message_type = atom_wm_state;
 		xev.xclient.format = 32;
-		/* _NET_WM_STATE_ADD = 1 */
+		// _NET_WM_STATE_ADD = 1
 		xev.xclient.data.l[0] = 1;
 		xev.xclient.data.l[1] = atom_fullscreen;
 		xev.xclient.data.l[2] = 0;
-		xev.xclient.data.l[3] = 1;  /* Source indication: application */
+		xev.xclient.data.l[3] = 1;  // Source indication: application
 		xev.xclient.data.l[4] = 0;
 
-		/* Send the message to the root window */
+		// Send the message to the root window
 		XSendEvent( disp, RootWindow( disp, scrn ), False,
 		            SubstructureNotifyMask | SubstructureRedirectMask,
 		            &xev );
@@ -850,7 +850,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		//XFlush(disp);
 	} else {
 
-		/* a ClientMessage event to go fullscreen */
+		// a ClientMessage event to go fullscreen
 		XEvent xev;
 		memset( &xev, 0, sizeof( xev ) );
 		xev.xclient.type = ClientMessage;
@@ -859,14 +859,14 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		xev.xclient.window = ViewportWin;
 		xev.xclient.message_type = atom_wm_state;
 		xev.xclient.format = 32;
-		/* _NET_WM_STATE_REMOVE = 0 */
+		// _NET_WM_STATE_REMOVE = 0
 		xev.xclient.data.l[0] = 0;
 		xev.xclient.data.l[1] = atom_fullscreen;
 		xev.xclient.data.l[2] = 0;
-		xev.xclient.data.l[3] = 1;  /* Source indication: application */
+		xev.xclient.data.l[3] = 1;  // Source indication: application
 		xev.xclient.data.l[4] = 0;
 
-		/* Send the message to the root window */
+		// Send the message to the root window
 		XSendEvent( disp, RootWindow( disp, scrn ), False,
 		            SubstructureNotifyMask | SubstructureRedirectMask,
 		            &xev );
@@ -911,7 +911,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 			XResizeWindow( disp, ViewportWin, winwidth, winheight );
 		}
 		XResizeWindow( disp, ImageWindow, image->width, image->height );
-		/* Clear the image window.  Ask for exposure if there is no tile. */
+		// Clear the image window.  Ask for exposure if there is no tile.
 		XClearArea( disp, ImageWindow, 0, 0, 0, 0, ( pixmap == None ) );
 	}
 	old_width = winwidth;
@@ -926,7 +926,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	           winwidth, winheight, &( swa_view.cursor ) );
 	lastx = lasty = -1;
 	if ( delay > 0 ) {
-		/* reset alarm to -delay seconds after every event */
+		// reset alarm to -delay seconds after every event
 		AlarmWentOff = 0;
 		signal( SIGALRM, delayAlarmHandler );
 		alarm( delay );
@@ -1058,7 +1058,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 						XFlush( disp );
 						cleanUpImage( disp, scrn, swa_view.cursor, pixmap, image, xii );
 						return ( ret );
-					case '\003':	/* ^C */
+					case '\003':	// ^C
 					case 'q':
 						if ( delay > 0 ) {
 							alarm( 0 );
@@ -1071,11 +1071,11 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 
 			case MotionNotify:
 				if ( ( ( long int )image->width <= winwidth ) && ( ( long int )image->height <= winheight ) ) {
-					break;      /* we're AT&T */
+					break;      // we're AT&T
 				}
 				mousex = event.button.x;
 				mousey = event.button.y;
-				/*XSync(disp, FALSE); */
+				// XSync(disp, FALSE);
 				while ( XCheckTypedEvent( disp, MotionNotify, ( XEvent* ) & event ) == TRUE ) {
 					mousex = event.button.x;
 					mousey = event.button.y;

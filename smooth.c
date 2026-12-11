@@ -61,7 +61,7 @@ static Image* doSmooth( Image* isrc )
 
 	destptr= dest->data;
 	linelen= src->pixlen * src->width;
-	if( dest->pixlen == 3 && src->pixlen == 3 ) {	/* usual case */
+	if( dest->pixlen == 3 && src->pixlen == 3 ) {	// usual case
 		for ( y= 0; y < src->height; y++ ) {
 			size_t row_off;
 
@@ -107,7 +107,7 @@ static Image* doSmooth( Image* isrc )
 				*destptr++ = ( ( avgblue + 8 ) / 9 );
 			}
 		}
-	} else {	/* less usual */
+	} else {	// less usual
 		Pixel  pixval;
 		for ( y= 0; y < src->height; y++ ) {
 			yindex[1]= src->data + ( y * linelen );
@@ -147,7 +147,7 @@ static Image* doSmooth( Image* isrc )
 			}
 		}
 	}
-	if ( src != isrc ) {	/* Free possible intermediate image */
+	if ( src != isrc ) {	// Free possible intermediate image
 		freeImage( src );
 	}
 	return( dest );
@@ -170,7 +170,7 @@ Image* smooth( Image* isrc, int iterations, int verbose )
 
 	for ( a= 0; a < iterations; a++ ) {
 		tmp= doSmooth( src );
-		if( src != tmp && src != isrc ) {	/* free imtermediate image */
+		if( src != tmp && src != isrc ) {	// free imtermediate image
 			freeImage( src );
 		}
 		src= tmp;

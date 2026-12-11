@@ -12,7 +12,7 @@
 #include "xli.h"
 #include <string.h>
 #include <limits.h>
-/* this table is useful for quick conversions between depth and ncolors */
+// this table is useful for quick conversions between depth and ncolors
 
 unsigned long DepthToColorsTable[] = {
 	/*  0 */ 1,
@@ -48,7 +48,7 @@ unsigned long DepthToColorsTable[] = {
 	/* 30 */ 1073741824,
 	/* 31 */ 2147483648U,
 
-	/* bigger than unsigned int; this is good enough */
+	// bigger than unsigned int; this is good enough
 	/* 32 */ 2147483648U
 };
 
@@ -57,7 +57,7 @@ unsigned long colorsToDepth( long unsigned int ncolors )
 	unsigned long a;
 
 	for ( a = 0; ( a < 32 ) && ( DepthToColorsTable[a] < ncolors ); a++ ) {
-		/* EMPTY */
+		// EMPTY
 		;
 }
 	return ( a );
@@ -243,7 +243,7 @@ byte* lmalloc( unsigned int size )
 	}
 	if ( !( area = ( byte* ) malloc( size ) ) ) {
 		memoryExhausted();
-		/* NOTREACHED */
+		// NOTREACHED
 	}
 	return ( area );
 }
@@ -260,7 +260,7 @@ byte* lcalloc( unsigned int size )
 	}
 	if ( !( area = ( byte* ) calloc( 1, size ) ) ) {
 		memoryExhausted();
-		/* NOTREACHED */
+		// NOTREACHED
 	}
 	return ( area );
 }
@@ -277,7 +277,7 @@ byte* lrealloc( byte* old, unsigned int size )
 	}
 	if ( !( area = ( byte* ) realloc( old, size ) ) ) {
 		memoryExhausted();
-		/* NOTREACHED */
+		// NOTREACHED
 	}
 	return ( area );
 }

@@ -67,10 +67,10 @@
 #define	    RRunDataOp		6
 #define	    REOFOp		7
 
-#define     H_CLEARFIRST        0x1	/* clear framebuffer flag */
-#define	    H_NO_BACKGROUND	0x2	/* if set, no bg color supplied */
-#define	    H_ALPHA		0x4   /* if set, alpha channel (-1) present */
-#define	    H_COMMENT		0x8	/* if set, comments present */
+#define     H_CLEARFIRST        0x1	// clear framebuffer flag
+#define	    H_NO_BACKGROUND	0x2	// if set, no bg color supplied
+#define	    H_ALPHA		0x4   // if set, alpha channel (-1) present
+#define	    H_COMMENT		0x8	// if set, comments present
 
 struct XtndRsetup {
 	short   h_xpos,
@@ -87,13 +87,13 @@ struct XtndRsetup {
 	byte    reserved2;	// padding
 };
 
-/* "Old" RLE format magic numbers */
-#define	    RMAGIC	('R' << 8)	/* top half of magic number */
-#define	    WMAGIC	('W' << 8)	/* black&white rle image */
+// "Old" RLE format magic numbers
+#define	    RMAGIC	('R' << 8)	// top half of magic number
+#define	    WMAGIC	('W' << 8)	// black&white rle image
 
-#define	    XtndRMAGIC	((short)0xcc52)	/* RLE file magic number */
+#define	    XtndRMAGIC	((short)0xcc52)	// RLE file magic number
 
-#endif /* XTNDRUNSV */
+#endif // XTNDRUNSV
 
 /*
  * svfb.h - Definitions and a few global variables for svfb.
@@ -131,22 +131,22 @@ struct XtndRsetup {
 static int sv_bg_color[3] = { 0, 0, 0 };
 
 struct sv_globals sv_globals = {
-	RUN_DISPATCH,		/* dispatch value */
-	3,			/* 3 colors */
-	sv_bg_color,		/* background color */
-	0,			/* (alpha) if 1, save alpha channel */
-	2,			/* (background) 0->just save pixels, */
-	/* 1->overlay, 2->clear to bg first */
-	0, 511,			/* (xmin, xmax) X bounds to save */
-	0, 479,			/* (ymin, ymax) Y bounds to save */
-	0,			/* ncmap (if != 0, save color map) */
-	8,			/* cmaplen (log2 of length of color map) */
-	NULL,			/* pointer to color map */
-	NULL,			/* pointer to comment strings */
-	NULL,			/* output file */
-	{ 7 },			/* RGB channels only */
-	.sv_private= {                  /* initialise union */
-		.get = {                  /* Initialize the 'get' member */
+	RUN_DISPATCH,		// dispatch value
+	3,			// 3 colors
+	sv_bg_color,		// background color
+	0,			// (alpha) if 1, save alpha channel
+	2,			// (background) 0->just save pixels,
+	// 1->overlay, 2->clear to bg first
+	0, 511,			// (xmin, xmax) X bounds to save
+	0, 479,			// (ymin, ymax) Y bounds to save
+	0,			// ncmap (if != 0, save color map)
+	8,			// cmaplen (log2 of length of color map)
+	NULL,			// pointer to color map
+	NULL,			// pointer to comment strings
+	NULL,			// output file
+	{ 7 },			// RGB channels only
+	.sv_private= {                  // initialise union
+		.get = {                  // Initialize the 'get' member
 			.scan_y= 0,
 			.vert_skip= 0,
 			.is_eof= 0,
@@ -227,7 +227,7 @@ struct sv_globals sv_globals = {
  * 		    follow the last byte in the run.
  */
 
-#define UPPER 255			/* anything bigger ain't a byte */
+#define UPPER 255			// anything bigger ain't a byte
 
 
 /*
@@ -491,17 +491,17 @@ struct inst {
 	short reserved; 	// padding
 };
 
-/* read a byte from th input file */
+// read a byte from th input file
 #define BREAD1(var) (var = zgetc(infile))
 
-/* read a little endian short from the input file */
+// read a little endian short from the input file
 #define BREAD2(var) (var = zgetc(infile), var |=  (zgetc(infile) << 8))
 
 #define OPCODE(inst) (inst.opcode & ~LONG)
 #define LONGP(inst) (inst.opcode & LONG)
 #define DATUM(inst) (0x00ff & inst.datum)
 
-static int	   debug_f;		/* if non-zero, print debug info */
+static int	   debug_f;		// if non-zero, print debug info
 
 /*****************************************************************
  * TAG( rle_get_setup )
@@ -525,13 +525,13 @@ static int	   debug_f;		/* if non-zero, print debug info */
 int rle_get_setup( struct sv_globals* globals )
 {
 	struct XtndRsetup setup;
-	short magic;			/* assume 16 bits */
+	short magic;			// assume 16 bits
 	register ZFILE* infile = globals->svfb_fd;
 	rle_pixel* bg_color;
 	register int i;
 	strbyte* comment_buf;
 
-	globals->sv_bg_color = NULL;	/* in case of error, nothing to free */
+	globals->sv_bg_color = NULL;	// in case of error, nothing to free
 	globals->sv_cmap = NULL;
 	globals->sv_comments = NULL;
 
@@ -544,7 +544,7 @@ int rle_get_setup( struct sv_globals* globals )
 		debug( "rlelib: bad magic\n" );
 		return -1;
 	}
-	BREAD2( setup.h_xpos );	/* assume VAX packing */
+	BREAD2( setup.h_xpos );	// assume VAX packing
 	BREAD2( setup.h_ypos );
 	BREAD2( setup.h_xlen );
 	BREAD2( setup.h_ylen );
@@ -558,7 +558,7 @@ int rle_get_setup( struct sv_globals* globals )
 		return -4;
 	}
 
-	/* Extract information from setup */
+	// Extract information from setup
 	globals->sv_ncolors = setup.h_ncolors;
 	for ( i = 0; i < globals->sv_ncolors; i++ ) {
 		SV_SET_BIT( *globals, i );
@@ -575,7 +575,7 @@ int rle_get_setup( struct sv_globals* globals )
 		}
 		lfree( bg_color );
 	} else {
-		zgetc( infile );      /* skip filler byte */
+		zgetc( infile );      // skip filler byte
 	}
 
 	if ( setup.h_flags & H_NO_BACKGROUND ) {
@@ -615,14 +615,14 @@ int rle_get_setup( struct sv_globals* globals )
 		}
 	}
 
-	/* Check for comments */
+	// Check for comments
 	if ( setup.h_flags & H_COMMENT ) {
 		short comlen;
 		short evenlen;
 		register strbyte* cp;
 
-		BREAD2( comlen );	/* get comment length */
-		evenlen = ( comlen + 1 ) & ~1;	/* make it even */
+		BREAD2( comlen );	// get comment length
+		evenlen = ( comlen + 1 ) & ~1;	// make it even
 		comment_buf = ( strbyte* )lmalloc( ( unsigned ) evenlen );
 		if ( comment_buf == NULL ) {
 			fprintf( stderr,
@@ -631,14 +631,14 @@ int rle_get_setup( struct sv_globals* globals )
 			return -2;
 		}
 		zread( infile, ( byte* )comment_buf, evenlen );
-		/* Count the comments */
+		// Count the comments
 		for ( i = 0, cp = comment_buf; cp < comment_buf + comlen; cp++ ) {
 			if ( *cp == 0 ) {
 				i++;
 			}
 }
-		i++;			/* extra for NULL pointer at end */
-		/* Get space to put pointers to comments */
+		i++;			// extra for NULL pointer at end
+		// Get space to put pointers to comments
 		globals->sv_comments =
 		      ( strbyte** )lmalloc( ( unsigned )( i * sizeof( strbyte* ) ) );
 		if ( globals->sv_comments == NULL ) {
@@ -647,7 +647,7 @@ int rle_get_setup( struct sv_globals* globals )
 			         i );
 			return -2;
 		}
-		/* Get pointers to the comments */
+		// Get pointers to the comments
 		*globals->sv_comments = comment_buf;
 		for ( i = 1, cp = comment_buf + 1; cp < comment_buf + comlen; cp++ ) {
 			if ( *( cp - 1 ) == 0 ) {
@@ -659,15 +659,15 @@ int rle_get_setup( struct sv_globals* globals )
 		globals->sv_comments = NULL;
 	}
 
-	/* Initialize state for rle_getrow */
+	// Initialize state for rle_getrow
 	globals->sv_private.get.scan_y = globals->sv_ymin;
 	globals->sv_private.get.vert_skip = 0;
 	globals->sv_private.get.is_eof = 0;
-	globals->sv_private.get.is_seek = 0;	/* Can't do seek on zfile */
+	globals->sv_private.get.is_seek = 0;	// Can't do seek on zfile
 	debug_f = 0;
 
 	if ( !zeof( infile ) ) {
-		return 0;      /* success! */
+		return 0;      // success!
 	} else {
 		globals->sv_private.get.is_eof = 1;
 		return -4;
@@ -754,13 +754,13 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 	register int nc;
 	register ZFILE* infile = globals->svfb_fd;
 	int scan_x = globals->sv_xmin;
-	int /* current X position */
-	    channel = 0;			/* current color channel */
+	int // current X position
+	    channel = 0;			// current color channel
 	short word;
 	short long_data;
 	struct inst inst;
 
-	/* Clear to background if specified */
+	// Clear to background if specified
 	if ( globals->sv_background == 2 ) {
 		if ( globals->sv_alpha && SV_BIT( *globals, -1 ) ) {
 			memset( (byte* )scanline[-1], 0, globals->sv_xmax + 1 );
@@ -773,7 +773,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 }
 	}
 
-	/* If skipping, then just return */
+	// If skipping, then just return
 	if ( globals->sv_private.get.vert_skip > 0 ) {
 		globals->sv_private.get.vert_skip--;
 		globals->sv_private.get.scan_y++;
@@ -785,7 +785,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 		}
 	}
 
-	/* If EOF has been encountered, return also */
+	// If EOF has been encountered, return also
 	if ( globals->sv_private.get.is_eof ) {
 		if ( debug_f ) {
 			fprintf( stderr, "EOF was was encountered last read.\n" );
@@ -809,7 +809,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 				fprintf( stderr, "Got eof on read\n" );
 			}
 			globals->sv_private.get.is_eof = 1;
-			break;		/* <--- one of the exits */
+			break;		// <--- one of the exits
 		}
 
 		switch( OPCODE( inst ) ) {
@@ -827,10 +827,10 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 					         globals->sv_private.get.vert_skip );
 }
 
-				break;			/* need to break for() here, too */
+				break;			// need to break for() here, too
 
 			case RSetColorOp:
-				channel = DATUM( inst );	/* select color channel */
+				channel = DATUM( inst );	// select color channel
 				if ( channel == 255 ) {
 					channel = -1;
 				}
@@ -875,13 +875,13 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 				if ( SV_BIT( *globals, channel ) ) {
 					zread( infile, ( byte* )scanc, nc );
 					if ( nc & 1 ) {
-						( void )zgetc( infile );      /* throw away odd byte */
+						( void )zgetc( infile );      // throw away odd byte
 					}
 				} else {
-					/* Emulate a forward fseek */
+					// Emulate a forward fseek
 					register int ii;
 					for ( ii = ( ( nc + 1 ) / 2 ) * 2; ii > 0; ii-- ) {
-						( void ) zgetc( infile );      /* discard it */
+						( void ) zgetc( infile );      // discard it
 					}
 				}
 
@@ -916,7 +916,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 					         nc + 1, scan_x, word );
 }
 				if ( SV_BIT( *globals, channel ) ) {
-					if ( nc >= 10 ) {	/* break point for 785, anyway */
+					if ( nc >= 10 ) {	// break point for 785, anyway
 						memset( ( byte* )scanc, word, nc + 1 );
 						scanc += nc + 1;
 					} else {
@@ -940,7 +940,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 				return ( -1 );
 		}
 		if ( OPCODE( inst ) == RSkipLinesOp || OPCODE( inst ) == REOFOp ) {
-			break;      /* <--- the other loop exit */
+			break;      // <--- the other loop exit
 		}
 	}
 

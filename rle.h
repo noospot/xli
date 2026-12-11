@@ -49,10 +49,10 @@ typedef unsigned short rle_map;
 /*
  * Defines for traditional channel numbers
  */
-#define	SV_RED	    0		/* red channel traditionally here */
-#define SV_GREEN    1		/* green channel traditionally here */
-#define	SV_BLUE	    2		/* blue channel traditionally here */
-#define SV_ALPHA    -1		/* Alpha channel here */
+#define	SV_RED	    0		// red channel traditionally here
+#define SV_GREEN    1		// green channel traditionally here
+#define	SV_BLUE	    2		// blue channel traditionally here
+#define SV_ALPHA    -1		// Alpha channel here
 
 /*
  * Return values from rle_get_setup
@@ -70,22 +70,22 @@ typedef unsigned short rle_map;
  */
 
 extern struct sv_globals {
-	enum sv_dispatch sv_dispatch; /* type of file to create */
-	int	    sv_ncolors,		/* number of color channels */
-	          * sv_bg_color,	/* pointer to bg color vector */
-	          sv_alpha,		/* if !0, save alpha channel */
-	          sv_background,	/* (background) 0->just save pixels, */
-	          /* 1->overlay, 2->clear to bg first */
-	          sv_xmin,		/* lower X bound (left) */
-	          sv_xmax,		/* upper X bound (right) */
-	          sv_ymin,		/* lower Y bound (bottom) */
-	          sv_ymax,		/* upper Y bound (top) */
-	          sv_ncmap,		/* number of color channels in color map */
-	          /* map only saved if != 0 */
-	          sv_cmaplen;		/* log2 of color map length */
-	rle_map* sv_cmap;	/* pointer to color map array */
-	strbyte**     sv_comments;	/* pointer to array of pointers to comments */
-	ZFILE*   svfb_fd;		/* output file */
+	enum sv_dispatch sv_dispatch; // type of file to create
+	int	    sv_ncolors,		// number of color channels
+	          * sv_bg_color,	// pointer to bg color vector
+	          sv_alpha,		// if !0, save alpha channel
+	          sv_background,	// (background) 0->just save pixels,
+	          // 1->overlay, 2->clear to bg first
+	          sv_xmin,		// lower X bound (left)
+	          sv_xmax,		// upper X bound (right)
+	          sv_ymin,		// lower Y bound (bottom)
+	          sv_ymax,		// upper Y bound (top)
+	          sv_ncmap,		// number of color channels in color map
+	          // map only saved if != 0
+	          sv_cmaplen;		// log2 of color map length
+	rle_map* sv_cmap;	// pointer to color map array
+	strbyte**     sv_comments;	// pointer to array of pointers to comments
+	ZFILE*   svfb_fd;		// output file
 	/*
 	 * Bit map of channels to read/save.  Indexed by (channel mod 256).
 	 * Alpha channel sets bit 255.
@@ -114,8 +114,8 @@ extern struct sv_globals {
 		struct {
 			int	scan_y,
 			      vert_skip;
-			byte is_eof,	/* Set when EOF or EofOp encountered */
-			     is_seek;	/* If true, can seek input file */
+			byte is_eof,	// Set when EOF or EofOp encountered
+			     is_seek;	// If true, can seek input file
 			byte res0;     // padding
 			byte res1;       // padding
 		} get;
@@ -138,7 +138,7 @@ extern rle_pixel** buildmap( struct sv_globals* globals, int minmap, double gamm
  */
 extern strbyte* rle_getcom( strbyte* name, struct sv_globals* globals );
 
-/* other functions */
+// other functions
 void freemap( rle_pixel** cmap );
 void rle_debug( int on_off );
 int rle_get_setup( struct sv_globals* globals );
@@ -149,6 +149,6 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline );
  * dither globals
  */
 
-extern int dith_levels;	/* target effective number of levels, default = 128 */
-extern int dith_np2;	/* set non-zero to use non-power_of_2 matrix size */
-extern int dith_size;	/* effective size of the dither matrix chosen */
+extern int dith_levels;	// target effective number of levels, default = 128
+extern int dith_np2;	// set non-zero to use non-power_of_2 matrix size
+extern int dith_size;	// effective size of the dither matrix chosen

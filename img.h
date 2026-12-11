@@ -32,7 +32,7 @@ typedef struct {
 	            lines;		// number of lines 
 } IMG_Header;
 
-/* d: color IMG dialect and plane layout identifiers */
+// d: color IMG dialect and plane layout identifiers
 typedef enum {
 	IMG_DIALECT_MONO = 0,
 	IMG_DIALECT_XEROX = 1,
@@ -70,16 +70,16 @@ typedef struct {
 /*
 **	Header record values used when creating an IMG file
 */
-#define ZERO_VERSION    0	        /* Standard monochrome GEM IMG, Version 0 quirk */
-#define DEF_VERSION	1		/* default version number (on output) */
-#define XIMG_VERSION	2		/* XIMG header version */
-#define NOPAL_VERSION   3	        /* could be 16-Color GEM IMG without palette, */
-#define DEF_HLEN	8		/* always standard header */
-#define XEROX_HLEN	9		/* Xerox GEM 9-word header */
-#define DEF_COLORS	1		/* always B/W pics */
-#define DEF_PATLEN	1		/* easiest pattern size */
-#define DEF_PIXW	85		/* just a guess on this one */
-#define DEF_PIXH	85		/* assumed 1:1 aspect ratio */
+#define ZERO_VERSION    0	        // Standard monochrome GEM IMG, Version 0 quirk
+#define DEF_VERSION	1		// default version number (on output)
+#define XIMG_VERSION	2		// XIMG header version
+#define NOPAL_VERSION   3	        // could be 16-Color GEM IMG without palette,
+#define DEF_HLEN	8		// always standard header
+#define XEROX_HLEN	9		// Xerox GEM 9-word header
+#define DEF_COLORS	1		// always B/W pics
+#define DEF_PATLEN	1		// easiest pattern size
+#define DEF_PIXW	85		// just a guess on this one
+#define DEF_PIXH	85		// assumed 1:1 aspect ratio
 
 #define HYPERPAINT_SIG	0x0080U
 #define VDI_MAX_SCALE	1000U
@@ -89,28 +89,28 @@ typedef struct {
 */
 
 #define MAX_VERSION	5                 
-#define MAX_SCANLINE	2048		/* max bytes for 1 scanline */
+#define MAX_SCANLINE	2048		// max bytes for 1 scanline
 
-#define MAX_SLREPEAT	255		/* max repetitions of scanline */
-#define MAX_PATREPEAT	255		/* max repetitions of pattern */
-#define MAX_BYTEREPEAT	127		/* max repetitions of byte value */
-#define MAX_LITERAL	255		/* max literal length allowed */
+#define MAX_SLREPEAT	255		// max repetitions of scanline
+#define MAX_PATREPEAT	255		// max repetitions of pattern
+#define MAX_BYTEREPEAT	127		// max repetitions of byte value
+#define MAX_LITERAL	255		// max literal length allowed
 
-#define BYTE_FLAG	0x00		/* first byte 0 the ... */
-#define BYTE_SLREPEAT   0x00		/* second 0 means scanline repeat */
-#define BYTE_SLFLAG     0xFF	        /* always followed by FF (?) */
-#define BYTE_LITERAL	0x80		/* byte 80h - flag literal string */
+#define BYTE_FLAG	0x00		// first byte 0 the ...
+#define BYTE_SLREPEAT   0x00		// second 0 means scanline repeat
+#define BYTE_SLFLAG     0xFF	        // always followed by FF (?)
+#define BYTE_LITERAL	0x80		// byte 80h - flag literal string
 
-#define BYTE_BLACK	0xFF		/* byte is all 1's */
-#define BLACK	1			/* black, single */
-#define BYTE_WHITE	0x00		/* byte is all 0's */
-#define WHITE	0			/* white, single */
+#define BYTE_BLACK	0xFF		// byte is all 1's
+#define BLACK	1			// black, single
+#define BYTE_WHITE	0x00		// byte is all 0's
+#define WHITE	0			// white, single
 
-#define RUN_BLACK	0x80		/* run of all 0's or 1's */
+#define RUN_BLACK	0x80		// run of all 0's or 1's
 #define RUN_WHITE	0x00
 
 #define RUN_LENGTH(X)   ((X) & 0x7F)
 #define RUN_COLOR(X)	((((X) & RUN_BLACK) == RUN_BLACK)?BLACK:WHITE)
 #define PIXEL_COLOR(X)	((((X) & 0x01) == 1)?BLACK:WHITE)
 
-#endif /* GEM_H */
+#endif // GEM_H

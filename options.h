@@ -15,16 +15,16 @@
 
 typedef enum option_id {
 
-	/* flags */
+	// flags
 
 	OPT_NOTOPT = 0,
 	OPT_BADOPT,
 	OPT_SHORTOPT,
 	NAME,
 
-	/* general options */
+	// general options
 
-	GENERAL_OPTIONS_START,	/* marker */
+	GENERAL_OPTIONS_START,	// marker
 
 	DBUG,
 	DUMPCORE,
@@ -58,11 +58,11 @@ typedef enum option_id {
 	DELETE,
 	FOCUS,
 
-	GENERAL_OPTIONS_END,	/* marker */
+	GENERAL_OPTIONS_END,	// marker
 
-	/* local options */
+	// local options
 
-	LOCAL_OPTIONS_START,	/* marker */
+	LOCAL_OPTIONS_START,	// marker
 
 	AT,
 	BACKGROUND,
@@ -92,18 +92,18 @@ typedef enum option_id {
 	YZOOM,
 	ZOOM,
 	
-	LOCAL_OPTIONS_END	/* marker */
+	LOCAL_OPTIONS_END	// marker
 
 } OptionId;
 
 typedef struct option_array {
-	strbyte* name;		/* name minus preceeding '-' */
+	strbyte* name;		// name minus preceeding '-'
 	OptionId option_id;
-	strbyte* args;		/* arguments the option uses or NULL if none */
-	strbyte* description;	/* option description */
+	strbyte* args;		// arguments the option uses or NULL if none
+	strbyte* description;	// option description
 } OptionArray;
 
-OptionId optionNumber( strbyte* arg );	/* options.c */
+OptionId optionNumber( strbyte* arg );	// options.c
 
 #define isGeneralOption(opno) ((((int)(opno) > (int)GENERAL_OPTIONS_START) && \
 			      ((int)(opno) < (int)GENERAL_OPTIONS_END))       \

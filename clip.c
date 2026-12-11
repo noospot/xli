@@ -119,10 +119,10 @@ Image* clip( Image* iimage, int clipx, int clipy,
 			green = imgopp->bordercol.green;
 			blue = imgopp->bordercol.blue;
 		} else {
-			red = green = blue = 0;	/* default is black */
+			red = green = blue = 0;	// default is black
 		}
 
-		/* Gamma correct the background colour to suit image */
+		// Gamma correct the background colour to suit image
 		red = ( int )( 0.5 + 65535 * pow( ( double )red / 65535.0, 1.0/simage->gamma ) );
 		green = ( int )( 0.5 + 65535 * pow( ( double )green / 65535.0, 1.0/simage->gamma ) );
 		blue = ( int )( 0.5 + 65535 * pow( ( double )blue / 65535.0, 1.0/simage->gamma ) );
@@ -140,30 +140,30 @@ Image* clip( Image* iimage, int clipx, int clipy,
 				}
 
 				if ( border_pv >= simage->rgb.used ) {
-					/* Failed to find exact color */
+					// Failed to find exact color
 					border_pv = simage->rgb.used;
-					if ( border_pv >=  simage->rgb.size ) {	/* can't fit another */
-						compact_cmap( simage, FALSE );		/* try compressing image */
+					if ( border_pv >=  simage->rgb.size ) {	// can't fit another
+						compact_cmap( simage, FALSE );		// try compressing image
 						border_pv = simage->rgb.used;
 					}
-					if ( border_pv <  simage->rgb.size ) {	/* can fit another */
+					if ( border_pv <  simage->rgb.size ) {	// can fit another
 						*( simage->rgb.red + border_pv ) = red;
 						*( simage->rgb.green + border_pv ) = green;
 						*( simage->rgb.blue + border_pv ) = blue;
 						simage->rgb.used++;
-					} else {	/* else need more color space */
+					} else {	// else need more color space
 						Image* tmp;
-						if ( simage->depth >= 16 ) {	/* don't create irgb with depth > 16 */
+						if ( simage->depth >= 16 ) {	// don't create irgb with depth > 16
 							tmp = expandtotrue( simage );
 							border_pv =  RGB_TO_TRUE( red,green,blue );
-						} else {	/* add more depth (copes with bitmap) */
+						} else {	// add more depth (copes with bitmap)
 							tmp = expandirgbdepth( simage,simage->depth+1 );
 							*( tmp->rgb.red + border_pv ) = red;
 							*( tmp->rgb.green + border_pv ) = green;
 							*( tmp->rgb.blue + border_pv ) = blue;
 							tmp->rgb.used++;
 						}
-						/* free intemediate image, but preserve input */
+						// free intemediate image, but preserve input
 						if ( simage != tmp && simage != iimage ) {
 							freeImage( simage );
 						}
@@ -264,7 +264,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 	}
 	dimage->title= dupString( simage->title );
 	dimage->gamma= simage->gamma;
-	if ( simage != iimage ) {	/* free intemediate image, but preserver input */
+	if ( simage != iimage ) {	// free intemediate image, but preserver input
 		freeImage( simage );
 	}
 	if ( globals.verbose ) {

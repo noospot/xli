@@ -24,18 +24,18 @@
 
 static void preserveResource( Display* dpy, Window w )
 {
-	/* create dummy resource */
+	// create dummy resource
 	Pixmap pm = XCreatePixmap( dpy, w, 1, 1, 1 );
 	byte* data = ( byte* ) &pm;
 
-	/* intern the property name */
+	// intern the property name
 	Atom atom = XInternAtom( dpy, RETAIN_PROP_NAME, 0 );
 
-	/* create or replace the property */
+	// create or replace the property
 	XChangeProperty( dpy, w, atom, XA_PIXMAP, 32, PropModeReplace,
 	                 data, sizeof( Pixmap )/4 );
 
-	/* retain all client resources until explicitly killed */
+	// retain all client resources until explicitly killed
 	XSetCloseDownMode( dpy, RetainPermanent );
 }
 
@@ -54,10 +54,10 @@ static void freePrevious( Display* dpy, Window w )
 	unsigned long bytes_after;
 	int returncode;
 
-	/* intern the property name */
+	// intern the property name
 	Atom atom = XInternAtom( dpy, RETAIN_PROP_NAME, 0 );
 
-	/* look for existing resource allocation */
+	// look for existing resource allocation
 	nitems = sizeof( Pixmap )/4;
 	returncode = XGetWindowProperty( dpy, w, atom,
 	                                 0, nitems, 1/*delete*/,
@@ -72,7 +72,7 @@ static void freePrevious( Display* dpy, Window w )
 		return;
 	}
 
-	/* Check if the property was found */
+	// Check if the property was found
 	if ( actual_type == None ) {
 		if ( globals.verbose ) {
 			fprintf( stderr, "didn't find evidence of prior run.\n" );
@@ -80,7 +80,7 @@ static void freePrevious( Display* dpy, Window w )
 		return;
 	}
 
-	/* Make sure the dummy value is still present */
+	// Make sure the dummy value is still present
 	if ( actual_type != XA_PIXMAP ) {
 		if ( globals.verbose ) {
 			fprintf( stderr, "found wrong data type - skipped.\n" );
@@ -88,7 +88,7 @@ static void freePrevious( Display* dpy, Window w )
 		return;
 	}
 
-	/* Check size, in case we're a different architecture */
+	// Check size, in case we're a different architecture
 	if ( ( nitems != sizeof( Pixmap )/4 ) ||
 	      ( format != 32 ) ||
 	      ( bytes_after != 0 ) ) {
@@ -99,7 +99,7 @@ static void freePrevious( Display* dpy, Window w )
 		return;
 	}
 
-	/* blast it away */
+	// blast it away
 	pm = ( Pixmap* ) prop_return;
 	XKillClient( dpy, ( XID ) *pm );
 	XFree( prop_return );
@@ -225,7 +225,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 		exit( 1 );
 	}
 
-	/* changing the root colormap is A Bad Thing, so deny it. */
+	// changing the root colormap is A Bad Thing, so deny it.
 	if ( ximageinfo->cmap != DefaultColormap( disp, scrn ) ) {
 		printf( "Loading image onto root would change default colormap (sorry)\n" );
 		XFreePixmap( disp, pixmap );
@@ -234,9 +234,9 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	XSetWindowBackgroundPixmap( disp, root, pixmap );
 	XClearWindow( disp, root );
 	XFreePixmap( disp, pixmap );
-	ximageinfo->rootimage = TRUE;	/* make sure colors arn't freed */
+	ximageinfo->rootimage = TRUE;	// make sure colors arn't freed
 	freeXImage( image, ximageinfo );
-	 if( root != globals.dest_window ) { /* ChK: do not lock resources when drawing on window of external process */
+	 if( root != globals.dest_window ) { // ChK: do not lock resources when drawing on window of external process
 		preserveResource( disp, root );
 }
 }
