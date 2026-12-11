@@ -145,20 +145,20 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 
 			else if ( !strcmp( p, "pixel" ) ) {		// this isn't pretty but it works
 				if ( p == what ) {
-					continue;
+					goto skip_xpm_define;
 				}
 				*( --p ) = '\0';
 				if ( !( p = strrchr( what, '_' ) )
 				|| ( p == what )
 				|| strcmp( ++p, "per" ) ) {
-					continue;
+					goto skip_xpm_define;
 				}
 				*( --p ) = '\0';
 				if ( !( p = strrchr( what, '_' ) ) ) {
 					p = what;
 				}
 				if ( strcmp( ++p, "char" ) ) {
-					continue;
+					goto skip_xpm_define;
 				}
 				*cpp = value;
 			}
@@ -175,6 +175,8 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 			*format = XPM_FORMAT3;
 			break;
 		}
+skip_xpm_define:
+		;
 	}
 
 	if ( maxlines <= 0 ) {
@@ -376,18 +378,20 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						break;
 					} else if ( !strcmp( p + 1, "colors[]" ) ) {
 						if ( gotkey == XPMKEY_M && colkey == XPMKEY_M ) {
-							continue;	// good enough already - look for pixels
+							goto skip_xpm_header_scan;	// good enough already - look for pixels
 						}
 						gotkey = XPMKEY_C;
 						break;
 					} else {	// must be m
 						if ( gotkey == XPMKEY_C && colkey != XPMKEY_M ) {
-							continue;	// good enough already - look for pixels
+							goto skip_xpm_header_scan;	// good enough already - look for pixels
 						}
 						gotkey = XPMKEY_M;
 						break;
 					}
 				}
+skip_xpm_header_scan:
+				;
 			}
 		}
 		if ( donecmap ) {

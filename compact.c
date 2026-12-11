@@ -5,7 +5,7 @@
 // figure out which index values are unused, and another to map the
 // pixel values to the new map.
 //
-// Graeme Gill 93/7/14
+// 19930714 Graeme Gill
 
 #include "xli.h"
 
@@ -103,8 +103,7 @@ void compact_cmap( Image* image, unsigned int verbose )
 	while ( x_map < image->rgb.used ) {
 		if ( !used[x_map] ) {
 			unusedcount = unusedcount + 1;
-			x_map = x_map + 1;
-			continue;
+			goto skip_cmap_entry;
 		}
 
 		// check if this RGB color already appeared at an earlier used index
@@ -131,8 +130,7 @@ void compact_cmap( Image* image, unsigned int verbose )
 			if ( found_dup ) {
 				map[x_map] = map[prev_idx];
 				dupcount = dupcount + 1;
-				x_map = x_map + 1;
-				continue;
+				goto skip_cmap_entry;
 			}
 		} else {
 			fast[fast_red_idx][fast_green_idx][fast_blue_idx] = 1;
@@ -141,6 +139,8 @@ void compact_cmap( Image* image, unsigned int verbose )
 		// will map to this compacted index
 		map[x_map] = ( Pixel ) next_index;
 		next_index = next_index + 1;
+
+skip_cmap_entry:
 		x_map = x_map + 1;
 	}
 

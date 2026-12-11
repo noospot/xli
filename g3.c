@@ -190,18 +190,18 @@ static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 		if ( color ) {
 			// White codewords are at least 4 bits long
 			if ( curlen < 4 ) {
-				continue;
+				goto next_codeword;
 			}
 			te = g3_hashfind( whash, curlen, curcode, WHASHA, WHASHB );
 		} else {
 			// Black codewords are at least 2 bits long
 			if ( curlen < 2 ) {
-				continue;
+				goto next_codeword;
 			}
 			te = g3_hashfind( bhash, curlen, curcode, BHASHA, BHASHB );
 		}
 		if ( !te ) {
-			continue;
+			goto next_codeword;
 		}
 		switch ( te->tabid ) {
 			case TWTABLE:
@@ -237,6 +237,8 @@ static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 				g3_error = "G3: Bad table id from table entry";
 				return( -1 );
 		}
+next_codeword:
+		;
 	}
 	return ( 0 );
 }

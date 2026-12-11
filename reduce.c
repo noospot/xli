@@ -384,9 +384,8 @@ static void QuantHistogram( Image* image, Box* box )
 	}
 }
 
-/*
-   * Interatively cut the boxes.
- */
+
+// Interatively cut the boxes.
 static int CutBoxes( Box* boxes, int colors )
 {
 	int curbox;
@@ -621,7 +620,7 @@ static void UpdateFrequencies( Box* box1, Box* box2 )
 			for ( ; b < box1->high[2]; b++ ) {
 				myfreq = *h++;
 				if ( myfreq == 0 ) {
-					continue;
+					goto skip_zero_freq;
 				}
 				b1f0[r] = b1f0[r] + ( myfreq );
 				b1f1[g] = b1f1[g] + ( myfreq );
@@ -629,6 +628,8 @@ static void UpdateFrequencies( Box* box1, Box* box2 )
 				b2f0[r] = b2f0[r] - ( myfreq );
 				b2f1[g] = b2f1[g] - ( myfreq );
 				b2f2[b] = b2f2[b] - ( myfreq );
+skip_zero_freq:
+				;
 			}
 		}
 	}
@@ -821,10 +822,12 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 		}
 		ds = ds + 1;
 		if ( *ds >= bdist ) {
-			continue;
+			goto skip_nn_small;
 		}
 found_small:
 		bdist = *ds;
+skip_nn_small:
+		;
 	}
 	// finish off remaining
 	while ( ds < de ) {
@@ -871,10 +874,12 @@ found_small:
 		}
 		ds = ds + 1;
 		if ( *ds > mdist ) {
-			continue;
+			goto skip_nn_neighbor;
 		}
 found_neighbor:
 		*is++ = ds - dists;
+skip_nn_neighbor:
+		;
 	}
 	// finish off remaining
 	for ( ; ds < de; ds++ ) {
@@ -1004,11 +1009,13 @@ static unsigned short find_nearest( int rval, int gval, int bval, NN* nna,
 		green = green - 1;
 		blue = blue - 1;
 		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) >= bdist ) {
-			continue;
+			goto skip_nearest_small;
 		}
 found_small:
 		bdist = ndist;
 		bindex = i;
+skip_nearest_small:
+		;
 	}
 	// finish off remaining
 	for ( ; i >= 0; i--, red--, green--, blue-- ) {

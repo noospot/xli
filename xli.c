@@ -186,7 +186,7 @@ int main( int argc, strbyte* argv[] )
 
 		if ( opid == OPT_NOTOPT || opid == NAME ) {
 			if ( opid == NAME && argv[++i] == NULL ) {
-				continue;
+				goto skip_cli_arg;
 			}
 
 			if ( nimages + 1 >= maximages ) {
@@ -306,7 +306,7 @@ int main( int argc, strbyte* argv[] )
 
 		if ( i < 0 ) {
 			dir = 1;
-			continue;
+			goto skip_image_iter;
 		}
 
 		io = &images[i];
@@ -322,7 +322,7 @@ int main( int argc, strbyte* argv[] )
 		i = i + dir;
 
 		if ( !( inew = loadImage( io, globals.verbose ) ) ) {
-			continue;
+			goto skip_image_iter;
 		}
 
 		first = ( first < 0 );
@@ -421,7 +421,7 @@ int main( int argc, strbyte* argv[] )
 		// if next image is to be merged onto this one,
 		// then go on to the next image.
 		if ( globals.onroot || ( ( i + 1 < nimages ) && ( images[i + 1].merge ) ) ) {
-			continue;
+			goto skip_image_iter;
 		}
 
 		dir = 1;
@@ -621,6 +621,8 @@ int main( int argc, strbyte* argv[] )
 		freeImage( idisp );
 		idisp = 0;
 
+		skip_image_iter:
+		;
 	}
 
 	if ( idisp && globals.onroot ) {
@@ -633,4 +635,9 @@ int main( int argc, strbyte* argv[] )
 	( void )MitCopyright;
 	( void )KLJCopyright;
 	( void )Copyright;
+	return 0;
+
+	skip_cli_arg:
+	i = i + 1;
+	return 0;
 }

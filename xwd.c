@@ -978,9 +978,9 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 
 		image->rgb.used = header.ncolors;
-		for ( a = 0, cmapptr = ( byte* ) cmap;
-		      a < header.ncolors;
-		      a++, cmapptr += sizeofXWDColor ) {
+		cmapptr = ( byte* ) cmap;
+		a = 0;
+		while ( a < header.ncolors ) {
 			unsigned int pixelval = xwd_resolve_pixelval( cmapptr, image->rgb.size, type, a );
 			if ( pixelval >= image->rgb.size ) {
 				if ( globals._Xdebug ) {
@@ -988,7 +988,7 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					         "dbg xwdLoad: %s out-of-range pixelval=%u (rgb.size=%u) at entry %u\n",
 					         name, pixelval, image->rgb.size, a );
 				}
-				continue;
+				goto next_cmap_entry;
 			}
 			if ( type == XWD_MSB ) {
 				image->rgb.red[pixelval] = memToVal( cmapptr + 4, 2 );
@@ -999,6 +999,9 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				image->rgb.green[pixelval] = memToValLSB( cmapptr + 6, 2 );
 				image->rgb.blue[pixelval] = memToValLSB( cmapptr + 8, 2 );
 			}
+			next_cmap_entry:
+			a = a + 1;
+			cmapptr = cmapptr + sizeofXWDColor;
 		}
 	}
 	if ( globals._Xdebug ) {
