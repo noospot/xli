@@ -912,7 +912,8 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 	c = 0;
 
 	// set up to adjust the image gamma for the display gamma we've got
-	if ( GAMMA_NOT_EQUAL( display_gamma, image->gamma ) && !( BITMAPP( image ) ) ) {
+	if ( GAMMA_NOT_EQUAL( display_gamma, image->gamma )
+	&& !( BITMAPP( image ) ) ) {
 		make_gamma( display_gamma / image->gamma, gammamap );
 		dogamma = TRUE;
 	}

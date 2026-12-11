@@ -148,7 +148,9 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 					continue;
 				}
 				*( --p ) = '\0';
-				if ( !( p = strrchr( what, '_' ) ) || ( p == what ) || strcmp( ++p, "per" ) ) {
+				if ( !( p = strrchr( what, '_' ) )
+				|| ( p == what )
+				|| strcmp( ++p, "per" ) ) {
 					continue;
 				}
 				*( --p ) = '\0';
@@ -242,7 +244,14 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 		*imagetitle = dupString( what );
 	}
 	// cpp > 4 would cause integer overflow in color lookup calculation
-	if ( !*format || !*w || !*h || !*ncolors || !*cpp || *cpp > 4 || *w > XLI_MAX_WIDTH || *h > XLI_MAX_HEIGHT ) {
+	if ( !*format
+	|| !*w
+	|| !*h
+	|| !*ncolors
+	|| !*cpp
+	|| *cpp > 4
+	|| *w > XLI_MAX_WIDTH
+	|| *h > XLI_MAX_HEIGHT ) {
 		if ( *imagetitle ) {
 			lfree( ( byte* )*imagetitle );
 		}

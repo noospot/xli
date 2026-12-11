@@ -436,7 +436,8 @@ void help( void )
 	printf( "General options:\n" );
 	i = 0;
 	while ( Options[i].name ) {
-		if ( Options[i].option_id > GENERAL_OPTIONS_START && Options[i].option_id < GENERAL_OPTIONS_END ) {
+		if ( Options[i].option_id > GENERAL_OPTIONS_START
+		&& Options[i].option_id < GENERAL_OPTIONS_END ) {
 			printHelpEntry( &Options[i] );
 		}
 		i = i + 1;
@@ -445,7 +446,8 @@ void help( void )
 	printf( "Local options:\n" );
 	i = 0;
 	while ( Options[i].name ) {
-		if ( Options[i].option_id > LOCAL_OPTIONS_START && Options[i].option_id < LOCAL_OPTIONS_END ) {
+		if ( Options[i].option_id > LOCAL_OPTIONS_START
+		&& Options[i].option_id < LOCAL_OPTIONS_END ) {
 			printHelpEntry( &Options[i] );
 		}
 		i = i + 1;

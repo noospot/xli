@@ -840,7 +840,8 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		zclose( zf );
 		return ( NULL );
 	}
-	if ( cmap_alloc > 0U && zread( zf, ( byte* ) cmap, ( int ) cmap_alloc ) != ( int ) cmap_alloc ) {
+	if ( cmap_alloc > 0U
+	&& zread( zf, ( byte* ) cmap, ( int ) cmap_alloc ) != ( int ) cmap_alloc ) {
 		fprintf( stderr, "Short read in colormap!\n" );
 		lfree( ( byte* ) cmap );
 		zclose( zf );
