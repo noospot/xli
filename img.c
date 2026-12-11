@@ -216,7 +216,11 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 		return 3;
 	}
 
-	ncolors = ( h->colors <= 8 ) ? ( 1 << h->colors ) : 0;
+	if ( ( h->colors <= 8 ) ) {
+		ncolors = ( 1 << h->colors );
+	} else {
+		ncolors = 0;
+	}
 	info->planes = h->colors;
 	info->num_colors = ( unsigned short ) ( ( ncolors > 256 ) ? 256 : ncolors );
 	info->palette_words = info->num_colors;
@@ -575,7 +579,11 @@ static void img_pack_15planes_to_rgb555( Image* image, const byte* plane_membloc
 
 			p = 0;
 			while ( p < 15 ) {
-				src_plane = info->invert_hyperpaint_planes ? ( 14 - p ) : p;
+				if ( info->invert_hyperpaint_planes ) {
+					src_plane = ( 14 - p );
+				} else {
+					src_plane = p;
+				}
 				src_row = plane_memblock + ( y * row_stride ) + ( src_plane * bpl );
 
 				if ( ( src_row[x >> 3] & ( byte ) bit_mask ) != 0 ) {
@@ -623,7 +631,11 @@ static void img_pack_planes_to_rgb( Image* image, const byte* plane_memblock, co
 
 			p = 0;
 			while ( p < ( unsigned int ) info->planes ) {
-				src_plane = info->invert_hyperpaint_planes ? ( ( ( unsigned int ) info->planes - 1 ) - p ) : p;
+				if ( info->invert_hyperpaint_planes ) {
+					src_plane = ( ( ( unsigned int ) info->planes - 1 ) - p );
+				} else {
+					src_plane = p;
+				}
 				src_row = plane_memblock + ( y * row_stride ) + ( src_plane * bpl );
 
 				if ( ( src_row[x >> 3] & ( byte ) bit_mask ) != 0 ) {
@@ -698,7 +710,11 @@ static void img_decode_plane_stream( ZFILE* zf, const IMG_Header* h, const IMG_I
 					if ( repeat_count == EOF ) {
 						return;
 					}
-					RowRepeat = ( repeat_count == 0 ) ? 1 : repeat_count;
+					if ( ( repeat_count == 0 ) ) {
+						RowRepeat = 1;
+					} else {
+						RowRepeat = repeat_count;
+					}
 					if ( globals._Xdebug ) {
 						fprintf( stderr, "img_dbg: VRC count=%d at y=%u\n", RowRepeat, RowCount );
 					}
@@ -1017,7 +1033,11 @@ static int IMG_ReadHeader ( ZFILE* zf, IMG_Header* h, byte* ext_memblock, unsign
 	if ( h->hlen > DEF_HLEN ) {
 		tlen = ( ( h->hlen - DEF_HLEN ) * 2 );
 		while ( tlen > 0 ) {
-			rlen = ( tlen > MAX_SCANLINE ) ? MAX_SCANLINE : tlen;
+			if ( ( tlen > MAX_SCANLINE ) ) {
+				rlen = MAX_SCANLINE;
+			} else {
+				rlen = tlen;
+			}
 			zread( zf,junkbuffer,rlen );
 			if ( ext_memblock != NULL && ext_cap > copied ) {
 				unsigned int chunk_u = ( unsigned int ) rlen;
@@ -1060,7 +1080,11 @@ static void IMG_WriteByte( byte c, int cols, unsigned int row_stride )
 	DecodedBytes = DecodedBytes + 1;
 
 	if ( ColCount >= row_stride ) {
-		extra_repeats = ( RowRepeat > 1 ) ? ( unsigned int ) ( RowRepeat - 1 ) : 0;
+		if ( ( RowRepeat > 1 ) ) {
+			extra_repeats = ( unsigned int ) ( RowRepeat - 1 );
+		} else {
+			extra_repeats = 0;
+		}
 
 		if ( globals._Xdebug && ( extra_repeats > 0 || RowCount <= 10 || RowCount >= MaxRows - 2 ) ) {
 			fprintf( stderr, "img_dbg[row_end]: completed_y=%u/%u extra_repeats=%u stride=%u decoded=%lu\n",

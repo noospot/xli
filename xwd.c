@@ -721,7 +721,11 @@ static Image* loadTrueColorZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, 
 	unsigned int y;
 	byte* line;
 
-	bpp = ( header.bits_per_pixel > 0U ) ? header.bits_per_pixel : header.pixmap_depth;
+	if ( ( header.bits_per_pixel > 0U ) ) {
+		bpp = header.bits_per_pixel;
+	} else {
+		bpp = header.pixmap_depth;
+	}
 	if ( bpp != 16U && bpp != 24U && bpp != 32U ) {
 		fprintf( stderr,
 		         "xwdLoad: %s - TrueColor ZPixmap bpp=%u not supported\n",

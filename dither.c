@@ -185,7 +185,11 @@ static void LeftToRight( int* curr, int* next, int width )
 	int output;
 
 	if ( 0 < width ) {
-		output       = ( curr[0] > Threshold ) ? MaxGrey : MinGrey;
+		if ( ( curr[0] > Threshold ) ) {
+			output = MaxGrey;
+		} else {
+			output = MinGrey;
+		}
 		error        = curr[0] - output;
 		curr[0]    = output;
 		next[0] = next[0] + (error * 5 / 16);
@@ -196,7 +200,11 @@ static void LeftToRight( int* curr, int* next, int width )
 	}
 
 	for ( idx=1; idx<( width-1 ); idx++ ) {
-		output       = ( curr[idx] > Threshold ) ? MaxGrey : MinGrey;
+		if ( ( curr[idx] > Threshold ) ) {
+			output = MaxGrey;
+		} else {
+			output = MinGrey;
+		}
 		error        = curr[idx] - output;
 		curr[idx]    = output;
 		next[idx-1] = next[idx-1] + (error * 3 / 16);
@@ -207,7 +215,11 @@ static void LeftToRight( int* curr, int* next, int width )
 
 	idx = width -1;
 	if ( idx > 0 ) {
-		output       = ( curr[idx] > Threshold ) ? MaxGrey : MinGrey;
+		if ( ( curr[idx] > Threshold ) ) {
+			output = MaxGrey;
+		} else {
+			output = MinGrey;
+		}
 		error        = curr[idx] - output;
 		curr[idx]    = output;
 		next[idx-1] = next[idx-1] + (error * 3 / 16);
@@ -227,7 +239,11 @@ static void RightToLeft( int* curr, int* next, int width )
 
 	idx = width -1;
 	if ( idx >= 0 ) {
-		output       = ( curr[idx] > Threshold ) ? MaxGrey : MinGrey;
+		if ( ( curr[idx] > Threshold ) ) {
+			output = MaxGrey;
+		} else {
+			output = MinGrey;
+		}
 		error        = curr[idx] - output;
 		curr[idx]    = output;
 		next[idx] = next[idx] + (error * 5 / 16);
@@ -238,7 +254,11 @@ static void RightToLeft( int* curr, int* next, int width )
 	}
 
 	for ( idx=( width-2 ); idx>=1; idx-- ) {
-		output       = ( curr[idx] > Threshold ) ? MaxGrey : MinGrey;
+		if ( ( curr[idx] > Threshold ) ) {
+			output = MaxGrey;
+		} else {
+			output = MinGrey;
+		}
 		error        = curr[idx] - output;
 		curr[idx]    = output;
 		next[idx+1] = next[idx+1] + (error * 3 / 16);
@@ -248,7 +268,11 @@ static void RightToLeft( int* curr, int* next, int width )
 	}
 
 	if ( 0 < width ) {
-		output       = ( curr[0] > Threshold ) ? MaxGrey : MinGrey;
+		if ( ( curr[0] > Threshold ) ) {
+			output = MaxGrey;
+		} else {
+			output = MinGrey;
+		}
 		error        = curr[0] - output;
 		curr[0]    = output;
 		next[0] = next[0] + (error * 5 / 16);

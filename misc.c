@@ -186,13 +186,21 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 	if ( options->zoom_auto ) {
 		if ( image->width > 0 && ( double ) image->width > globals.dinfo.width * .9 ) {
 			int scaled_w = globals.dinfo.width * 90;
-			options->xzoom = ( scaled_w > 0 ) ? ( unsigned int ) scaled_w / image->width : 0;
+			if ( ( scaled_w > 0 ) ) {
+				options->xzoom = ( unsigned int ) scaled_w / image->width;
+			} else {
+				options->xzoom = 0;
+			}
 		} else {
 			options->xzoom = 100;
 		}
 		if ( image->height > 0 && ( double ) image->height > globals.dinfo.height * .9 ) {
 			int scaled_h = globals.dinfo.height * 90;
-			options->yzoom = ( scaled_h > 0 ) ? ( unsigned int ) scaled_h / image->height : 0;
+			if ( ( scaled_h > 0 ) ) {
+				options->yzoom = ( unsigned int ) scaled_h / image->height;
+			} else {
+				options->yzoom = 0;
+			}
 		} else {
 			options->yzoom = 100;
 		}
