@@ -52,7 +52,7 @@ int zread( ZFILE* zf, byte* buf, int len )
 			buf = buf + ( readlen );
 			len = len - ( readlen );
 			zf->bufptr = zf->bufptr + ( readlen );
-			continue;
+			goto skip_zread_iter;
 		}
 		// else we have run out of buffered data
 
@@ -65,7 +65,7 @@ int zread( ZFILE* zf, byte* buf, int len )
 			zf->auxb = NULL;
 			zf->bufptr = zf->oldbufptr;
 			zf->endptr = zf->oldendptr;
-			continue;
+			goto skip_zread_iter;
 		}
 		// If this is a newly opened file or we are
 		// no longer reading previously cached data
@@ -76,7 +76,7 @@ int zread( ZFILE* zf, byte* buf, int len )
 					if ( len > 0 ) {
 						zf->eof = TRUE;
 					}
-					continue;
+					goto skip_zread_iter;
 				}
 				// else we are reading one byte directly - this is a little
 				// inefficient :-). Buffer it instead.
@@ -85,14 +85,14 @@ int zread( ZFILE* zf, byte* buf, int len )
 				if ( zf->endptr == zf->bufptr ) {
 					zf->eof = TRUE;
 				}
-				continue;
+				goto skip_zread_iter;
 			}
 			// else fall through to deal with first cached buffered read
 		} else {	// we must move on to the next cache buffer
 			if ( zf->bufptr == NULL ) {	// If this is a first re-read of the cache
 				zf->bufptr = dataptr->buf;	// init the pointers
 				zf->endptr = dataptr->end;
-				continue;
+				goto skip_zread_iter;
 			}
 			// If there are more buffers, then advance
 			// to the next one
@@ -101,12 +101,12 @@ int zread( ZFILE* zf, byte* buf, int len )
 				dataptr = zf->dataptr = dataptr->next;
 				zf->bufptr = dataptr->buf;
 				zf->endptr = dataptr->end;
-				continue;
+				goto skip_zread_iter;
 			}
 			// There are no more buffers
 			if ( dataptr->eof ) {
 				zf->eof = TRUE;		// we know that was the last one
-				continue;
+				goto skip_zread_iter;
 			}
 		}
 
@@ -119,7 +119,7 @@ int zread( ZFILE* zf, byte* buf, int len )
 			zf->dataptr = dataptr = NULL;
 			zf->bufptr = NULL;
 			zf->endptr = NULL;
-			continue;
+			goto skip_zread_iter;
 		}
 		// We are caching and have to read another buffer or maybe we have
 		// to read the very first buffer (zf->data and dataptr == NULL)
@@ -135,6 +135,9 @@ int zread( ZFILE* zf, byte* buf, int len )
 		zf->bufptr = dataptr->buf;
 		zf->endptr = dataptr->end = zf->bufptr + fread( zf->bufptr, 1, BUFSIZ, zf->stream );
 		dataptr->eof = ( ( zf->endptr - zf->bufptr ) < BUFSIZ );
+
+skip_zread_iter:
+		;
 	}
 	return ( lentoread - len );
 }
@@ -658,4 +661,3 @@ bool zrewind( ZFILE* zf )
 	zf->eof = FALSE;
 	return TRUE;
 }
-

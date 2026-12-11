@@ -81,12 +81,14 @@ static int getNextEventWithTimeout( Display* disp, XEvent* event )
 #endif
 			case -1:
 				if ( errno == EINTR ) {
-					continue;
+					goto alarm_next_iter;
 				} else {
 					perror( "select" );
-					continue;
+					goto alarm_next_iter;
 				}
 		}
+		alarm_next_iter:
+		;
 	}			// end while ! AlarmWentOff
 	return ( 0 );
 }
