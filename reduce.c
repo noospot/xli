@@ -278,7 +278,8 @@ static void QuantHistogram( Image* image, Box* box )
 					bf[b]++;
 					Histogram[( ( ( r << Bits ) | g ) << Bits ) | b]++;
 					pixel += 1;
-				} else
+				} 
+		else
 			for ( y = image->height; y > 0; y-- )
 				for ( x = image->width; x > 0; x-- ) {
 					register byte r, g,
@@ -351,7 +352,8 @@ static void QuantHistogram( Image* image, Box* box )
 					bf[a]++;
 					b |= a;
 					Histogram[b]++;
-				} else		/* less common */
+				} 
+		else		/* less common */
 			for ( y = image->height; y > 0; y-- )
 				for ( x = image->width; x > 0; x-- ) {
 					register byte r, g,
@@ -997,7 +999,8 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							valToMem( temp, dpixel, 1 );
 							pixel++;
 							dpixel++;
-						} else	/* less common */
+						} 
+				else	/* less common */
 					for ( y = inimage->height; y > 0; y-- )
 						for ( x = inimage->width; x > 0; x-- ) {
 							register unsigned long temp;
@@ -1436,7 +1439,8 @@ Image* expandtotrue( Image* image )
 						valToMem( temp, dpixel, 3 );
 						spixel += 1;
 						dpixel += 3;
-					} else		/* less common */
+					} 
+			else		/* less common */
 				for ( y = 0; y < image->height; y++ )
 					for ( x = 0; x < image->width; x++ ) {
 						register unsigned long temp;
@@ -1549,7 +1553,8 @@ Image* expandirgbdepth( Image* image, unsigned int depth )
 				*( dpixel + 1 ) = *spixel;
 				spixel += 1;
 				dpixel += 2;
-			} else			/* less common */
+			} 
+	else			/* less common */
 		for ( y = 0; y < image->height; y++ )
 			for ( x = 0; x < image->width; x++ ) {
 				register unsigned long temp;

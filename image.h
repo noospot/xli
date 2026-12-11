@@ -10,6 +10,8 @@
 #ifndef XLI_IMAGE_H
 #define XLI_IMAGE_H
 
+#include "xli.h"
+
 typedef struct rgbmap {
 	unsigned int size;	/* size of RGB map */
 	unsigned int used;	/* number of colors used in RGB map */

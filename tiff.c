@@ -104,9 +104,8 @@ Image* tiffLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 {
 	CURRFUNC( "tiffLoad" );
 
-	Image* rec;
-	memset( &rec, 0, sizeof( rec ) );
-
+	Image* rec = NULL;
+	
 	if( !tiff_info( filename_with_path, image_ops->name, verbose ) ) {
 		return rec;
 	}

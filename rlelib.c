@@ -132,27 +132,27 @@ static int sv_bg_color[3] = { 0, 0, 0 };
 
 struct sv_globals sv_globals = {
 	RUN_DISPATCH,		/* dispatch value */
-	3,				/* 3 colors */
+	3,			/* 3 colors */
 	sv_bg_color,		/* background color */
-	0,				/* (alpha) if 1, save alpha channel */
-	2,				/* (background) 0->just save pixels, */
+	0,			/* (alpha) if 1, save alpha channel */
+	2,			/* (background) 0->just save pixels, */
 	/* 1->overlay, 2->clear to bg first */
 	0, 511,			/* (xmin, xmax) X bounds to save */
 	0, 479,			/* (ymin, ymax) Y bounds to save */
-	0,				/* ncmap (if != 0, save color map) */
-	8,				/* cmaplen (log2 of length of color map) */
+	0,			/* ncmap (if != 0, save color map) */
+	8,			/* cmaplen (log2 of length of color map) */
 	NULL,			/* pointer to color map */
 	NULL,			/* pointer to comment strings */
 	NULL,			/* output file */
 	{ 7 },			/* RGB channels only */
-sv_private: {               /* initialise union */
-		.get = {                /* Initialize the 'get' member */
-			scan_y: 0,
-			vert_skip: 0,
-			is_eof: 0,
-			is_seek: 0,
-			res0: 0,
-			res1: 0
+	.sv_private= {                  /* initialise union */
+		.get = {                  /* Initialize the 'get' member */
+			.scan_y= 0,
+			.vert_skip= 0,
+			.is_eof= 0,
+			.is_seek= 0,
+			.res0= 0,
+			.res1= 0
 		}
 	}
 };

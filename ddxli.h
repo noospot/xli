@@ -4,17 +4,24 @@
  * Author; Graeme W. Gill
  */
 
+
+#ifndef DDXLI_H
+#define DDXLI_H
+
 /* OS dependent stuff */
 #include <X11/X.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/Xatom.h>
 #include <X11/cursorfont.h>
+
+#include <stdbool.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <X11/extensions/XShm.h>
 
 #include <string.h>
+
 
 #ifdef VMS
 	#define R_OK 4
@@ -61,3 +68,6 @@ strbyte* xliDisplayName( strbyte* name );
 int xliParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xlicolor );
 int xliDefaultVisual( void );
 void xliGammaCorrectXColor( XColor* xlicolor, double gamma );
+
+
+#endif
