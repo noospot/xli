@@ -989,7 +989,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 					break;
 				}
 
-				if( ( ( ( long int )image->width > winwidth ) || ( ( long int )image->height > winheight ) ) ) {
+				if( ( ( ( long int )image->width > winwidth )
+				|| ( ( long int )image->height > winheight ) ) ) {
 					switch ( ks ) {
 						case XK_Left:
 						case XK_KP_Left:
@@ -1070,7 +1071,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 			}
 
 			case MotionNotify:
-				if ( ( ( long int )image->width <= winwidth ) && ( ( long int )image->height <= winheight ) ) {
+				if ( ( ( long int )image->width <= winwidth )
+				&& ( ( long int )image->height <= winheight ) ) {
 					break;      // we're AT&T
 				}
 				mousex = event.button.x;

@@ -36,7 +36,9 @@ static void IMG_WriteByte( byte c, int cols, unsigned int row_stride );
 static unsigned long img_get_file_size( const strbyte* fullname )
 {
 	struct stat st;
-	if ( fullname != NULL && stat( ( const char* ) fullname, &st ) == 0 && st.st_size > 0 ) {
+	if ( fullname != NULL
+	&& stat( ( const char* ) fullname, &st ) == 0
+	&& st.st_size > 0 ) {
 		return ( unsigned long ) st.st_size;
 	}
 	return 0;
@@ -128,7 +130,10 @@ static int img_apply_vdi_palette( Image* image, const byte* pal_memblock, unsign
 		r_vdi = ( unsigned int ) img_read_be16( pal_memblock + ( i * 6 ) );
 		g_vdi = ( unsigned int ) img_read_be16( pal_memblock + ( i * 6 ) + 2 );
 		b_vdi = ( unsigned int ) img_read_be16( pal_memblock + ( i * 6 ) + 4 );
-		if ( globals._Xdebug && ( r_vdi > VDI_MAX_SCALE || g_vdi > VDI_MAX_SCALE || b_vdi > VDI_MAX_SCALE ) ) {
+		if ( globals._Xdebug
+		&& ( r_vdi > VDI_MAX_SCALE
+		|| g_vdi > VDI_MAX_SCALE
+		|| b_vdi > VDI_MAX_SCALE ) ) {
 			fprintf( stderr, "img_dbg: clamping VDI (max=%u) at i=%u: r=%u g=%u b=%u\n",
 			         ( unsigned int ) VDI_MAX_SCALE, i, r_vdi, g_vdi, b_vdi );
 		}
@@ -212,7 +217,12 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 	unsigned int ncolors;
 	unsigned int exp_words;
 
-	if ( h->colors == 0 || ( h->colors > 8 && h->colors != 15 && h->colors != 16 && h->colors != 24 && h->colors != 32 ) ) {
+	if ( h->colors == 0
+	|| ( h->colors > 8
+	&& h->colors != 15
+	&& h->colors != 16
+	&& h->colors != 24
+	&& h->colors != 32 ) ) {
 		return 3;
 	}
 
@@ -233,7 +243,11 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 	info->invert_hyperpaint_planes = FALSE;
 	info->swap_tc_bgr = FALSE;
 
-	if ( h->vers == 1 && h->hlen == XEROX_HLEN && h->colors == 1 && h->patlen == 3 && ext_bytes >= 2 ) {
+	if ( h->vers == 1
+	&& h->hlen == XEROX_HLEN
+	&& h->colors == 1
+	&& h->patlen == 3
+	&& ext_bytes >= 2 ) {
 		unsigned short word8 = img_read_be16( ext_memblock );
 		unsigned long min_tc_bytes = ( unsigned long ) h->llen * ( unsigned long ) h->lines;
 		if ( word8 == 0x0003 && file_bytes >= min_tc_bytes ) {
@@ -291,7 +305,11 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 		return 0;
 	}
 
-	if ( ext_bytes >= 6 && ext_memblock[0] == 'X' && ext_memblock[1] == 'I' && ext_memblock[2] == 'M' && ext_memblock[3] == 'G' ) {
+	if ( ext_bytes >= 6
+	&& ext_memblock[0] == 'X'
+	&& ext_memblock[1] == 'I'
+	&& ext_memblock[2] == 'M'
+	&& ext_memblock[3] == 'G' ) {
 		if ( h->vers > MAX_VERSION ) {
 			return 2;
 		}
@@ -305,7 +323,11 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 		return 0;
 	}
 
-	if ( ext_bytes >= 6 && ext_memblock[0] == 'T' && ext_memblock[1] == 'I' && ext_memblock[2] == 'M' && ext_memblock[3] == 'G' ) {
+	if ( ext_bytes >= 6
+	&& ext_memblock[0] == 'T'
+	&& ext_memblock[1] == 'I'
+	&& ext_memblock[2] == 'M'
+	&& ext_memblock[3] == 'G' ) {
 		if ( h->vers > MAX_VERSION ) {
 			return 2;
 		}
@@ -315,7 +337,11 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 		return 0;
 	}
 
-	if ( ext_bytes >= 6 && ext_memblock[0] == 'S' && ext_memblock[1] == 'T' && ext_memblock[2] == 'T' && ext_memblock[3] == 'T' ) {
+	if ( ext_bytes >= 6
+	&& ext_memblock[0] == 'S'
+	&& ext_memblock[1] == 'T'
+	&& ext_memblock[2] == 'T'
+	&& ext_memblock[3] == 'T' ) {
 		unsigned short pal_count;
 
 		if ( h->vers > MAX_VERSION ) {
@@ -738,7 +764,9 @@ static void img_decode_plane_stream( ZFILE* zf, const IMG_Header* h, const IMG_I
 			} else {
 				byte_repeat = ( unsigned int ) i;
 				write_len = ( unsigned int ) h->patlen * unit_bytes;
-				if ( h->patlen > 0 && byte_repeat > 0 && write_len <= ( unsigned int ) sizeof( inbuf ) ) {
+				if ( h->patlen > 0
+				&& byte_repeat > 0
+				&& write_len <= ( unsigned int ) sizeof( inbuf ) ) {
 					if ( zread( zf, inbuf, ( int ) write_len ) != ( int ) write_len ) {
 						return;
 					}
@@ -1089,7 +1117,10 @@ static void IMG_WriteByte( byte c, int cols, unsigned int row_stride )
 			extra_repeats = 0;
 		}
 
-		if ( globals._Xdebug && ( extra_repeats > 0 || RowCount <= 10 || RowCount >= MaxRows - 2 ) ) {
+		if ( globals._Xdebug
+		&& ( extra_repeats > 0
+		|| RowCount <= 10
+		|| RowCount >= MaxRows - 2 ) ) {
 			fprintf( stderr, "img_dbg[row_end]: completed_y=%u/%u extra_repeats=%u stride=%u decoded=%lu\n",
 			         RowCount, MaxRows, extra_repeats, row_stride, DecodedBytes );
 		}

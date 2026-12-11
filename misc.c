@@ -116,14 +116,18 @@ static void applyMonoColors( DisplayInfo* dinfo, Image* image, ImageOptions* opt
 	if ( image->depth != 1 || ( options->fg == NULL && options->bg == NULL ) ) {
 		return;
 	}
-	if ( image->rgb.red == NULL || image->rgb.green == NULL || image->rgb.blue == NULL ) {
+	if ( image->rgb.red == NULL
+	|| image->rgb.green == NULL
+	|| image->rgb.blue == NULL ) {
 		return;
 	}
 
 	xcolor.flags = DoRed | DoGreen | DoBlue;
 
 	// figure out background map number - xwd can make it what it likes
-	if ( *image->rgb.red == 0 && *image->rgb.green == 0 && *image->rgb.blue == 0 ) {
+	if ( *image->rgb.red == 0
+	&& *image->rgb.green == 0
+	&& *image->rgb.blue == 0 ) {
 		backgmap = 1;
 	}
 	if ( options->fg ) {
@@ -184,7 +188,8 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 
 	// zoom image
 	if ( options->zoom_auto ) {
-		if ( image->width > 0 && ( double ) image->width > globals.dinfo.width * .9 ) {
+		if ( image->width > 0
+		&& ( double ) image->width > globals.dinfo.width * .9 ) {
 			int scaled_w = globals.dinfo.width * 90;
 			if ( ( scaled_w > 0 ) ) {
 				options->xzoom = ( unsigned int ) scaled_w / image->width;
@@ -194,7 +199,8 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		} else {
 			options->xzoom = 100;
 		}
-		if ( image->height > 0 && ( double ) image->height > globals.dinfo.height * .9 ) {
+		if ( image->height > 0
+		&& ( double ) image->height > globals.dinfo.height * .9 ) {
 			int scaled_h = globals.dinfo.height * 90;
 			if ( ( scaled_h > 0 ) ) {
 				options->yzoom = ( unsigned int ) scaled_h / image->height;
@@ -261,7 +267,10 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 	}
 
 	// forcibly reduce colormap
-	if ( options->colors && ( TRUEP( image ) || ( RGBP( image ) && ( options->colors < image->rgb.used ) ) ) ) {
+	if ( options->colors
+	&& ( TRUEP( image )
+	|| ( RGBP( image )
+	&& ( options->colors < image->rgb.used ) ) ) ) {
 		tmpimage = reduce( image, options->colors, options->colordither, UNSET_GAMMA, globals.verbose );
 		if ( tmpimage != image && iimage != image ) {
 			freeImage( image );

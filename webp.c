@@ -335,7 +335,10 @@ static int webp_decode_initial_image( const byte* file_data, size_t file_size,
 	WebPIterator iter;
 	uint8_t* decoded;
 
-	if ( file_data == NULL || rgba_out == NULL || canvas_w <= 0 || canvas_h <= 0 ) {
+	if ( file_data == NULL
+	|| rgba_out == NULL
+	|| canvas_w <= 0
+	|| canvas_h <= 0 ) {
 		return 0;
 	}
 
@@ -351,7 +354,10 @@ static int webp_decode_initial_image( const byte* file_data, size_t file_size,
 		return 0;
 	}
 
-	if ( iter.width <= 0 || iter.height <= 0 || iter.x_offset < 0 || iter.y_offset < 0 ) {
+	if ( iter.width <= 0
+	|| iter.height <= 0
+	|| iter.x_offset < 0
+	|| iter.y_offset < 0 ) {
 		WebPDemuxReleaseIterator( &iter );
 		WebPDemuxDelete( demux );
 		return 0;

@@ -404,7 +404,9 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 	// Read or extract bitmasks if BI_FIELDS or BI_ALPHAFIELDS
 	load_bmp_masks( zf, hp, infobuf );
 
-	if ( hp->bfType == C_OS2_V2 && hp->biCompression == BI_HUFF1D && hp->biPixelSize != 1 ) {
+	if ( hp->bfType == C_OS2_V2
+	&& hp->biCompression == BI_HUFF1D
+	&& hp->biPixelSize != 1 ) {
 		fprintf( stderr, "bmpLoad: %s - OS/2 V2 HUFF1D compression requires depth 1\n", hp->name );
 		return FALSE;
 	}
@@ -424,7 +426,9 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 		return FALSE;
 	}
 
-	if ( hp->bfType == C_OS2_V2 && hp->biCompression == BI_RLE24 && hp->biPixelSize != 24 ) {
+	if ( hp->bfType == C_OS2_V2
+	&& hp->biCompression == BI_RLE24
+	&& hp->biPixelSize != 24 ) {
 		fprintf( stderr, "bmpLoad: %s - OS/2 V2 RLE24 compression requires depth 24\n", hp->name );
 		return FALSE;
 	}
@@ -470,7 +474,8 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 			return FALSE;
 		}
 
-		if ( hp->biCompression == BI_FIELDS && hp->biInfoHeaderSize == WIN_INFOHEADER_LEN ) {
+		if ( hp->biCompression == BI_FIELDS
+		&& hp->biInfoHeaderSize == WIN_INFOHEADER_LEN ) {
 			masks_header_len = 12;
 		} else if ( hp->biCompression == BI_ALPHAFIELDS && hp->biInfoHeaderSize == WIN_INFOHEADER_LEN ) {
 			masks_header_len = 16;
@@ -490,7 +495,9 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 			color_entry_len = 3; // OS/2 v1 always uses 3-byte RGBTRIPLE entries
 		} else if ( hp->bfType == C_OS2_V2 ) {
 			// OS/2 v2 dynamically permits either 3-byte or 4-byte entries
-			if ( palette_len > 0 && ( palette_len % 3 == 0 ) && ( palette_len / 3 <= ( 1UL << hp->biPixelSize ) ) ) {
+			if ( palette_len > 0
+			&& ( palette_len % 3 == 0 )
+			&& ( palette_len / 3 <= ( 1UL << hp->biPixelSize ) ) ) {
 				color_entry_len = 3;
 				fprintf( stderr, "bmpLoad: %s - OS/2 v2 file handles 3-byte palette entries\n", hp->name );
 			} else if ( palette_len > 0 && ( palette_len % 4 == 0 ) && ( palette_len / 4 <= ( 1UL << hp->biPixelSize ) ) ) {
@@ -515,7 +522,9 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 			}
 
 			// Try to find number of colors with distance between header and image data
-			if ( palette_len > 0 && color_entry_len > 0 && ( palette_len % color_entry_len == 0 ) ) {
+			if ( palette_len > 0
+			&& color_entry_len > 0
+			&& ( palette_len % color_entry_len == 0 ) ) {
 				unsigned long colors_num = palette_len / color_entry_len;
 				if ( colors_num <= max_colors ) {
 					effective_clr_used = colors_num;
@@ -540,7 +549,9 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 			}
 		}
 
-		if ( hp->bfFileSize > 0 && real_file_size > 0 && hp->bfFileSize != real_file_size ) {
+		if ( hp->bfFileSize > 0
+		&& real_file_size > 0
+		&& hp->bfFileSize != real_file_size ) {
 			fprintf( stderr, "bmpLoad: %s - header file size value (%lu) does not match real file size (%lu)\n", hp->name, hp->bfFileSize, real_file_size );
 		}
 
@@ -1329,7 +1340,8 @@ static bool get_bmp_pixels_depth16( ZFILE* zf, Image* image, bmpHeader* hp )
 				}
 
 				// d: guard destination row write address against image->data range
-				if ( dest_row_madress < image->data || ( dest_row_madress + 3 ) > dst_limit ) {
+				if ( dest_row_madress < image->data
+				|| ( dest_row_madress + 3 ) > dst_limit ) {
 					fprintf( stderr,"BMP get_bmp_pixels_depth16: read outside image data\n" );
 					free( pixel_row );
 					return FALSE;
