@@ -73,8 +73,13 @@ int main( int argc, strbyte* argv[] )
 {
 	Image* idisp;
 	ImageOptions* images;
-	int maximages, nimages, i, first, dir;
-	unsigned int winwidth, winheight;
+	int maximages;
+	int nimages;
+	int i;
+	int first;
+	int dir;
+	unsigned int winwidth;
+	unsigned int winheight;
 	ImageOptions persist_ops;
 	strbyte switchval;
 
@@ -296,7 +301,8 @@ int main( int argc, strbyte* argv[] )
 	i = 0;
 	while (  i < nimages ) {
 		ImageOptions* io;
-		Image* inew, *itmp;
+		Image * inew;
+		Image *itmp;
 
 		if ( i < 0 ) {
 			dir = 1;
@@ -346,7 +352,8 @@ int main( int argc, strbyte* argv[] )
 		        ( ( globals.onroot && globals.fullscreen ) ||
 		          globals.fillscreen ) && !io->xzoom &&
 		        !io->yzoom && !io->center ) {
-			double wr, hr;
+			double wr;
+			double hr;
 
 			wr = ( double ) globals.dinfo.width / inew->width;
 			hr = ( double ) globals.dinfo.height / inew->height;
@@ -386,7 +393,8 @@ int main( int argc, strbyte* argv[] )
 		        globals.onroot && ( winwidth || winheight ||
 		                            io->center || io->ats || globals.fullscreen ||
 		                            globals.fillscreen ) ) {
-			int atx = io->atx, aty = io->aty;
+			int atx = io->atx;
+			int aty = io->aty;
 
 			if ( !winwidth ) {
 				winwidth = globals.dinfo.width;
@@ -561,15 +569,18 @@ int main( int argc, strbyte* argv[] )
 				if ( globals.forall
 				&& ( ( globals.onroot && globals.fullscreen ) || globals.fillscreen )
 				&& !io->center ) {
-					double wr, hr,f;
+					double wr;
+					double hr;
+					double f;
 					wr = ( double ) globals.dinfo.width / inew->height;
 					hr = ( double ) globals.dinfo.height / inew->width;
 					f = ( ( ( wr < hr ) ^ ( globals.onroot && globals.fillscreen ) ) ?  wr : hr ) * 100;
 					io->xzoom = io->xzoom * ( f / 100.0 );
 					io->yzoom = io->yzoom * ( f / 100.0 );
 				}
-				if ( globals.verbose )
+				if ( globals.verbose ) {
 					printf( "Image rotation is now %d\n", io->rotate );
+}
 				// re-load image
 				i=i-1;
 				break;

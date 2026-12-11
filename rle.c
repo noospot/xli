@@ -34,7 +34,8 @@ static int background[3] = {0, 0, 0};			/* our background color */
 int rleIdent( strbyte* fullname, strbyte* name )
 {
 	ZFILE* rlefile;
-	int x_len, y_len;
+	int x_len;
+	int y_len;
 	int rv;
 
 	rlefile = zopen( fullname );
@@ -102,8 +103,10 @@ int rleIdent( strbyte* fullname, strbyte* name )
 Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 {
 	strbyte* name = image_ops->name;
-	int x_len, y_len;
-	int i, j;
+	int x_len;
+	int y_len;
+	int i;
+	int j;
 	ZFILE* rlefile;
 	int ncol;		/* number of colors */
 	int depth;
@@ -276,7 +279,8 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			break;
 		case BW_M:
 			for ( j = y_len; j > 0; j--, bufp -= ( x_len * depth ) ) {
-				register byte* dp, *r;
+				register byte * dp;
+				register byte *r;
 				register int i;
 				if ( rle_getrow( &sv_globals, scan ) < 0 ) {
 					break;
@@ -289,7 +293,9 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		case C_NM:
 			for ( j = y_len; j > 0; j--, bufp -= ( x_len * depth ) ) {
 				register byte* dp;
-				register byte* r, *g, *b;
+				register byte * r;
+				register byte *g;
+				register byte *b;
 				register int i;
 				if ( rle_getrow( &sv_globals, scan ) < 0 ) {
 					break;
@@ -305,7 +311,9 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		case C_M:
 			for ( j = y_len; j > 0; j--, bufp -= ( x_len * depth ) ) {
 				register byte* dp;
-				register byte* r, *g, *b;
+				register byte * r;
+				register byte *g;
+				register byte *b;
 				register int i;
 				if ( rle_getrow( &sv_globals, scan ) < 0 ) {
 					break;

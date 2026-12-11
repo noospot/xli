@@ -65,7 +65,11 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	strbyte* name = image_ops->name;
 	struct cmuwm_header header;
 	Image* image;
-	int height, width, row, linelen, r;
+	int height;
+	int width;
+	int row;
+	int linelen;
+	int r;
 	long depth;
 	byte* lineptr;
 

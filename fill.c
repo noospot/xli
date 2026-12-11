@@ -14,10 +14,14 @@
 // d: fill a rectangular region, two-color image
 static void fill_2c( Image* image, unsigned int fx, unsigned int fy, unsigned int fw, unsigned int fh, Pixel pixval )
 {
-	unsigned int  x, y;
-	unsigned int  linelen, start;
-	byte*         lineptr, *pixptr;
-	byte          startmask, mask;
+	unsigned int  x;
+	unsigned int  y;
+	unsigned int  linelen;
+	unsigned int  start;
+	byte *         lineptr;
+	byte *pixptr;
+	byte          startmask;
+	byte          mask;
 
 	// stride, aligned row byte length
 	if ( ( image->width % 8 ) != 0 ) {
@@ -71,8 +75,10 @@ static void fill_2c( Image* image, unsigned int fx, unsigned int fy, unsigned in
 static void fill_cmap_true( Image* image, unsigned int fx, unsigned int fy, unsigned int fw, unsigned int fh, Pixel pixval )
 {
 	unsigned int  y;
-	unsigned int  linelen, start;
-	byte*         lineptr, *pixptr;
+	unsigned int  linelen;
+	unsigned int  start;
+	byte *         lineptr;
+	byte *pixptr;
 
 	linelen = image->width * image->pixlen;
 	start = image->pixlen * fx;

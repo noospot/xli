@@ -119,7 +119,8 @@ static void placeImage( Display* disp, int width, int height, int winwidth, int 
 
 /* supplied and returned */
 {
-	int pixx, pixy;
+	int pixx;
+	int pixy;
 
 	pixx = *rx;
 	pixy = *ry;
@@ -285,7 +286,8 @@ static strbyte* iconName( strbyte* s )
 static Visual* bestVisualOfClassAndDepth( Display* disp, int scrn, int class, unsigned int depth )
 {
 	Visual* best = 0;
-	XVisualInfo template, *info;
+	XVisualInfo template;
+	XVisualInfo *info;
 	int nvisuals;
 
 	template.screen = scrn;
@@ -310,9 +312,11 @@ static Visual* bestVisualOfClassAndDepth( Display* disp, int scrn, int class, un
  */
 static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual, unsigned int* rdepth )
 {
-	int depth, a;
+	int depth;
+	int a;
 	Screen* screen;
-	Visual* visual, *default_visual;
+	Visual * visual;
+	Visual *default_visual;
 
 	/* figure out the best depth the server supports.  note that some servers
 	 * (such as the HP 11.3 server) actually say they support some depths but
@@ -440,7 +444,9 @@ static void bestVisualOfClass( Display* disp, int scrn, Image* image, int visual
 {
 	Visual* visual;
 	Screen* screen;
-	int a, b, depth;
+	int a;
+	int b;
+	int depth;
 
 	/* loop through depths looking for a visual of a good depth which matches
 	 * our visual class.
@@ -483,11 +489,17 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	unsigned int wa_mask_img;
 	XSizeHints sh;
 	XWMHints wmh;
-	int pixx = -1, pixy = -1;
-	int lastx, lasty, mousex, mousey;
+	int pixx = -1;
+	int pixy = -1;
+	int lastx;
+	int lasty;
+	int mousex;
+	int mousey;
 	int paint;
-	static int old_width = -1, old_height = -1;
-	static Atom proto_atom = None, delete_atom = None;
+	static int old_width = -1;
+	static int old_height = -1;
+	static Atom proto_atom = None;
+	static Atom delete_atom = None;
 	union {
 		XEvent event;
 		XAnyEvent any;
@@ -499,7 +511,10 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		XResizeRequestEvent resize;
 		XClientMessageEvent message;
 	} event;
-	int winx, winy, winwidth, winheight;
+	int winx;
+	int winy;
+	int winwidth;
+	int winheight;
 	int user_geometry;
 
 	oldimagewindow = None;
@@ -630,9 +645,10 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		}
 		if ( globals.focus ) {
 			strbyte* wid = getenv( "WINDOWID" );
-			if ( wid )
+			if ( wid ) {
 				XSetTransientForHint( disp, ViewportWin,
 				                      atoi( wid ) );
+}
 		}
 		paint = 0;
 	} else {
@@ -863,7 +879,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 
 	// window manager symbol
 	{
-		unsigned int i, n_elements;
+		unsigned int i;
+		unsigned int n_elements;
 		unsigned long* icon_data;
 		const Atom NET_WM_ICON = XInternAtom( disp, "_NET_WM_ICON", 0 );
 

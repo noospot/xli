@@ -335,9 +335,11 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 	unsigned int xunits;	// # of units across the whole scan line
 	int trailer;		// # of bytes in last bitmap unit on a line
 	int shift;		// # of bits to shift last byte set
-	unsigned int x, y;	// horizontal and vertical counters
+	unsigned int x;
+	unsigned int y;	// horizontal and vertical counters
 	byte* line;		// input scan line
-	byte* dptr, *iptr;	// image data pointers
+	byte * dptr;
+	byte *iptr;	// image data pointers
 
 	image = newBitImage( header.pixmap_width, header.pixmap_height );
 	ilinelen = ( header.pixmap_width / 8 ) + ( header.pixmap_width % 8 ? 1 : 0 );
@@ -386,14 +388,14 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 		// hence the xor expression below.
 		// 
 		if ( ( header.byte_order == MSBFirst ) ^ ( header.bitmap_bit_order == MSBFirst )
-		        ^ ( type == XWD_MSB ) )
+		        ^ ( type == XWD_MSB ) ) {
 			for ( x = 0; x < xunits; x++ ) {	// Don't swap bytes
 				register unsigned long temp;
 				temp = memToVal( dptr, unit );
 				valToMem( temp, iptr, unit );
 				dptr += unit;
 				iptr += unit;
-			} else
+			} } else {
 			for ( x = 0; x < xunits; x++ ) {	// swap bytes
 				register unsigned long temp;
 				temp = memToValLSB( dptr, unit );
@@ -401,6 +403,7 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 				dptr += unit;
 				iptr += unit;
 			}
+}
 
 		// take care of last unit on this line
 
@@ -571,9 +574,11 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 	int dlinelen;		// length of scan line in data file
 	int ilinelen;		// length of scan line in image file
 	int depth;		// depth rounded up to 8-bit value
-	unsigned int x, y;	// horizontal and vertical counters
+	unsigned int x;
+	unsigned int y;	// horizontal and vertical counters
 	byte* line;		// input scan line
-	byte* dptr, *iptr;	// image data pointers
+	byte * dptr;
+	byte *iptr;	// image data pointers
 	unsigned long pixmask;	// bit mask within pixel
 	unsigned long pixel;	// pixel we're working on
 
@@ -712,7 +717,8 @@ static Image* loadTrueColorZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, 
 	unsigned int bpp;
 	unsigned int bytes_per_px;
 	unsigned int dlinelen;
-	unsigned int x, y;
+	unsigned int x;
+	unsigned int y;
 	byte* line;
 
 	bpp = ( header.bits_per_pixel > 0U ) ? header.bits_per_pixel : header.pixmap_depth;

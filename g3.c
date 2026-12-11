@@ -92,7 +92,8 @@ static int g3_addtohash( tableentry** hash, tableentry* te, int n, int a,
 
 static int g3_bitson( bit* b, int c, int n )
 {
-	int	i, col;
+	int	 i;
+	int	 col;
 	bit*	bP;
 	static int	bitmask[] = { 0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01 };
 
@@ -130,8 +131,11 @@ static tableentry*	g3_hashfind( tableentry** hash, int length, int code, int a, 
 static int g3_getfaxrow( ZFILE* fd, byte* bitrow )
 {
 	int col;
-	int curlen, curcode, nextbit;
-	int count, color;
+	int curlen;
+	int curcode;
+	int nextbit;
+	int count;
+	int color;
 	tableentry* te;
 
 	/* First make the whole row white... */
@@ -243,7 +247,8 @@ static int g3_skiptoeol( ZFILE* fd )
 	}
 	if( maxbits ) {
 		maxbits = MAXCOLS/2;
-		while( !g3_rawgetbit( fd ) && !g3_eof && maxbits-- );
+		while( !g3_rawgetbit( fd ) && !g3_eof && maxbits-- ) {;
+}
 	}
 	if ( !maxbits ) {
 		g3_error = "G3: unable to skip to eol";
@@ -294,7 +299,11 @@ static int g3_rawgetbit( ZFILE* fd )
 /* Return TRUE if g3 image */
 static bool	g3_ident( ZFILE* fd )
 {
-	int		ret = FALSE, col1, col2, col3, i;
+	int		 ret = FALSE;
+	int		 col1;
+	int		 col2;
+	int		 col3;
+	int		 i;
 	byte*	tmpline = NULL;
 	int		reverse = 0;
 
@@ -320,7 +329,8 @@ tryagain:
 	/* If we have the zeros we're off to a good start, otherwise,
 	 * skip some lines
 	 */
-	for ( g3_rawzeros = 0; !g3_eof && !g3_rawgetbit( fd ) && g3_rawzeros < 16; );
+	for ( g3_rawzeros = 0; !g3_eof && !g3_rawgetbit( fd ) && g3_rawzeros < 16; ) {;
+}
 	if ( g3_eof || g3_Xrawzeros < 11 || g3_Xrawzeros > 15 ) {
 		if ( g3_eof || !zrewind( fd ) ) {
 			lfree( tmpline );
@@ -394,7 +404,8 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	ZFILE*	fd;
 	strbyte*	name = image_ops->name;
 	Image*	image;
-	int i, col;
+	int i;
+	int col;
 	byte*	currline;
 
 	if ( ( fd = zopen( fullname ) ) == NULL ) {
@@ -470,7 +481,8 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 int	g3Ident( strbyte* fullname, strbyte* name )
 {
 	ZFILE*	fd;
-	int i,retv;
+	int i;
+	int retv;
 
 	if ( ( fd = zopen( fullname ) ) == NULL ) {
 		perror( "g3Ident" );

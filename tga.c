@@ -185,9 +185,16 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	ZFILE*  zf;
 	tgaHeader hdr;
 	Image*  image;
-	int span,hretrace,vretrace,nopix,x,y;
-	byte* data,*eoi;
-	unsigned int rd_count,wr_count;
+	int span;
+	int hretrace;
+	int vretrace;
+	int nopix;
+	int x;
+	int y;
+	byte * data;
+	byte *eoi;
+	unsigned int rd_count;
+	unsigned int wr_count;
 
 	if( !( zf = zopen( fullname ) ) ) {
 		perror( "tgaIdent" );
@@ -214,7 +221,8 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	/* Create the appropriate image and colormap */
 	if( hdr.CoMapType != 0 ) {	/* color mapped  */
-		unsigned int i,n=0;
+		unsigned int i;
+		unsigned int n=0;
 		byte buf[4];
 		//printf("got image Colormap Size %i\n ",hdr.CoSize);
 		//printf("got image Pixel Size %i\n ",hdr.PixelSize);

@@ -17,14 +17,19 @@
 
 static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned int aty, unsigned int clipw, unsigned int cliph )
 {
-	unsigned int  dstlinelen, srclinelen;
+	unsigned int  dstlinelen;
+	unsigned int  srclinelen;
 	unsigned int  dststart;
 	unsigned int  flip;
-	unsigned int  x, y;
-	byte*         dstline, *srcline;
+	unsigned int  x;
+	unsigned int  y;
+	byte *         dstline;
+	byte *srcline;
 	byte          dststartmask;
-	byte          dstmask, srcmask;
-	byte*         dstpixel, *srcpixel;
+	byte          dstmask;
+	byte          srcmask;
+	byte *         dstpixel;
+	byte *srcpixel;
 
 	dstlinelen= ( dst->width / 8 ) + ( dst->width % 8 ? 1 : 0 );
 	srclinelen= ( src->width / 8 ) + ( src->width % 8 ? 1 : 0 );
@@ -45,12 +50,12 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 		dstmask= dststartmask;
 		srcmask= 0x80;
 		for ( x= 0; x < clipw; x++ ) {
-			if ( flip )
+			if ( flip ) {
 				if ( *srcpixel & srcmask ) {
 					*dstpixel &= ~dstmask;
 				} else {
 					*dstpixel |= dstmask;
-				} else if ( *srcpixel & srcmask ) {
+				} } else if ( *srcpixel & srcmask ) {
 				*dstpixel |= dstmask;
 			} else {
 				*dstpixel &= ~dstmask;
@@ -84,12 +89,17 @@ static Image* anyToTrue( Image* src, Image* dst,
                          unsigned int atx, unsigned int aty,
                          unsigned int clipw, unsigned int cliph )
 {
-	Pixel         fg, bg;
-	unsigned int  dstlinelen, srclinelen;
+	Pixel         fg;
+	Pixel         bg;
+	unsigned int  dstlinelen;
+	unsigned int  srclinelen;
 	unsigned int  dststart;
-	unsigned int  x, y;
-	byte*         dstline, *srcline;
-	byte*         dstpixel, *srcpixel;
+	unsigned int  x;
+	unsigned int  y;
+	byte *         dstline;
+	byte *srcline;
+	byte *         dstpixel;
+	byte *srcpixel;
 	byte          srcmask;
 	Pixel         pixval;
 
@@ -116,7 +126,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 				dstpixel= dstline + dststart;
 				srcpixel= srcline;
 				srcmask= 0x80;
-				if( dst->pixlen == 3 )	/* the ususal case */
+				if( dst->pixlen == 3 ) {	/* the ususal case */
 					for ( x= 0; x < clipw; x++ ) {
 						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, 3 );
 						dstpixel += 3;
@@ -125,7 +135,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 							srcpixel++;
 							srcmask= 0x80;
 						}
-					} else	/* less ususal case */
+					} } else {	/* less ususal case */
 					for ( x= 0; x < clipw; x++ ) {
 						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, dst->pixlen );
 						dstpixel += dst->pixlen;
@@ -135,6 +145,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 							srcmask= 0x80;
 						}
 					}
+}
 				dstline += dstlinelen;
 				srcline += srclinelen;
 			}
@@ -147,7 +158,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 			dstline= dst->data + (  ( size_t )aty *  ( size_t )dstlinelen );
 			srcline= src->data;
 
-			if( src->pixlen == 1 )	/* the usual case */
+			if( src->pixlen == 1 ) {	/* the usual case */
 				for ( y= 0; y < cliph; y++ ) {
 					dstpixel= dstline + dststart;
 					srcpixel= srcline;
@@ -166,7 +177,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 					}
 					dstline += dstlinelen;
 					srcline += srclinelen;
-				} else	/* the less ususal */
+				} } else {	/* the less ususal */
 				for ( y= 0; y < cliph; y++ ) {
 					dstpixel= dstline + dststart;
 					srcpixel= srcline;
@@ -186,6 +197,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 					dstline += dstlinelen;
 					srcline += srclinelen;
 				}
+}
 			break;
 
 		case ITRUE:
@@ -219,8 +231,11 @@ static Image* anyToTrue( Image* src, Image* dst,
 
 Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 {
-	unsigned int clipw, cliph;
-	Image* src = isrc,*dst = idst,*outimage;
+	unsigned int clipw;
+	unsigned int cliph;
+	Image * src = isrc;
+	Image *dst = idst;
+	Image *outimage;
 
 	if ( globals.verbose ) {
 		printf( "  Merging..." );
@@ -250,7 +265,8 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 	 */
 
 	if ( atx < 0 || aty < 0 ) {
-		int clipx, clipy;
+		int clipx;
+		int clipy;
 		Image* tmp;
 
 		if ( atx < 0 ) {

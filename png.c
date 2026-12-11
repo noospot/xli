@@ -38,7 +38,8 @@ static int check_png( strbyte* file_name )
 
 static void describe_png( strbyte* name, png_struct* png, png_info* info )
 {
-	int bd, ct;
+	int bd;
+	int ct;
 
 	ct = png_get_color_type( png, info );
 	bd = png_get_bit_depth( png, info );
@@ -118,7 +119,8 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	volatile int orig_depth = 0;
 	byte** row = ( byte** ) 0;
 	jmp_buf jmpbuf;
-	int bit_depth, color_type;
+	int bit_depth;
+	int color_type;
 
 	/* open the file */
 	if ( !check_png( fullname ) ) {
@@ -248,7 +250,8 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		                     png_get_image_height( png, info ) );
 		png_set_invert_mono( png );
 	} else if ( PNG_COLOR_TYPE_PALETTE == color_type ) {
-		int i, np;
+		int i;
+		int np;
 		png_color* pp;
 
 		image = newRGBImage( png_get_image_width( png, info ),
@@ -320,7 +323,8 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	}
 
 	{
-		int i, num_text;
+		int i;
+		int num_text;
 		strbyte* title;
 		png_text* text;
 

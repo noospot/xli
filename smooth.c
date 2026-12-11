@@ -14,12 +14,21 @@
 
 static Image* doSmooth( Image* isrc )
 {
-	Image* src = isrc, *dest, *tmp;
-	unsigned int    x, y, x1, y1, linelen;
+	Image * src = isrc;
+	Image *dest;
+	Image *tmp;
+	unsigned int    x;
+	unsigned int    y;
+	unsigned int    x1;
+	unsigned int    y1;
+	unsigned int    linelen;
 	int    xindex[3];
 	byte*  yindex[3];
-	byte*  srcptr, *destptr;
-	unsigned long avgred, avggreen, avgblue;
+	byte *  srcptr;
+	byte *destptr;
+	unsigned long avgred;
+	unsigned long avggreen;
+	unsigned long avgblue;
 
 	/* build true color image from old image and allocate new image
 	 */
@@ -147,7 +156,8 @@ static Image* doSmooth( Image* isrc )
 Image* smooth( Image* isrc, int iterations, int verbose )
 {
 	int a;
-	Image* src=isrc,*tmp;
+	Image * src=isrc;
+	Image *tmp;
 
 	if( GAMMA_NOT_EQUAL( src->gamma, 1.0 ) ) {
 		gammacorrect( src, 1.0, verbose );

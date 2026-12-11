@@ -167,8 +167,9 @@ static void setupNormalizationArray( unsigned int min, unsigned int max, byte* a
 	}
 	
 	int s= ( max - min );
-	if ( s ==0 )
+	if ( s ==0 ) {
 		s=1;
+}
 	factor= 256.0 / s ;
 	a= min;
 	while (  a <= max  && a < 256 ) {
@@ -188,11 +189,15 @@ static void setupNormalizationArray( unsigned int min, unsigned int max, byte* a
 
 Image* normalize( Image* image, unsigned int verbose )
 {
-	unsigned int  a, x, y;
-	unsigned int  min, max;
+	unsigned int  a;
+	unsigned int  x;
+	unsigned int  y;
+	unsigned int  min;
+	unsigned int  max;
 	Pixel         pixval;
 	Image*        newimage;
-	byte*         srcptr, *destptr;
+	byte *         srcptr;
+	byte *destptr;
 	byte          array[256];
 
 	if ( BITMAPP( image ) ) {
@@ -212,7 +217,9 @@ Image* normalize( Image* image, unsigned int verbose )
 			min= 256;
 			max = 0;
 			for ( a= 0; a < image->rgb.used; a++ ) {
-				byte red, green, blue;
+				byte red;
+				byte green;
+				byte blue;
 
 				red= image->rgb.red[a] >> 8;
 				green= image->rgb.green[a] >> 8;
@@ -258,7 +265,7 @@ Image* normalize( Image* image, unsigned int verbose )
 			srcptr= image->data;
 			min= 255;
 			max= 0;
-			for ( y= 0; y < image->height; y++ )
+			for ( y= 0; y < image->height; y++ ) {
 				for ( x= 0; x < image->width; x++ ) {
 					if ( *srcptr < min ) {
 						min= *srcptr;
@@ -282,10 +289,11 @@ Image* normalize( Image* image, unsigned int verbose )
 					}
 					srcptr++;
 				}
+}
 			setupNormalizationArray( min, max, array, verbose );
 
 			srcptr= image->data;
-			for ( y= 0; y < image->height; y++ )
+			for ( y= 0; y < image->height; y++ ) {
 				for ( x= 0; x < image->width; x++ ) {
 					*srcptr= array[*srcptr];
 					srcptr++;
@@ -294,6 +302,7 @@ Image* normalize( Image* image, unsigned int verbose )
 					*srcptr= array[*srcptr];
 					srcptr++;
 				}
+}
 			newimage= image;
 			break;
 
@@ -315,7 +324,10 @@ void gray( Image* image, int verbose )
 {
 	unsigned int a;
 	unsigned int size;
-	Intensity intensity, red, green, blue;
+	Intensity intensity;
+	Intensity red;
+	Intensity green;
+	Intensity blue;
 	byte* destptr;
 
 	if ( BITMAPP( image ) ) {

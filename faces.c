@@ -49,7 +49,12 @@ static bool
 isFaces( ZFILE* zf, strbyte* name, strbyte* fname, strbyte* lname, unsigned int* wp, unsigned int* hp, unsigned int* dp )
 {
 	strbyte          buf[BUFSIZ];
-	unsigned int  w, h, d, iw, ih, id;
+	unsigned int  w;
+	unsigned int  h;
+	unsigned int  d;
+	unsigned int  iw;
+	unsigned int  ih;
+	unsigned int  id;
 
 	w= h= d= 0;
 	fname[0]= lname[0]= '\0';
@@ -91,12 +96,17 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	Image*        image;
 	strbyte          fname[BUFSIZ];
 	strbyte          lname[BUFSIZ];
-	unsigned int  w, h, d;
-	unsigned int  x, y;
+	unsigned int  w;
+	unsigned int  h;
+	unsigned int  d;
+	unsigned int  x;
+	unsigned int  y;
 	int           value;
 	unsigned int  linelen;
-	byte*         lineptr, *dataptr;
-	int           nn, nd;
+	byte *         lineptr;
+	byte *dataptr;
+	int           nn;
+	int           nd;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {
 		perror( "facesLoad" );
@@ -104,7 +114,9 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	{
-		unsigned int  tw, th, td;
+		unsigned int  tw;
+		unsigned int  th;
+		unsigned int  td;
 		if ( !isFaces( zf, name, fname, lname, &tw, &th, &td ) ) {
 			zclose( zf );
 			return NULL;
@@ -114,9 +126,10 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		d = td;
 	}
 
-	if ( verbose )
+	if ( verbose ) {
 		printf( "%s is a  %dx%d %d-bit grayscale Faces Project image\n",
 		        name, w, h, d );
+}
 
 	initLEHexTable();
 
@@ -140,9 +153,10 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	/* image is greyscale; build RGB map accordingly
 	 */
 
-	for ( x= 0; x < image->rgb.size; x++ )
+	for ( x= 0; x < image->rgb.size; x++ ) {
 		*( image->rgb.red + x )= *( image->rgb.green + x )= *( image->rgb.blue + x )=
 		                               ( 65536 / image->rgb.size ) * x;
+}
 	image->rgb.used= image->rgb.size;
 
 	/* read in image data
@@ -176,7 +190,9 @@ int facesIdent( strbyte* fullname, strbyte* name )
 	ZFILE*        zf;
 	strbyte          fname[BUFSIZ];
 	strbyte          lname[BUFSIZ];
-	unsigned int  w, h, d;
+	unsigned int  w;
+	unsigned int  h;
+	unsigned int  d;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {
 		perror( "facesIdent" );

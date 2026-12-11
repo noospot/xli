@@ -637,8 +637,13 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	ZFILE*        zf;
 	strbyte*         name = image_ops->name;
 	Image* image;
-	int    x, y, pixel, pass, scanlen;
-	byte*  pixptr, *pixline;
+	int    x;
+	int    y;
+	int    pixel;
+	int    pass;
+	int    scanlen;
+	byte *  pixptr;
+	byte *pixline;
 	int errno;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {

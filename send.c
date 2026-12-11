@@ -64,7 +64,8 @@ static unsigned int bitsPerPixelAtDepth( Display* disp, int scrn, unsigned int d
 #if defined(XlibSpecificationRelease) && (XlibSpecificationRelease >= 4)
 	// the way things are 
 	XPixmapFormatValues* xf;
-	int nxf, a;
+	int nxf;
+	int a;
 
 	xf = XListPixmapFormats( disp, &nxf );
 	if ( !xf || nxf <= 0 ) {
@@ -245,10 +246,18 @@ static bool allocateTrueDirectColors( Display* disp, int scrn, Visual* visual,
                                       Pixel** greenvalue, Pixel** bluevalue )
 {
 	Pixel pixval;
-	unsigned int redcolors, greencolors, bluecolors;
-	unsigned int redstep, greenstep, bluestep;
-	unsigned int redbottom, greenbottom, bluebottom;
-	unsigned int redtop, greentop, bluetop;
+	unsigned int redcolors;
+	unsigned int greencolors;
+	unsigned int bluecolors;
+	unsigned int redstep;
+	unsigned int greenstep;
+	unsigned int bluestep;
+	unsigned int redbottom;
+	unsigned int greenbottom;
+	unsigned int bluebottom;
+	unsigned int redtop;
+	unsigned int greentop;
+	unsigned int bluetop;
 	unsigned int a;
 	XColor xcolor;
 
@@ -364,7 +373,10 @@ static Image* allocateIndexedColors( Display* disp, int scrn, Visual* visual,
                                      unsigned int verbose, int* gammamap,
                                      bool* dogamma, unsigned int* out_c )
 {
-	unsigned int a, b, c, newmap;
+	unsigned int a;
+	unsigned int b;
+	unsigned int c;
+	unsigned int newmap;
 	XColor xcolor;
 
 	xcolor.flags = DoRed | DoGreen | DoBlue;
@@ -622,9 +634,12 @@ static void packBitmapToXImage( Display* disp, int scrn, Visual* visual,
                               unsigned int c, Pixel* redvalue,
                               Pixel* greenvalue, Pixel* bluevalue )
 {
-	byte* dst, *src;
+	byte * dst;
+	byte *src;
 	int rowbytes;
-	unsigned int y, dbits, dpixlen;
+	unsigned int y;
+	unsigned int dbits;
+	unsigned int dpixlen;
 
 	createImage( xii, image, visual, 1, XYBitmap );
 	dst = ( byte* )xii->ximage->data;
@@ -669,7 +684,10 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
                              unsigned int c, bool dogamma, const int* gammamap, Pixel* redvalue,
                              Pixel* greenvalue, Pixel* bluevalue )
 {
-	unsigned int x, y, dpixlen, dbits;
+	unsigned int x;
+	unsigned int y;
+	unsigned int dpixlen;
+	unsigned int dbits;
 
 	// modify image data to match visual and colormap 
 
@@ -680,7 +698,9 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 	switch ( visual->class ) {
 case DirectColor:
 		case TrueColor: {
-			byte* data, *dst, *src;
+			byte * data;
+			byte *dst;
+			byte *src;
 			Pixel p;
 			Pixel* rgb_cmap;
 			unsigned int idx;
@@ -689,7 +709,9 @@ case DirectColor:
 
 			rgb_cmap = NULL;
 			if ( IRGB == image->type && image->rgb.used > 0 ) {
-				unsigned int r8, g8, b8;
+				unsigned int r8;
+				unsigned int g8;
+				unsigned int b8;
 
 				rgb_cmap = ( Pixel* )lmalloc( sizeof( Pixel ) * image->rgb.used );
 				idx = 0;
@@ -831,7 +853,9 @@ case DirectColor:
 					y = y + 1;
 				}
 			} else {
-				byte* data, *src, *dst;
+				byte * data;
+				byte *src;
+				byte *dst;
 				const Pixel* base_index;
 
 				data = ( byte* )xii->ximage->data;
@@ -871,7 +895,9 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 {
 	float display_gamma;
 	unsigned int verbose;
-	Pixel* redvalue, *greenvalue, *bluevalue;
+	Pixel * redvalue;
+	Pixel *greenvalue;
+	Pixel *bluevalue;
 	unsigned int c;
 	XImageInfo* xii;
 	Image* orig_image;

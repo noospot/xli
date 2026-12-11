@@ -159,13 +159,17 @@ static byte DitherBits[GRAYS][4] = {
 Image* halftone( Image* cimage, unsigned int verbose )
 {
 	Image* image;
-	byte* sp, *dp, *dp2;	/* data pointers */
+	byte * sp;
+	byte *dp;
+	byte *dp2;	/* data pointers */
 	unsigned int dindex;	/* index into dither array */
 	unsigned int spl;	/* source pixel length in bytes */
 	unsigned int dll;	/* destination line length in bytes */
 	Pixel color;		/* pixel color */
 	unsigned int* index;	/* index into dither array for a given pixel */
-	unsigned int a, x, y;	/* random counters */
+	unsigned int a;
+	unsigned int x;
+	unsigned int y;	/* random counters */
 
 	CURRFUNC( "halftone" );
 	if ( BITMAPP( cimage ) ) {
@@ -249,13 +253,14 @@ Image* halftone( Image* cimage, unsigned int verbose )
 			 * image up by 64x is probably not a feature.
 			 */
 
-			if ( x & 1 )
+			if ( x & 1 ) {
 				for ( a = 0; a < 4; a++, dp2 += dll ) {
 					*dp2 |= DitherBits[dindex][a];
-				} else
+				} } else {
 				for ( a = 0; a < 4; a++, dp2 += dll ) {
 					*dp2 |= ( DitherBits[dindex][a] << 4 );
 				}
+}
 			sp += spl;
 		}
 		dp += ( dll << 2 );	/* (dll * 4) but I like shifts */

@@ -70,18 +70,20 @@ static int pbmReadStrByte( ZFILE* zf )
 		zclose( zf );
 		return ( -1 );
 	}
-	if ( IntTable[c] == COMMENT )
+	if ( IntTable[c] == COMMENT ) {
 		do {
 			if ( ( c = zgetc( zf ) ) == EOF ) {
 				return ( -1 );
 			}
 		} while ( IntTable[c] != NEWLINE );
+}
 	return ( c );
 }
 
 static int pbmReadStrInt( ZFILE* zf )
 {
-	int c, value;
+	int c;
+	int value;
 
 	for ( ;; ) {
 		c = pbmReadStrByte( zf );
@@ -108,7 +110,9 @@ static int pbmReadStrInt( ZFILE* zf )
 
 static int pbmReadRawInt( ZFILE* zf, int depth )
 {
-	int i, src, src2;
+	int i;
+	int src;
+	int src2;
 
 	src = 0;
 	i = 0;
@@ -156,9 +160,10 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		}
 
 		*maxval = 1;
-		if ( verbose )
+		if ( verbose ) {
 			printf( "%s is a %dx%d raw PBM image, binary\n",
 			        name, *width, *height );
+}
 		return ( PBMRAW     );
 	}
 
@@ -198,9 +203,10 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 			return ( NOTPBM );
 		}
 
-		if ( verbose )
+		if ( verbose ) {
 			printf( "%s is a %dx%d raw PGM image, binary, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
+}
 		return ( PGMRAW );
 	}
 
@@ -237,7 +243,10 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 int pbmIdent( strbyte* fullname, strbyte* name )
 {
 	ZFILE* zf;
-	int width, height, maxval, ret;
+	int width;
+	int height;
+	int maxval;
+	int ret;
 
 	if ( !( zf = zopen( fullname ) ) ) {
 		return ( 0 );
@@ -256,14 +265,23 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	strbyte* name = image_ops->name;
 	Image* image = 0;
 	int pbm_type;
-	int x, y;
-	int width, height, maxval, fmaxval;
-	unsigned int depth, fdepth;
+	int x;
+	int y;
+	int width;
+	int height;
+	int maxval;
+	int fmaxval;
+	unsigned int depth;
+	unsigned int fdepth;
 	unsigned int linelen;
-	byte srcmask, destmask;
-	byte* destptr = 0, *destline;
-	int src = -1, size;
-	unsigned int numbytes, numread;
+	byte srcmask;
+	byte destmask;
+	byte * destptr = 0;
+	byte *destline;
+	int src = -1;
+	int size;
+	unsigned int numbytes;
+	unsigned int numread;
 
 	if ( !( zf = zopen( fullname ) ) ) {
 		return ( NULL );

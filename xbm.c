@@ -142,9 +142,12 @@ Image* xbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	strbyte*         title;
 	int           value;
 	int           v10p;
-	unsigned int  linelen, dlinelen;
-	unsigned int  x, y;
-	unsigned int  w, h;
+	unsigned int  linelen;
+	unsigned int  dlinelen;
+	unsigned int  x;
+	unsigned int  y;
+	unsigned int  w;
+	unsigned int  h;
 	byte*         dataptr;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {
@@ -154,7 +157,8 @@ Image* xbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	// See if it's an xbm
 	{
-		unsigned int  tw, th;
+		unsigned int  tw;
+		unsigned int  th;
 		int           tv10p;
 		if ( !isXbm( zf, &tw, &th, &tv10p, &title ) ) {
 			zclose( zf );
@@ -202,7 +206,7 @@ Image* xbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 	} else {
 		dataptr= image->data;
-		for ( y= 0; y < h; y++ )
+		for ( y= 0; y < h; y++ ) {
 			for ( x= 0; x < linelen; x++ ) {
 				if ( ( value= nextInt( zf ) ) < 0 ) {
 					fprintf( stderr,"xbmLoad: %s - short read on xbm file\n", name );
@@ -211,6 +215,7 @@ Image* xbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				*( dataptr++ )= value;
 			}
+}
 	}
 
 
@@ -222,7 +227,8 @@ int xbmIdent( strbyte* fullname, strbyte* name )
 {
 	ZFILE*        zf;
 	strbyte*         title;
-	unsigned int  w, h;
+	unsigned int  w;
+	unsigned int  h;
 	int           v10p;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {

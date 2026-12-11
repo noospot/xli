@@ -29,10 +29,11 @@ static void freeCtable( strbyte** ctable, int ncolors )
 	if ( ctable == NULL ) {
 		return;
 	}
-	for ( i = 0; i < ncolors; i++ )
+	for ( i = 0; i < ncolors; i++ ) {
 		if ( ctable[i] != NULL ) {
 			lfree( ( byte* )ctable[i] );
 		}
+}
 	lfree( ( byte* ) ctable );
 }
 
@@ -206,7 +207,8 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 			return FALSE;
 		}
 		/* get to the first string in the array */
-		while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) );
+		while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {;
+}
 		if ( c == EOF ) {
 			if ( *imagetitle ) {
 				lfree( ( byte* )*imagetitle );
@@ -257,17 +259,22 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	strbyte* p;
 	strbyte* imagetitle;
 	unsigned int value;
-	unsigned int w, h;	/* image dimensions */
+	unsigned int w;
+	unsigned int h;	/* image dimensions */
 	unsigned int cpp;	/* strbytes per pixel */
 	unsigned int ncolors;	/* number of colors */
 	unsigned int depth;	/* depth of image */
 	int format;		/* XPM format type */
 	strbyte** ctable = NULL;	/* temp color table */
 	int* clookup;		/* working color table */
-	int cmin, cmax;		/* min/max color string index numbers */
+	int cmin;
+	int cmax;		/* min/max color string index numbers */
 	Image* image;
 	XColor xcolor;
-	unsigned int a, b, x, y;
+	unsigned int a;
+	unsigned int b;
+	unsigned int x;
+	unsigned int y;
 	int c;
 	byte* dptr;
 	int colkey = image_ops->xpmkeyc;
@@ -278,7 +285,8 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		perror( "xpixmapLoad" );
 		return ( NULL );
 	} {
-		unsigned int tw, th;
+		unsigned int tw;
+		unsigned int th;
 		unsigned int tcpp;
 		unsigned int tncolors;
 		if ( !isXpixmap( zf, &tw, &th, &tcpp, &tncolors, &format, &imagetitle ) ) {
@@ -291,7 +299,8 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		ncolors = tncolors;
 	}
 
-	for ( depth = 1, value = 2; value < ncolors; value <<= 1, depth++ );
+	for ( depth = 1, value = 2; value < ncolors; value <<= 1, depth++ ) {;
+}
 	image = newRGBImage( w, h, depth );
 	image->rgb.used = ncolors;
 
@@ -301,9 +310,10 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image->title = dupString( name );
 	}
 
-	if ( verbose )
+	if ( verbose ) {
 		printf( "%s is a %dx%d X Pixmap image (Version %d) with %d colors titled '%s'\n",
 		        name, w, h, format, ncolors, image->title );
+}
 
 	/*
 	 * decide which version of the xpm file to read in
@@ -387,7 +397,8 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 			*( ctable + a ) = ( strbyte* ) lcalloc( sizeof( strbyte* ) * ncolors );
 			/* Find the start of the next string */
-			while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) );
+			while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {;
+}
 			if ( c == EOF ) {
 				fprintf( stderr, "xpixmapLoad: %s - file ended in the colormap\n", name );
 				freeCtable( ctable, ncolors );
@@ -425,7 +436,8 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 			/* Locate the start of the next string */
 			if ( format == XPM_FORMAT1 ) {
-				while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) );
+				while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {;
+}
 				if ( c == EOF ) {
 					fprintf( stderr, "xpixmapLoad: %s - file ended in the colormap\n", name );
 					freeCtable( ctable, ncolors );
@@ -551,7 +563,8 @@ Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	dptr = image->data;
 	for ( y = 0; y < h; y++ ) {
-		while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) );
+		while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {;
+}
 		for ( x = 0; x < w; x++ ) {
 			int val;
 			for ( b = 0, val = 0; b < cpp; b++ ) {
@@ -591,7 +604,8 @@ int xpixmapIdent( strbyte* fullname, strbyte* name )
 {
 	ZFILE* zf;
 	strbyte* imagetitle;
-	unsigned int w, h;	/* image dimensions */
+	unsigned int w;
+	unsigned int h;	/* image dimensions */
 	unsigned int cpp;	/* strbytes per pixel */
 	unsigned int ncolors;	/* number of colors */
 	int format;		/* XPM format type */

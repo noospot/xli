@@ -203,16 +203,18 @@ void zreset( strbyte* filename )
 	/* if NULL filename, reset the entire table
 	 */
 	if ( !filename ) {
-		for ( a = 0; a < MAX_ZFILES; a++ )
+		for ( a = 0; a < MAX_ZFILES; a++ ) {
 			if ( ZFileTable[a].filename ) {
 				zreset( ZFileTable[a].filename );
 			}
+}
 		return;
 	}
-	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ); zf++ )
+	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ); zf++ ) {
 		if ( zf->filename && !strcmp( filename, zf->filename ) ) {
 			break;
 		}
+}
 
 	if ( zf == ( ZFileTable + MAX_ZFILES ) ) {	/* no go joe */
 		return;
@@ -225,9 +227,10 @@ void zreset( strbyte* filename )
 void _zreset( ZFILE* zf )
 {
 	struct cache* old;
-	if ( zf->dataptr != zf->data )
+	if ( zf->dataptr != zf->data ) {
 		fprintf( stderr, "zreset: warning: ZFILE for %s was not closed properly\n",
 		         zf->filename );
+}
 	while ( zf->data ) {
 		old = zf->data;
 		zf->data = zf->data->next;
@@ -293,7 +296,7 @@ ZFILE* zopen( strbyte* name )
 	/* look for filename in open file table
 	 */
 
-	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ); zf++ )
+	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ); zf++ ) {
 		if ( zf->filename && !strcmp( name, zf->filename ) ) {
 
 			/* if we try to reopen a file whose caching was
@@ -323,12 +326,14 @@ ZFILE* zopen( strbyte* name )
 			zf->eof = FALSE;
 			return ( zf );
 		}
+}
 	/* find unused ZFileTable entry
 	 */
 
-	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ) && zf->filename; zf++ )
+	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ) && zf->filename; zf++ ) {
 		/* EMPTY */
 		;
+}
 
 	if ( zf >= ( ZFileTable + MAX_ZFILES ) ) {
 		fprintf( stderr, "zopen: no more files available\n" );
@@ -400,7 +405,9 @@ _zopen( ZFILE* zf )
 #endif /* NO_UNCOMPRESS */
 
 		if ( cmd ) {
-			strbyte* buf, *s, *t;
+			strbyte * buf;
+			strbyte *s;
+			strbyte *t;
 			
 			int i;
 
@@ -492,7 +499,8 @@ strbyte* zgets( strbyte* buf, unsigned int size, ZFILE* zf )
 		}
 		unsigned int ssize = zf->endptr - zf->bufptr;
 		if ( ssize > 0 ) {	/* can do this fast */
-			register byte* bp = zf->bufptr, *be;
+			register byte * bp = zf->bufptr;
+			register byte *be;
 			if ( size < ssize ) {
 				be = zf->bufptr + size ;
 			} else {
