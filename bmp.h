@@ -37,9 +37,10 @@
 // limits
 // depth supporting a color palette
 #define BMP_PAL_MAX_DEPTH 8
-// dimesions
+// dimensions
 #define BMP_MAX_WIDTH  65535
 #define BMP_MAX_HEIGHT 65535
+#define BMP_MAX_SEEK  268435456
 
 typedef struct {
 	strbyte* name;		// image name
@@ -67,6 +68,7 @@ typedef struct {
 	unsigned long blueMask;		// blue channel mask
 	unsigned long alphaMask;	// alpha channel mask
 // resolved
+	unsigned long real_file_size;		// mask header size
 	unsigned long masks_header_len;		// mask header size
 	unsigned long all_headers_len;		// headers and masks cumulative size
 	unsigned long palette_len;		// calculated byte length of color palette
