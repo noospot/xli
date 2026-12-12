@@ -1,36 +1,63 @@
-/* zoom.c:
- *
- * zoom an image
- *
- * jim frost 10.11.89
- *
- * Copyright 1989 Jim Frost.  See included file "copyright.h" for complete
- * copyright information.
- */
+// zoom.c:
+// 
+// zoom an image
+// 
+//
+// 
+// 19891011 Copyright 1989 Jim Frost.  See file "copyright.h" 
+// 
+//  TODO FIXME   redo zoom entirely
+//
 
+#include <string.h>
+#include <limits.h>
 
 #include "xli.h"
-#include <string.h>
 
 static unsigned int* buildIndex( unsigned int width, unsigned int zoom, unsigned int* rwidth )
 {
 	unsigned int* index;
-	unsigned int	a;
+	unsigned int a;
+	unsigned long long scaled;
+	unsigned long long alloc_bytes;
 
-	if ( !zoom ) {
+	if ( width == 0 || rwidth == NULL ) {
+		return NULL;
+	}
+	if ( zoom == 0 ) {
 		zoom = 100;
 	}
-	*rwidth = width * zoom / 100;
-	index= ( unsigned int* )lmalloc( sizeof( unsigned int ) * *rwidth );
-	if( !index ) {
-		return( index );
+
+	scaled = ( ( unsigned long long )width * ( unsigned long long )zoom ) / 100ULL;
+	if ( scaled == 0 || scaled > ( unsigned long long )UINT_MAX ) {
+		*rwidth = 0;
+		return NULL;
 	}
-	if ( *rwidth > 1 ) {
-		for ( a = 0; a < *rwidth; a++ ) {
-			*( index + a ) = a * ( width - 1 ) / ( *rwidth - 1 );
-		}
+	*rwidth = ( unsigned int )scaled;
+
+	if ( ( unsigned long long )*rwidth > ( unsigned long long )( UINT_MAX / sizeof( unsigned int ) ) ) {
+		*rwidth = 0;
+		return NULL;
 	}
-	return( index );
+	alloc_bytes = ( unsigned long long )*rwidth * ( unsigned long long )sizeof( unsigned int );
+	if ( alloc_bytes > ( unsigned long long )UINT_MAX ) {
+		*rwidth = 0;
+		return NULL;
+	}
+
+	index = ( unsigned int* )lmalloc( ( unsigned int )alloc_bytes );
+	if ( index == NULL ) {
+		*rwidth = 0;
+		return NULL;
+	}
+
+	a = 0;
+	while ( a < *rwidth ) {
+		index[a] = ( unsigned int )( ( ( unsigned long long )a * ( unsigned long long )width ) /
+		                           ( unsigned long long )*rwidth );
+		a = a + 1;
+	}
+	return index;
 }
 
 Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose, bool changetitle )
@@ -98,7 +125,11 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 	}
 	buf[BUFSIZ-1] = '\0';
 	if ( !changetitle ) {
-		strcpy( buf,oimage->title );
+		if ( oimage->title != NULL ) {
+			snprintf( buf, BUFSIZ, "%s", oimage->title );
+		} else {
+			snprintf( buf, BUFSIZ, "%s", "" );
+		}
 	}
 
 	if ( verbose ) {
@@ -108,9 +139,16 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 
 	xindex= buildIndex( oimage->width, xzoom, &xwidth );
 	yindex= buildIndex( oimage->height, yzoom, &ywidth );
-	if ( xwidth <1 || ywidth <1 )    {
+	if ( xindex == NULL || yindex == NULL || xwidth < 1 || ywidth < 1 ) {
+		if ( xindex != NULL ) {
+			lfree( ( byte* )xindex );
+		}
+		if ( yindex != NULL ) {
+			lfree( ( byte* )yindex );
+		}
 		return( oimage );
-	}
+	}	
+
 
 	switch ( oimage->type ) {
 		case IBITMAP:
