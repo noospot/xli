@@ -28,7 +28,7 @@ static int pixmapErrorTrap( Display* disp, XErrorEvent* pErrorEvent )
 	GotError = 1;
 	XGetErrorText( disp, pErrorEvent->error_code, buf, MAXERRORLEN );
 	buf[MAXERRORLEN] = '\0';
-	printf( "serial #%ld (request code %d) Got Error %s\n",
+	fprintf( stderr, "serial #%ld (request code %d) Got Error %s\n",
 	        pErrorEvent->serial,
 	        pErrorEvent->request_code,
 	        buf );
@@ -273,7 +273,7 @@ static bool allocateTrueDirectColors( Display* disp, int scrn, Visual* visual,
 		                             visual, AllocNone );
 	}
 
-retry_direct: // if a DirectColor allocation fails on * default colormap
+	retry_direct: // if a DirectColor allocation fails on * default colormap
 
 	// number of distinct colors
 	redcolors = 1;
@@ -382,7 +382,7 @@ static Image* allocateIndexedColors( Display* disp, int scrn, Visual* visual,
 	xcolor.flags = DoRed | DoGreen | DoBlue;
 	c = 0;
 
-retry: // retrying because we couldn't get a fit
+	retry: // retrying because we couldn't get a fit
 	xii->index = ( Pixel* )lmalloc( sizeof( Pixel ) * ( image->rgb.used + NOFLASH_COLORS ) );
 
 	// private_cmap flag is invalid if not a dynamic visual
@@ -426,9 +426,22 @@ retry: // retrying because we couldn't get a fit
 			if ( !XAllocColor( disp, xii->cmap, &xcolor ) ) {
 				if ( ( visual->class == StaticColor ) ||
 				      ( visual->class == StaticGray ) ) {
-					printf( "imageToXImage: XAllocColor failed on a static visual\n" );
+					fprintf( stderr, "imageToXImage: XAllocColor failed on a static visual\n" );
 					xii->no = a;
-					freeXImage( image, xii );
+					if ( xii->index != NULL ) {
+						if ( xii->no > 0 && !xii->rootimage ) {
+							XFreeColors( disp, xii->cmap, xii->index, xii->no, 0 );
+						}
+						lfree( ( byte* )xii->index );
+						xii->index = NULL;
+					}
+					if ( xii->cmap != None && xii->cmap != DefaultColormap( disp, scrn ) ) {
+						XFreeColormap( disp, xii->cmap );
+						xii->cmap = None;
+					}
+					if ( image != NULL && image != orig_image ) {
+						freeImage( image );
+					}
 					return( NULL );
 				} else {
 
@@ -528,10 +541,23 @@ retry: // retrying because we couldn't get a fit
 
 				// if this fails we're in trouble
 				if ( !XAllocColor( disp, xii->cmap, &xcolor ) ) {
-					printf( "XAllocColor failed while fitting colormap!\n" );
+					fprintf( stderr, "XAllocColor failed while fitting colormap!\n" );
 					XUngrabServer( disp );
 					xii->no = a;
-					freeXImage( image, xii );
+					if ( xii->index != NULL ) {
+						if ( xii->no > 0 && !xii->rootimage ) {
+							XFreeColors( disp, xii->cmap, xii->index, xii->no, 0 );
+						}
+						lfree( ( byte* )xii->index );
+						xii->index = NULL;
+					}
+					if ( xii->cmap != None && xii->cmap != DefaultColormap( disp, scrn ) ) {
+						XFreeColormap( disp, xii->cmap );
+						xii->cmap = None;
+					}
+					if ( image != NULL && image != orig_image ) {
+						freeImage( image );
+					}
 					return( NULL );
 				}
 				*( xii->index + a ) = xcolor.pixel;
@@ -562,9 +588,20 @@ retry: // retrying because we couldn't get a fit
 
 			if ( a == 0 ) {
 				fprintf( stderr, "imageToXImage: Color allocation failed!\n" );
-				lfree( ( byte* )xii->index );
-				xii->index = NULL;
-				freeXImage( image, xii );
+				if ( xii->index != NULL ) {
+					if ( xii->no > 0 && !xii->rootimage ) {
+						XFreeColors( disp, xii->cmap, xii->index, xii->no, 0 );
+					}
+					lfree( ( byte* )xii->index );
+					xii->index = NULL;
+				}
+				if ( xii->cmap != None && xii->cmap != DefaultColormap( disp, scrn ) ) {
+					XFreeColormap( disp, xii->cmap );
+					xii->cmap = None;
+				}
+				if ( image != NULL && image != orig_image ) {
+					freeImage( image );
+				}
 				return( NULL );
 			}
 
@@ -1047,5 +1084,5 @@ void freeXImage( Image* image, XImageInfo* xii )
 	xii->ximage->data = NULL;
 	XDestroyImage( xii->ximage );
 	lfree( ( byte* )xii );
-	// should we free private color map to ???
+	// should we free private color map too ???
 }
