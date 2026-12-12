@@ -13,8 +13,6 @@
 #include "imagetypes.h"
 #include "sunraster.h"
 
-// SUPPRESS 558
-// SUPPRESS 560
 
 static void babble( strbyte* name, struct rheader* header )
 {
