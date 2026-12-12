@@ -495,15 +495,22 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 			color_entry_len = 3; // OS/2 v1 always uses 3-byte RGBTRIPLE entries
 		} else if ( hp->bfType == C_OS2_V2 ) {
 			// OS/2 v2 dynamically permits either 3-byte or 4-byte entries
-			if ( palette_len > 0
-			&& ( palette_len % 3 == 0 )
-			&& ( palette_len / 3 <= ( 1UL << hp->biPixelSize ) ) ) {
-				color_entry_len = 3;
-				fprintf( stderr, "bmpLoad: %s - OS/2 v2 file handles 3-byte palette entries\n", hp->name );
-			} else if ( palette_len > 0 && ( palette_len % 4 == 0 ) && ( palette_len / 4 <= ( 1UL << hp->biPixelSize ) ) ) {
-				color_entry_len = 4;
+			if ( hp->biPixelSize <= BMP_PAL_MAX_DEPTH ) {
+				unsigned long pal_limit = ( unsigned long )1 << hp->biPixelSize;
+				if ( palette_len > 0
+				&& ( palette_len % 3 == 0 )
+				&& ( ( palette_len / 3 ) <= pal_limit ) ) {
+					color_entry_len = 3;
+					fprintf( stderr, "bmpLoad: %s - OS/2 v2 file handles 3-byte palette entries\n", hp->name );
+				} else if ( palette_len > 0
+				            && ( palette_len % 4 == 0 )
+				            && ( ( palette_len / 4 ) <= pal_limit ) ) {
+					color_entry_len = 4;
+				} else {
+					color_entry_len = 3; // Standard fallback for native OS/2 streams
+				}
 			} else {
-				color_entry_len = 3; // Standard fallback for native OS/2 streams
+				color_entry_len = 3;
 			}
 		} else {
 			color_entry_len = 4; // Windows formats always use 4-byte RGBQUAD entries
@@ -513,7 +520,7 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 
 		// Determine number of colors used for indexed color modes
 		if ( hp->biPixelSize <= BMP_PAL_MAX_DEPTH ) {
-			unsigned long max_colors = ( 1UL << hp->biPixelSize );
+			unsigned long max_colors = ( unsigned long )1 << hp->biPixelSize;
 			effective_clr_used = hp->biClrUsed;
 
 			if ( effective_clr_used > max_colors ) {
@@ -541,18 +548,18 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 		}
 
 		// Determine real file size via fstat for standard file streams
-		unsigned long real_file_size = 0;
+		hp->real_file_size = 0;
 		if ( zf->type == ZSTANDARD && zf->stream != NULL ) {
 			struct stat st;
 			if ( fstat( fileno( zf->stream ), &st ) == 0 ) {
-				real_file_size = ( unsigned long )st.st_size;
+				hp->real_file_size = ( unsigned long )st.st_size;
 			}
 		}
 
 		if ( hp->bfFileSize > 0
-		&& real_file_size > 0
-		&& hp->bfFileSize != real_file_size ) {
-			fprintf( stderr, "bmpLoad: %s - header file size value (%lu) does not match real file size (%lu)\n", hp->name, hp->bfFileSize, real_file_size );
+		&& hp->real_file_size > 0
+		&& hp->bfFileSize != hp->real_file_size ) {
+			fprintf( stderr, "bmpLoad: %s - header file size value (%lu) does not match real file size (%lu)\n", hp->name, hp->bfFileSize, hp->real_file_size );
 		}
 
 
@@ -573,8 +580,8 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 				fprintf( stderr, "bmpLoad: %s - bfImageOffset (%lu) overlaps colormap (minimum expected: %lu)\n", hp->name, hp->bfImageOffset, min_pixel_offset );
 			}
 			resolved_offset = min_pixel_offset;
-		} else if ( real_file_size > 0  && resolved_offset > real_file_size ) {
-			fprintf( stderr, "bmpLoad: %s - resolved image offset (%lu) exceeds file size (%lu)\n", hp->name, resolved_offset, real_file_size );
+		} else if ( hp->real_file_size > 0  && resolved_offset > hp->real_file_size ) {
+			fprintf( stderr, "bmpLoad: %s - resolved image offset (%lu) exceeds file size (%lu)\n", hp->name, resolved_offset, hp->real_file_size );
 			return FALSE;
 		}
 
@@ -654,8 +661,12 @@ static void bmp_masks_layout( const bmpHeader* hp, strbyte* printout, size_t pri
 
 	while ( cidx > 0 ) {
 		unsigned int shift_pos = cidx - 1;
-		unsigned long t = 1UL << shift_pos;
+		unsigned long t = 0;
 		strbyte tag = 'x';
+
+		if ( shift_pos < ( unsigned int )( sizeof( unsigned long ) * 8 ) ) {
+			t = 1UL << shift_pos;
+		}
 
 		if ( ( r_mask & t ) != 0 ) {
 			tag = 'r';
@@ -1743,11 +1754,27 @@ Image* bmpLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	// Rewind file stream to offset 0 and strictly skip to bfImageOffset (or resolved fallback if 0)
 	{
 		unsigned long skip_offset;
+		unsigned long max_seek;
 		if ( hdr.bfImageOffset > 0 ) {
 			skip_offset = hdr.bfImageOffset;
 		} else {
 			skip_offset = hdr.resolved_image_offset;
 		}
+
+		if ( hdr.real_file_size > 0 ) {
+			max_seek = hdr.real_file_size;
+		} else {
+			max_seek = BMP_MAX_SEEK;  // non-seekable/pipe fallback upper bound 
+		}
+
+		if ( skip_offset >= max_seek ) {
+			fprintf( stderr, "bmpLoad: %s - Image offset (%lu) exceeds limit (%lu)\n",
+			         hdr.name, skip_offset, max_seek );
+			freeImage( image );
+			zclose( zf );
+			return NULL;
+		}
+
 		unsigned long skip_count = skip_offset;
 
 		if ( !zrewind( zf ) ) {
