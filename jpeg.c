@@ -19,7 +19,6 @@
  * DEFAULT_DISPLAY_GAMMA
  */
 
-//#define INPUT_BUF_SIZE 4096
 //#define INPUT_BUF_SIZE 32768
 #define INPUT_BUF_SIZE 65536
 #define MAX_JPEG_SCALE_DENOM 8U
@@ -121,7 +120,7 @@ static void xli_jpg_zio_src( j_decompress_ptr cinfo, ZFILE* zfp )
 	if ( !cinfo->src ) {
 		cinfo->src = ( struct jpeg_source_mgr* )
 		             ( *cinfo->mem->alloc_small ) ( ( j_common_ptr ) cinfo, JPOOL_PERMANENT,
-		                         sizeof( xli_jpg_src ) );
+		                             sizeof( xli_jpg_src ) );
 	}
 	src = ( xli_jpg_src* ) cinfo->src;
 	src->pub.init_source = xli_jpg_init_src;
@@ -163,9 +162,19 @@ static void describe_jpeg( j_decompress_ptr cinfo, strbyte* filename )
 			printf( "Totally Weird" );
 			break;
 	}
-
+	
+	printf( ", %s, %d-bit",
+	        cinfo->progressive_mode ? "progressive" : "baseline",
+	        cinfo->data_precision );
+	if ( cinfo->saw_JFIF_marker ) {
+		printf( ", JFIF %d.%02d",
+		        cinfo->JFIF_major_version, cinfo->JFIF_minor_version );
+	}
+	if ( cinfo->saw_Adobe_marker ) {
+		printf( ", Adobe APP14" );
+	}
 	printf( ", %d comp%s, %s\n", cinfo->num_components,
-	        cinfo->num_components ? "s." : ".",
+	        cinfo->num_components  == 1 ? "s." : ".",
 	        cinfo->arith_code ? "Arithmetic coding" : "Huffman coding" );
 }
 
@@ -336,10 +345,10 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	ZFILE* zfp;
 	struct jpeg_decompress_struct cinfo;
 	xli_jpg_err jerr;
-	Image* image = NULL;
-	byte** rows = NULL;
+	Image* volatile image = NULL;
+	byte** volatile rows = NULL;
 	unsigned int i;
-	unsigned int rowbytes;
+	size_t rowbytes;
 	unsigned int scale_denom;
 	size_t px_bytes = 0;
 	size_t rows_bytes = 0;
@@ -388,14 +397,12 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		describe_jpeg( &cinfo, fullname );
 	}
 
-	// CPU libjpeg-turbo decode tuning: fast IDCT/upsampling by default
+	// libjpeg decode options
+	//
 
-	/* DCT (Discrete Cosine Transform) scaling in libjpeg shrinks decoded output
-	* during the inverse DCT stage (typically 1/2, 1/4, or 1/8 size) instead of
-	* decoding full resolution first. It reduces CPU work and memory for downscaled
-	* JPEGs, does not enlarge or crop arbitrary sub-rectangles, and sets
-	* FLAG_ISCALE so xli skips a second zoom pass on the same shrink factor.
-	*/
+	// Selects the algorithm used for the DCT step.
+	//  JDCT_ISLOW  or  JDCT_IFAST  or  JDCT_FLOAT
+	// JDCT_DEFAULT JDCT_FASTEST  are macros configurable by each libjpeg installation.
 	if ( image_ops != NULL && image_ops->smooth ) {
 		cinfo.dct_method = JDCT_ISLOW;
 		cinfo.do_fancy_upsampling = TRUE;
@@ -404,6 +411,18 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		cinfo.do_fancy_upsampling = FALSE;
 	}
 
+	// if xli args -gray/-grey were used, set grayscale also if jpeg file has color.
+	if ( image_ops != NULL && image_ops->gray &&
+	        ( cinfo.jpeg_color_space == JCS_YCbCr || cinfo.jpeg_color_space == JCS_RGB ) ) {
+		cinfo.out_color_space = JCS_GRAYSCALE;
+	}
+
+	// Scale the image by the scale_num/scale_denom.
+	//  DCT (Discrete Cosine Transform) scaling in libjpeg shrinks decoded output
+	// during the inverse DCT stage (typically 1/2, 1/4, or 1/8 size) instead of
+	// decoding full resolution first. It reduces CPU work and memory for downscaled
+	// JPEGs, does not enlarge or crop arbitrary sub-rectangles, and sets
+	// FLAG_ISCALE so xli skips a second zoom pass on the same shrink factor.
 	scale_denom = select_jpeg_scale_denom( image_ops );
 	if ( scale_denom > 1U ) {
 		cinfo.scale_num = 1U;
@@ -478,12 +497,15 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image->gamma = DEFAULT_DISPLAY_GAMMA;
 	}
 
-	rowbytes = cinfo.output_width * ( unsigned int ) cinfo.out_color_components;
-	assert( image->pixlen * image->width == rowbytes );
+	rowbytes =  ( size_t ) cinfo.output_width *  ( size_t )  cinfo.out_color_components;
+	assert(  ( size_t ) image->pixlen * ( size_t )  image->width == rowbytes );
 
 	rows = ( byte** ) lmalloc( ( unsigned int ) rows_bytes );
-	for ( i = 0; i < image->height; ++i ) {
-		rows[i] = image->data + ( size_t ) i * ( size_t ) rowbytes;
+	
+	i = 0;
+	while ( i < image->height ) {
+		rows[i] = image->data + ( size_t )i * ( size_t )rowbytes;
+		i=i+1;
 	}
 
 	while ( cinfo.output_scanline < cinfo.output_height ) {
@@ -497,6 +519,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	zclose( zfp );
 	lfree( ( byte* ) rows );
 	rows = NULL;
+	
 #ifdef HAS_EXIF
 	image = exif_rotation( image, fullname );
 #endif
