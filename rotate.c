@@ -9,9 +9,8 @@
 #include "xli.h"
 #include <string.h>
 
-/* rotate_bitmap()
- * converts an old bitmap bit position into a new one
- */
+
+// d: convert source bitmap byte and bit offset into rotated destination coordinates
 static void rotate_bitmap( int num, int pos, int width, int height,
                            int* new_num, int* new_pos )
 {
@@ -22,8 +21,14 @@ static void rotate_bitmap( int num, int pos, int width, int height,
 	int dx;
 	int dy;
 
-	slen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
-	dlen = ( height / 8 ) + ( height % 8 ? 1 : 0 );
+	slen = ( width / 8 );
+	if ( ( width % 8 ) != 0 ) {
+		slen = slen + 1;
+	}
+	dlen = ( height / 8 );
+	if ( ( height % 8 ) != 0 ) {
+		dlen = dlen + 1;
+	}
 	sy = num / slen;
 	sx = ( ( num - ( sy * slen ) ) * 8 ) + pos;
 	dx = ( height - sy ) - 1;
@@ -32,9 +37,8 @@ static void rotate_bitmap( int num, int pos, int width, int height,
 	*new_pos = dx % 8;
 }
 
-/* rotate()
- * rotates an imageby 90, 180, or 270 degrees.
- */
+
+// d: rotate an image by multiples of 90 degrees and return resulting image
 Image* rotate( Image* iimage, int rotate, int verbose )
 {
 	int rot;		// Actual rotation
@@ -64,75 +68,110 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 
 	CURRFUNC( "rotate" );
 
+	if ( iimage == NULL ) {
+		return ( NULL );
+	}
+
 	if ( verbose ) {
 		printf( "  Rotating image by %d degrees...", rotate );
 		fflush( stdout );
 	}
+
+	if ( rotate <= 0 ) {
+		if ( verbose ) {
+			printf( "done\n" );
+		}
+		return ( iimage );
+	}
+
 	simage = iimage;
-	dimage = 0;
-	for ( rot = 0; rot < rotate; rot += 90 ) {
+	dimage = NULL;
+	rot = 0;
+	while ( rot < rotate ) {
+		dimage = NULL;
 		switch ( simage->type ) {
 			case IBITMAP:
 				dimage = newBitImage( simage->height, simage->width );
-				for ( x = 0; x < simage->rgb.used; x++ ) {
+				x = 0;
+				while ( x < simage->rgb.used ) {
 					*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
 					*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
 					*( dimage->rgb.blue + x ) = *( simage->rgb.blue + x );
+					x = x + 1;
 				}
-				slinelen = ( simage->width / 8 ) + ( simage->width % 8 ? 1 : 0 );
+				slinelen = ( int ) ( simage->width / 8 );
+				if ( ( simage->width % 8 ) != 0 ) {
+					slinelen = slinelen + 1;
+				}
 				sp = simage->data;
 				dp = dimage->data;
-				for ( i = 0; i < ( slinelen * simage->height ); i++ ) {
-					for ( b = 0; b < 8; b++ ) {
-						if ( sp[i] & bit[b] ) {
-							rotate_bitmap( i, b, simage->width, simage->height, &newi, &newb );
-							dp[newi] = dp[newi] | ( bit[newb] );
+				i = 0;
+				while ( i < ( unsigned int ) ( slinelen * ( int ) simage->height ) ) {
+					b = 0;
+					while ( b < 8 ) {
+						if ( ( sp[i] & ( byte ) bit[b] ) != 0 ) {
+							rotate_bitmap( ( int ) i, ( int ) b,
+							               ( int ) simage->width,
+							               ( int ) simage->height, &newi, &newb );
+							dp[newi] = dp[newi] | ( byte ) bit[newb];
 						}
+						b = b + 1;
 					}
+					i = i + 1;
 				}
 				break;
 
 			case ICMAP:
 				dimage = newCMapImage( simage->height, simage->width, simage->depth );
-				for ( x = 0; x < simage->rgb.used; x++ ) {
+				x = 0;
+				while ( x < simage->rgb.used ) {
 					*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
 					*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
 					*( dimage->rgb.blue + x ) = *( simage->rgb.blue + x );
+					x = x + 1;
 				}
 				dimage->rgb.used = simage->rgb.used;
 
-				/* build array of y axis ptrs into destination image
-				 */
+				// build array of y axis ptrs into destination image
 
-				yptr = ( byte** ) lmalloc( simage->width * sizeof( byte* ) );
-				dlinelen = simage->height * dimage->pixlen;
-				for ( y = 0; y < simage->width; y++ ) {
-					yptr[y] = dimage->data + ( y * dlinelen );
+				yptr = ( byte** ) lmalloc( ( unsigned int ) ( simage->width * ( unsigned int ) sizeof( byte* ) ) );
+				dlinelen = ( int ) ( simage->height * dimage->pixlen );
+				y = 0;
+				while ( y < simage->width ) {
+					yptr[y] = dimage->data + ( y * ( unsigned int ) dlinelen );
+					y = y + 1;
 				}
 
-				/* rotate
-				 */
+				// rotate
 
 				sp = simage->data;
 				if ( simage->pixlen == 1 && dimage->pixlen == 1 ) {		// most common
-					for ( y = 0; y < simage->height; y++ ) {
-						for ( x = 0; x < simage->width; x++ ) {
-							register unsigned long temp;
+					y = 0;
+					while ( y < simage->height ) {
+						x = 0;
+						while ( x < simage->width ) {
+							unsigned long temp;
 							temp = memToVal( sp, 1 );
 							valToMem( temp, yptr[x] + ( simage->height - y - 1 ), 1 );
-							sp = sp + ( 1 );
+							sp = sp + 1;
+							x = x + 1;
 						}
+						y = y + 1;
 					}
 				} else {	// less common
-					for ( y = 0; y < simage->height; y++ ) {
-						for ( x = 0; x < simage->width; x++ ) {
-							register unsigned long temp;
+					y = 0;
+					while ( y < simage->height ) {
+						x = 0;
+						while ( x < simage->width ) {
+							unsigned long temp;
 							temp = memToVal( sp, simage->pixlen );
 							valToMem( temp,
 							          yptr[x] + ( ( simage->height - y - 1 ) * dimage->pixlen ),
 							          dimage->pixlen );
-							sp = sp + ( simage->pixlen );
+							sp = sp + simage->pixlen;
+							x = x + 1;
 						}
+						y = y + 1;
 					}
 				}
 				lfree( ( byte* ) yptr );
@@ -143,38 +182,46 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 					dimage = newTrueImage( simage->height, simage->width );
 				}
 
-				/* build array of y axis ptrs into destination image
-				 */
+				// build array of y axis ptrs into destination image
 
-				yptr = ( byte** ) lmalloc( simage->width * sizeof( byte* ) );
-				dlinelen = simage->height * dimage->pixlen;
-				for ( y = 0; y < simage->width; y++ ) {
-					yptr[y] = dimage->data + ( y * dlinelen );
+				yptr = ( byte** ) lmalloc( ( unsigned int ) ( simage->width * ( unsigned int ) sizeof( byte* ) ) );
+				dlinelen = ( int ) ( simage->height * dimage->pixlen );
+				y = 0;
+				while ( y < simage->width ) {
+					yptr[y] = dimage->data + ( y * ( unsigned int ) dlinelen );
+					y = y + 1;
 				}
 
-				/* rotate
-				 */
+				// rotate
 
 				sp = simage->data;
 				if ( simage->pixlen == 3 && dimage->pixlen == 3 ) {		// most common
-					for ( y = 0; y < simage->height; y++ ) {
-						for ( x = 0; x < simage->width; x++ ) {
-							register unsigned long temp;
+					y = 0;
+					while ( y < simage->height ) {
+						x = 0;
+						while ( x < simage->width ) {
+							unsigned long temp;
 							temp = memToVal( sp, 3 );
 							valToMem( temp, yptr[x] + ( ( simage->height - y - 1 ) * 3 ), 3 );
-							sp = sp + ( 3 );
+							sp = sp + 3;
+							x = x + 1;
 						}
+						y = y + 1;
 					}
 				} else {	// less common
-					for ( y = 0; y < simage->height; y++ ) {
-						for ( x = 0; x < simage->width; x++ ) {
-							register unsigned long temp;
+					y = 0;
+					while ( y < simage->height ) {
+						x = 0;
+						while ( x < simage->width ) {
+							unsigned long temp;
 							temp = memToVal( sp, simage->pixlen );
 							valToMem( temp,
 							          yptr[x] + ( ( simage->height - y - 1 ) * dimage->pixlen ),
 							          dimage->pixlen );
-							sp = sp + ( simage->pixlen );
+							sp = sp + simage->pixlen;
+							x = x + 1;
 						}
+						y = y + 1;
 					}
 				}
 				lfree( ( byte* ) yptr );
@@ -186,10 +233,24 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 		if ( simage != iimage ) {
 			freeImage( simage );
 		}
-		simage = dimage;
+		simage = NULL;
+		if ( dimage != NULL ) {
+			simage = dimage;
+		}
+		rot = rot + 90;
 	}
-	dimage->title = ( strbyte* ) lmalloc( strlen( iimage->title ) + 40 );
-	sprintf( dimage->title, "%s (rotated by %d degrees)", iimage->title, rot );
+
+	if ( dimage == NULL ) {
+		return ( iimage );
+	}
+
+	if ( iimage->title != NULL ) {
+		dimage->title = ( strbyte* ) lmalloc( ( unsigned int ) ( strlen( iimage->title ) + 40 ) );
+		sprintf( dimage->title, "%s (rotated by %d degrees)", iimage->title, rot );
+	} else {
+		dimage->title = ( strbyte* ) lmalloc( 40 );
+		sprintf( dimage->title, "(rotated by %d degrees)", rot );
+	}
 	dimage->gamma = iimage->gamma;
 	if ( verbose ) {
 		printf( "done\n" );
@@ -199,60 +260,75 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 }
 
 
-// mirror an image vertically
+// d: mirror image pixels vertically across horizontal axis
 void mirror_vertical( Image* image, int width, int height )
 {
+	int i;
+	int j;
+	int k;
+
 	switch ( image->type ) {
 		case IBITMAP: {
 			int linelen = ( width + 7 ) / 8;
-			byte* line = ( byte* )lmalloc( linelen );
-			for ( int y = 0; y < height; y++ ) {
-				byte* sp = image->data + ( y * linelen );
-				memset( line, 0, linelen );
-				for ( int x = 0; x < width; x++ ) {
-					if ( sp[x / 8] & ( 0x80 >> ( x % 8 ) ) ) {
-						int dx = width - 1 - x;
-						line[dx / 8] = line[dx / 8] | ( ( 0x80 >> ( dx % 8 ) ) );
+			byte* line = ( byte* ) lmalloc( ( unsigned int ) linelen );
+			i = 0;
+			while ( i < height ) {
+				byte* sp = image->data + ( i * linelen );
+				memset( line, 0, ( size_t ) linelen );
+				j = 0;
+				while ( j < width ) {
+					if ( ( sp[j / 8] & ( byte ) ( 0x80 >> ( j % 8 ) ) ) != 0 ) {
+						k = width - 1 - j;
+						line[k / 8] = line[k / 8] | ( byte ) ( 0x80 >> ( k % 8 ) );
 					}
+					j = j + 1;
 				}
-				memcpy( sp, line, linelen );
+				memcpy( sp, line, ( size_t ) linelen );
+				i = i + 1;
 			}
 			lfree( line );
 		}
 		break;
 		case ICMAP: {
-			int pixlen = image->pixlen;
-			byte* pix = ( byte* )lmalloc( pixlen );
-			for ( int y = 0; y < height; y++ ) {
-				byte* line = image->data + ( y * width * pixlen );
-				for ( int x = 0; x < width / 2; x++ ) {
-					byte* p1 = line + ( x * pixlen );
-					byte* p2 = line + ( ( width - 1 - x ) * pixlen );
-					memcpy( pix, p1, pixlen );
-					memcpy( p1, p2, pixlen );
-					memcpy( p2, pix, pixlen );
+			int pixlen = ( int ) image->pixlen;
+			byte* pix = ( byte* ) lmalloc( ( unsigned int ) pixlen );
+			i = 0;
+			while ( i < height ) {
+				byte* line = image->data + ( i * width * pixlen );
+				j = 0;
+				while ( j < ( width / 2 ) ) {
+					byte* p1 = line + ( j * pixlen );
+					byte* p2 = line + ( ( width - 1 - j ) * pixlen );
+					memcpy( pix, p1, ( size_t ) pixlen );
+					memcpy( p1, p2, ( size_t ) pixlen );
+					memcpy( p2, pix, ( size_t ) pixlen );
+					j = j + 1;
 				}
+				i = i + 1;
 			}
 			lfree( pix );
 		}
 		break;
 		case ITRUE:
-
-			for ( int row = 0; row < height; row++ ) {
-				for ( int col = 0; col < width / 2; col++ ) {
-					int left_offset = ( row * width + col )*3;
-					int right_offset = ( row * width + ( width - 1 - col ) )*3;
+			i = 0;
+			while ( i < height ) {
+				j = 0;
+				while ( j < ( width / 2 ) ) {
+					int left_offset = ( i * width + j ) * 3;
+					int right_offset = ( i * width + ( width - 1 - j ) ) * 3;
 					// Swap pixels on the left and right sides of the row
 					byte temp = image->data[left_offset];
 					image->data[left_offset] = image->data[right_offset];
 					image->data[right_offset] = temp;
-					temp = image->data[left_offset+1];
-					image->data[left_offset+1] = image->data[right_offset+1];
-					image->data[right_offset+1] = temp;
-					temp = image->data[left_offset+2];
-					image->data[left_offset+2] = image->data[right_offset+2];
-					image->data[right_offset+2] = temp;
+					temp = image->data[left_offset + 1];
+					image->data[left_offset + 1] = image->data[right_offset + 1];
+					image->data[right_offset + 1] = temp;
+					temp = image->data[left_offset + 2];
+					image->data[left_offset + 2] = image->data[right_offset + 2];
+					image->data[right_offset + 2] = temp;
+					j = j + 1;
 				}
+				i = i + 1;
 			}
 			break;
 		default:
@@ -261,52 +337,63 @@ void mirror_vertical( Image* image, int width, int height )
 	}
 }
 
-// mirror an image horizontally
+// d: mirror image pixels horizontally across vertical axis
 void mirror_horizontal( Image* image, int width, int height )
 {
+	int i;
+	int j;
+
 	switch ( image->type ) {
 		case IBITMAP: {
 			int linelen = ( width + 7 ) / 8;
-			byte* line = ( byte* )lmalloc( linelen );
-			for ( int y = 0; y < height / 2; y++ ) {
-				byte* l1 = image->data + ( y * linelen );
-				byte* l2 = image->data + ( ( height - 1 - y ) * linelen );
-				memcpy( line, l1, linelen );
-				memcpy( l1, l2, linelen );
-				memcpy( l2, line, linelen );
+			byte* line = ( byte* ) lmalloc( ( unsigned int ) linelen );
+			i = 0;
+			while ( i < ( height / 2 ) ) {
+				byte* l1 = image->data + ( i * linelen );
+				byte* l2 = image->data + ( ( height - 1 - i ) * linelen );
+				memcpy( line, l1, ( size_t ) linelen );
+				memcpy( l1, l2, ( size_t ) linelen );
+				memcpy( l2, line, ( size_t ) linelen );
+				i = i + 1;
 			}
 			lfree( line );
 		}
 		break;
 		case ICMAP: {
-			int linelen = width * image->pixlen;
-			byte* line = ( byte* )lmalloc( linelen );
-			for ( int y = 0; y < height / 2; y++ ) {
-				byte* l1 = image->data + ( y * linelen );
-				byte* l2 = image->data + ( ( height - 1 - y ) * linelen );
-				memcpy( line, l1, linelen );
-				memcpy( l1, l2, linelen );
-				memcpy( l2, line, linelen );
+			int linelen = width * ( int ) image->pixlen;
+			byte* line = ( byte* ) lmalloc( ( unsigned int ) linelen );
+			i = 0;
+			while ( i < ( height / 2 ) ) {
+				byte* l1 = image->data + ( i * linelen );
+				byte* l2 = image->data + ( ( height - 1 - i ) * linelen );
+				memcpy( line, l1, ( size_t ) linelen );
+				memcpy( l1, l2, ( size_t ) linelen );
+				memcpy( l2, line, ( size_t ) linelen );
+				i = i + 1;
 			}
 			lfree( line );
 		}
 		break;
 		case ITRUE:
-			for ( int row = 0; row < height / 2; row++ ) {
-				for ( int col = 0; col < width; col++ ) {
-					int top_offset = ( row * width + col )*3;
-					int bottom_offset = ( ( height - 1 - row ) * width + col )*3;
+			i = 0;
+			while ( i < ( height / 2 ) ) {
+				j = 0;
+				while ( j < width ) {
+					int top_offset = ( i * width + j ) * 3;
+					int bottom_offset = ( ( height - 1 - i ) * width + j ) * 3;
 					// Swap pixels between the top and bottom rows
-					byte  temp = image->data[top_offset];
+					byte temp = image->data[top_offset];
 					image->data[top_offset] = image->data[bottom_offset];
 					image->data[bottom_offset] = temp;
-					temp = image->data[top_offset+1];
-					image->data[top_offset+1] = image->data[bottom_offset+1];
-					image->data[bottom_offset+1] = temp;
-					temp = image->data[top_offset+2];
-					image->data[top_offset+2] = image->data[bottom_offset+2];
-					image->data[bottom_offset+2] = temp;
+					temp = image->data[top_offset + 1];
+					image->data[top_offset + 1] = image->data[bottom_offset + 1];
+					image->data[bottom_offset + 1] = temp;
+					temp = image->data[top_offset + 2];
+					image->data[top_offset + 2] = image->data[bottom_offset + 2];
+					image->data[bottom_offset + 2] = temp;
+					j = j + 1;
 				}
+				i = i + 1;
 			}
 			break;
 		default:
