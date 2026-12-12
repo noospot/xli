@@ -1,14 +1,17 @@
-/* rotate.c
- *
- * rotate an image
- *
- * Contributed by Tom Tatlow (tatlow@dash.enet.dec.com)
- */
+//
+// rotate.c
+// 
+// rotate an image
+// 
+//
+// 20251224 2colors and cmap versions of mirror_horizontal() and mirror_vertical()
+// Contributed 1991 by Tom Tatlow (tatlow@dash.enet.dec.com)
+// 
 
 
-#include "xli.h"
 #include <string.h>
 
+#include "xli.h"
 
 // d: convert source bitmap byte and bit offset into rotated destination coordinates
 static void rotate_bitmap( int num, int pos, int width, int height,
