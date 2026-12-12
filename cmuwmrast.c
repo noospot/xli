@@ -14,7 +14,6 @@
 #include "cmuwmrast.h"
 #include "imagetypes.h"
 
-// SUPPRESS 558
 
 static void babble( strbyte* name, struct cmuwm_header* headerp )
 {
