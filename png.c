@@ -7,7 +7,6 @@
 #include "imagetypes.h"
 #include "pbm.h"
 #include <png.h>
-#include <assert.h>
 #include <string.h>
 
 #define TITLE_KEYWORD "Title"
@@ -294,12 +293,24 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 			image->gamma = opt->gamma;
 		}
 	}
+
 	// read the image
-	if ( IBITMAP == image->type ) {
-		assert( ( image->width + 7 ) / 8 == png_get_rowbytes( png, info ) );
-	} else {
-		assert( image->width * image->pixlen ==
-		        png_get_rowbytes( png, info ) );
+	{
+		size_t rowbytes = png_get_rowbytes( png, info );
+		size_t expected_rowbytes;
+		unsigned int width = image->width;
+		unsigned int pixlen = image->pixlen;
+
+		if ( IBITMAP == image->type ) {
+			expected_rowbytes = ( ( size_t )width + 7 ) / 8;
+		} else {
+			expected_rowbytes = ( size_t )width * ( size_t )pixlen;
+		}
+		if ( expected_rowbytes != rowbytes ) {
+			fprintf( stderr, "pngLoad: row byte size mismatch (expected %zu, got %zu)\n",
+			         expected_rowbytes, rowbytes );
+			png_error( png, "unexpected PNG rowbytes" );
+		}
 	}
 
 	{
