@@ -9,7 +9,6 @@
  */
 
 #define  _POSIX_C_SOURCE  200809L
-#include "xli.h"
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -23,6 +22,8 @@
 #endif
 #include <errno.h>
 #include <string.h>
+
+#include "xli.h"
 
 static unsigned int NumPaths = 0;
 static unsigned int NumExts = 0;

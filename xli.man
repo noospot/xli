@@ -59,9 +59,7 @@ Type 6\-9 to darken the image (6 in small steps, up to 9 in large steps)
 A wide variety of common image manipulations can be done by mixing and
 matching the available options.  See the section entitled \fIHINTS FOR
 GOOD IMAGE DISPLAYS\fR for some ideas.
-.SH RESOURCE CLASS
-\fIxli\fR uses the resource class name \fI_XSETROOT_Id\fR for
-window managers which need this resource set.
+
 .SH GLOBAL OPTIONS
 The following options affect the global operation of \fIxli\fR.
 They may be specified anywhere on the command line.
@@ -170,20 +168,25 @@ does not install colormaps properly.
 \-list
 List the images which are along the image path.
 .TP
-\-onroot
-Load image(s) onto the root window instead of viewing in a window.
-This option automatically sets the \-fit option.
-This is the opposite of \fI\-view\fR.
+.B \-onroot
+Load images onto the root window instead of viewing in a window. This
+option automatically sets \-fit and is the opposite of
+\-view.
+.IP
+When combined with \-fullscreen, the image is zoomed to just fit
+the screen; with \-fillscreen, it is zoomed to completely fill
+the screen. The \-border, \-at, and \-center options
+also affect placement.
+.IP
+When loading images onto the root window, \fIxli\fR sets the
+\fI_XSETROOT_ID\fR property so window managers and other utilities can
+track or replace the retained background pixmap.
 
-If used in conjunction with \-fullscreen,
-the image will be zoomed to just fit. If used with \-fillscreen, the image will
-be zoomed to completely fill the screen. \-border, \-at, and \-center also affect the
-results.
 .TP
 \-path
 Displays the image path and image suffixes which will be used when
 looking for images.  These are loaded from ~/.xlirc and
-optionally from a system wide file (normally /usr/lib/xlirc).
+optionally from a system wide file (normally /etc/xlirc).
 .TP
 \-pixmap
 Force the use of a pixmap as backing\-store.  This is provided for
@@ -411,6 +414,81 @@ Normalize a color image.
 \-rotate \fIdegrees\fR
 Rotate the image by \fIdegrees\fR clockwise.  The number must be a
 multiple of 90.
+
+.SH IMAGE TYPES
+.PP
+\fIxli\fR currently supports the following image types:
+.sp
+.nf
+
+  Portable Network Graphics PNG
+  GIF Image
+  JPEG Image JPEG, JFIF
+  WEBP Image
+  Targa Image TGA
+  BMP Image Windows, OS/2
+  Portable Any Map PBM, PGM, PPM
+  PC Paintbrush Image PCX
+  X Pixmap XPM
+  X XBM
+  X Window Dump XWD
+  Tag Image File Format TIFF
+  Sun Rasterfile RAS
+  CMU WM Raster ITC
+  Facesaver Project FS
+  G3 FAX Image
+  FBM Image
+  Utah RLE Image RLE
+  GEM Raster Image IMG
+  Silicon Graphics Image SGI
+  MacPaint Image
+  
+.fi
+.PP
+Some image filetypes allow more than one image to be stored in a single
+file, but \fIxli\fR will only display the first.
+.PP
+Any image whose name ends in .gz or .Z is assumed to be a compressed
+image and will be uncompressed.
+
+.SH PATHS AND EXTENSIONS
+The file ~/.xlirc (and optionally a system\-wide file) defines
+the path and default extensions that \fIxli\fR will use when
+looking for images.  This file can have two statements: "path=" and
+"extension=" (the equals signs must follow the word with no spaces
+between).  Everything following the "path=" keyword will be prepended
+to the supplied image name if the supplied name does not specify an
+existing file.  The paths will be searched in the order they are
+specified.  Everything following the "extension=" keyword will be
+appended to the supplied image name if the supplied name does not
+specify an existing file.  As with paths, these extensions will be
+searched in the order they are given.  Comments are any portion of a
+line following a hash\-mark (\[sh]).
+.PP
+The following is a sample ~/.xlirc file:
+.PP
+.nf
+  \[sh] paths to look for images in
+  path= /usr/local/images
+        /home/usr1/guest/madd/images
+        /usr/include/X11/bitmaps
+
+  \[sh] default extensions for images; .Z is automatic; scanned in order
+  extension= .csun .msun .sun .face .xbm .bm
+.fi
+.PP
+System\-wide file will be ignored if a user configuration file exists.
+
+.SH FILES
+.nf
+.in +4
+.ta 26n
+\fIxli\fR	\- image loader and viewer
+\fI/etc/xlirc\fR	\- default system\-wide configuration file
+\fI~/.xlirc\fR	\- user configuration file
+.in -4
+.fi
+
 .SH EXAMPLES
 To load the rasterfile "my.image" onto the background and replicate
 it to fill the entire background:
@@ -450,18 +528,18 @@ To darken a bright image:
 .sp
 .ti +5
 xli \-brighten 50 my.image
+
 .SH HINTS FOR GOOD IMAGE DISPLAYS
-Since images are likely to come from a variety of sources, they may be
-in a variety of aspect ratios which may not be supported by a
-display.  The \fI\-xzoom\fR and \fI\-yzoom\fR options can be used to
-change the aspect ratio of an image before display.  If using these
-options, it is recommended to increase the size of one of the
-dimensions instead of shrinking the other, since shrinking looses
-detail.  For instance, many GIF and G3 FAX images have an X:Y ratio of
-about 2:1.  It can be corrected for viewing on a 1:1 display with
-either \fI\-xzoom 50\fR or \fI\-yzoom 200\fR (reduce X axis to 50% of
-its size and expand Y axis to 200% of its size, respectively) but the
-latter should be used so no detail is lost in the conversion.
+Images originating across different systems may have pixel aspect
+ratios that are not supported by a given display. The \fB\-xzoom\fR
+and \fB\-yzoom\fR options can be used to adjust the pixel aspect ratio
+of a displayed image. When these options are applied, enlarging one
+dimension is recommended rather than shrinking the other, as shrinking
+loses detail. As an example, many TIFF and PCX images have a 2:1 X:Y
+pixel ratio; on a 1:1 display, the proportions can be corrected with
+either \fB\-xzoom\fR \fI50\fR (reducing the X axis to 50%) or
+\fB\-yzoom\fR \fI200\fR (expanding the Y axis to 200%), though the
+latter should be preferred so no detail is lost.
 .PP
 When zooming color images up blockiness can be reduced with
 \fI\-smooth\fR.  For zooms of 300% or more, I recommend two smoothing
@@ -479,123 +557,15 @@ xli my.image \-merge \-at 50,50 \-clip 50,50,100,100 \-brighten 150 my.image
 .PP
 If using a display with a small colormap to display colorful
 images, try using the \fI\-gray\fR option to convert to grayscale.
-.SH PATHS AND EXTENSIONS
-The file ~/.xlirc (and optionally a system\-wide file) defines
-the path and default extensions that \fIxli\fR will use when
-looking for images.  This file can have two statements: "path=" and
-"extension=" (the equals signs must follow the word with no spaces
-between).  Everything following the "path=" keyword will be prepended
-to the supplied image name if the supplied name does not specify an
-existing file.  The paths will be searched in the order they are
-specified.  Everything following the "extension=" keyword will be
-appended to the supplied image name if the supplied name does not
-specify an existing file.  As with paths, these extensions will be
-searched in the order they are given.  Comments are any portion of a
-line following a hash\-mark (\[sh]).
-.PP
-The following is a sample ~/.xlirc file:
-.PP
-.nf
-  \[sh] paths to look for images in
-  path= /usr/local/images
-        /home/usr1/guest/madd/images
-        /usr/include/X11/bitmaps
 
-  \[sh] default extensions for images; .Z is automatic; scanned in order
-  extension= .csun .msun .sun .face .xbm .bm
-.fi
-.PP
-Versions of \fIxli\fR prior to version 01, patchlevel 03 would
-load the system\-wide file (if any), followed by the user's file.  This
-behavior made it difficult for the user to configure her environment
-if she didn't want the default.  Newer versions will ignore the
-system\-wide file if a personal configuration file exists.
-.SH IMAGE TYPES
-.PP
-\fIxli\fR currently supports the following image types:
-.sp
-.nf
-
-  Portable Network Graphics PNG
-  GIF Image
-  JPEG Image JPEG, JFIF
-  WEBP Image
-  Targa Image TGA
-  BMP Image Windows, OS/2
-  Portable Any Map PBM, PGM, PPM
-  PC Paintbrush Image PCX
-  X Pixmap XPM
-  X XBM
-  X Window Dump XWD
-  Tag Image File Format TIFF
-  Sun Rasterfile RAS
-  CMU WM Raster ITC
-  Facesaver Project FS
-  G3 FAX Image
-  FBM Image
-  Utah RLE Image RLE
-  GEM Raster Image IMG
-  Silicon Graphics Image SGI
-  MacPaint Image
-
-.fi
-.PP
-Normal, compact, and raw PBM images are supported.  Both standard and
-run\-length encoded Sun rasterfiles are supported.
-.PP
-Any image whose name ends in .gz or .Z is assumed to be a compressed
-image and will be uncompressed.
-.SH AUTHORS
-The original Author is:
-.nf
-Jim Frost
-Saber Software
-jimf@saber.com
-.fi
-.PP
-Version 1.16 of xli is derived from xloadimage 3.01 by:
-.nf
-Graeme Gill
-graeme@labtam.oz.au
-.fi
-.PP
-Version 1.17 of xli is derived from xli 1.16 by
-.nf
-smar@reptiles.org
-.fi
-.PP
-For a more\-or\-less complete list of other contributors (there are a
-\fIlot\fR of them), please see the CHANGES file enclosed with the
-distribution, and the sources.
-.SH FILES
-.nf
-.in +5
-xli	                    \- the image loader and viewer
-/usr/lib/X11/xlirc        \- default system\-wide configuration file
-~/.xlirc                \- user's personal configuration file
-.in -5
-.fi
-.SH COPYRIGHT
-Copyright (c) 1989-2026 the xli developers
-.PP
-\fIXli\fR is copyrighted material with a very loose license
-allowing unlimited modification and distribution if the copyright
-notices are left intact.  Various portions are copyrighted by various
-people, but all use a modification of the MIT copyright notice.
-Please check the source for complete copyright information.  The
-intent is to keep the source free, not to stifle its distribution, so
-please write to me if having any questions.
 .SH BUGS
 Zooming dithered images, especially downwards, is UGLY.
 .PP
-Images can come in a variety of aspect ratios.  \fIXli\fR cannot
-detect what aspect ratio the particular image being loaded has, nor
-the aspect ratio of the destination display, so images with differing
-aspect ratios from the destination display will appear distorted.
-See \fIHINTS FOR GOOD IMAGE DISPLAYS\fR for more information.
-.PP
-The GIF format allows more than one image to be stored in a single GIF
-file, but \fIxli\fR will only display the first.
+\fIxli\fR treats all pixels as square (a 1:1 pixel aspect ratio) on
+both the source image and the display. Images designed around
+non-square pixels, or shown on screens without square pixels, may
+appear stretched or squished unless adjusted manually. See \fBHINTS
+FOR GOOD IMAGE DISPLAYS\fR to learn more.
 .PP
 Some window managers do not correctly handle window size requests.  In
 particular, many versions of the twm window manager use
@@ -612,8 +582,41 @@ to ignore such details.
 .PP
 The order in which operations are performed on an image is independent
 of the order in which they were specified on the command line.
-Wherever possible I tried to order operations in such a way as to look
+Wherever possible xli tries to order operations in such a way as to look
 the best possible (zooming before dithering, for instance) or to
 increase speed (zooming downward before compressing, for instance).
 .PP
 Display Gamma should settable in the ~/.xlirc file.
+
+.SH AUTHORS
+.PP
+Version 1.18 of xli is derived from xli 1.17 by
+.nf
+the xli developers
+.fi
+.PP
+Version 1.17 of xli is derived from xli 1.16 by
+.nf
+smar@reptiles.org
+.fi
+.PP
+Version 1.16 of xli is derived from xloadimage 3.01 by:
+.nf
+Graeme Gill
+graeme@labtam.oz.au
+.fi
+.PP
+To find a more\-or\-less complete list of other contributors (there are a
+\fIlot\fR of them), please see the CHANGES file enclosed with the
+distribution, and the sources.
+
+.SH COPYRIGHT
+Copyright (c) 1989-2026 the xli developers
+.PP
+\fIXli\fR is copyrighted material with a very loose license
+allowing unlimited modification and distribution if the copyright
+notices are left intact.  Various portions are copyrighted by various
+people, but all use a modification of the MIT copyright notice.
+Please check the source for complete copyright information.  The
+intent is to keep the source free, not to stifle its distribution, so
+please send a note if having any questions.
