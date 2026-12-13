@@ -979,6 +979,15 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 
 				num = XLookupString( &event.key, buf, 128, &ks, &status );
 				if( ks==XK_F11 ) {
+					if ( delay > 0 ) {
+						alarm( 0 );
+					}
+					cursor = swa_view.cursor;
+					swa_view.cursor = XCreateFontCursor( disp, XC_watch );
+					XChangeWindowAttributes( disp, ViewportWin, CWCursor, &swa_view );
+					XFreeCursor( disp, cursor );
+					XFlush( disp );
+					cleanUpImage( disp, scrn, swa_view.cursor, pixmap, image, xii );
 					return ( '#' );
 					break;
 				}
