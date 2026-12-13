@@ -19,7 +19,7 @@ Image* bmpLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 
 Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 Image* xbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
-Image* xpixmapLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
+Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 Image* g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 Image* pcxLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
@@ -51,7 +51,7 @@ int bmpIdent( strbyte* fullname, strbyte* name );
 
 int xwdIdent( strbyte* fullname, strbyte* name );
 int xbmIdent( strbyte* fullname, strbyte* name );
-int xpixmapIdent( strbyte* fullname, strbyte* name );
+int xpmIdent( strbyte* fullname, strbyte* name );
 int g3Ident( strbyte* fullname, strbyte* name );
 int fbmIdent( strbyte* fullname, strbyte* name );
 int pcxIdent( strbyte* fullname, strbyte* name );

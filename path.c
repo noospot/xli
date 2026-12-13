@@ -41,7 +41,7 @@ static void readPathsAndExts( strbyte* name )
 {
 	FILE* f = fopen( name, "r" );
 	if ( f == NULL ) {
-		perror( name );
+		// perror( name );
 		return;
 	}
 
