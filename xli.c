@@ -77,7 +77,7 @@ int main( int argc, strbyte* argv[] )
 	int nimages;
 	int i;
 	int first;
-	int dir;
+
 	unsigned int winwidth;
 	unsigned int winheight;
 	ImageOptions persist_ops;
@@ -294,22 +294,25 @@ int main( int argc, strbyte* argv[] )
 		}
 	}
 
-	// load in each named image
+// load in each named image
 	idisp = 0;
 	first = -1;
-	dir = 1;
 	i = 0;
-	while (  i < nimages ) {
+	while ( i < nimages ) {
 		ImageOptions* io;
 		Image* inew;
 		Image* itmp;
+		int next_i;
+		int do_reload;
 
 		if ( i < 0 ) {
-			dir = 1;
-			goto skip_image_iter;
+			i = 0;
 		}
 
 		io = &images[i];
+		next_i = i + 1;
+		do_reload = 0;
+
 		if ( io->iscale ) {
 			if ( io->iscale < 0 ) {
 				io->xzoom = 100 << -io->iscale;
@@ -319,9 +322,8 @@ int main( int argc, strbyte* argv[] )
 			io->yzoom = io->xzoom ;
 		}
 
-		i = i + dir;
-
 		if ( !( inew = loadImage( io, globals.verbose ) ) ) {
+			i = next_i;
 			goto skip_image_iter;
 		}
 
@@ -354,12 +356,16 @@ int main( int argc, strbyte* argv[] )
 		      !io->yzoom && !io->center ) {
 			double wr;
 			double hr;
+			double factor;
 
 			wr = ( double ) globals.dinfo.width / inew->width;
 			hr = ( double ) globals.dinfo.height / inew->height;
-			io->xzoom = io->yzoom = ( ( ( wr < hr ) ^
-			                            ( globals.onroot && globals.fillscreen ) ) ?
-			                          wr : hr ) * 100 + 0.5;
+			if ( ( wr < hr ) ^ ( globals.onroot && globals.fillscreen ) ) {
+				factor = wr;
+			} else {
+				factor = hr;
+			}
+			io->xzoom = io->yzoom = factor * 100 + 0.5;
 		}
 
 		itmp = processImage( &globals.dinfo, inew, io );
@@ -421,10 +427,10 @@ int main( int argc, strbyte* argv[] )
 		// if next image is to be merged onto this one,
 		// then go on to the next image.
 		if ( globals.onroot || ( ( i + 1 < nimages ) && ( images[i + 1].merge ) ) ) {
+			i = next_i;
 			goto skip_image_iter;
 		}
 
-		dir = 1;
 		switchval = imageInWindow( &globals.dinfo, idisp, io, argc, argv );
 
 		switch ( switchval ) {
@@ -449,26 +455,28 @@ int main( int argc, strbyte* argv[] )
 					} else {
 						fprintf( stderr, "Deleted %s\n",	io->fullname );
 					}
+					next_i = i;
 				} else {
-					i=i-1;
+					do_reload = 1;
 				}
 				break;
 			// toggle fullscreen
 			case '#':
-				globals.fullscreen=1-globals.fullscreen;
-				winwidth=inew->width;
-				winheight=inew->height;
-				i=i-1;
+				globals.fullscreen = 1 - globals.fullscreen;
+				winwidth = inew->width;
+				winheight = inew->height;
+				do_reload = 1;
 				break;
 			// next image
 			case ' ':
 			case 'f':
 			case 'n':
+				next_i = i + 1;
 				if ( i >= ( nimages - 1 ) && globals.go_to != NULL ) {
 					int j = 0;
 					while ( j < nimages ) {
 						if ( !strcmp( images[j].name, globals.go_to ) ) {
-							i = j - 1;
+							next_i = j;
 							break;
 						}
 						j = j + 1;
@@ -483,13 +491,16 @@ int main( int argc, strbyte* argv[] )
 			// previous image
 			case 'b':
 			case 'p':
-				// go load earlier image
-				dir = -1;
+				if ( i > 0 ) {
+					next_i = i - 1;
+				} else {
+					next_i = 0;
+				}
 				break;
 
 			case '.':
 				// go re-load current image
-				i=i-1;
+				do_reload = 1;
 				break;
 
 			case '0':
@@ -546,7 +557,7 @@ int main( int argc, strbyte* argv[] )
 					printf( "Image Gamma now %f\n", io->gamma );
 				}
 				// re-load image
-				i=i-1;
+				do_reload = 1;
 				break;
 
 			// rotations
@@ -574,7 +585,11 @@ int main( int argc, strbyte* argv[] )
 					double f;
 					wr = ( double ) globals.dinfo.width / inew->height;
 					hr = ( double ) globals.dinfo.height / inew->width;
-					f = ( ( ( wr < hr ) ^ ( globals.onroot && globals.fillscreen ) ) ?  wr : hr ) * 100;
+					if ( ( wr < hr ) ^ ( globals.onroot && globals.fillscreen ) ) {
+						f = wr * 100;
+					} else {
+						f = hr * 100;
+					}
 					io->xzoom = io->xzoom * ( f / 100.0 );
 					io->yzoom = io->yzoom * ( f / 100.0 );
 				}
@@ -582,7 +597,7 @@ int main( int argc, strbyte* argv[] )
 					printf( "Image rotation is now %d\n", io->rotate );
 				}
 				// re-load image
-				i=i-1;
+				do_reload = 1;
 				break;
 
 			case '<':
@@ -614,12 +629,16 @@ int main( int argc, strbyte* argv[] )
 					printf( "Image decoder scaling is now %d\n", io->iscale );
 				}
 				// re-load image
-				i = i - 1;
+				do_reload = 1;
 				break;
 		}
 		lfree( ( byte* )io->fullname );
 		freeImage( idisp );
 		idisp = 0;
+		if ( do_reload ) {
+			next_i = i;
+		}
+		i = next_i;
 
 		skip_image_iter:
 		;
