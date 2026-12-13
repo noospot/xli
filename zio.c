@@ -1,26 +1,29 @@
-/* zio.c:
- *
- * this properly opens and reads from an image file, compressed or otherwise.
- *
- * jim frost 10.03.89
- *
- * this was hacked on 09.12.90 to cache reads and to use stdin.
- *
- * Copyright 1989, 1990 Jim Frost.  See included file "copyright.h" for
- * complete copyright information.
- *
- * Re-worked by Graeme W. Gill on 91/12/04 to add zrewind, zunread and
- * better performance of per character reads.
- *
- *
- */
+//
+// zio.c:
+// 
+// this properly opens and reads from an image file, compressed or otherwise.
+// 
+// 
+//
+//
+//
+// 19911204 Re-worked by Graeme W. Gill to add zrewind, zunread and
+// better performance of per character reads.
+//
+// 19900912 hacked to cache reads and to use stdin.
+// 
+// 19891003 jim frost Copyright 1989, 1990 Jim Frost. See file "copyright.h".
+// 
+// 
+// 
 
 
-#include "xli.h"
 #include <ctype.h>
 #include <string.h>
 #include <stddef.h>
 #include <limits.h>
+
+#include "xli.h"
 
 #ifdef VMS
 	#define NO_UNCOMPRESS		// VMS doesn't have uncompress
@@ -129,6 +132,12 @@ int zread( ZFILE* zf, byte* buf, int len )
 		if ( zf->data == NULL ) {	// If very first read
 			zf->data = zf->dataptr;      // set to first allocated buffer
 		} else {	// link buffer into chain
+			if ( dataptr == NULL ) {
+				dataptr = zf->data;
+			}
+			while ( dataptr->next != NULL ) {
+				dataptr = dataptr->next;
+			}
 			dataptr->next = zf->dataptr;
 		}
 		dataptr = zf->dataptr;
@@ -366,10 +375,12 @@ _zopen( ZFILE* zf )
 	zf->nocache = FALSE;
 	zf->eof = FALSE;
 
+	if ( name == NULL || name[0] == '\0' ) {
+		fprintf( stderr, "_zopen: empty filename\n" );
+		return ( FALSE );
+	}
 
-	/* file filename is `stdin' then use stdin
-	 */
-
+	// file filename is `stdin' then use stdin
 	if ( !strcmp( name, "stdin" ) ) {
 		zf->type = ZSTDIN;
 		zf->stream = stdin;
@@ -412,13 +423,11 @@ _zopen( ZFILE* zf )
 			strbyte* s;
 			strbyte* t;
 
-			int i;
-
-			i = 0;
-			if ( name == NULL || name[0] == '\0' ) {
+			if ( name[0] == '\0' ) {
 				fprintf( stderr, "_zopen: empty filename\n" );
 				return ( FALSE );
 			}
+			int i = 0;
 			while ( name[i] != '\0' ) {
 				if ( name[i] == '\n' || name[i] == '\r' ) {
 					fprintf( stderr, "_zopen: invalid control character in %s\n", name );
@@ -451,8 +460,7 @@ _zopen( ZFILE* zf )
 			zf->stream = popen( buf, "r" );
 			lfree( ( byte* )buf );
 		} else {
-			/* default to normal stream
-			 */
+			// default to normal stream
 			zf->type = ZSTANDARD;
 #ifdef VMS
 			zf->stream = fopen( name, "r", "ctx=bin", "ctx=stm", "rfm=stmlf" );

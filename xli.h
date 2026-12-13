@@ -371,7 +371,17 @@ void _zreset( ZFILE* zf );
 void _zclear( ZFILE* zf );
 bool _zreopen( ZFILE* zf );
 
-#define zgetc(zf) (((zf)->bufptr < (zf)->endptr) ? *(zf)->bufptr++ : _zgetc(zf))
+static inline int zgetc( ZFILE* zf )
+{
+	ZFILE* const s = zf;
+
+	if ( s->bufptr < s->endptr ) {
+		int ch = ( int )( *s->bufptr );
+		s->bufptr = s->bufptr + 1;
+		return ( ch );
+	}
+	return ( _zgetc( s ) );
+}
 
 // zoom.c
 Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom,
