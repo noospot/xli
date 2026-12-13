@@ -20,8 +20,8 @@ NO_UNCOMPRESS = 0
 
 MISC_DEFINES=
 PKG_CONFIG=pkg-config
-SYSPATHFILE=/usr/lib/X11/xlirc
-INSTALLDIR=/usr/bin/X11
+SYSPATHFILE=/etc/xlirc
+INSTALLDIR=/usr/bin
 SHELL= /bin/sh
 MAKE= make
 STD_CC= gcc
@@ -127,7 +127,7 @@ sysv-gcc:
 	@echo "Building System-V distribution with GNU cc."
 	$(MAKE) all CC=$(GCC) EXTRAFLAGS="-DSYSV $(GCCFLAGS)"
 
-#install:: $(SYSPATHFILE)
+#install: $(SYSPATHFILE)
 #	$(RM) $(INSTALLDIR)/xli
 #	$(CP) xli $(INSTALLDIR)/xli
 
@@ -160,28 +160,26 @@ $(SYSPATHFILE):
 	@echo "*** See the xli manual page for details on the contents"
 	@echo "*** of this file."
 	cp /dev/null $(SYSPATHFILE)
-	echo "path= /usr/local/images" \
+	echo "path= ~/Pictures" \
 		>> $(SYSPATHFILE)
-	echo "extension=.gif .jpg .rle .csun .msun .sun .face .xbm .bm" \
+	echo "extension=.gif .jpg .rle .sgi .ras .sun .xpm .xbm .pgm .ppm .pbm" \
 		>>$(SYSPATHFILE)
 
 # manual page
-
 xli.1: xli.man
 	$(RM) xli.1
-	nroff -T37 -man xli.man > xli.1
+	cp -f xli.man  xli.1
 
 # text manual
 xli.txt: xli.man
 	$(RM) xli.txt
-	nroff -man -Tlp xli.man | col -b > xli.txt
+	nroff -man -Tascii xli.man | col -b > xli.txt
 
-# debuggable versions
-
-debug:
-	@echo Building a debugging version of xli.
+# devel versions
+devel:
+	@echo Building a devel version of xli.
 	make xli CFLAGS="-Wall -Wextra -Wstrict-prototypes -Winline -Wpadded   -Woverlength-strings -Wstack-protector -Wlong-long  -Wold-style-definition -fsanitize=address  -fno-omit-frame-pointer -g -DDEBUG -DSYSPATHFILE=\\\"$(SYSPATHFILE)\\\""
 
-debug-sysv:
-	@echo Building a debugging version of xli for System-V.
+devel-sysv:
+	@echo Building a System-V devel version of xli
 	make xli CC=$(STD_CC) CFLAGS="-g -DDEBUG -DSYSPATHFILE=\\\"$(SYSPATHFILE)\\\" -DSYSV"
