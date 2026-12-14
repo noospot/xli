@@ -993,6 +993,7 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 			                               display_gamma, verbose, gammamap,
 			                               &dogamma, &c );
 			if ( !image ) {
+				lfree( ( byte* )xii );
 				return( NULL );
 			}
 			break;
