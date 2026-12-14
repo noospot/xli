@@ -48,3 +48,4 @@ struct rheader {
 
 #define RESC 128 // run-length encoding escape
 
+#define SUN_MAX_MAP_BYTES 768 // colormap max bytesize

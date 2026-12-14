@@ -117,11 +117,13 @@ static bool sunread( ZFILE* zf, byte* buf, unsigned int len, unsigned int enc, s
 			} else {
 				if ( zread( zf, &rbyte, 1 ) != 1 ) {
 					fprintf( stderr,"sunRasterLoad: %s - Bad read on encoded image data\n",name );
+					remaining = 0;
 					return FALSE;
 				}
 				if ( rbyte == RESC ) {
 					if ( zread( zf, &remaining, 1 ) != 1 ) {
 						fprintf( stderr,"sunRasterLoad: %s - Bad read on encoded image data\n",name );
+						remaining = 0;
 						return FALSE;
 					}
 					if ( remaining == 0 ) {
@@ -129,6 +131,7 @@ static bool sunread( ZFILE* zf, byte* buf, unsigned int len, unsigned int enc, s
 					} else {
 						if ( zread( zf, &rbyte, 1 ) != 1 ) {
 							fprintf( stderr,"sunRasterLoad: %s - Bad read on encoded image data\n",name );
+							remaining = 0;
 							return FALSE;
 						}
 						*( buf++ )= rbyte;
@@ -141,6 +144,7 @@ static bool sunread( ZFILE* zf, byte* buf, unsigned int len, unsigned int enc, s
 	} else {	// normal read
 		if ( zread( zf, buf, len ) < ( long int )len ) {
 			fprintf( stderr,"sunRasterLoad: %s - Bad read on standard image data\n",name );
+			remaining = 0;
 			return FALSE;
 		}
 	}
@@ -161,7 +165,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	unsigned int    linelen;   // length of raster line in bytes
 	unsigned int    fillnum;   // # of fill bytes per raster line
 	unsigned int    enc;
-	byte            fillbyte;
+	byte            fillbyte[1];
 	Image*          image;
 	byte*           lineptr;
 	unsigned int    x;
@@ -228,6 +232,14 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	 */
 	mapsize= memToVal( header.maplen, 4 );
 	if ( mapsize ) {
+		if ( mapsize > SUN_MAX_MAP_BYTES ) {
+			fprintf( stderr, "sunRasterLoad: %s - Colormap size %u too large\n",
+			         name, mapsize );
+			freeImage( image );
+			zclose( zf );
+			return NULL;
+		}
+		
 		map= lmalloc( mapsize );
 		if ( zread( zf, map, mapsize ) < ( long int )mapsize ) {
 			fprintf( stderr,"sunRasterLoad: %s - Bad read on colormap\n",name );
@@ -327,7 +339,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 			}
 			if ( fillnum ) {
-				if ( !sunread( zf, &fillbyte, fillnum, enc, name ) ) {
+				if ( !sunread( zf, fillbyte, fillnum, enc, name ) ) {
 					lfree( buf );
 					zclose( zf );
 					return( image );
@@ -350,7 +362,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			lineptr = lineptr + ( linelen );
 			if ( fillnum ) {
-				if ( !sunread( zf, &fillbyte, fillnum, enc, name ) ) {
+				if ( !sunread( zf, fillbyte, fillnum, enc, name ) ) {
 					zclose( zf );
 					return( image );
 				}
