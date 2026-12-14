@@ -41,10 +41,10 @@ void reverse8( byte* p, unsigned int len )
 		initialized = 1;
 	}
 
-	unsigned int idx = 0;
-	while ( idx < len ) {
-		byte orig = p[idx];
-		p[idx] = reversed_array[( unsigned int ) orig];
-		idx = idx + 1;
+	unsigned int i = 0;
+	while ( i < len ) {
+		byte orig = p[i];
+		p[i] = reversed_array[( unsigned int ) orig];
+		i = i + 1;
 	}
 }
