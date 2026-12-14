@@ -700,17 +700,15 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 
-	/* interlaced image -- futz with the vertical trace.  i wish i knew what
-	 * kind of drugs the GIF people were on when they decided that they
-	 * needed to support interlacing.
-	 */
+	// interlaced image -- futz with the vertical trace.  i wish i knew what
+	// kind of drugs the GIF people were on when they decided that they
+	// needed to support interlacing.
 
-	if ( gifin_interlace_flag ) {
+		if ( gifin_interlace_flag ) {
 		scanlen= image->height * image->pixlen;
 
-		/* interlacing takes four passes to read, each starting at a different
-		 * vertical point.
-		 */
+		// interlacing takes four passes to read, each starting at a different
+		// vertical point.
 
 		pass = 0;
 		while ( pass < 4 ) {
@@ -724,7 +722,7 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					if ( ( errno = gifin_get_pixel( &pixel ) ) != GIFIN_OK ) {
 						fprintf( stderr, "gifLoad: %s - Short read within image data, '%s'\n", name, get_err_string( errno ) );
 						y = gifin_img_height;
-						x = gifin_img_width;
+						pass = 4;
 						goto skip_interlace_row;
 					}
 					valToMem( pixel, pixptr, image->pixlen );
@@ -737,12 +735,11 @@ skip_interlace_row:
 			}
 			pass = pass + 1;
 		}
-	}
 
-	/* not an interlaced image, just read in sequentially
-	 */
+	} else {
 
-	else {
+	// not an interlaced image, just read in sequentially
+
 		if( image->pixlen == 1 ) {	// the usual case
 			pixptr= image->data;
 			y = 0;
@@ -752,7 +749,6 @@ skip_interlace_row:
 					if ( ( errno = gifin_get_pixel( &pixel ) ) != GIFIN_OK ) {
 						fprintf( stderr, "gifLoad: %s - Short read within image data, '%s'\n", name, get_err_string( errno ) );
 						y = gifin_img_height;
-						x = gifin_img_width;
 						goto skip_seq_row1;
 					}
 					valToMem( pixel, pixptr, 1 );
@@ -771,7 +767,6 @@ skip_seq_row1:
 					if ( ( errno = gifin_get_pixel( &pixel ) ) != GIFIN_OK ) {
 						fprintf( stderr, "gifLoad: %s - Short read within image data, '%s'\n", name, get_err_string( errno ) );
 						y = gifin_img_height;
-						x = gifin_img_width;
 						goto skip_seq_row2;
 					}
 					valToMem( pixel, pixptr, image->pixlen );
