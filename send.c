@@ -439,7 +439,7 @@ static Image* allocateIndexedColors( Display* disp, int scrn, Visual* visual,
 						XFreeColormap( disp, xii->cmap );
 						xii->cmap = None;
 					}
-					if ( image != NULL && image != orig_image ) {
+					if ( image != orig_image ) {
 						freeImage( image );
 					}
 					return( NULL );
@@ -555,7 +555,7 @@ static Image* allocateIndexedColors( Display* disp, int scrn, Visual* visual,
 						XFreeColormap( disp, xii->cmap );
 						xii->cmap = None;
 					}
-					if ( image != NULL && image != orig_image ) {
+					if ( image != orig_image ) {
 						freeImage( image );
 					}
 					return( NULL );
@@ -599,7 +599,7 @@ static Image* allocateIndexedColors( Display* disp, int scrn, Visual* visual,
 					XFreeColormap( disp, xii->cmap );
 					xii->cmap = None;
 				}
-				if ( image != NULL && image != orig_image ) {
+				if ( image != orig_image ) {
 					freeImage( image );
 				}
 				return( NULL );
@@ -817,7 +817,13 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 						p = memToVal( src, image->pixlen );
 						src = src + image->pixlen;
 						if ( rgb_cmap != NULL ) {
-							p = rgb_cmap[p];
+							if ( p < ( Pixel )image->rgb.used ) {
+								p = rgb_cmap[p];
+							} else {
+								fprintf( stderr, "packColorToXImage: colormap index %lu out of range (used: %u)\n",
+								         ( unsigned long )p, image->rgb.used );
+								p = rgb_cmap[0];
+							}
 						} else {
 							if ( dogamma ) {
 								p = RGB_TO_TRUE( ( unsigned int )gammamap[TRUE_RED( p )] << 8,
@@ -843,7 +849,13 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 						p = memToVal( src, image->pixlen );
 						src = src + image->pixlen;
 						if ( rgb_cmap != NULL ) {
-							p = rgb_cmap[p];
+							if ( p < ( Pixel )image->rgb.used ) {
+								p = rgb_cmap[p];
+							} else {
+								fprintf( stderr, "packColorToXImage: colormap index %lu out of range (used: %u)\n",
+								         ( unsigned long )p, image->rgb.used );
+								p = rgb_cmap[0];
+							}
 						} else {
 							if ( dogamma ) {
 								p = RGB_TO_TRUE( ( unsigned int )gammamap[TRUE_RED( p )] << 8,
