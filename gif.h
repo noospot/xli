@@ -1,20 +1,17 @@
-/* gif.h:
- *
- * gifin.h
- * kirk johnson
- * november 1989
- * external interface to gifin.c
- *
- * Copyright 1989 Kirk L. Johnson (see the included file
- * "kljcpyrght.h" for complete copyright information)
- *
- * TODO
- *        **FIXME**  fix table overflow, maybe silently ignore new additions
- */
+// gif.h:
+// 
+// gifin.h
+// kirk johnson
+// november 1989
+// external interface to gifin.c
+// 
+// Copyright 1989 Kirk L. Johnson, see file "kljcpyrght.h"
+// 
+// 
 
-/*
- * gifin return codes
- */
+// 
+// gifin return codes
+// 
 #define GIFIN_OK            0   // ok
 #define GIFIN_DONE          1   // no more images
 
@@ -73,10 +70,8 @@ gif_err_string gif_err_strings[] = {
 };
 #endif
 
-/*
- * colormap indices
- */
 
+// colormap indices
 #define GIF_RED  0
 #define GIF_GRN  1
 #define GIF_BLU  2

@@ -1,17 +1,17 @@
-/* gif.c:
- *
- * adapted from code by kirk johnson (tuna@athena.mit.edu).  most of this
- * code is unchanged. -- jim frost 12.31.89
- *
- * gifin.c
- * kirk johnson
- * november 1989
- *
- * routines for reading GIF files
- *
- * Copyright 1989 Kirk L. Johnson (see the included file
- * "kljcpyrght.h" for complete copyright information)
- */
+// gif.c:
+// 
+// adapted from code by kirk johnson (tuna@athena.mit.edu).  most of this
+// code is unchanged. -- jim frost 12.31.89
+// 
+// gifin.c
+// kirk johnson
+// november 1989
+// 
+// routines for reading GIF files
+// 
+// Copyright 1989 Kirk L. Johnson, see file "kljcpyrght.h"
+// 
+//
 
 #define GIF_C
 
@@ -475,12 +475,15 @@ static int gifin_open_image( void )
 }
 
 
-/*
- * add a new string to the string table
- */
 
-static inline int gifin_add_string( int p, int e )
+// add a new string to the string table, print error on table full
+static inline int gifin_add_string_orig( int p, int e )
 {
+	if ( table_size >= STRING_TABLE_SIZE ) {
+		fprintf( stderr, "gifin_add_string: %s, %i\n", GIFIN_ERR_TAO_STR, table_size );
+		return GIFIN_ERR_TAO;
+	}
+
 	prefix[table_size] = p;
 	extnsn[table_size] = e;
 
@@ -490,18 +493,29 @@ static inline int gifin_add_string( int p, int e )
 	}
 
 	table_size = table_size + 1;
-	if ( table_size > STRING_TABLE_SIZE ) {
-		fprintf( stderr, "gifin_add_string: %s, %i\n", GIFIN_ERR_TAO_STR, table_size );
-		return GIFIN_ERR_TAO;
-	}
 	return GIFIN_OK;
 }
 
+// add a new string to the string table, if table gets full, return
+static inline int gifin_add_string( int p, int e )
+{
+	if ( table_size >= STRING_TABLE_SIZE ) {
+		return GIFIN_OK;
+	}
 
-/*
- * try to read next pixel from the raster, return result in *pel
- */
+	prefix[table_size] = p;
+	extnsn[table_size] = e;
 
+	if ( ( table_size == code_mask ) && ( code_size < 12 ) ) {
+		code_size = code_size + 1;
+		code_mask = ( 1 << code_size ) - 1;
+	}
+
+	table_size = table_size + 1;
+	return GIFIN_OK;
+}
+
+// try to read next pixel from the raster, return result in *pel
 static int gifin_get_pixel( int* pel )
 {
 	int  code;
@@ -630,7 +644,7 @@ static int gifin_close_file( void )
 // these are the routines added for interfacing to xli
 
 
-/// print infos about image.  
+/// print infos about image.
 static void tellAboutImage( strbyte* name, int img_status )
 {
 	if ( img_status == GIFIN_DONE ) {
@@ -686,12 +700,11 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 	znocache( zf );
 	image= newCMapImage( gifin_img_width, gifin_img_height, ( gifin_l_cmap_flag ?
-	                    gifin_l_pixel_bits :
-	                    gifin_g_pixel_bits ) );
+	                     gifin_l_pixel_bits :
+	                     gifin_g_pixel_bits ) );
 	image->title= dupString( name );
-	/* if image has a local colormap, override global colormap
-	 */
 
+	// if image has a local colormap, override global colormap
 	if ( gifin_l_cmap_flag ) {
 		x = 0;
 		while ( x < gifin_l_ncolors ) {
@@ -831,7 +844,7 @@ int gifIdent( strbyte* fullname, strbyte* name )
 			ret = 1;
 		} else if ( img_status == GIFIN_DONE ) {
 			tellAboutImage( name, img_status );
-			fprintf(stderr,"gifIdent: header-only stream, no image data\n");
+			fprintf( stderr,"gifIdent: header-only stream, no image data\n" );
 			ret = 1;
 		} else {
 			ret = 0;
