@@ -184,7 +184,11 @@ static unsigned int xli_jpg_getc( j_decompress_ptr cinfo )
 	struct jpeg_source_mgr* datasrc = cinfo->src;
 
 	if ( datasrc->bytes_in_buffer == 0 ) {
-		( *datasrc->fill_input_buffer ) ( cinfo );
+		// || bytes_in_buffer == 0 here to avoid warnings
+		if ( !( *datasrc->fill_input_buffer ) ( cinfo ) 
+		|| datasrc->bytes_in_buffer == 0 ) {
+			return 0;
+		}
 	}
 	datasrc->bytes_in_buffer = datasrc->bytes_in_buffer - 1;
 
