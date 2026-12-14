@@ -16,66 +16,170 @@
 #include <tiffio.h>
 
 
-int tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
+// d: map libtiff photometric tag value to a readable label
+static const strbyte* tiff_photometric_name( uint16_t photometric )
 {
+	switch ( photometric ) {
+		case PHOTOMETRIC_MINISWHITE:
+			return "MinIsWhite";
+		case PHOTOMETRIC_MINISBLACK:
+			return "MinIsBlack";
+		case PHOTOMETRIC_RGB:
+			return "RGB";
+		case PHOTOMETRIC_PALETTE:
+			return "Palette";
+		case PHOTOMETRIC_MASK:
+			return "Mask";
+		case PHOTOMETRIC_SEPARATED:
+			return "Separated";
+		case PHOTOMETRIC_YCBCR:
+			return "YCbCr";
+		case PHOTOMETRIC_CIELAB:
+			return "CIELAB";
+		default:
+			return "Unknown";
+	}
+}
+
+// d: query inkset type for a separated TIFF image
+static const strbyte* tiff_inkset_name( TIFF* tif )
+{
+	uint16_t inkset;
+
+	inkset = INKSET_CMYK;
+	if ( !TIFFGetFieldDefaulted( tif, TIFFTAG_INKSET, &inkset ) ) {
+		return "Separated";
+	}
+
+	switch ( inkset ) {
+		case INKSET_CMYK:
+			return "CMYK";
+		case INKSET_MULTIINK:
+			return "Multi-ink";
+		default:
+			return "Separated";
+	}
+}
+
+// d: no-op warning handler to avoid noisy libtiff tag warnings
+static void tiff_silent_warning( const char* module, const char* fmt, va_list ap )
+{
+	( void ) module;
+	( void ) fmt;
+	( void ) ap;
+}
+
+bool tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
+{
+
 	CURRFUNC( "tiffIdent" );
 
 	if ( filename_with_path == NULL ) {
 		return 0;
 	}
+	
+	
 	FILE* fp = fopen( filename_with_path, "rb" );
 	if ( fp == NULL ) {
 		return 0;
 	}
-
+	int ch;
 	uint8_t magic[4];
-	magic[0]=fgetc( fp );
-	magic[1]=fgetc( fp );
-	magic[2]=fgetc( fp );
-	magic[3]=fgetc( fp );
-
+	byte i = 0;
+	while ( i < 4 ) {
+		ch = fgetc( fp );
+		if ( ch == EOF ) {
+			fclose( fp );
+			return 0;
+		}
+		magic[i] = ( uint8_t ) ch;
+		i = i + 1;
+	}
 	fclose( fp );
 
-	//printf("magic:%0x08\n",*magic);
-	//if( !( magic==0x49492A00 || magic==0x4D4D002A ) ) { return 0; }
+	bool II = ( magic[0] == 'I'
+	        &&  magic[1] == 'I'
+	        && (magic[2] == 42 || magic[2] == 43 )
+	        &&  magic[3] == 0 );
 
-	bool II = ( magic[0] == 'I' &&
-	            magic[1] == 'I' &&
-	            magic[2] == 42 &&
-	            magic[3] == 0 );
-
-	bool MM = ( magic[0] == 'M' &&
-	            magic[1] == 'M' &&
-	            magic[2] == 0 &&
-	            magic[3] == 42 );
+	bool MM = ( magic[0] == 'M'
+		&&  magic[1] == 'M'
+		&&  magic[2] == 0
+		&&  (magic[3] == 42 || magic[3] == 43 ) );
 
 	if ( !( II || MM ) ) {
 		return 0;
 	}
+	
+	TIFFErrorHandler prev_warn;
 
+	prev_warn = TIFFSetWarningHandler( tiff_silent_warning );
 	TIFF* tif = TIFFOpen( filename_with_path, "r" );
-	if ( tif == NULL ) {
+	if ( !tif ) {
+		TIFFSetWarningHandler( prev_warn );
 		return 0;
 	}
 
-	unsigned int width = 0;
-	unsigned int height = 0;
-	unsigned int bpp = 0;
+	uint32_t w = 0, h = 0;
+	uint16_t samplesPerPixel = 1; // TIFF default is 1
+	uint16_t photometric = 0;
+	const strbyte* sort;
+	uint16_t extraCount = 0;
+	const uint16_t* extraTypes = NULL;
+	const strbyte* layout;
+	
+	TIFFGetField( tif, TIFFTAG_IMAGEWIDTH, &w );
+	TIFFGetField( tif, TIFFTAG_IMAGELENGTH, &h );
+	TIFFGetFieldDefaulted( tif, TIFFTAG_SAMPLESPERPIXEL, &samplesPerPixel );
+	TIFFGetFieldDefaulted( tif, TIFFTAG_PHOTOMETRIC, &photometric );
 
-	TIFFGetField( tif, TIFFTAG_IMAGEWIDTH, &width );
-	TIFFGetField( tif, TIFFTAG_IMAGELENGTH, &height );
-	TIFFGetField( tif, TIFFTAG_SAMPLESPERPIXEL, &bpp );
-
-	if ( verbose ) {
-		printf( "%s is a %dx%d TIFF image, %d bytes/pixel\n", name, width, height, bpp );
+	#if defined( TIFFLIB_VERSION ) && ( TIFFLIB_VERSION >= 20220512 )
+	if ( TIFFIsBigTIFF( tif ) ) {
+		sort = "BigTIFF";
+	} else {
+		sort = "TIFF";
 	}
+	#else
+	sort = "TIFF";
+	#endif
+	
+	if ( TIFFIsTiled( tif ) ) {
+		layout = "tiled";
+	} else {
+		layout = "stripes";
+	}
+	const strbyte* photo_str;
 
+	if ( photometric == PHOTOMETRIC_SEPARATED ) {
+		photo_str = tiff_inkset_name( tif );
+	} else {
+		photo_str = tiff_photometric_name( photometric );
+	}
+	
+	if ( verbose ) {
+		int has_extra;
+
+		has_extra = TIFFGetField( tif, TIFFTAG_EXTRASAMPLES, &extraCount, &extraTypes );
+		printf( "%s is a %ux%u %s %s, %s, %u spp",
+		        name, w, h, sort, photo_str,
+		        layout, ( unsigned int ) samplesPerPixel );
+		if ( has_extra && extraCount > 0 ) {
+			printf( ", %u extra sample%s",
+			        ( unsigned int ) extraCount,
+			        extraCount == 1 ? "" : "s" );
+			if ( extraTypes != NULL ) {
+				printf( " (type %u)", ( unsigned int ) extraTypes[0] );
+			}
+		}
+		printf( "\n" );
+	}
 	TIFFClose( tif );
-
+	TIFFSetWarningHandler( prev_warn );
 	return 1;
 }
 
-int tiffIdent( strbyte* filename_with_path,  strbyte* name )
+
+int tiffIdent( strbyte* filename_with_path, strbyte* name )
 {
 	bool res=tiff_info( filename_with_path, name, 1 );
 	return res;
