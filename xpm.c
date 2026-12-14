@@ -406,7 +406,6 @@ skip_xpm_header_scan:
 		znocache( zf );
 		if ( ctable != NULL ) {
 			freeCtable( ctable, ncolors );
-			ctable = NULL;
 		}
 		ctable = ( strbyte** ) lcalloc( sizeof( strbyte* ) * ncolors );
 
