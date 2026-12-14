@@ -89,27 +89,48 @@ byte* file_fetch( const strbyte* file )
 }
 
 
-
 static inline uint32_t fetch_int32( FILE* fh )
 {
-	uint32_t fi=0;
-	fi=fi+( fgetc( fh )<<24 );
-	fi=fi+( fgetc( fh )<<16 );
-	fi=fi+( fgetc( fh )<<8  );
-	fi=fi+( fgetc( fh )     );
+	int i;
+	int ch;
+	uint32_t fi;
 
+	fi = 0;
+	i = 0;
+	while ( i < 4 ) {
+		ch = fgetc( fh );
+		if ( ch == EOF ) {
+			fprintf( stderr, "fetch_int32: unexpected EOF while reading 32-bit value\n" );
+			return 0;
+		}
+		fi = ( fi << 8 ) | ( uint32_t )( unsigned char )ch;
+		i = i + 1;
+	}
 	return fi;
 }
+
 static inline uint32_t fetch_leint32( FILE* fh )
 {
-	uint32_t fi=0;
-	fi=fi+( fgetc( fh )     );
-	fi=fi+( fgetc( fh )<<8  );
-	fi=fi+( fgetc( fh )<<16 );
-	fi=fi+( fgetc( fh )<<24 );
+	int i;
+	int ch;
+	int shift;
+	uint32_t fi;
 
+	fi = 0;
+	i = 0;
+	while ( i < 4 ) {
+		ch = fgetc( fh );
+		if ( ch == EOF ) {
+			fprintf( stderr, "fetch_leint32: unexpected EOF while reading 32-bit value\n" );
+			return 0;
+		}
+		shift = i * 8;
+		fi = fi | ( ( uint32_t )( unsigned char )ch << shift );
+		i = i + 1;
+	}
 	return fi;
 }
+
 // d: check if a file is likely a WebP image based on its header.
 int info_about_webp( strbyte* filename_with_path, bool verbose )
 {
