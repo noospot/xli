@@ -282,14 +282,22 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		 * buf[3][16]
 		 */
 		y = fbmin_img_clrlen / 3;
-		r = &cm[0], g = &cm[y], b = &cm[2 * y];
+		unsigned int max_entries = image->rgb.size;
+		if ( y < 0 ) {
+			y = 0;
+		} else if ( ( unsigned int ) y > max_entries ) {
+			fprintf ( stderr, "fbmLoad: %s - Warning, colormap too large (%d entries > %u), truncating\n",
+			          name, y, max_entries );
+			y = ( int ) max_entries;
+		}
+		r = &cm[0], g = &cm[fbmin_img_clrlen / 3], b = &cm[2 * ( fbmin_img_clrlen / 3 )];
 		for ( x = 0; x < y; x++, r++, g++, b++ ) {
-			image->rgb.red[x]   = *r << 8;
-			image->rgb.green[x] = *g << 8;
-			image->rgb.blue[x]  = *b << 8;
+			image->rgb.red[x]   = ( Intensity )( ( unsigned int ) *r << 8 );
+			image->rgb.green[x] = ( Intensity )( ( unsigned int ) *g << 8 );
+			image->rgb.blue[x]  = ( Intensity )( ( unsigned int ) *b << 8 );
 		}
 		image->rgb.used = y;
-
+		lfree( cm ); 
 		cm = NULL;
 		// else if has a colormap
 	} else if ( fbmin_img_depth == 1 && fbmin_img_bits > 1 ) {
@@ -334,9 +342,6 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			for ( j = 0; j < fbmin_img_height; j++, pixptr += ( ( width+7 )/8 ) ) {
 				if ( zread( ins, rb, width ) != width ) {
 					fprintf( stderr, "fbmLoad: %s -mono- Short read within image data\n", name );
-					if ( cm != NULL ) {
-						lfree( cm );
-					}
 					lfree( rb );
 					fbmin_close_file();
 					zclose( zf );
@@ -351,9 +356,6 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				if ( zread( ins, rb, rowpad ) != rowpad ) {
 					fprintf( stderr, "fbmLoad: %s - Short read within row padding\n", name );
-					if ( cm != NULL ) {
-						lfree( cm );
-					}
 					lfree( rb );
 					fbmin_close_file();
 					zclose( zf );
@@ -368,9 +370,6 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			for ( j = 0; j < fbmin_img_height; j++, pixptr += width ) {
 				if ( zread( ins, pixptr, width ) != width ) {
 					fprintf( stderr, "fbmLoad: %s - Short read within image data\n", name );
-					if ( cm != NULL ) {
-						lfree( cm );
-					}
 					lfree( rb );
 					fbmin_close_file();
 					zclose( zf );
@@ -378,9 +377,6 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				if ( zread( ins, rb, rowpad ) != rowpad ) {
 					fprintf( stderr,"fbmLoad: %s - Short read within row padding\n", name );
-					if ( cm != NULL ) {
-						lfree( cm );
-					}
 					lfree( rb );
 					fbmin_close_file();
 					zclose( zf );
@@ -399,9 +395,6 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			for ( j = 0; j < fbmin_img_height; j++ ) {
 				if ( zread( ins, rb, width ) != width ) {
 					fprintf( stderr, "fbmLoad: %s -depth 3- Short read within image data at row %d\n", name, j );
-					if ( cm != NULL ) {
-						lfree( cm );
-					}
 					lfree( rb );
 					fbmin_close_file();
 					zclose( zf );
@@ -412,9 +405,6 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 				if ( zread( ins, rb, rowpad ) != rowpad ) {
 					fprintf( stderr,"fbmLoad: %s - Short read within row padding\n", name );
-					if ( cm != NULL ) {
-						lfree( cm );
-					}
 					lfree( rb );
 					fbmin_close_file();
 					zclose( zf );
@@ -423,9 +413,6 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			if ( zread( ins, rb, plnpad ) != plnpad ) {
 				fprintf( stderr,"fbmLoad: %s - Short read within plane padding\n", name );
-				if ( cm != NULL ) {
-					lfree( cm );
-				}
 				lfree( rb );
 				fbmin_close_file();
 				zclose( zf );
@@ -435,9 +422,6 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		lfree( rb );
 	}
 
-	if ( cm != NULL ) {
-		lfree( cm );
-	}
 	fbmin_close_file();
 
 	zclose( zf );
