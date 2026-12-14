@@ -627,22 +627,25 @@ static int gifin_close_file( void )
 }
 
 
-/* these are the routines added for interfacing to xli
- */
+// these are the routines added for interfacing to xli
 
-/* tell someone what the image we're loading is.  this could be a little more
- * descriptive but I don't care
- */
 
-static void tellAboutImage( strbyte* name )
+/// print infos about image.  
+static void tellAboutImage( strbyte* name, int img_status )
 {
-	printf( "%s is a %dx%d %s%s image with %d colors\n",
-	        name, gifin_img_width, gifin_img_height,
-	        ( gifin_interlace_flag ? "interlaced " : "" ),
-	        gif_version_name[gifin_version],
-	        ( gifin_l_cmap_flag ? gifin_l_ncolors : gifin_g_ncolors ) );
+	if ( img_status == GIFIN_DONE ) {
+		printf( "%s is a %dx%d %s GIF stream with %d colors\n",
+		        name, gifin_rast_width, gifin_rast_height,
+		        gif_version_name[gifin_version],
+		        gifin_g_ncolors );
+	} else {
+		printf( "%s is a %dx%d %s%s image with %d colors\n",
+		        name, gifin_img_width, gifin_img_height,
+		        ( gifin_interlace_flag ? "interlaced " : "" ),
+		        gif_version_name[gifin_version],
+		        ( gifin_l_cmap_flag ? gifin_l_ncolors : gifin_g_ncolors ) );
+	}
 }
-
 
 Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 {
@@ -657,19 +660,29 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	byte*   pixptr;
 	byte* pixline;
 	int errno;
+	int open_img_status;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {
 		perror( "gifLoad" );
 		return( NULL );
 	}
-	if ( ( gifin_open_file( zf, verbose ) != GIFIN_OK ) || // read GIF header
-	      ( gifin_open_image() != GIFIN_OK ) ) { // read image header
+	if ( gifin_open_file( zf, verbose ) != GIFIN_OK ) { // read GIF header
+		gifin_close_file();
+		zclose( zf );
+		return( NULL );
+	}
+	open_img_status = gifin_open_image();
+	if ( open_img_status != GIFIN_OK ) { // read image header
+		if ( open_img_status == GIFIN_DONE ) {
+			tellAboutImage( name, open_img_status );
+			fprintf( stderr, "gifLoad: %s - GIF terminator reached with no image data\n", name );
+		}
 		gifin_close_file();
 		zclose( zf );
 		return( NULL );
 	}
 	if ( verbose ) {
-		tellAboutImage( name );
+		tellAboutImage( name, open_img_status );
 	}
 	znocache( zf );
 	image= newCMapImage( gifin_img_width, gifin_img_height, ( gifin_l_cmap_flag ?
@@ -700,15 +713,17 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 
-	// interlaced image -- futz with the vertical trace.  i wish i knew what
-	// kind of drugs the GIF people were on when they decided that they
-	// needed to support interlacing.
+	/* interlaced image -- futz with the vertical trace.  i wish i knew what
+	 * kind of drugs the GIF people were on when they decided that they
+	 * needed to support interlacing.
+	 */
 
-		if ( gifin_interlace_flag ) {
+	if ( gifin_interlace_flag ) {
 		scanlen= image->height * image->pixlen;
 
-		// interlacing takes four passes to read, each starting at a different
-		// vertical point.
+		/* interlacing takes four passes to read, each starting at a different
+		 * vertical point.
+		 */
 
 		pass = 0;
 		while ( pass < 4 ) {
@@ -735,11 +750,12 @@ skip_interlace_row:
 			}
 			pass = pass + 1;
 		}
+	}
 
-	} else {
+	/* not an interlaced image, just read in sequentially
+	 */
 
-	// not an interlaced image, just read in sequentially
-
+	else {
 		if( image->pixlen == 1 ) {	// the usual case
 			pixptr= image->data;
 			y = 0;
@@ -781,7 +797,7 @@ skip_seq_row2:
 	gifin_close_file();
 
 	zclose( zf );
-	if ( gifin_aspect != 1.0 ) {	// correct for GIF89a aspect ratio
+	if ( gifin_aspect != 1.0 ) {	// correct for GIF89a pixel aspect ratio
 		Image* timage;
 		printf( "  Correcting for GIF89a pixel aspect ratio of %2.4f...",gifin_aspect );
 		if ( gifin_aspect < 1.0 ) {	// tall pixels - image will look too short
@@ -803,14 +819,23 @@ int gifIdent( strbyte* fullname, strbyte* name )
 {
 	ZFILE*        zf;
 	unsigned int  ret;
+	int           img_status;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {
 		return( 0 );
 	}
-	if ( ( gifin_open_file( zf, FALSE ) == GIFIN_OK ) &&
-	      ( gifin_open_image() == GIFIN_OK ) ) {
-		tellAboutImage( name );
-		ret= 1;
+	if ( gifin_open_file( zf, FALSE ) == GIFIN_OK ) {
+		img_status = gifin_open_image();
+		if ( img_status == GIFIN_OK ) {
+			tellAboutImage( name, img_status );
+			ret = 1;
+		} else if ( img_status == GIFIN_DONE ) {
+			tellAboutImage( name, img_status );
+			fprintf(stderr,"gifIdent: header-only stream, no image data\n");
+			ret = 1;
+		} else {
+			ret = 0;
+		}
 	} else {
 		ret= 0;
 	}
@@ -818,3 +843,4 @@ int gifIdent( strbyte* fullname, strbyte* name )
 	zclose( zf );
 	return( ret );
 }
+
