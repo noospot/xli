@@ -271,8 +271,11 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		case SC_M:
 		case BW_NM:
 			for ( j = y_len; j > 0; j--, bufp -= ( x_len * depth ) ) {
-				register byte** bufpp = &bufp;
-				if ( rle_getrow( &sv_globals, bufpp ) < 0 ) {
+				//register byte** bufpp = &bufp;
+				byte* rowp[1];
+
+				rowp[0] = bufp;
+				if ( rle_getrow( &sv_globals, rowp ) < 0 ) {
 					break;
 				}
 			}
