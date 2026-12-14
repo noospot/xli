@@ -24,16 +24,18 @@
 // color table
 static void freeCtable( strbyte** ctable, int ncolors )
 {
-	int i;
-
 	if ( ctable == NULL ) {
 		return;
 	}
-	for ( i = 0; i < ncolors; i++ ) {
+
+	int i = 0;
+	while (  i < ncolors ) {
 		if ( ctable[i] != NULL ) {
 			lfree( ( byte* )ctable[i] );
 		}
+		i=i+1;
 	}
+
 	lfree( ( byte* ) ctable );
 }
 
@@ -119,7 +121,7 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 			return ( FALSE );
 		}
 		if ( !strncmp( buf, "#define", 7 ) ) {
-			if ( sscanf( buf, "#define %s %d", what, &value ) != 2 ) {
+			if ( sscanf( buf, "#define %8191s %u", what, &value ) != 2 ) {
 				if ( *imagetitle ) {
 					lfree( ( byte* )*imagetitle );
 				}
@@ -149,8 +151,8 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 				}
 				*( --p ) = '\0';
 				if ( !( p = strrchr( what, '_' ) )
-				|| ( p == what )
-				|| strcmp( ++p, "per" ) ) {
+				        || ( p == what )
+				        || strcmp( ++p, "per" ) ) {
 					goto skip_xpm_define;
 				}
 				*( --p ) = '\0';
@@ -195,7 +197,7 @@ skip_xpm_define:
 			}
 			if ( sscanf( buf, "static char * %s", what ) == 1 ) {
 				if ( strlen( what ) >= ( unsigned ) 2 && what[strlen( what ) - 2] == '['
-				      && what[strlen( what ) - 1] == ']' ) {
+				        && what[strlen( what ) - 1] == ']' ) {
 					what[strlen( what ) - 2] = '\000';      // remove "[]"
 				}
 				if ( strlen( what ) > ( unsigned ) 0 ) {	// if not titleless
@@ -247,13 +249,13 @@ skip_xpm_define:
 	}
 	// cpp > 4 would cause integer overflow in color lookup calculation
 	if ( !*format
-	|| !*w
-	|| !*h
-	|| !*ncolors
-	|| !*cpp
-	|| *cpp > 4
-	|| *w > XLI_MAX_WIDTH
-	|| *h > XLI_MAX_HEIGHT ) {
+	        || !*w
+	        || !*h
+	        || !*ncolors
+	        || !*cpp
+	        || *cpp > 4
+	        || *w > XLI_MAX_WIDTH
+	        || *h > XLI_MAX_HEIGHT ) {
 		if ( *imagetitle ) {
 			lfree( ( byte* )*imagetitle );
 		}
@@ -268,19 +270,19 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	strbyte* name = image_ops->name;
 	strbyte buf[BUFSIZ];
 	strbyte what[BUFSIZ];
-	strbyte* p;
+	strbyte* p = NULL;
 	strbyte* imagetitle;
 	unsigned int value;
-	unsigned int w;
-	unsigned int h;	// image dimensions
-	unsigned int cpp;	// strbytes per pixel
-	unsigned int ncolors;	// number of colors
-	unsigned int depth;	// depth of image
-	int format;		// XPM format type
-	strbyte** ctable = NULL;	// temp color table
-	int* clookup;		// working color table
+	unsigned int w;            // image dimensions
+	unsigned int h;	           // image dimensions
+	unsigned int cpp;	   // strbytes per pixel
+	unsigned int ncolors;	   // number of colors
+	unsigned int depth;	   // depth of image
+	int format;		   // XPM format type
+	strbyte** ctable = NULL;   // temp color table
+	int* clookup;		   // working color table
 	int cmin;
-	int cmax;		// min/max color string index numbers
+	int cmax;		   // min/max color string index numbers
 	Image* image;
 	XColor xcolor;
 	unsigned int a;
@@ -363,9 +365,9 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					return NULL;
 				}
 				if ( ( sscanf( buf, "static char * %s", what ) == 1 ) &&
-				      ( p = strrchr( what, '_' ) ) && ( !strcmp( p + 1, "colors[]" )
-				                                        || !strcmp( p + 1, "mono[]" )
-				                                        || !strcmp( p + 1, "pixels[]" ) ) ) {
+				        ( p = strrchr( what, '_' ) ) && ( !strcmp( p + 1, "colors[]" )
+				                        || !strcmp( p + 1, "mono[]" )
+				                        || !strcmp( p + 1, "pixels[]" ) ) ) {
 					if ( !strcmp( p + 1, "pixels[]" ) ) {
 						if ( gotkey == XPMKEY_NONE ) {
 							fprintf( stderr, "xpmLoad: %s - colormap is missing\n", name );
@@ -402,15 +404,17 @@ skip_xpm_header_scan:
 		 */
 
 		znocache( zf );
+		if ( ctable != NULL ) {
+			freeCtable( ctable, ncolors );
+			ctable = NULL;
+		}
 		ctable = ( strbyte** ) lcalloc( sizeof( strbyte* ) * ncolors );
 
 		xcolor.flags = DoRed | DoGreen | DoBlue;
 		for ( a = 0; a < ncolors; a++ ) {
 
-			/* read pixel value
-			 */
-
-			*( ctable + a ) = ( strbyte* ) lcalloc( sizeof( strbyte* ) * ncolors );
+			// read pixel value
+			*( ctable + a ) = ( strbyte* ) lcalloc( cpp + 1 );
 			// Find the start of the next string
 			while ( ( ( c = zgetc( zf ) ) != EOF ) && ( c != '"' ) ) {
 				;
@@ -481,9 +485,12 @@ skip_xpm_header_scan:
 
 			// locate the colour to use
 			if ( format != XPM_FORMAT1 ) {
+				int usekey;
+
+				usekey = colkey;
 				for ( p = buf; p != NULL; ) {
 					if ( ( p = nword( p, what ) ) != NULL
-					      && !strcmp( what, xpmkeys[colkey] ) ) {
+					        && !strcmp( what, xpmkeys[usekey] ) ) {
 						if ( nword( p, what ) ) {
 							p = what;
 							break;	// found a color definition
@@ -494,12 +501,12 @@ skip_xpm_header_scan:
 					for ( b = XPMKEY_C; b >= XPMKEY_M && p == NULL; b-- ) {	// try all the rest
 						for ( p = buf; p != NULL; ) {
 							if ( ( p = nword( p, what ) ) != NULL
-							      && !strcmp( what, xpmkeys[b] ) ) {
+							        && !strcmp( what, xpmkeys[b] ) ) {
 								if ( nword( p, what ) ) {
 									p = what;
-									fprintf( stderr, "xpmLoad: %s - couldn't find color key '%s', switching to '%s'\n",
-									         name, xpmkeys[colkey], xpmkeys[b] );
-									colkey = b;
+									fprintf( stderr, "xpmLoad: %s - couldn't find color key '%s', using '%s'\n",
+									         name, xpmkeys[usekey], xpmkeys[b] );
+									usekey = b;
 									break;	// found a color definition
 								}
 							}
@@ -513,12 +520,11 @@ skip_xpm_header_scan:
 					zclose( zf );
 					return NULL;
 				}
-				donecmap = 1;	// There is only 1 color map for new xpm files
-			} else {
-				p = buf;
+				donecmap = 1;	// only 1 color map in new xpm files
 			}
 
-			if( strcmp( p, "None" ) == 0 ) {
+			if( strcmp( p, "None" ) == 0
+			        || strcmp( p, "none" ) == 0 ) {
 				if( image_ops->bg ) {
 					if ( !xliParseXColor( &globals.dinfo, image_ops->bg, &xcolor ) ) {
 						fprintf( stderr, "xpmLoad: Bad background color name '%s'\n", image_ops->bg );
@@ -597,13 +603,19 @@ skip_xpm_header_scan:
 				}
 				val = val * 96 + ( int ) c - 32;
 			}
+			// guard pixel symbol lookup against out-of-bounds val
 			if ( val < cmin || val >= cmax ) {
 				fprintf( stderr, "xpmLoad: %s - Pixel data doesn't match color data\n", name );
 				a = 0;
+				valToMem( ( unsigned long ) a, dptr, image->pixlen );
+				dptr = dptr + ( image->pixlen );
+				goto skip_xpm_pixel;
 			}
 			a = clookup[val - cmin];
 			valToMem( ( unsigned long ) a, dptr, image->pixlen );
 			dptr = dptr + ( image->pixlen );
+skip_xpm_pixel:
+			;
 		}
 		if ( ( c = zgetc( zf ) ) != '"' ) {
 			fprintf( stderr, "xpmLoad: %s - Short read of X Pixmap\n", name );
