@@ -92,28 +92,27 @@ Useful info in image_ops:
 Useful things to set in the image structure:
 
 	    strbyte ∗title;	/∗ name of image ∗/
-		rgb_cmap_t rgb;	/ RGB map of image if ICMAP type ∗/
+		rgb_cmap_t rgb;	/* planar RGB colormap of image if ICMAP type ∗/
 		byte ∗data;	/∗ data, rounded to full byte for each row ∗/
 	       float gamma;	/∗ gamma of display the image is adjusted ∗/
-				     /∗ for, if known. ∗/
+				/∗ for, if known. ∗/
 
 
 Creating and destroying Image structures:
 
        The image structure is created by a call to one of three routines:
        
-       /∗ For a monochrome bitmap ∗/
+       /∗ new monochrome bitmap ∗/
        Image ∗newBitImage( unsigned int width, unsigned int  height)
 
-       /∗ For a color image with a color map ∗/
+       /∗ new colormap image with a color map ∗/
        Image ∗newCMapImage(unsigned int width, unsigned int height, unsigned int depth)
 
-       /∗ For a true color image ∗/
+       /∗ new true color image ∗/
        Image ∗newTrueImage(unsigned int width, unsigned int height)
 
 
        And the image can be freed with: void freeImageData(Image ∗image)
-
 
        Examine another image loader (ie. gif.c) to see how to set up  a	 color
        map.

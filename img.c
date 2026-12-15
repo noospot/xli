@@ -819,7 +819,7 @@ int imgIdent ( strbyte* fullname, strbyte* name )
 	ZFILE* zf;
 	IMG_Header header;
 	IMG_Info fmt_info;
-	byte ext_memblock[MAX_SCANLINE];
+	byte ext_memblock[IMG_MAX_EXT_BYTES];
 	unsigned int ext_bytes;
 	int ret = 0;
 
@@ -863,6 +863,36 @@ int imgIdent ( strbyte* fullname, strbyte* name )
 	zclose( zf );
 	return( ret );
 }
+// d: validate and compute bounded allocation size for tainted dimensions
+static bool img_calc_alloc_bytes( unsigned int row_stride, unsigned int lines, unsigned long max_bytes, unsigned long* out_bytes )
+{
+	unsigned long stride_ul;
+	unsigned long lines_ul;
+	unsigned long total_ul;
+
+	if ( out_bytes == NULL || row_stride == 0 || lines == 0 || max_bytes == 0 ) {
+		return FALSE;
+	}
+
+	stride_ul = ( unsigned long ) row_stride;
+	lines_ul = ( unsigned long ) lines;
+
+	if ( stride_ul > max_bytes || lines_ul > max_bytes ) {
+		return FALSE;
+	}
+
+	if ( stride_ul > ( max_bytes / lines_ul ) ) {
+		return FALSE;
+	}
+
+	total_ul = stride_ul * lines_ul;
+	if ( ( total_ul / lines_ul ) != stride_ul ) {
+		return FALSE;
+	}
+
+	*out_bytes = total_ul;
+	return TRUE;
+}
 
 Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 {
@@ -874,7 +904,7 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	Image* image;
 	IMG_Header header;
 	IMG_Info fmt_info;
-	byte ext_memblock[MAX_SCANLINE];
+	byte ext_memblock[IMG_MAX_EXT_BYTES];
 	unsigned int ext_bytes;
 
 	if ( ! ( zf = zopen( fullname ) ) ) {
@@ -917,6 +947,11 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	width = ( unsigned int ) header.llen;
+	if ( width == 0 || width > ( ( unsigned int ) MAX_SCANLINE * 8 ) || header.lines == 0 || header.lines > 8192 ) {
+		zclose( zf );
+		fprintf( stderr, "imgLoad: %s - image dimensions out of bounds\n", name );
+		return( ( Image* )NULL );
+	}
 	bpl = ( width + 7 ) / 8;
 
 	if ( verbose ) {
@@ -930,10 +965,20 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	znocache( zf );
 
 	unsigned int total_planes = ( unsigned int ) fmt_info.planes;
+	if ( total_planes == 0 || total_planes > 32 ) {
+		zclose( zf );
+		fprintf( stderr, "imgLoad: %s - plane count out of bounds\n", name );
+		return( ( Image* )NULL );
+	}
 
 	if ( fmt_info.layout == IMG_LAYOUT_MONO ) {
-		unsigned int mono_bytes = bpl * ( unsigned int ) header.lines;
-		byte* plane_memblock = ( byte* ) calloc( 1, ( mono_bytes == 0 ) ? 1 : mono_bytes );
+		unsigned long mono_bytes = 0;
+		if ( !img_calc_alloc_bytes( bpl, ( unsigned int ) header.lines, IMG_MAX_ALLOC_BYTES, &mono_bytes ) ) {
+			zclose( zf );
+			fprintf( stderr, "imgLoad: %s - mono buffer size out of bounds\n", name );
+			return( ( Image* )NULL );
+		}
+		byte* plane_memblock = ( byte* ) calloc( 1, ( size_t ) mono_bytes );
 		if ( plane_memblock == NULL ) {
 			memoryExhausted();
 		}
@@ -941,7 +986,7 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image = newBitImage( width, header.lines );
 		image->title = dupString( name );
 		img_decode_plane_stream( zf, &header, &fmt_info, plane_memblock, bpl, 1 );
-		memcpy( image->data, plane_memblock, mono_bytes );
+		memcpy( image->data, plane_memblock, ( size_t ) mono_bytes );
 		free( plane_memblock );
 	} else if ( fmt_info.layout == IMG_LAYOUT_CHUNKY_TC ) {
 		unsigned int bpp = ( total_planes + 7 ) / 8;
@@ -951,9 +996,19 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		                      ext_memblock[1] == 'I' &&
 		                      ext_memblock[2] == 'M' &&
 		                      ext_memblock[3] == 'G' );
+		if ( bpp == 0 || bpp > 4 ) {
+			zclose( zf );
+			fprintf( stderr, "imgLoad: %s - invalid truecolor bytes per pixel\n", name );
+			return( ( Image* )NULL );
+		}
 		unsigned int src_row_stride = img_tc_src_row_stride( width, bpp, ximg_aligned );
-		unsigned long buf_bytes = ( unsigned long ) src_row_stride * ( unsigned long ) header.lines;
-		byte* raw_memblock = ( byte* ) calloc( 1, ( buf_bytes == 0 ) ? 1L : buf_bytes );
+		unsigned long buf_bytes = 0;
+		if ( !img_calc_alloc_bytes( src_row_stride, ( unsigned int ) header.lines, IMG_MAX_TC_ALLOC_BYTES, &buf_bytes ) ) {
+			zclose( zf );
+			fprintf( stderr, "imgLoad: %s - truecolor buffer size out of bounds\n", name );
+			return( ( Image* )NULL );
+		}
+		byte* raw_memblock = ( byte* ) calloc( 1, ( size_t ) buf_bytes );
 		if ( raw_memblock == NULL ) {
 			memoryExhausted();
 		}
@@ -964,8 +1019,14 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		img_unpack_truecolor_to_rgb( image, raw_memblock, bpp, src_row_stride, total_planes, fmt_info.swap_tc_bgr );
 		free( raw_memblock );
 	} else if ( total_planes == 15 ) {
-		unsigned int plane_mem_bytes = bpl * ( unsigned int ) header.lines * total_planes;
-		byte* plane_memblock = ( byte* ) calloc( 1, ( plane_mem_bytes == 0 ) ? 1 : plane_mem_bytes );
+		unsigned long plane_mem_bytes = 0;
+		if ( bpl > ( IMG_MAX_TC_ALLOC_BYTES / total_planes )
+		|| !img_calc_alloc_bytes( bpl * total_planes, ( unsigned int ) header.lines, IMG_MAX_TC_ALLOC_BYTES, &plane_mem_bytes ) ) {
+			zclose( zf );
+			fprintf( stderr, "imgLoad: %s - 15-plane buffer size out of bounds\n", name );
+			return( ( Image* )NULL );
+		}
+		byte* plane_memblock = ( byte* ) calloc( 1, ( size_t ) plane_mem_bytes );
 		if ( plane_memblock == NULL ) {
 			memoryExhausted();
 		}
@@ -976,8 +1037,15 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		img_pack_15planes_to_rgb555( image, plane_memblock, &fmt_info, bpl );
 		free( plane_memblock );
 	} else {
-		unsigned int plane_mem_bytes = bpl * ( unsigned int ) header.lines * total_planes;
+		unsigned long plane_mem_bytes = 0;
 		byte* plane_memblock;
+
+		if ( bpl > ( IMG_MAX_TC_ALLOC_BYTES / total_planes )
+		|| !img_calc_alloc_bytes( bpl * total_planes, ( unsigned int ) header.lines, IMG_MAX_TC_ALLOC_BYTES, &plane_mem_bytes ) ) {
+			zclose( zf );
+			fprintf( stderr, "imgLoad: %s - planar buffer size out of bounds\n", name );
+			return( ( Image* )NULL );
+		}
 
 		image = newCMapImage( width, header.lines, total_planes );
 		image->title = dupString( name );
@@ -989,7 +1057,7 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			return( ( Image* )NULL );
 		}
 
-		plane_memblock = ( byte* ) calloc( 1, ( plane_mem_bytes == 0 ) ? 1 : plane_mem_bytes );
+		plane_memblock = ( byte* ) calloc( 1, ( size_t ) plane_mem_bytes );
 		if ( plane_memblock == NULL ) {
 			memoryExhausted();
 		}
@@ -1008,26 +1076,29 @@ static int IMG_ReadHeader ( ZFILE* zf, IMG_Header* h, byte* ext_memblock, unsign
 	register int tlen;
 	register int rlen;
 	unsigned int copied;
-	byte junkbuffer[MAX_SCANLINE];
+	byte junk[IMG_MAX_EXT_BYTES];
 
-	tlen = zread( zf,junkbuffer,( DEF_HLEN * 2 ) );
+	// standard GEM IMG base header
+	tlen = zread( zf,junk,( DEF_HLEN * 2 ) );
 	if ( tlen != ( DEF_HLEN * 2 ) ) {
 		return( 1 );
 	}
 
-	h->vers   = junkbuffer[1] + ( 256 * junkbuffer[0] );
-	h->hlen   = junkbuffer[3] + ( 256 * junkbuffer[2] );
-	h->colors = junkbuffer[5] + ( 256 * junkbuffer[4] );
-	h->patlen = junkbuffer[7] + ( 256 * junkbuffer[6] );
-	h->pixw   = junkbuffer[9] + ( 256 * junkbuffer[8] );
-	h->pixh   = junkbuffer[11] + ( 256 * junkbuffer[10] );
-	h->llen   = junkbuffer[13] + ( 256 * junkbuffer[12] );
-	h->lines  = junkbuffer[15] + ( 256 * junkbuffer[14] );
+	// unpack big-endian 16-bit header fields into host endianness
+	h->vers   = junk[1] + ( 256 * junk[0] );
+	h->hlen   = junk[3] + ( 256 * junk[2] );
+	h->colors = junk[5] + ( 256 * junk[4] );
+	h->patlen = junk[7] + ( 256 * junk[6] );
+	h->pixw   = junk[9] + ( 256 * junk[8] );
+	h->pixh   = junk[11] + ( 256 * junk[10] );
+	h->llen   = junk[13] + ( 256 * junk[12] );
+	h->lines  = junk[15] + ( 256 * junk[14] );
 
-	if ( ( h->vers > MAX_VERSION  )
-	      || ( h->hlen < DEF_HLEN )
-	      || ( h->colors > 256 )
-	      || ( h->patlen > MAX_LITERAL )
+	// values limits
+	if ( ( h->vers > MAX_VERSION  )               // version
+	      || ( h->hlen < DEF_HLEN )               // header length
+	      || ( h->colors > 256 )                  // 
+	      || ( h->patlen > MAX_LITERAL )          // pattern
 	      || ( h->llen < 1 )
 	      || ( h->llen > ( MAX_SCANLINE * 8 ) )
 	      || ( h->lines < 1 )
@@ -1036,7 +1107,7 @@ static int IMG_ReadHeader ( ZFILE* zf, IMG_Header* h, byte* ext_memblock, unsign
 	}
 
 	if ( h->colors == 0
-	      || ( h->colors > 8 && h->colors != 15 && h->colors != 16 && h->colors != 24 && h->colors != 32 ) ) {
+	|| ( h->colors > 8 && h->colors != 15 && h->colors != 16 && h->colors != 24 && h->colors != 32 ) ) {
 		return( 3 );
 	}
 
@@ -1061,22 +1132,28 @@ static int IMG_ReadHeader ( ZFILE* zf, IMG_Header* h, byte* ext_memblock, unsign
 	if ( ext_len != NULL ) {
 		*ext_len = 0;
 	}
+	
+	// get extra header extension bytes and copy up to ext_cap into ext_memblock
 	if ( h->hlen > DEF_HLEN ) {
-		tlen = ( ( h->hlen - DEF_HLEN ) * 2 );
+		tlen = ( int )( ( ( unsigned int )h->hlen - ( unsigned int )DEF_HLEN ) * 2 );
+		if ( tlen < 0 || ( unsigned int )tlen > IMG_MAX_EXT_BYTES ) {
+			fprintf( stderr, "imgLoad: header extension length %d out of range\n", tlen );
+			return( 2 );
+		}
 		while ( tlen > 0 ) {
-			if ( ( tlen > MAX_SCANLINE ) ) {
-				rlen = MAX_SCANLINE;
+			if ( ( tlen > IMG_MAX_EXT_BYTES ) ) {
+				rlen = IMG_MAX_EXT_BYTES;
 			} else {
 				rlen = tlen;
 			}
-			zread( zf,junkbuffer,rlen );
+			zread( zf,junk,rlen );
 			if ( ext_memblock != NULL && ext_cap > copied ) {
 				unsigned int chunk_u = ( unsigned int ) rlen;
 				unsigned int avail_u = ext_cap - copied;
 				if ( chunk_u > avail_u ) {
 					chunk_u = avail_u;
 				}
-				memcpy( ext_memblock + copied, junkbuffer, chunk_u );
+				memcpy( ext_memblock + copied, junk, chunk_u );
 				copied = copied + chunk_u;
 			}
 			tlen = tlen - rlen;

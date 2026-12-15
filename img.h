@@ -96,6 +96,11 @@ typedef struct {
 #define MAX_BYTEREPEAT	127		// max repetitions of byte value
 #define MAX_LITERAL	255		// max literal length allowed
 
+#define IMG_MAX_PALETTE_WORDS 256       // max palette entries
+#define IMG_MAX_EXT_BYTES 1542          // max header extension/palette bytes
+#define IMG_MAX_ALLOC_BYTES    268435456
+#define IMG_MAX_TC_ALLOC_BYTES 536870912
+
 #define BYTE_FLAG	0x00		// first byte 0 the ...
 #define BYTE_SLREPEAT   0x00		// second 0 means scanline repeat
 #define BYTE_SLFLAG     0xFF	        // always followed by FF (?)

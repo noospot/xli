@@ -39,6 +39,8 @@ FILE* popen( const strbyte*, const strbyte* );
 static ZFILE ZFileTable[MAX_ZFILES];
 static bool ZForceCache = FALSE;
 
+// read len bytes of zf into buf
+// returns the number of bytes actually read
 int zread( ZFILE* zf, byte* buf, int len )
 {
 	int lentoread = len;
