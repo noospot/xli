@@ -30,10 +30,14 @@ static byte xwd_extract_channel( unsigned long pixel, unsigned int mask )
 		return 0;
 	}
 
-	while ( ( ( mask >> shift ) & 1U ) == 0U && shift < 32U ) {
+	while ( shift < 32U && ( ( mask >> shift ) & 1U ) == 0U ) {
 		shift = shift + 1;
 	}
-	while ( ( ( mask >> ( shift + span ) ) & 1U ) != 0U && ( shift + span ) < 32U ) {
+	if ( shift >= 32U ) {
+		return 0;
+	}
+
+	while ( ( shift + span ) < 32U && ( ( mask >> ( shift + span ) ) & 1U ) != 0U ) {
 		span = span + 1;
 	}
 	if ( span == 0U ) {
