@@ -1,0 +1,104 @@
+name: Coverity Scan
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    env:
+      COVERITY_PROJECT: noospot-xli
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check for changes since the last successful scan
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last_successful_sha=$(gh run list \
+            --workflow coverity-scan.yml \
+            --branch "$GITHUB_REF_NAME" \
+            --status success \
+            --limit 1 \
+            --json headSha \
+            --jq '.[0].headSha // empty')
+
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" || "$last_successful_sha" != "$GITHUB_SHA" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes since the last successful Coverity scan."
+          fi
+
+      - name: Install build dependencies
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            build-essential \
+            libexif-dev \
+            libjpeg-dev \
+            libpng-dev \
+            libtiff-dev \
+            libwebp-dev \
+            libx11-dev \
+            libxext-dev \
+            pkgconf \
+            zlib1g-dev
+
+      - name: Download Coverity analysis tools
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          COVERITY_SCAN_TOKEN: ${{ secrets.COVERITY_SCAN_TOKEN }}
+        run: |
+          if [[ -z "$COVERITY_SCAN_TOKEN" ]]; then
+            echo "Set the COVERITY_SCAN_TOKEN Actions secret before running this workflow." >&2
+            exit 1
+          fi
+
+          mkdir -p "$RUNNER_TEMP/coverity"
+          curl --fail --location --silent --show-error \
+            --data-urlencode "token=$COVERITY_SCAN_TOKEN" \
+            --data-urlencode "project=$COVERITY_PROJECT" \
+            --output "$RUNNER_TEMP/coverity-tools.tar.gz" \
+            https://scan.coverity.com/download/linux64
+          tar -xzf "$RUNNER_TEMP/coverity-tools.tar.gz" -C "$RUNNER_TEMP/coverity"
+
+          coverity_bin=$(find "$RUNNER_TEMP/coverity" -type f -name cov-build -print -quit)
+          if [[ -z "$coverity_bin" ]]; then
+            echo "The downloaded Coverity tools do not contain cov-build." >&2
+            exit 1
+          fi
+          dirname "$coverity_bin" >> "$GITHUB_PATH"
+
+      - name: Capture the XLI build
+        if: steps.changes.outputs.changed == 'true'
+        run: cov-build --dir cov-int make all
+
+      - name: Upload build to Coverity Scan
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          COVERITY_SCAN_TOKEN: ${{ secrets.COVERITY_SCAN_TOKEN }}
+          COVERITY_SCAN_EMAIL: ${{ secrets.COVERITY_SCAN_EMAIL }}
+        run: |
+          if [[ -z "$COVERITY_SCAN_EMAIL" ]]; then
+            echo "Set the COVERITY_SCAN_EMAIL Actions secret to the email used for Coverity Scan." >&2
+            exit 1
+          fi
+
+          tar -czf "$RUNNER_TEMP/cov-int.tar.gz" cov-int
+          curl --fail --location --silent --show-error \
+            --form "token=$COVERITY_SCAN_TOKEN" \
+            --form "email=$COVERITY_SCAN_EMAIL" \
+            --form "file=@$RUNNER_TEMP/cov-int.tar.gz" \
+            --form "version=$GITHUB_SHA" \
+            --form "description=GitHub Actions scan for $GITHUB_SHA" \
+            "https://scan.coverity.com/builds?project=$COVERITY_PROJECT"

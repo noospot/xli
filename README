@@ -77,5 +77,20 @@ COMPILING and INSTALLING
 see INSTALL file
 
 
+AUTOMATED COVERITY SCANS
+
+The GitHub Actions workflow runs daily at 07:00 UTC and uploads a Coverity
+build only when the default branch has changed since its last successful scan.
+You can also start a scan manually from the Actions tab with "Coverity Scan".
+
+In the repository's Settings > Secrets and variables > Actions, add:
+
+  COVERITY_SCAN_TOKEN  the token for the noospot-xli project on Coverity Scan
+  COVERITY_SCAN_EMAIL  the email address associated with your Coverity Scan account
+
+The workflow builds XLI with the optional image formats enabled in Makefile.
+GitHub may delay scheduled workflows during periods of high load.
+
+
 © 1989-2026 the xli developers
 
