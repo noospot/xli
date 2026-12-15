@@ -85,7 +85,7 @@ You can also start a scan manually from the Actions tab with "Coverity Scan".
 
 In the repository's Settings > Secrets and variables > Actions, add:
 
-  COVERITY_SCAN_TOKEN  the token for the noospot-xli project on Coverity Scan
+  COVERITY_SCAN_TOKEN  the token for the noospot/xli project on Coverity Scan
   COVERITY_SCAN_EMAIL  the email address associated with your Coverity Scan account
 
 The workflow builds XLI with the optional image formats enabled in Makefile.
