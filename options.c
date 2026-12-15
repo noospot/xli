@@ -1,12 +1,12 @@
-/* options.c:
- *
- * finds which option in an array an argument matches
- *
- * jim frost 10.03.89
- *
- * Copyright 1989 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
+// options.c:
+// 
+// finds which option in an array an argument matches
+// 
+// jim frost 10.03.89
+// 
+// Copyright 1989 Jim Frost.
+// See included file "copyright.h" for complete copyright information.
+// 
 
 
 #include "xli.h"
@@ -18,9 +18,8 @@
 #define HELP_DESC_WIDTH 57
 #define HELP_OPT_BUF_LEN 64
 
-/* options array and definitions.
- * If adding something here, also add its OptionId in options.h.
- */
+// options array and definitions.
+// If adding something here, also add its OptionId in options.h.
 static OptionArray Options[] = {
 
 	// general options
@@ -459,9 +458,9 @@ void help( void )
 }
 
 
-/*
- * Code to process options and set up options structures.
- */
+// 
+// Code to process options and set up options structures.
+// 
 
 // Do general options and return no of argv's advanced
 int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
@@ -493,7 +492,7 @@ int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
 			persist_ops->delay =
 			      image_ops->delay = atoi( argv[a] );
 			if ( image_ops->delay < 0 ) {
-				printf( "Bad argument to -delay\n" );
+				fprintf( stderr, "Bad argument to -delay\n" );
 				usage( globals.argv0 );
 				// NOTREACHED
 				break;
@@ -605,7 +604,7 @@ int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
 				break;
 			}
 			if ( sscanf( argv[a], "0x%x", &globals.dest_window ) != 1 ) {
-				printf( "Bad argument to -windowid\n" );
+				fprintf( stderr, "Bad argument to -windowid\n" );
 				usage( globals.argv0 );
 				// NOTREACHED
 			}
@@ -648,7 +647,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 			}
 			if ( sscanf( argv[a], "%d,%d",
 			             &image_ops->atx, &image_ops->aty ) != 2 ) {
-				printf( "Bad argument to -at\n" );
+				fprintf( stderr, "Bad argument to -at\n" );
 				usage( globals.argv0 );
 				// NOTREACHED
 			} else {
@@ -707,7 +706,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 			if ( sscanf( argv[a], "%d,%d,%d,%d",
 			             &image_ops->clipx, &image_ops->clipy,
 			             &image_ops->clipw, &image_ops->cliph ) != 4 ) {
-				printf( "Bad argument to -clip\n" );
+				fprintf( stderr, "Bad argument to -clip\n" );
 				usage( globals.argv0 );
 				// NOTREACHED
 			}
@@ -726,10 +725,10 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 			}
 			image_ops->colors = atoi( argv[a] );
 			if ( image_ops->colors < 2 ) {
-				printf( "Argument to -colors is too low (ignored)\n" );
+				fprintf( stderr, "Argument to -colors is too low, ignored.\n" );
 				image_ops->colors = 0;
 			} else if ( image_ops->colors > 65536 ) {
-				printf( "Argument to -colors is too high (ignored)\n" );
+				fprintf( stderr, "Argument to -colors is too high, ignored.\n" );
 				image_ops->colors = 0;
 			}
 			if ( setpersist ) {
@@ -770,7 +769,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 			}
 			image_ops->delay = atoi( argv[a] );
 			if ( image_ops->delay < 0 ) {
-				printf( "Bad argument to -idelay\n" );
+				fprintf( stderr, "Bad argument to -idelay\n" );
 				usage( globals.argv0 );
 				// NOTREACHED
 			}
@@ -828,8 +827,8 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 				break;
 			}
 			image_ops->rotate = atoi( argv[a] );
-			if ( ( image_ops->rotate % 90 ) != 0 ) {
-				printf( "Argument to -rotate must be a multiple of 90 (ignored)\n" );
+			if ( (( image_ops->rotate % 90 ) != 0 ) || image_ops->rotate == 0) {
+				fprintf( stderr, "Argument to -rotate must be 90, 180 or 270, ignored.\n" );
 				image_ops->rotate = 0;
 			} else {
 				while ( image_ops->rotate < 0 ) {
@@ -863,7 +862,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 		case XZOOM:
 			if ( argv[++a] ) {
 				if ( atoi( argv[a] ) < 0 ) {
-					printf( "Zoom argument must be positive (ignored).\n" );
+					fprintf( stderr, "Zoom argument must be positive, ignored.\n" );
 					break;
 				}
 				image_ops->xzoom = atoi( argv[a] );
@@ -876,7 +875,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 		case YZOOM:
 			if ( argv[++a] ) {
 				if ( atoi( argv[a] ) < 0 ) {
-					printf( "Zoom argument must be positive (ignored).\n" );
+					fprintf( stderr, "Zoom argument must be positive, ignored.\n" );
 					break;
 				}
 				image_ops->yzoom = atoi( argv[a] );
@@ -892,7 +891,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 					image_ops->zoom_auto = TRUE;
 				} else {
 					if ( atoi( argv[a] ) < 0 ) {
-						printf( "Zoom argument must be positive (ignored).\n" );
+						fprintf( stderr, "Zoom argument must be positive, ignored.\n" );
 						break;
 					}
 					image_ops->xzoom = image_ops->yzoom = atoi( argv[a] );
@@ -916,9 +915,9 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 
 
 
-/*
- * visual class to name table and back support
- */
+// 
+// visual class to name table and back support
+// 
 
 static struct visual_class_name {
 	int class;		// numerical value of class
@@ -956,14 +955,14 @@ int visualClassFromName( strbyte* name )
 			 */
 
 			if ( ( class != -1 ) && ( class != StaticGray ) ) {
-				fprintf( stderr, "%s does not uniquely describe a visual class (ignored)\n", name );
+				fprintf( stderr, "%s does not uniquely describe a visual class, ignored.\n", name );
 				return ( -1 );
 			}
 			class = VisualClassName[a].class;
 		}
 	}
 	if ( class == -1 ) {
-		fprintf( stderr, "%s is not a visual class (ignored)\n", name );
+		fprintf( stderr, "%s is not a visual class, ignored.\n", name );
 	}
 	return ( class );
 }
