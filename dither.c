@@ -1,63 +1,52 @@
-/* dither.c
- *
- * completely reworked dithering module for xli
- * uses error-diffusion dithering (floyd-steinberg) instead
- * of simple 4x4 ordered-dither that was previously used
- *
- * the previous version of this code was written by steve losen
- * (scl@virginia.edu)
- *
- * jim frost    07.10.89
- * Steve Losen  11.17.89
- * kirk johnson 06.04.90
- * Graeme Gill  16/10/92 - remove tone_scale_adjust() stuff -
- *			   gamma adjustment is better. Clean up values so
- * 			   that dithering mono images doesn't change them!
- *
- * Copyright 1990 Kirk L. Johnson (see the included file
- * "kljcpyrght.h" for complete copyright information)
- *
- * Copyright 1989, 1990 Jim Frost and Steve Losen.
- * See included file "copyright.h" for complete copyright information.
- */
+//
+// dither.c
+//
+// xli error-diffusion floyd-steinberg dithering module.
+//
+//
+// 19890710 Copyright 1989, 1990 Jim Frost see file "copyright.h"
+// 19891117 Copyright 1989, 1990 Steve Losen (scl@virginia.edu)
+// 19900604 Copyright 1990 Kirk L. Johnson see file "kljcpyrght.h"
+// 19921016 Graeme Gill - remove tone_scale_adjust() stuff -
+// 			   gamma adjustment is better. Clean up values so
+// 			   that dithering mono images doesn't change them!
+//
+//
 
-
-
-#include "xli.h"
 #include <string.h>
 
+#include "xli.h"
+
+
 #define MaxGrey       65280         // limits on the grey levels used
-#define Threshold     (MaxGrey/2)	// in the dithering process
-#define MinGrey           0
+#define Threshold     (MaxGrey/2)   // in the dithering process
+#define MinGrey       0
 
 static void         LeftToRight( int* curr, int* next, int width );
 static void         RightToLeft( int* curr, int* next, int width );
 
 
-/*
- * simple floyd-steinberg dither with serpentine raster processing
- */
+// simple floyd-steinberg dither with serpentine raster processing
 
+// d: error-diffusion floyd-steinberg dither with serpentine raster scan
 Image* dither( Image* cimage, unsigned int verbose )
 {
 	Image*          image;	// destination image
-	int*            grey;		// grey map for source image
-	unsigned int    spl;		// source pixel length in bytes
-	unsigned int    dll;		// destination line length in bytes
+	int*            grey;	// grey map for source image
+	unsigned int    spl;	// source pixel length in bytes
+	unsigned int    dll;	// destination line length in bytes
 	byte*  src;		// source data
 	byte*  dst;		// destination data
-	int*            curr;		// current line buffer
-	int*            next;		// next line buffer
-	int*            swap;		// for swapping line buffers
+	int*            curr;	// current line buffer
+	int*            next;	// next line buffer
+	int*            swap;	// for swapping line buffers
 	Pixel           color;	// pixel color
 	int             level;	// grey level
 	unsigned int    i;
-	unsigned int    j;		// loop counters
+	unsigned int    j;	// loop counters
 
 	CURRFUNC( "dither" );
-	/*
-	 * check the source image
-	 */
+	// check the source image
 	if ( BITMAPP( cimage ) ) {
 		return( NULL );
 	}
@@ -66,69 +55,78 @@ Image* dither( Image* cimage, unsigned int verbose )
 		gammacorrect( cimage, 1.0, verbose );
 	}
 
-	/*
-	 * allocate destination image
-	 */
+	// allocate destination image
 	if ( verbose ) {
 		printf( "  Dithering image..." );
 		fflush( stdout );
 	}
 	image = newBitImage( cimage->width, cimage->height );
 	if ( cimage->title ) {
-		image->title = ( strbyte* )lmalloc( strlen( cimage->title ) + 12 );
+		image->title = ( strbyte* )lcalloc( strlen( cimage->title ) + 12 );
 		sprintf( image->title, "%s (dithered)", cimage->title );
 	}
 	image->gamma= cimage->gamma;
 
-	/*
-	 * if the number of entries in the colormap isn't too large, compute
-	 * the grey level for each entry and store it in grey[]. else the
-	 * grey levels will be computed on the fly.
-	 */
+	// if the number of entries in the colormap isn't too large, compute
+	// the grey level for each entry and store it in grey[]. else the
+	// grey levels will be computed on the fly.
 	if ( CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
-		grey = ( int* )lmalloc( sizeof( int ) * cimage->rgb.used );
-		for ( i=0; i<cimage->rgb.used; i++ ) {
+		grey = ( int* )lcalloc( sizeof( int ) * cimage->rgb.used );
+		i = 0;
+		while ( i < cimage->rgb.used ) {
 			grey[i]=
 			      ( ( int )colorIntensity( cimage->rgb.red[i],
 			                               cimage->rgb.green[i],
 			                               cimage->rgb.blue[i] ) );
+			i = i + 1;
 		}
 
 	} else {
 		grey = NULL;
 	}
 
-	/*
-	 * dither setup
-	 */
+	// dither setup
 	spl = cimage->pixlen;
-	dll = ( image->width / 8 ) + ( image->width % 8 ? 1 : 0 );
+	dll = image->width / 8;
+	if ( ( image->width % 8 ) != 0 ) {
+		dll = dll + 1;
+	}
 	src = cimage->data;
 	dst = image->data;
 
-	curr  = ( int* )lmalloc( sizeof( int ) * ( cimage->width + 2 ) );
-	next  = ( int* )lmalloc( sizeof( int ) * ( cimage->width + 2 ) );
+	curr  = ( int* )lcalloc( sizeof( int ) * ( cimage->width + 2 ) );
+	next  = ( int* )lcalloc( sizeof( int ) * ( cimage->width + 2 ) );
 	curr = curr + ( 1 );
 	next = next + ( 1 );
 	memset( ( byte* )curr, 0, cimage->width * sizeof( *curr ) );
 	memset( ( byte* )next, 0, cimage->width * sizeof( *next ) );
 
-	/*
-	 * primary dither loop
-	 */
-	for ( i=0; i<cimage->height; i++ ) {
+	// primary dither loop
+	i = 0;
+	while ( i < cimage->height ) {
 		// copy the row into the current line
-		for ( j=0; j<cimage->width; j++ ) {
+		j = 0;
+		while ( j < cimage->width ) {
 			color = memToVal( src, spl );
 			src = src + ( spl );
 
 			if ( CMAPP( cimage ) ) {
-				if ( grey == NULL ) {
-					level = ( int )colorIntensity( cimage->rgb.red[color],
-					                               cimage->rgb.green[color],
-					                               cimage->rgb.blue[color] );
+				if ( cimage->rgb.used == 0 ) {
+					fprintf( stderr, "dither: empty colormap\n" );
+					level = 0;
 				} else {
-					level = ( int )grey[color];
+					if ( color >= ( Pixel )cimage->rgb.used ) {
+						fprintf( stderr, "dither: colormap index %lu out of range (used: %u)\n",
+						         ( unsigned long )color, cimage->rgb.used );
+						color = ( Pixel )( cimage->rgb.used - 1 );
+					}
+					if ( grey == NULL ) {
+						level = ( int )colorIntensity( cimage->rgb.red[color],
+						                               cimage->rgb.green[color],
+						                               cimage->rgb.blue[color] );
+					} else {
+						level = ( int )grey[color];
+					}
 				}
 			} else {
 				level = ( int )colorIntensity( ( TRUE_RED( color ) << 8 ),
@@ -136,6 +134,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 				                               ( TRUE_BLUE( color ) << 8 ) );
 			}
 			curr[j] = curr[j] + ( level );
+			j = j + 1;
 		}
 
 		// dither the current line
@@ -146,10 +145,12 @@ Image* dither( Image* cimage, unsigned int verbose )
 		}
 
 		// copy the dithered line to the destination image
-		for ( j=0; j<cimage->width; j++ ) {
+		j = 0;
+		while ( j < cimage->width ) {
 			if ( curr[j] < Threshold ) {
 				dst[j / 8] = dst[j / 8] | ( 1 << ( 7 - ( j & 7 ) ) );
 			}
+			j = j + 1;
 		}
 		dst = dst + ( dll );
 
@@ -158,11 +159,10 @@ Image* dither( Image* cimage, unsigned int verbose )
 		curr = next;
 		next = swap;
 		memset( ( byte* )next, 0, cimage->width * sizeof( *next ) );
+		i = i + 1;
 	}
 
-	/*
-	 * clean up
-	 */
+	// clean up
 	if ( grey != NULL ) {
 		lfree( ( byte* )grey );
 	}
@@ -175,9 +175,8 @@ Image* dither( Image* cimage, unsigned int verbose )
 }
 
 
-/*
- * dither a line from left to right
- */
+// dither a line from left to right
+// d: diffuse quantization error across row from left to right
 static void LeftToRight( int* curr, int* next, int width )
 {
 	int idx;
@@ -199,7 +198,8 @@ static void LeftToRight( int* curr, int* next, int width )
 		}
 	}
 
-	for ( idx=1; idx<( width-1 ); idx++ ) {
+	idx = 1;
+	while ( idx < ( width-1 ) ) {
 		if ( ( curr[idx] > Threshold ) ) {
 			output = MaxGrey;
 		} else {
@@ -211,6 +211,7 @@ static void LeftToRight( int* curr, int* next, int width )
 		next[idx] = next[idx] + ( error * 5 / 16 );
 		next[idx+1] = next[idx+1] + ( error * 1 / 16 );
 		curr[idx+1] = curr[idx+1] + ( error * 7 / 16 );
+		idx = idx + 1;
 	}
 
 	idx = width -1;
@@ -228,9 +229,8 @@ static void LeftToRight( int* curr, int* next, int width )
 }
 
 
-/*
- * dither a line from right to left
- */
+// dither a line from right to left
+// d: diffuse quantization error across row from right to left
 static void RightToLeft( int* curr, int* next, int width )
 {
 	int idx;
@@ -253,7 +253,8 @@ static void RightToLeft( int* curr, int* next, int width )
 		}
 	}
 
-	for ( idx=( width-2 ); idx>=1; idx-- ) {
+	idx = width - 2;
+	while ( idx >= 1 ) {
 		if ( ( curr[idx] > Threshold ) ) {
 			output = MaxGrey;
 		} else {
@@ -265,6 +266,7 @@ static void RightToLeft( int* curr, int* next, int width )
 		next[idx] = next[idx] + ( error * 5 / 16 );
 		next[idx-1] = next[idx-1] + ( error * 1 / 16 );
 		curr[idx-1] = curr[idx-1] + ( error * 7 / 16 );
+		idx = idx - 1;
 	}
 
 	if ( 0 < width ) {
