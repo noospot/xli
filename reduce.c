@@ -1538,6 +1538,9 @@ Image* expandtotrue( Image* image )
 					for ( x = 0; x < image->width; x++ ) {
 						register unsigned long temp;
 						temp = memToVal( spixel, image->pixlen );
+						if ( image->rgb.used > 0 && temp >= ( unsigned long ) image->rgb.used ) {
+							temp = 0;
+						}
 						temp = RGB_TO_TRUE( image->rgb.red[temp],
 						                    image->rgb.green[temp],
 						                    image->rgb.blue[temp] );
