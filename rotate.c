@@ -1,12 +1,12 @@
 //
 // rotate.c
-// 
+//
 // rotate an image
-// 
+//
 //
 // 20251224 2colors and cmap versions of mirror_horizontal() and mirror_vertical()
 // Contributed 1991 by Tom Tatlow (tatlow@dash.enet.dec.com)
-// 
+//
 
 
 #include <string.h>
@@ -42,10 +42,11 @@ static void rotate_bitmap( int num, int pos, int width, int height,
 
 
 // d: rotate an image by multiples of 90 degrees and return resulting image
+// Image* iimage     Original image
 Image* rotate( Image* iimage, int rotate, int verbose )
 {
 	int rot;		// Actual rotation
-	Image* simage;		// Source image
+	Image* simage;		// intermediary Source image, changes on each rotation step
 	Image* dimage;		// Destination image
 	byte* sp;		// Pointer to source data
 	byte* dp;		// Pointer to destination data
@@ -137,7 +138,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 
 				// build array of y axis ptrs into destination image
 
-				yptr = ( byte** ) lmalloc( ( unsigned int ) ( simage->width * ( unsigned int ) sizeof( byte* ) ) );
+				yptr = ( byte** ) lcalloc( ( unsigned int ) ( simage->width * ( unsigned int ) sizeof( byte* ) ) );
 				dlinelen = ( int ) ( simage->height * dimage->pixlen );
 				y = 0;
 				while ( y < simage->width ) {
@@ -187,7 +188,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 
 				// build array of y axis ptrs into destination image
 
-				yptr = ( byte** ) lmalloc( ( unsigned int ) ( simage->width * ( unsigned int ) sizeof( byte* ) ) );
+				yptr = ( byte** ) lcalloc( ( unsigned int ) ( simage->width * ( unsigned int ) sizeof( byte* ) ) );
 				dlinelen = ( int ) ( simage->height * dimage->pixlen );
 				y = 0;
 				while ( y < simage->width ) {
@@ -230,16 +231,13 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				lfree( ( byte* ) yptr );
 				break;
 			default:
-				printf( "rotate: Unsupported image type\n" );
+				fprintf( stderr, "rotate: Unsupported image type\n" );
 				exit( 1 );
 		}
 		if ( simage != iimage ) {
 			freeImage( simage );
 		}
-		simage = NULL;
-		if ( dimage != NULL ) {
-			simage = dimage;
-		}
+		simage = dimage;
 		rot = rot + 90;
 	}
 
@@ -248,11 +246,11 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 	}
 
 	if ( iimage->title != NULL ) {
-		dimage->title = ( strbyte* ) lmalloc( ( unsigned int ) ( strlen( iimage->title ) + 40 ) );
-		sprintf( dimage->title, "%s (rotated by %d degrees)", iimage->title, rot );
+		dimage->title = ( strbyte* ) lcalloc( ( unsigned int ) ( strlen( iimage->title ) + 40 ) );
+		sprintf( dimage->title, "%s rotated by %d degrees", iimage->title, rot );
 	} else {
-		dimage->title = ( strbyte* ) lmalloc( 40 );
-		sprintf( dimage->title, "(rotated by %d degrees)", rot );
+		dimage->title = ( strbyte* ) lcalloc( 40 );
+		sprintf( dimage->title, "rotated by %d degrees", rot );
 	}
 	dimage->gamma = iimage->gamma;
 	if ( verbose ) {
@@ -273,7 +271,7 @@ void mirror_vertical( Image* image, int width, int height )
 	switch ( image->type ) {
 		case IBITMAP: {
 			int linelen = ( width + 7 ) / 8;
-			byte* line = ( byte* ) lmalloc( ( unsigned int ) linelen );
+			byte* line = ( byte* ) lcalloc( ( unsigned int ) linelen );
 			i = 0;
 			while ( i < height ) {
 				byte* sp = image->data + ( i * linelen );
@@ -294,7 +292,7 @@ void mirror_vertical( Image* image, int width, int height )
 		break;
 		case ICMAP: {
 			int pixlen = ( int ) image->pixlen;
-			byte* pix = ( byte* ) lmalloc( ( unsigned int ) pixlen );
+			byte* pix = ( byte* ) lcalloc( ( unsigned int ) pixlen );
 			i = 0;
 			while ( i < height ) {
 				byte* line = image->data + ( i * width * pixlen );
@@ -335,7 +333,7 @@ void mirror_vertical( Image* image, int width, int height )
 			}
 			break;
 		default:
-			printf( "rotate: Unsupported image type\n" );
+			fprintf( stderr, "rotate: Unsupported image type\n" );
 			exit( 1 );
 	}
 }
@@ -349,7 +347,7 @@ void mirror_horizontal( Image* image, int width, int height )
 	switch ( image->type ) {
 		case IBITMAP: {
 			int linelen = ( width + 7 ) / 8;
-			byte* line = ( byte* ) lmalloc( ( unsigned int ) linelen );
+			byte* line = ( byte* ) lcalloc( ( unsigned int ) linelen );
 			i = 0;
 			while ( i < ( height / 2 ) ) {
 				byte* l1 = image->data + ( i * linelen );
@@ -364,7 +362,7 @@ void mirror_horizontal( Image* image, int width, int height )
 		break;
 		case ICMAP: {
 			int linelen = width * ( int ) image->pixlen;
-			byte* line = ( byte* ) lmalloc( ( unsigned int ) linelen );
+			byte* line = ( byte* ) lcalloc( ( unsigned int ) linelen );
 			i = 0;
 			while ( i < ( height / 2 ) ) {
 				byte* l1 = image->data + ( i * linelen );
@@ -400,7 +398,7 @@ void mirror_horizontal( Image* image, int width, int height )
 			}
 			break;
 		default:
-			printf( "rotate: Unsupported image type\n" );
+			fprintf( stderr, "rotate: Unsupported image type\n" );
 			exit( 1 );
 	}
 }
