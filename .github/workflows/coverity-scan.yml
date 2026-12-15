@@ -13,10 +13,10 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     env:
-      COVERITY_PROJECT: noospot-xli
+      COVERITY_PROJECT: noospot/xli
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Check for changes since the last successful scan
         id: changes
