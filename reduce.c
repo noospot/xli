@@ -1,13 +1,13 @@
 // reduce.c
-// 
-// reduce an image's colormap usage to a set number of colors. 
-// also translates a true color image to a TLA-style image of `n' colors.   
+//
+// reduce an image's colormap usage to a set number of colors.
+// also translates a true color image to a TLA-style image of `n' colors.
 // TLA = Table Look-up Array, a colormap
-// 
+//
 // cannot reduce to any number of colors larger than 32768.
-// 
+//
 // Based on the file lib/colorquant.c in the Utah Raster Toolkit version 3.0
-// 
+//
 // > variance-based color quantization on a "full color" image.
 // > Author:    Craig Kolb
 // >    Department of Mathematics
@@ -15,11 +15,11 @@
 // >    kolb@yale.edu
 // > Date:      Tue Aug 22 1989
 // > Copyright (C) 1989 Craig E. Kolb
-// 
+//
 // Adaption for xli, faster colour dithering
 // and other improvements by Graeme Gill.
-// 
-// 
+//
+//
 
 #include "xli.h"
 
@@ -59,7 +59,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage, unsigned short* cma
                             int ditherf, int colors, float gamma,  int verbose );
 
 
- 
+
 // Value corresponding to full intensity in colormap.  The values placed
 // in the colormap are scaled to be between zero and this number.
 // #define MAX(x,y)	((x) > (y) ? (x) : (y))
@@ -259,7 +259,7 @@ static void QuantHistogram( Image* image, Box* box )
 	// We compute both the histogram and the proj. frequencies of
 	// the first box at the same time to save a pass through the
 	// entire image.
-	// 
+	//
 	memset( rf, 0, ColormaxI * sizeof( unsigned long ) );
 	memset( gf, 0, ColormaxI * sizeof( unsigned long ) );
 	memset( bf, 0, ColormaxI * sizeof( unsigned long ) );
@@ -271,15 +271,20 @@ static void QuantHistogram( Image* image, Box* box )
 		pixel = image->data;
 		if ( image->pixlen == 1 ) {		// special case most common this for speed
 			y = image->height;
-			while ( y > 0) {
+			while ( y > 0 ) {
 				x = image->width;
 				while ( x > 0 ) {
+					register unsigned long idx;
 					register byte r;
 					register byte g;
 					register byte b;
-					r = red[memToVal( pixel, 1 )] >> ( 8 + cBits );
-					g = green[memToVal( pixel, 1 )] >> ( 8 + cBits );
-					b = blue[memToVal( pixel, 1 )] >> ( 8 + cBits );
+					idx = memToVal( pixel, 1 );
+					if ( image->rgb.used > 0 && idx >= ( unsigned long ) image->rgb.used ) {
+						idx = 0;
+					}
+					r = red[idx] >> ( 8 + cBits );
+					g = green[idx] >> ( 8 + cBits );
+					b = blue[idx] >> ( 8 + cBits );
 					rf[r]++;
 					gf[g]++;
 					bf[b]++;
@@ -287,11 +292,11 @@ static void QuantHistogram( Image* image, Box* box )
 					pixel = pixel + ( 1 );
 					x = x - 1;
 				}
-				y = y - 1; 
+				y = y - 1;
 			}
 		} else {
 			y = image->height;
-			while ( y > 0) {
+			while ( y > 0 ) {
 				x = image->width;
 				while ( x > 0 ) {
 					register unsigned long idx;
@@ -312,7 +317,7 @@ static void QuantHistogram( Image* image, Box* box )
 					pixel = pixel + ( image->pixlen );
 					x = x - 1;
 				}
-				y = y - 1; 
+				y = y - 1;
 			}
 		}
 	} else {		// assume ITRUE
@@ -1251,9 +1256,13 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 				Intensity* blue = inimage->rgb.blue;
 				if ( outimage->pixlen == 1 && inimage->pixlen == 1 ) {	// most common
 					for ( x = inimage->width, ip = epixel; x > 0; x--, pixel++ ) {
-						*ip++ = red[*pixel] >> 8;;
-						*ip++ = green[*pixel] >> 8;;
-						*ip++ = blue[*pixel] >> 8;;
+						unsigned long idx = *pixel;
+						if ( inimage->rgb.used > 0 && idx >= ( unsigned long ) inimage->rgb.used ) {
+							idx = 0;
+						}
+						*ip++ = red[idx] >> 8;
+						*ip++ = green[idx] >> 8;
+						*ip++ = blue[idx] >> 8;
 					}
 					for ( y = inimage->height; y > 0; y-- ) {
 						if ( y == 1 ) {	// protect last line
@@ -1262,6 +1271,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 						for ( x = inimage->width, ip = epixel, nextr = *ip, *ip++ = 0,
 						      nextg = *ip, *ip++ = 0, nextb = *ip, *ip++ = 0; x > 0; x-- ) {
 							register unsigned long rgbindex;
+							register unsigned long next_idx;
 							register int rval;
 							register int gval;
 							register int bval;
@@ -1275,20 +1285,24 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 								*dpixel = color = cmap[rgbindex] = find_nearest( rval, gval, bval, nna, outimage );
 							}
 							dpixel = dpixel + 1;
+							next_idx = *pixel++;
+							if ( inimage->rgb.used > 0 && next_idx >= ( unsigned long ) inimage->rgb.used ) {
+								next_idx = 0;
+							}
 							rval = rval - ( ored[color] );
 							nextr = *ip++ + err7[rval];	// this line, next pixel
 							ip[-1] = err1[rval];	// next line, next pixel
-							ip[-4] = ip[-4] + ( ( red[*pixel] >> 8 ) + err5[rval] );	// next line, this pixel
+							ip[-4] = ip[-4] + ( ( red[next_idx] >> 8 ) + err5[rval] );	// next line, this pixel
 							ip[-7] = ip[-7] + ( err3[rval] );	// next line, last pixel
 							gval = gval - ( ogreen[color] );
 							nextg = *ip++ + err7[gval];	// this line, next pixel
 							ip[-1] = err1[gval];	// next line, next pixel
-							ip[-4] = ip[-4] + ( ( green[*pixel] >> 8 ) + err5[gval] );	// next line, this pixel
+							ip[-4] = ip[-4] + ( ( green[next_idx] >> 8 ) + err5[gval] );	// next line, this pixel
 							ip[-7] = ip[-7] + ( err3[gval] );	// next line, last pixel
 							bval = bval - ( oblue[color] );
 							nextb = *ip++ + err7[bval];	// this line, next pixel
 							ip[-1] = err1[bval];	// next line, next pixel
-							ip[-4] = ip[-4] + ( ( blue[*pixel++] >> 8 ) + err5[bval] );	// next line, this pixel
+							ip[-4] = ip[-4] + ( ( blue[next_idx] >> 8 ) + err5[bval] );	// next line, this pixel
 							ip[-7] = ip[-7] + ( err3[bval] );	// next line, last pixel
 						}
 					}
@@ -1296,9 +1310,12 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 					unsigned long temp;
 					for ( x = inimage->width, ip = epixel; x > 0; x--, pixel += inimage->pixlen ) {
 						temp = memToVal( pixel, inimage->pixlen );
-						*ip++ = red[temp] >> 8;;
-						*ip++ = green[temp] >> 8;;
-						*ip++ = blue[temp] >> 8;;
+						if ( inimage->rgb.used > 0 && temp >= ( unsigned long ) inimage->rgb.used ) {
+							temp = 0;
+						}
+						*ip++ = red[temp] >> 8;
+						*ip++ = green[temp] >> 8;
+						*ip++ = blue[temp] >> 8;
 					}
 					for ( y = inimage->height; y > 0; y-- ) {
 						if ( y == 1 ) {	// protect last line
@@ -1322,6 +1339,9 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							valToMem( color, dpixel, outimage->pixlen );
 							dpixel = dpixel + ( outimage->pixlen );
 							temp = memToVal( pixel, inimage->pixlen );
+							if ( inimage->rgb.used > 0 && temp >= ( unsigned long ) inimage->rgb.used ) {
+								temp = 0;
+							}
 							pixel = pixel + ( inimage->pixlen );
 							rval = rval - ( ored[color] );
 							nextr = *ip++ + err7[rval];	// this line, next pixel
@@ -1525,6 +1545,9 @@ Image* expandtotrue( Image* image )
 					for ( x = 0; x < image->width; x++ ) {
 						register unsigned long temp;
 						temp = memToVal( spixel, 1 );
+						if ( image->rgb.used > 0 && temp >= ( unsigned long ) image->rgb.used ) {
+							temp = 0;
+						}
 						temp = RGB_TO_TRUE( image->rgb.red[temp],
 						                    image->rgb.green[temp],
 						                    image->rgb.blue[temp] );
