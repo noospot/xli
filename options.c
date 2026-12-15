@@ -2,10 +2,9 @@
 // 
 // finds which option in an array an argument matches
 // 
-// jim frost 10.03.89
-// 
-// Copyright 1989 Jim Frost.
-// See included file "copyright.h" for complete copyright information.
+//
+// 2026 xli developers
+// 19891003 Copyright 1989 Jim Frost. See file "copyright.h".
 // 
 
 
@@ -914,11 +913,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 }
 
 
-
-// 
-// visual class to name table and back support
-// 
-
+// visual class to name and back table
 static struct visual_class_name {
 	int class;		// numerical value of class
 	strbyte* name;		// actual name of class
@@ -932,6 +927,7 @@ static struct visual_class_name {
 	{StaticGray,	"StaticGrey"},
 	{-1,		( strbyte* ) 0}
 };
+
 
 int visualClassFromName( strbyte* name )
 {
@@ -950,10 +946,8 @@ int visualClassFromName( strbyte* name )
 
 		if ( ( *s1 == '\0' ) || ( *s2 == '\0' ) ) {
 
-			/* check for uniqueness.  we special-case StaticGray because we have two
-			 * spellings but they are unique if either is found
-			 */
-
+			// check uniqueness; StaticGray is a special-case, another
+			// spelling mapping to the same visual class
 			if ( ( class != -1 ) && ( class != StaticGray ) ) {
 				fprintf( stderr, "%s does not uniquely describe a visual class, ignored.\n", name );
 				return ( -1 );
@@ -966,6 +960,7 @@ int visualClassFromName( strbyte* name )
 	}
 	return ( class );
 }
+
 
 strbyte* nameOfVisualClass( int class )
 {
