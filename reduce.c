@@ -1,33 +1,37 @@
-/* reduce.c
- *
- * reduce an image's colormap usage to a set number of colors.  this also
- * translates a true color image to a TLA-style image of `n' colors.   TLA = Table Look-up Array, a colormap
- *
- * this function cannot reduce to any number of colors larger than 32768.
- *
- * Based on the file lib/colorquant.c in the Utah Raster Toolkit version 3.0
- *
- * > Perform variance-based color quantization on a "full color" image.
- * > Author:    Craig Kolb
- * >    Department of Mathematics
- * >    Yale University
- * >    kolb@yale.edu
- * > Date:      Tue Aug 22 1989
- * > Copyright (C) 1989 Craig E. Kolb
- *
- * Adaption for xli, faster colour dithering
- * and other improvements by Graeme Gill.
- *
- */
+// reduce.c
+// 
+// reduce an image's colormap usage to a set number of colors. 
+// also translates a true color image to a TLA-style image of `n' colors.   
+// TLA = Table Look-up Array, a colormap
+// 
+// cannot reduce to any number of colors larger than 32768.
+// 
+// Based on the file lib/colorquant.c in the Utah Raster Toolkit version 3.0
+// 
+// > variance-based color quantization on a "full color" image.
+// > Author:    Craig Kolb
+// >    Department of Mathematics
+// >    Yale University
+// >    kolb@yale.edu
+// > Date:      Tue Aug 22 1989
+// > Copyright (C) 1989 Craig E. Kolb
+// 
+// Adaption for xli, faster colour dithering
+// and other improvements by Graeme Gill.
+// 
+// 
 
 #include "xli.h"
 
 #define MAXCOLORS	32768
 #define INPUTQUANT	5
 
-#define REDUCE_GAMMA 2.2	// Work in gamma compressed space
+
+// Work in gamma compressed space
 // since this is closer to a linear
 // perceptual space
+#define REDUCE_GAMMA 2.2
+
 
 // Ansi uses HUGE_VAL.
 #ifndef HUGE
@@ -55,10 +59,9 @@ static void CopyToNewImage( Image* inimage, Image* outimage, unsigned short* cma
                             int ditherf, int colors, float gamma,  int verbose );
 
 
-/*
- * Value corrersponding to full intensity in colormap.  The values placed
- * in the colormap are scaled to be between zero and this number.
- */
+ 
+// Value corresponding to full intensity in colormap.  The values placed
+// in the colormap are scaled to be between zero and this number.
 // #define MAX(x,y)	((x) > (y) ? (x) : (y))
 
 
@@ -110,9 +113,8 @@ static inline unsigned short BLUE_INTENSITY( unsigned short p )
 }
 
 
-/*
- * Readability constants.
- */
+
+// Readability constants.
 #define REDI		0
 #define GREENI		1
 #define BLUEI		2
@@ -121,15 +123,14 @@ static unsigned long* Histogram;	// image histogram
 static unsigned long NPixels;		// total # of pixels
 #define Bits INPUTQUANT
 #define cBits (8-Bits)
-#define ColormaxI (1 << Bits)	// 2 ^ Bits
+#define ColormaxI (1 << Bits)	        // 2 ^ Bits
 #define Colormax (ColormaxI - 1)	// quantized full-intensity
-#define ColormaxcI (1 << cBits)	// 2 ^ (8-Bits)
+#define ColormaxcI (1 << cBits)	        // 2 ^ (8-Bits)
 #define Colormaxc (ColormaxcI - 1)	// quantized bits lost
 
-/*
- * if "ditherf" is True, apply color disthering
- * if "Gamma" != 0.0, compensate for gamma post processing
- */
+
+// if "ditherf" is True, apply color dithering
+// if "Gamma" != 0.0, compensate for gamma post processing
 
 Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verbose )
 {
@@ -194,10 +195,10 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 
 	OutColors = CutBoxes( Boxes, colors );
 
-	/*
-	 * We now know the set of representative colors.  We now
-	 * must fill in the colormap.
-	 */
+
+	// We now know the set of representative colors.  We now
+	// must fill in the colormap.
+
 
 	// get destination image
 	depth = colorsToDepth( OutColors );
@@ -237,10 +238,9 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 	return ( new_image );
 }
 
-/*
- * Compute the histogram of the image as well as the projected frequency
- * arrays for the first world-encompassing box.
- */
+
+// Compute the histogram of the image as well as the projected frequency
+// arrays for the first world-encompassing box.
 static void QuantHistogram( Image* image, Box* box )
 {
 	register byte* pixel;
@@ -254,12 +254,12 @@ static void QuantHistogram( Image* image, Box* box )
 	gf = box->freq[1];
 	bf = box->freq[2];
 
-	/*
-	 * Zero-out the projected frequency arrays of the largest box.
-	 * We compute both the histogram and the proj. frequencies of
-	 * the first box at the same time to save a pass through the
-	 * entire image.
-	 */
+
+	// Zero-out the projected frequency arrays of the largest box.
+	// We compute both the histogram and the proj. frequencies of
+	// the first box at the same time to save a pass through the
+	// entire image.
+	// 
 	memset( rf, 0, ColormaxI * sizeof( unsigned long ) );
 	memset( gf, 0, ColormaxI * sizeof( unsigned long ) );
 	memset( bf, 0, ColormaxI * sizeof( unsigned long ) );
@@ -270,8 +270,10 @@ static void QuantHistogram( Image* image, Box* box )
 		Intensity* blue = image->rgb.blue;
 		pixel = image->data;
 		if ( image->pixlen == 1 ) {		// special case most common this for speed
-			for ( y = image->height; y > 0; y-- ) {
-				for ( x = image->width; x > 0; x-- ) {
+			y = image->height;
+			while ( y > 0) {
+				x = image->width;
+				while ( x > 0 ) {
 					register byte r;
 					register byte g;
 					register byte b;
@@ -283,23 +285,34 @@ static void QuantHistogram( Image* image, Box* box )
 					bf[b]++;
 					Histogram[( ( ( r << Bits ) | g ) << Bits ) | b]++;
 					pixel = pixel + ( 1 );
+					x = x - 1;
 				}
+				y = y - 1; 
 			}
 		} else {
-			for ( y = image->height; y > 0; y-- ) {
-				for ( x = image->width; x > 0; x-- ) {
+			y = image->height;
+			while ( y > 0) {
+				x = image->width;
+				while ( x > 0 ) {
+					register unsigned long idx;
 					register byte r;
 					register byte g;
 					register byte b;
-					r = red[memToVal( pixel, image->pixlen )] >> ( 8 + cBits );
-					g = green[memToVal( pixel, image->pixlen )] >> ( 8 + cBits );
-					b = blue[memToVal( pixel, image->pixlen )] >> ( 8 + cBits );
+					idx = memToVal( pixel, image->pixlen );
+					if ( image->rgb.used > 0 && idx >= ( unsigned long ) image->rgb.used ) {
+						idx = 0;
+					}
+					r = red[idx] >> ( 8 + cBits );
+					g = green[idx] >> ( 8 + cBits );
+					b = blue[idx] >> ( 8 + cBits );
 					rf[r]++;
 					gf[g]++;
 					bf[b]++;
 					Histogram[( ( ( r << Bits ) | g ) << Bits ) | b]++;
 					pixel = pixel + ( image->pixlen );
+					x = x - 1;
 				}
+				y = y - 1; 
 			}
 		}
 	} else {		// assume ITRUE
@@ -411,11 +424,10 @@ static int CutBoxes( Box* boxes, int colors )
 	return curbox;
 }
 
-/*
- * Return the number of the box in 'boxes' with the greatest variance.
- * Restrict the search to those boxes with indices between 0 and n-1.
- * Return n if none of the boxes are cutable.
- */
+
+// Return the number of the box in 'boxes' with the greatest variance.
+// Restrict the search to those boxes with indices between 0 and n-1.
+// Return n if none of the boxes are cutable.
 static int GreatestVariance( Box* boxes, int n )
 {
 	register int i;
@@ -460,10 +472,9 @@ static void BoxStats( Box* box )
 	box->weightedvar = box->weightedvar / ( NPixels );
 }
 
-/*
- * Cut the given box.  Returns TRUE if the box could be cut,
- * FALSE (and weightedvar == 0.0) otherwise.
- */
+
+// Cut the given box.  Returns TRUE if the box could be cut,
+// FALSE (and weightedvar == 0.0) otherwise.
 static bool CutBox( Box* box, Box* newbox )
 {
 	int i;
@@ -471,31 +482,30 @@ static bool CutBox( Box* box, Box* newbox )
 	Box newboxes[3][2];
 
 	if ( box->weightedvar == 0.0 || box->weight == 0 ) {
-		/*
-		 * Can't cut this box.
-		 */
+		//  Can't cut this box.
 		box->weightedvar = 0.0;		// Don't try cutting it again
 		return FALSE;
 	}
-	/*
-	 * Find 'optimal' cutpoint along each of the red, green and blue
-	 * axes.  Sum the variances of the two boxes which would result
-	 * by making each cut and store the resultant boxes for
-	 * (possible) later use.
-	 */
-	for ( i = 0; i < 3; i++ ) {
+
+	// Find 'optimal' cutpoint along each of the red, green and blue
+	// axes.  Sum the variances of the two boxes which would result
+	// by making each cut and store the resultant boxes for
+	// (possible) later use.
+	i = 0;
+	while ( i < 3 ) {
 		if ( FindCutpoint( box, i, &newboxes[i][0], &newboxes[i][1] ) ) {
 			totalvar[i] = newboxes[i][0].weightedvar +
 			              newboxes[i][1].weightedvar;
 		} else {
 			totalvar[i] = HUGE;      // Not cutable on that axis
 		}
+		i = i + 1;
 	}
 
-	/*
-	 * Find which of the three cuts minimized the total variance
-	 * and make that the 'real' cut.
-	 */
+
+	// Find which of the three cuts minimized the total variance
+	// and make that the 'real' cut.
+	//
 	if ( totalvar[REDI] < HUGE &&
 	      totalvar[REDI] <= totalvar[GREENI] &&
 	      totalvar[REDI] <= totalvar[BLUEI] ) {
@@ -513,17 +523,17 @@ static bool CutBox( Box* box, Box* newbox )
 		*newbox = newboxes[BLUEI][1];
 		return TRUE;
 	}
+
 	// Unable to cut box on any axis - don't try again
 	box->weightedvar = 0.0;
 	return FALSE;
 }
 
-/*
- * Compute the 'optimal' cutpoint for the given box along the axis
- * indcated by 'color'.  Store the boxes which result from the cut
- * in newbox1 and newbox2.
- * If it is not possible to
- */
+
+// Compute the 'optimal' cutpoint for the given box along the axis
+// indcated by 'color'.  Store the boxes which result from the cut
+// in newbox1 and newbox2.
+// If it is not possible to
 static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 )
 {
 	float u;
@@ -582,10 +592,9 @@ static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 )
 	return TRUE;		// Found cutpoint.
 }
 
-/*
- * Update projected frequency arrays for two boxes which used to be
- * a single box. Also shrink the box sizes to fit the points.
- */
+
+// Update projected frequency arrays for two boxes which used to be
+// a single box. Also shrink the box sizes to fit the points.
 static void UpdateFrequencies( Box* box1, Box* box2 )
 {
 	register unsigned long myfreq;
@@ -675,19 +684,15 @@ static void ComputeCMap( Box* boxes, int colors, unsigned short* cmap,
 	register int i;
 
 	if ( !ditherf ) {
-		/*
-		 * The centroid of each box serves as the representative
-		 * for each color in the box.
-		 */
+		// The centroid of each box serves as the representative
+		// for each color in the box.
 		for ( i = 0; i < colors; i++ ) {
 			SetCMap( i, &boxes[i], cmap );
 		}
 	} else {
-		/* Initialise the pixel value to illegal value.
-		 * Will fill in entry on demand.
-		 */
-		memset( ( byte* ) cmap, 0xff, ColormaxI * ColormaxI * ColormaxI
-		        * sizeof( *cmap ) );
+		// Initialise the pixel value to illegal value.
+		// Will fill in entry on demand.
+		memset( ( byte* ) cmap, 0xff, ColormaxI * ColormaxI * ColormaxI * sizeof( *cmap ) );
 		// speed things up by pre-filling boxes with input colors
 		for ( i = 0; i < colors; i++ ) {
 			SetCMap( i, &boxes[i], cmap );
@@ -695,10 +700,9 @@ static void ComputeCMap( Box* boxes, int colors, unsigned short* cmap,
 	}
 }
 
-/*
- * Make the centroid of "boxnum" serve as the representative for
- * each color in the box.
- */
+
+// Make the centroid of "boxnum" serve as the representative for
+// each color in the box.
 static void SetCMap( int boxnum, Box* box, unsigned short* cmap )
 {
 	register int r;
@@ -917,12 +921,10 @@ skip_nn_neighbor:
 #undef QERR
 }
 
-/*
- * Find the neareset chosen pixel value to the given color.
- * Uses nn accelerator.
- */
-static unsigned short find_nearest( int rval, int gval, int bval, NN* nna,
-                                    Image* outimage )
+
+// Find the nearest chosen pixel value to the given color.
+// Uses nn accelerator.
+static unsigned short find_nearest( int rval, int gval, int bval, NN* nna, Image* outimage )
 {
 	long bdist;
 	long ndist;
@@ -1028,6 +1030,7 @@ skip_nearest_small:
 #undef SQUARE
 #undef QERR
 }
+
 
 // "cmap" is pixel value lookup map
 static void CopyToNewImage( Image* inimage, Image* outimage,
@@ -1455,6 +1458,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 	}
 }
 
+
 // expand an image into a true color image
 Image* expandtotrue( Image* image )
 {
@@ -1548,6 +1552,7 @@ Image* expandtotrue( Image* image )
 	return ( new_image );
 }
 
+
 // expand a bitmap image into an indexed RGB pixmap
 Image* expandbittoICMAP( Image* image, unsigned int depth )
 {
@@ -1607,6 +1612,7 @@ Image* expandbittoICMAP( Image* image, unsigned int depth )
 	}
 	return ( new_image );
 }
+
 
 // expand an indexed RGB pixmaps depth
 Image* expandICMAPdepth( Image* image, unsigned int depth )
