@@ -100,8 +100,24 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		         name, depth );
 		return ( Image* ) 0;
 	}
-	image = newBitImage( width = memToVal( header.width, sizeof( header.width ) ),
-	                     height = memToVal( header.height, sizeof( header.height ) ) );
+	unsigned long raw_width;
+	unsigned long raw_height;
+
+	raw_width = memToVal( header.width, sizeof( header.width ) );
+	raw_height = memToVal( header.height, sizeof( header.height ) );
+	if ( raw_width == 0 || raw_height == 0 ||
+	     raw_width > ( unsigned long )XLI_MAX_WIDTH ||
+	     raw_height > ( unsigned long )XLI_MAX_HEIGHT ) {
+		fprintf( stderr,
+		         "cmuwmLoad: %s - invalid raster dimensions %lux%lu\n",
+		         name, raw_width, raw_height );
+		zclose( zf );
+		return ( Image* ) 0;
+	}
+	width = ( int )raw_width;
+	height = ( int )raw_height;
+	
+	image = newBitImage( ( unsigned int )width, ( unsigned int )height );
 
 	image->title = dupString( name );
 	linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
