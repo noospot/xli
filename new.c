@@ -1,19 +1,19 @@
-/* new.c:
- *
- * functions to allocate and deallocate structures and structure data
- *
- * jim frost 09.29.89
- *
- * Copyright 1989, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
+// new.c:
+// 
+// functions to allocate and deallocate structures and structure data
+// 
+//
+// 
+// 19890929 Copyright 1989, 1991 Jim Frost. See file "copyright.h".
+// 
+//
 
-
-#include "xli.h"
 #include <string.h>
 #include <limits.h>
-// this table is useful for quick conversions between depth and ncolors
 
+#include "xli.h"
+
+// this table is useful for quick conversions between depth and ncolors
 unsigned long DepthToColorsTable[] = {
 	/*  0 */ 1,
 	/*  1 */ 2,
@@ -174,9 +174,8 @@ Image* newCMapImage( unsigned int width, unsigned int height, unsigned int depth
 
 	CURRFUNC( "newCMapImage" );
 
-	/* special case for `zero' depth image, which is sometimes
-	 * interpreted as `one color'
-	 */
+	// special case for `zero' depth image, which is sometimes
+	// interpreted as `one color'
 	if ( depth == 0 ) {
 		depth = 1;
 	}
