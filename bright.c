@@ -1,19 +1,18 @@
-/* bright.c
- *
- * miscellaneous colormap altering functions
- *
- * jim frost 10.10.89
- *
- * Copyright 1989, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
-
+// bright.c
+//
+// miscellaneous colormap altering functions
+//
+//
+//
+// 19891010 Copyright 1989, 1991 Jim Frost. See file "copyright.h"
+//
+//
 
 #include "xli.h"
 
-/* alter an image's brightness by a given percentage
- */
+// alter an image's brightness by a given percentage
 
+// d: scale ICMAP palette or ITRUE pixel bytes by brightness percentage
 void brighten( Image* image, unsigned int percent, unsigned int verbose )
 {
 	unsigned int a;
@@ -82,6 +81,7 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 	}
 }
 
+// d: apply gamma lookup correction to ICMAP entries or ITRUE sample bytes
 void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 {
 	unsigned int a;
@@ -103,19 +103,23 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 
 	switch ( image->type ) {
 		case ICMAP:
-			for ( a= 0; a < image->rgb.used; a++ ) {
+			a = 0;
+			while ( a < image->rgb.used ) {
 				*( image->rgb.red + a )= gammamap[( *( image->rgb.red + a ) )>>8]<<8;
 				*( image->rgb.green + a )= gammamap[( *( image->rgb.green + a ) )>>8]<<8;
 				*( image->rgb.blue + a )= gammamap[( *( image->rgb.blue + a ) )>>8]<<8;
+				a = a + 1;
 			}
 			break;
 
 		case ITRUE:
 			size= image->width * image->height * 3;
 			destptr= image->data;
-			for ( a= 0; a < size; a++ ) {
+			a = 0;
+			while ( a < size ) {
 				*destptr= gammamap[*destptr];
 				destptr = destptr + 1;
+				a = a + 1;
 			}
 			break;
 	}
@@ -126,9 +130,8 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 	}
 }
 
-/*
- * Apply default gamma values to an image
- */
+// Apply default gamma values to an image
+// d: set default gamma metadata on bitmap image when unset
 void defaultgamma( Image* image )
 {
 	if ( BITMAPP( image ) ) { // We can't change the gamma of a bitmap
@@ -147,10 +150,9 @@ void defaultgamma( Image* image )
 	}
 }
 
-/* this initializes a lookup table for doing normalization
- */
+// this initializes a lookup table for doing normalization
 
-
+// d: populate lookup table mapping min..max intensity range to 0..255
 static void setupNormalizationArray( unsigned int min, unsigned int max, byte* array, unsigned int verbose )
 {
 	unsigned int a;
@@ -183,9 +185,9 @@ static void setupNormalizationArray( unsigned int min, unsigned int max, byte* a
 }
 
 
-/* normalize an image.
- */
+// normalize an image.
 
+// d: stretch image channel intensity range across full byte scale
 Image* normalize( Image* image, unsigned int verbose )
 {
 	unsigned int  a;
@@ -215,7 +217,8 @@ Image* normalize( Image* image, unsigned int verbose )
 		case ICMAP:
 			min= 256;
 			max = 0;
-			for ( a= 0; a < image->rgb.used; a++ ) {
+			a = 0;
+			while ( a < image->rgb.used ) {
 				byte red;
 				byte green;
 				byte blue;
@@ -241,20 +244,36 @@ Image* normalize( Image* image, unsigned int verbose )
 				if ( blue > max ) {
 					max= blue;
 				}
+				a = a + 1;
 			}
 			setupNormalizationArray( min, max, array, verbose );
 
 			newimage= newTrueImage( image->width, image->height );
 			srcptr= image->data;
 			destptr= newimage->data;
-			for ( y = 0; y < image->height; y++ ) {
-				for ( x = 0; x < image->width; x++ ) {
+			y = 0;
+			while ( y < image->height ) {
+				x = 0;
+				while ( x < image->width ) {
 					pixval = memToVal( srcptr, image->pixlen );
-					*destptr++ = array[image->rgb.red[pixval] >> 8];
-					*destptr++ = array[image->rgb.green[pixval] >> 8];
-					*destptr++ = array[image->rgb.blue[pixval] >> 8];
+					if ( image->rgb.used == 0 ) {
+						*destptr++ = array[0];
+						*destptr++ = array[0];
+						*destptr++ = array[0];
+					} else {
+						if ( pixval >= ( Pixel )image->rgb.used ) {
+							fprintf( stderr, "normalize: colormap index %lu out of range (used: %u)\n",
+							         ( unsigned long )pixval, image->rgb.used );
+							pixval = ( Pixel )( image->rgb.used - 1 );
+						}
+						*destptr++ = array[image->rgb.red[pixval] >> 8];
+						*destptr++ = array[image->rgb.green[pixval] >> 8];
+						*destptr++ = array[image->rgb.blue[pixval] >> 8];
+					}
 					srcptr = srcptr + ( image->pixlen );
+					x = x + 1;
 				}
+				y = y + 1;
 			}
 			newimage->title= dupString( image->title );
 			newimage->gamma= image->gamma;
@@ -264,8 +283,10 @@ Image* normalize( Image* image, unsigned int verbose )
 			srcptr= image->data;
 			min= 255;
 			max= 0;
-			for ( y= 0; y < image->height; y++ ) {
-				for ( x= 0; x < image->width; x++ ) {
+			y = 0;
+			while ( y < image->height ) {
+				x = 0;
+				while ( x < image->width ) {
 					if ( *srcptr < min ) {
 						min= *srcptr;
 					}
@@ -287,20 +308,26 @@ Image* normalize( Image* image, unsigned int verbose )
 						max= *srcptr;
 					}
 					srcptr = srcptr + 1;
+					x = x + 1;
 				}
+				y = y + 1;
 			}
 			setupNormalizationArray( min, max, array, verbose );
 
 			srcptr= image->data;
-			for ( y= 0; y < image->height; y++ ) {
-				for ( x= 0; x < image->width; x++ ) {
+			y = 0;
+			while ( y < image->height ) {
+				x = 0;
+				while ( x < image->width ) {
 					*srcptr= array[*srcptr];
 					srcptr = srcptr + 1;
 					*srcptr= array[*srcptr];
 					srcptr = srcptr + 1;
 					*srcptr= array[*srcptr];
 					srcptr = srcptr + 1;
+					x = x + 1;
 				}
+				y = y + 1;
 			}
 			newimage= image;
 			break;
@@ -316,9 +343,9 @@ Image* normalize( Image* image, unsigned int verbose )
 	return( newimage );
 }
 
-/* convert to grayscale
- */
+// convert to grayscale
 
+// d: convert ICMAP colormap entries or ITRUE pixels to luminance gray
 void gray( Image* image, int verbose )
 {
 	unsigned int a;
@@ -358,7 +385,8 @@ void gray( Image* image, int verbose )
 		case ITRUE:
 			size= image->width * image->height;
 			destptr= image->data;
-			for ( a= 0; a < size; a++ ) {
+			a = 0;
+			while ( a < size ) {
 				red= *destptr << 8;
 				green= *( destptr + 1 ) << 8;
 				blue= *( destptr + 2 ) << 8;
@@ -366,6 +394,7 @@ void gray( Image* image, int verbose )
 				*( destptr++ )= intensity; // red
 				*( destptr++ )= intensity; // green
 				*( destptr++ )= intensity; // blue
+				a = a + 1;
 			}
 			break;
 	}
