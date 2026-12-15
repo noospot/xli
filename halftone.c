@@ -1,26 +1,23 @@
-/* halftone.c:
- *
- * routine for dithering a color image to monochrome based on color
- * intensity.  this is loosely based on an algorithm which barry shein
- * (bzs@std.com) used in his "xf" program.
- *
- * jim frost 07.10.89
- *
- * 16/10/92 - re do intensity tables to be rounded (so that they add up
- *            properly !) - GWG
- *
- * Copyright 1989, 1990 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
-
+// halftone.c:
+//
+// ordered halftoning, dithering a color image to monochrome based on color
+// intensity.  
+//
+//
+//
+// 19921016 - re do intensity tables to be rounded,
+//            so that they add up properly !) - GWG
+// 19890710 Copyright 1989, 1990 Jim Frost. See file "copyright.h"
+// loosely based on program "xf" by barry shein (bzs@std.com)
+//
+//
 
 #include "xli.h"
 #include <string.h>
 
-/* RGB intensity tables.  red is (val * 0.30), green is (val * 0.59), blue
- * is (val * .11), where val is intensity >> 8.  these are used by the
- * colorIntensity() macro in images.h.
- */
+// RGB intensity tables.  red is (val * 0.30), green is (val * 0.59), blue
+// is (val * .11), where val is intensity >> 8.  these are used by the
+// colorIntensity() macro in images.h.
 
 unsigned short RedIntensity[256] = {
 	0,      77,     154,    230,    307,    384,    461,    538,
@@ -127,8 +124,7 @@ unsigned short BlueIntensity[256] = {
 	6984,   7012,   7040,   7068,   7096,   7124,   7153,   7181
 };
 
-/* 4x4 arrays used for dithering, arranged by nybble
- */
+// 4x4 arrays used for dithering, arranged by nybble
 
 #define GRAYS    17		// ((4 * 4) + 1) patterns for a good dither
 #define GRAYSTEP ((unsigned long)(65536 / GRAYS))
@@ -153,9 +149,9 @@ static byte DitherBits[GRAYS][4] = {
 	{0x0, 0x0, 0x0, 0x0}
 };
 
-/* simple dithering algorithm, really optimized for the 4x4 array
- */
+// simple dithering algorithm, really optimized for the 4x4 array
 
+// d: dither color image into 4x4 halftoned bit image
 Image* halftone( Image* cimage, unsigned int verbose )
 {
 	Image* image;
@@ -176,8 +172,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 		return ( NULL );
 	}
 
-	/* set up
-	 */
+	// set up
 
 	if ( GAMMA_NOT_EQUAL( cimage->gamma, 1.0 ) ) {
 		gammacorrect( cimage, 1.0, verbose );
@@ -189,24 +184,27 @@ Image* halftone( Image* cimage, unsigned int verbose )
 	}
 	image = newBitImage( cimage->width * 4, cimage->height * 4 );
 	if ( cimage->title ) {
-		image->title = ( strbyte* ) lmalloc( strlen( cimage->title ) + 13 );
+		image->title = ( strbyte* ) lcalloc( strlen( cimage->title ) + 13 );
 		sprintf( image->title, "%s (halftoned)", cimage->title );
 	}
 	image->gamma = cimage->gamma;
 	spl = cimage->pixlen;
-	dll = ( image->width / 8 ) + ( image->width % 8 ? 1 : 0 );
+	dll = image->width / 8;
+	if ( ( image->width % 8 ) != 0 ) {
+		dll = dll + 1;
+	}
 
-	/* if the number of possible pixels isn't very large, build an array
-	 * which we index by the pixel value to find the dither array index
-	 * by color brightness.  we do this in advance so we don't have to do
-	 * it for each pixel.  things will break if a pixel value is greater
-	 * than (1 << depth), which is bogus anyway.  this calculation is done
-	 * on a per-pixel basis if the colormap is too big.
-	 */
+	// if the number of possible pixels isn't very large, build an array
+	// which we index by the pixel value to find the dither array index
+	// by color brightness.  we do this in advance so we don't have to do
+	// it for each pixel.  things will break if a pixel value is greater
+	// than (1 << depth), which is bogus anyway.  this calculation is done
+	// on a per-pixel basis if the colormap is too big.
 
 	if ( CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
-		index = ( unsigned int* ) lmalloc( sizeof( unsigned int ) * cimage->rgb.used );
-		for ( x = 0; x < cimage->rgb.used; x++ ) {
+		index = ( unsigned int* ) lcalloc( sizeof( unsigned int ) * cimage->rgb.used );
+		x = 0;
+		while ( x < cimage->rgb.used ) {
 			*( index + x ) =
 			      ( ( unsigned long ) colorIntensity( *( cimage->rgb.red + x ),
 			                  *( cimage->rgb.green + x ),
@@ -214,6 +212,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 			if ( *( index + x ) >= GRAYS ) {	// rounding errors can do this
 				*( index + x ) = GRAYS - 1;
 			}
+			x = x + 1;
 		}
 	} else {
 		index = NULL;
@@ -223,16 +222,28 @@ Image* halftone( Image* cimage, unsigned int verbose )
 
 	sp = cimage->data;
 	dp = image->data;
-	for ( y = 0; y < cimage->height; y++ ) {
-		for ( x = 0; x < cimage->width; x++ ) {
+	y = 0;
+	while ( y < cimage->height ) {
+		x = 0;
+		while ( x < cimage->width ) {
 			dp2 = dp + ( x >> 1 );
 			color = memToVal( sp, spl );
 			if ( CMAPP( cimage ) ) {
-				if ( index ) {
-					dindex = *( index + color );
+				if ( cimage->rgb.used == 0 ) {
+					fprintf( stderr, "halftone: empty colormap\n" );
+					dindex = 0;
 				} else {
-					dindex =
-					      ( ( unsigned long ) colorIntensity( cimage->rgb.red[color], cimage->rgb.green[color], cimage->rgb.blue[color] ) ) / GRAYSTEP;
+					if ( color >= ( Pixel )cimage->rgb.used ) {
+						fprintf( stderr, "halftone: colormap index %lu out of range (used: %u)\n",
+						         ( unsigned long )color, cimage->rgb.used );
+						color = ( Pixel )( cimage->rgb.used - 1 );
+					}
+					if ( index ) {
+						dindex = *( index + color );
+					} else {
+						dindex =
+						      ( ( unsigned long ) colorIntensity( cimage->rgb.red[color], cimage->rgb.green[color], cimage->rgb.blue[color] ) ) / GRAYSTEP;
+					}
 				}
 			} else {
 				dindex =
@@ -242,29 +253,34 @@ Image* halftone( Image* cimage, unsigned int verbose )
 				dindex = GRAYS - 1;
 			}
 
-			/*
-			 * loop for the four Y bits in the dither pattern,
-			 * putting all four X bits in at once.
-			 * if it seems this would be hard to change to be an
-			 * NxN dithering array, that's right, since we're
-			 * banking on the fact that we need only shift the
-			 * mask based on whether x is odd or not.  an 8x8
-			 * array wouldn't even need that, but blowing an
-			 * image up by 64x is probably not a feature.
-			 */
+			// loop for the four Y bits in the dither pattern,
+			// putting all four X bits in at once.
+			// if it seems this would be hard to change to be an
+			// NxN dithering array, that's right, since we're
+			// banking on the fact that we need only shift the
+			// mask based on whether x is odd or not.  an 8x8
+			// array wouldn't even need that, but blowing an
+			// image up by 64x is probably not a feature.
 
+			a = 0;
 			if ( x & 1 ) {
-				for ( a = 0; a < 4; a++, dp2 += dll ) {
+				while ( a < 4 ) {
 					( *dp2 ) = ( *dp2 ) | ( DitherBits[dindex][a] );
+					dp2 = dp2 + dll;
+					a = a + 1;
 				}
 			} else {
-				for ( a = 0; a < 4; a++, dp2 += dll ) {
+				while ( a < 4 ) {
 					( *dp2 ) = ( *dp2 ) | ( ( DitherBits[dindex][a] << 4 ) );
+					dp2 = dp2 + dll;
+					a = a + 1;
 				}
 			}
-			sp = sp + ( spl );
+			sp = sp + spl;
+			x = x + 1;
 		}
-		dp = dp + ( ( dll << 2 ) );	// (dll * 4) but I like shifts
+		dp = dp + ( dll << 2 );	// (dll * 4) but I like shifts
+		y = y + 1;
 	}
 	if ( CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
 		lfree( ( byte* ) index );
