@@ -412,8 +412,7 @@ useful if the name of the image is \fI\-dither\fR, for instance.
 Normalize a color image.
 .TP
 \-rotate \fIdegrees\fR
-Rotate the image by \fIdegrees\fR clockwise.  The number must be a
-multiple of 90.
+Rotate the image by 90, 180, or 270 degrees.
 
 .SH IMAGE TYPES
 .PP
