@@ -279,7 +279,7 @@ static void QuantHistogram( Image* image, Box* box )
 					register byte g;
 					register byte b;
 					idx = memToVal( pixel, 1 );
-					if ( image->rgb.used > 0 && idx >= ( unsigned long ) image->rgb.used ) {
+					if ( idx >= ( unsigned long ) image->rgb.used ) {
 						idx = 0;
 					}
 					r = red[idx] >> ( 8 + cBits );
@@ -304,7 +304,7 @@ static void QuantHistogram( Image* image, Box* box )
 					register byte g;
 					register byte b;
 					idx = memToVal( pixel, image->pixlen );
-					if ( image->rgb.used > 0 && idx >= ( unsigned long ) image->rgb.used ) {
+					if ( idx >= ( unsigned long ) image->rgb.used ) {
 						idx = 0;
 					}
 					r = red[idx] >> ( 8 + cBits );
@@ -1545,7 +1545,7 @@ Image* expandtotrue( Image* image )
 					for ( x = 0; x < image->width; x++ ) {
 						register unsigned long temp;
 						temp = memToVal( spixel, 1 );
-						if ( image->rgb.used > 0 && temp >= ( unsigned long ) image->rgb.used ) {
+						if ( temp >= ( unsigned long ) image->rgb.used ) {
 							temp = 0;
 						}
 						temp = RGB_TO_TRUE( image->rgb.red[temp],
@@ -1561,7 +1561,7 @@ Image* expandtotrue( Image* image )
 					for ( x = 0; x < image->width; x++ ) {
 						register unsigned long temp;
 						temp = memToVal( spixel, image->pixlen );
-						if ( image->rgb.used > 0 && temp >= ( unsigned long ) image->rgb.used ) {
+						if ( temp >= ( unsigned long ) image->rgb.used ) {
 							temp = 0;
 						}
 						temp = RGB_TO_TRUE( image->rgb.red[temp],
