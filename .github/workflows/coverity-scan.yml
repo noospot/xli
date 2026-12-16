@@ -2,7 +2,7 @@ name: Coverity Scan
 
 on:
   schedule:
-    - cron: "0 7 * * *"
+    - cron: "0 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v6
 
-      - name: Check for changes since the last successful scan
+      - name: Check changes since last successful scan
         id: changes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,7 +74,7 @@ jobs:
 
           coverity_bin=$(find "$RUNNER_TEMP/coverity" -type f -name cov-build -print -quit)
           if [[ -z "$coverity_bin" ]]; then
-            echo "The downloaded Coverity tools do not contain cov-build." >&2
+            echo "downloaded Coverity tools do not contain cov-build." >&2
             exit 1
           fi
           dirname "$coverity_bin" >> "$GITHUB_PATH"
@@ -100,5 +100,5 @@ jobs:
             --form "email=$COVERITY_SCAN_EMAIL" \
             --form "file=@$RUNNER_TEMP/cov-int.tar.gz" \
             --form "version=$GITHUB_SHA" \
-            --form "description=GitHub Actions scan for $GITHUB_SHA" \
+            --form "description=GitHub Actions scan $GITHUB_SHA" \
             "https://scan.coverity.com/builds?project=$COVERITY_PROJECT"
