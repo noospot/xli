@@ -91,7 +91,7 @@ byte* file_fetch( const strbyte* file )
 
 static inline uint32_t fetch_int32( FILE* fh )
 {
-	int i;
+	byte i;
 	int ch;
 	uint32_t fi;
 
@@ -103,7 +103,13 @@ static inline uint32_t fetch_int32( FILE* fh )
 			fprintf( stderr, "fetch_int32: unexpected EOF while reading 32-bit value\n" );
 			return 0;
 		}
-		fi = ( fi << 8 ) | ( uint32_t )( unsigned char )ch;
+		if ( ch < 0 ) {
+			ch=0;
+		}
+		if ( ch >0xFF ) {
+			ch=0xFF;
+		}
+		fi = ( fi << 8 ) | ( uint32_t )( unsigned  )ch;
 		i = i + 1;
 	}
 	return fi;
@@ -111,7 +117,7 @@ static inline uint32_t fetch_int32( FILE* fh )
 
 static inline uint32_t fetch_leint32( FILE* fh )
 {
-	int i;
+	byte i;
 	int ch;
 	int shift;
 	uint32_t fi;
@@ -121,11 +127,17 @@ static inline uint32_t fetch_leint32( FILE* fh )
 	while ( i < 4 ) {
 		ch = fgetc( fh );
 		if ( ch == EOF ) {
-			fprintf( stderr, "fetch_leint32: unexpected EOF while reading 32-bit value\n" );
+			fprintf( stderr, "fetch_leint32: unexpected EOF\n" );
 			return 0;
 		}
+		if ( ch < 0 ) {
+			ch=0;
+		}
+		if ( ch >0xFF ) {
+			ch=0xFF;
+		}
 		shift = i * 8;
-		fi = fi | ( ( uint32_t )( unsigned char )ch << shift );
+		fi = fi | ( ( uint32_t ) ch << shift  );
 		i = i + 1;
 	}
 	return fi;
