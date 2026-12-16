@@ -1,3 +1,9 @@
+20261215
+45+ coverity scan issues fixed, see https://scan.coverity.com/projects/noospot-xli
+improved documentations.
+TIFF identification prints infos about TIFF type, colors encoding, and other things. 
+
+
 20261210
 new SGI Silicon Graphics Images decoder/loader sgi.c
 XWD fix XYPixmap with MSB,LSB
