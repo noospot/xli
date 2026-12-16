@@ -1141,11 +1141,7 @@ static int IMG_ReadHeader ( ZFILE* zf, IMG_Header* h, byte* ext_memblock, unsign
 			return( 2 );
 		}
 		while ( tlen > 0 ) {
-			if ( ( tlen > IMG_MAX_EXT_BYTES ) ) {
-				rlen = IMG_MAX_EXT_BYTES;
-			} else {
-				rlen = tlen;
-			}
+			rlen = tlen;
 			zread( zf,junk,rlen );
 			if ( ext_memblock != NULL && ext_cap > copied ) {
 				unsigned int chunk_u = ( unsigned int ) rlen;
