@@ -41,12 +41,8 @@ static void delayAlarmHandler( int sig_no )
 static int getNextEventWithTimeout( Display* disp, XEvent* event )
 {
 
-#if (defined(SYSV) || defined(SVR4)) && !defined(__hpux) && !defined(_CRAY)
-	struct pollfd pfd[1];
-#else
 	fd_set rmask;
 	int nfound;
-#endif
 
 	// force any output to occur before we set & spin
 
@@ -58,18 +54,12 @@ static int getNextEventWithTimeout( Display* disp, XEvent* event )
 			XNextEvent( disp, event );
 			return ( 1 );
 		}
-#if (defined(SYSV) || defined(SVR4)) && !defined(__hpux) && !defined(_CRAY)
-		pfd[0].fd = ConnectionNumber( disp );
-		pfd[0].events = POLLIN;
-		poll( pfd, 1, -1L );	// use very long timeout
-		switch ( pfd[0].revents ) {
-#else
+
 		FD_ZERO( &rmask );
 		FD_SET( ConnectionNumber( disp ), &rmask );
 		nfound = select( ConnectionNumber( disp ) + 1, &rmask,
 		                 ( fd_set* ) 0, ( fd_set* ) 0, /*(struct timeval *) */ 0 );
 		switch ( nfound ) {
-#endif
 			case -1:
 				if ( errno == EINTR ) {
 					goto alarm_next_iter;
