@@ -16,16 +16,7 @@
 #include <errno.h>
 #include <sys/types.h>
 #include <sys/select.h>
-#if defined(linux)
-	#include <sys/time.h>
-#endif
-#if (defined(SYSV) || defined(SVR4)) && !defined(__hpux) && !defined(_CRAY)
-	#include <stropts.h>
-	#include <poll.h>
-#endif
-#if defined(_AIX) || defined(__NetBSD__)
-	#include <sys/select.h>
-#endif
+
 
 static Window ImageWindow = 0;
 static Window ViewportWin = 0;

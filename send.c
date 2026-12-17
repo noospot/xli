@@ -55,13 +55,10 @@ Pixmap ximageToPixmap( Display* disp, Window parent, XImageInfo* xii )
 
 // find the best pixmap depth supported by the server for a particular
 // visual and return that depth.
-//
-// this is complicated by R3's lack of XListPixmapFormats so we fake it
-// by looking at the structure ourselves.
 static unsigned int bitsPerPixelAtDepth( Display* disp, int scrn, unsigned int depth )
 {
 	( void )scrn;
-#if defined(XlibSpecificationRelease) && (XlibSpecificationRelease >= 4)
+
 	// the way things are
 	XPixmapFormatValues* xf;
 	int nxf;
@@ -83,17 +80,6 @@ static unsigned int bitsPerPixelAtDepth( Display* disp, int scrn, unsigned int d
 		a = a + 1;
 	}
 	XFree( xf );
-#else // the way things were (X11R3) 
-	unsigned int a;
-
-	a = 0;
-	while ( a < disp->nformats ) {
-		if ( disp->pixmap_format[a].depth == ( long int )depth ) {
-			return( disp->pixmap_format[a].bits_per_pixel );
-		}
-		a = a + 1;
-	}
-#endif
 
 	// this should never happen; if it does, we're in trouble
 	fprintf( stderr, "bitsPerPixelAtDepth: Can't find pixmap depth info!\n" );

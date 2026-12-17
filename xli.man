@@ -189,10 +189,9 @@ looking for images.  These are loaded from ~/.xlirc and
 optionally from a system wide file (normally /etc/xlirc).
 .TP
 \-pixmap
-Force the use of a pixmap as backing\-store.  This is provided for
-servers where backing\-store is broken (such as some versions of the
-AIXWindows server).  It may improve scrolling performance on servers
-which provide backing\-store.
+Use a pixmap as backing\-store.  This is provided for servers where 
+backing\-store is broken. It may improve scrolling performance on 
+servers which provide backing\-store.
 .TP
 \-private
 Force the use of a private colormap.  Normally colors are allocated

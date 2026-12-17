@@ -110,12 +110,13 @@ int main( int argc, strbyte* argv[] )
 	signal( SIGFPE, internalError );
 	signal( SIGILL, internalError );
 
-#if defined(_AIX) && defined(_IBMR2)
-	// the RS/6000 (AIX 3.1) has a signal, SIGDANGER, which the program get
+#ifdef SIGDANGER
+	// AIX has a signal, SIGDANGER, which the program get
 	// when memory is exhausted.  since malloc() can overcommit,
 	// it's a good idea to catch this one.
 	signal( SIGDANGER, memoryExhausted );
 #endif
+
 
 	if ( argc < 2 ) {
 		usage( argv[0] );
