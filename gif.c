@@ -475,30 +475,14 @@ static int gifin_open_image( void )
 }
 
 
-
-// add a new string to the string table, print error on table full
-static inline int gifin_add_string_orig( int p, int e )
-{
-	if ( table_size >= STRING_TABLE_SIZE ) {
-		fprintf( stderr, "gifin_add_string: %s, %i\n", GIFIN_ERR_TAO_STR, table_size );
-		return GIFIN_ERR_TAO;
-	}
-
-	prefix[table_size] = p;
-	extnsn[table_size] = e;
-
-	if ( ( table_size == code_mask ) && ( code_size < 12 ) ) {
-		code_size = code_size + 1;
-		code_mask = ( 1 << code_size ) - 1;
-	}
-
-	table_size = table_size + 1;
-	return GIFIN_OK;
-}
-
 // add a new string to the string table, if table gets full, return
 static inline int gifin_add_string( int p, int e )
 {
+	// NOTIMPLEMENTED maybe there could be a -strict option 
+	// if ( table_size >= STRING_TABLE_SIZE ) {
+	// 	fprintf( stderr, "gifin_add_string: %s, %i\n", GIFIN_ERR_TAO_STR, table_size );
+	// 	return GIFIN_ERR_TAO;
+	// }
 	if ( table_size >= STRING_TABLE_SIZE ) {
 		return GIFIN_OK;
 	}
