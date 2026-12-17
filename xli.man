@@ -194,11 +194,11 @@ backing\-store is broken. It may improve scrolling performance on
 servers which provide backing\-store.
 .TP
 \-private
-Force the use of a private colormap.  Normally colors are allocated
-shared unless there are not enough colors available.
+Use  a private colormap.  Normally colors are allocated shared unless 
+there are not enough colors available.
 .TP
 \-quiet
-Forces \fIxli\fR to be quiet.
+Quiet \fIxli\fR, do not print anything.
 
 .TP
 \-supported
