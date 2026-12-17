@@ -17,9 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <dirent.h>
-#ifndef VMS
-	#include <pwd.h>
-#endif
+#include <pwd.h>
 #include <errno.h>
 #include <string.h>
 
@@ -158,9 +156,6 @@ void loadPathsAndExts( void )
 	memset( buf, 0, sizeof( buf ) );
 	strbyte* homedir = NULL;
 
-#ifdef VMS
-	homedir = "/sys$scratch";
-#else // !VMS
 	homedir = getenv( "HOME" );
 	if ( homedir == NULL || homedir[0] == '\0' ) {
 		struct passwd* pw = getpwuid( getuid() );
@@ -171,7 +166,6 @@ void loadPathsAndExts( void )
 			homedir = pw->pw_dir;
 		}
 	}
-#endif // !VMS
 
 	if ( homedir != NULL ) {
 		snprintf( buf, sizeof( buf ), "%s/.xlirc", homedir );

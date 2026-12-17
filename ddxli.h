@@ -1,8 +1,8 @@
-/*
- * General Device dependent code for xli.
- *
- * Author; Graeme W. Gill
- */
+// 
+// General Device dependent code for xli.
+// 
+// Author; Graeme W. Gill
+// 
 
 
 #ifndef DDXLI_H
@@ -23,15 +23,9 @@
 #include <string.h>
 
 
-#ifdef VMS
-	#define R_OK 4
-	#define NO_UNCOMPRESS
-#endif
-
 // xli specific data types
-
 typedef unsigned long Pixel;	    // what X thinks a pixel is
-typedef unsigned short Intensity;	// what X thinks an RGB intensity is
+typedef unsigned short Intensity;   // what X thinks an RGB intensity is
 
 // Display device dependent Information structure
 typedef struct {
@@ -42,8 +36,7 @@ typedef struct {
 	Colormap colormap;
 } DisplayInfo;
 
-// This struct holds the X-client side bits for a rendered image.
-
+// X-client side rendered image.
 typedef struct {
 	Display* disp;		// destination display
 	int scrn;		// destination screen
@@ -70,4 +63,4 @@ int xliDefaultVisual( void );
 void xliGammaCorrectXColor( XColor* xlicolor, double gamma );
 
 
-#endif
+#endif  // ddxli.h

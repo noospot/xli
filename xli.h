@@ -12,9 +12,8 @@
 	#define SYSV			// SYSV is out System V flag
 #endif
 
-#ifndef VMS
-	#include <unistd.h>
-#endif
+#include <unistd.h>
+
 
 #include <stdio.h>
 #include <stdlib.h>

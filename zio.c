@@ -25,9 +25,6 @@
 
 #include "xli.h"
 
-#ifdef VMS
-	#define NO_UNCOMPRESS		// VMS doesn't have uncompress
-#endif
 
 // ANSI C doesn't declare popen in stdio.h !
 FILE* popen( const strbyte*, const strbyte* );
@@ -464,11 +461,7 @@ _zopen( ZFILE* zf )
 		} else {
 			// default to normal stream
 			zf->type = ZSTANDARD;
-#ifdef VMS
-			zf->stream = fopen( name, "r", "ctx=bin", "ctx=stm", "rfm=stmlf" );
-#else
 			zf->stream = fopen( name, "r" );
-#endif
 		}
 	}
 
