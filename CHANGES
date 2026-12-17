@@ -15,7 +15,7 @@ BMP boundaries renamed as BMP_MAX_*
 easier gzip/bzip config
 JPG add JPEG_MAX_* vars
 JPG downscaling with libjpeg DCT scale 
-JPG verify mem alloc boundarries with libjpeg result dimensions
+JPG verify mem alloc boundaries with libjpeg result dimensions
 
 
 20261207
