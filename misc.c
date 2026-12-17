@@ -482,7 +482,7 @@ size_t getAvailableMemoryBytes( void )
 {
 #if defined(__linux__)
 	FILE* fp = fopen( "/proc/meminfo", "r" );
-	char line[256];
+	strbyte line[256];
 
 	if ( fp != NULL ) {
 		while ( fgets( line, sizeof( line ), fp ) != NULL ) {

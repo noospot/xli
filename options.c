@@ -370,7 +370,7 @@ static void printHelpEntry( const OptionArray* entry )
 	}
 
 	cursor = entry->description;
-	while ( *cursor != '\0' && isspace( ( unsigned char ) *cursor ) ) {
+	while ( *cursor != '\0' && isspace( ( byte ) *cursor ) ) {
 		cursor = cursor + 1;
 	}
 	if ( *cursor == '\0' ) {
@@ -385,7 +385,7 @@ static void printHelpEntry( const OptionArray* entry )
 		const strbyte* last_space;
 		size_t line_len;
 
-		while ( *cursor != '\0' && isspace( ( unsigned char ) *cursor ) ) {
+		while ( *cursor != '\0' && isspace( ( byte ) *cursor ) ) {
 			cursor = cursor + 1;
 		}
 		if ( *cursor == '\0' ) {
@@ -395,7 +395,7 @@ static void printHelpEntry( const OptionArray* entry )
 		scan = cursor;
 		last_space = NULL;
 		while ( *scan != '\0' && ( size_t )( scan - cursor ) < ( size_t )HELP_DESC_WIDTH ) {
-			if ( isspace( ( unsigned char ) *scan ) ) {
+			if ( isspace( ( byte ) *scan ) ) {
 				last_space = scan;
 			}
 			scan = scan + 1;

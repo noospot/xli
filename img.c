@@ -37,7 +37,7 @@ static unsigned long img_get_file_size( const strbyte* fullname )
 {
 	struct stat st;
 	if ( fullname != NULL
-	&& stat( ( const char* ) fullname, &st ) == 0
+	&& stat( ( const strbyte* ) fullname, &st ) == 0
 	&& st.st_size > 0 ) {
 		return ( unsigned long ) st.st_size;
 	}
@@ -63,7 +63,7 @@ static unsigned int img_reverse_byte_bits( unsigned int val )
 	return rev;
 }
 
-static inline const char* img_dialect_name( IMG_Dialect dialect )
+static inline const strbyte* img_dialect_name( IMG_Dialect dialect )
 {
 	switch ( dialect ) {
 		case IMG_DIALECT_XEROX:
@@ -83,7 +83,7 @@ static inline const char* img_dialect_name( IMG_Dialect dialect )
 	}
 }
 
-static inline const char* img_layout_name( IMG_PlaneLayout layout )
+static inline const strbyte* img_layout_name( IMG_PlaneLayout layout )
 {
 	switch ( layout ) {
 		case IMG_LAYOUT_PLANAR_INTERLEAVED:

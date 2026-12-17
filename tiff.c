@@ -62,7 +62,7 @@ static const strbyte* tiff_inkset_name( TIFF* tif )
 }
 
 // d: no-op warning handler to avoid noisy libtiff tag warnings
-static void tiff_silent_warning( const char* module, const char* fmt, va_list ap )
+static void tiff_silent_warning( const strbyte* module, const strbyte* fmt, va_list ap )
 {
 	( void ) module;
 	( void ) fmt;
@@ -144,9 +144,9 @@ bool tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
 	#endif
 	
 	if ( TIFFIsTiled( tif ) ) {
-		layout = "tiled";
+		layout = "tiled, ";
 	} else {
-		layout = "stripes";
+		layout = "";
 	}
 	const strbyte* photo_str;
 
@@ -160,7 +160,7 @@ bool tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
 		int has_extra;
 
 		has_extra = TIFFGetField( tif, TIFFTAG_EXTRASAMPLES, &extraCount, &extraTypes );
-		printf( "%s is a %ux%u %s %s, %s, %u spp",
+		printf( "%s is a %ux%u %s %s, %s%uspp",
 		        name, w, h, sort, photo_str,
 		        layout, ( unsigned int ) samplesPerPixel );
 		if ( has_extra && extraCount > 0 ) {

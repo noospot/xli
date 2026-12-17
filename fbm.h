@@ -60,7 +60,7 @@ fbm_err_string fbm_err_strings[] = {
 
 # define FBM_MAGIC	"%bitmap"
 
-// FBM bitmap headers in files (null terminated 12 character ascii strings)
+// FBM bitmap headers in files (null terminated 12 bytes ascii strings)
 typedef struct fbm_filehdr_struct {
 	strbyte	magic[8];		// 2 bytes FBM_MAGIC number
 	strbyte	cols[8];		// Width in pixels
