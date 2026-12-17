@@ -366,7 +366,7 @@ strbyte* expandPath( strbyte* p )
 	int var = 0;
 
 	while ( *p != '\0' ) {
-		if ( isspace( ( unsigned char ) *p ) != 0 ) {
+		if ( isspace( ( byte ) *p ) != 0 ) {
 			break;
 		}
 
@@ -374,7 +374,7 @@ strbyte* expandPath( strbyte* p )
 			var = var + 1;
 		} else if ( *p == '~' ) {
 			buf1[b1] = '\0';
-			const char* home_val = getenv( "HOME" );
+			const strbyte* home_val = getenv( "HOME" );
 			if ( home_val != NULL ) {
 				size_t rem = ( size_t ) BUFSIZ - b1;
 				if ( rem > 1 ) {
@@ -389,7 +389,7 @@ strbyte* expandPath( strbyte* p )
 			if ( var != 0 ) {
 				buf1[b1] = '\0';
 				buf2[b2] = '\0';
-				const char* env_val = getenv( buf2 );
+				const strbyte* env_val = getenv( buf2 );
 				if ( env_val != NULL ) {
 					size_t rem = ( size_t ) BUFSIZ - b1;
 					if ( rem > 1 ) {
