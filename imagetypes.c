@@ -1,13 +1,12 @@
-/* imagetypes.c:
- *
- * this contains the ImageTypes array
- *
- * jim frost 09.27.89
- *
- * Copyright 1989, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
-
+// imagetypes.c:
+// 
+// ImageTypes array
+// 
+//
+// 
+// 19890927 Copyright 1989, 1991 Jim Frost. See file "copyright.h".
+// 
+//
 
 #include "xli.h"
 #include "imagetypes.h"
@@ -30,6 +29,9 @@ static struct {
 #ifdef HAS_JPEG
 	{jpegIdent,	jpegLoad,	"JPEG Image JPEG, JFIF"},
 #endif
+#ifdef HAS_JXL
+	{jxlIdent,	jxlLoad,	"JPEG-XL jpeg Image"},
+#endif		
 #ifdef HAS_WEBP
 	{webpIdent,	webpLoad,	"WEBP Image"},
 #endif
