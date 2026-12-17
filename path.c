@@ -198,22 +198,52 @@ static int fileIsOk( strbyte* fullname, struct stat* sbuf )
 	return access( fullname, R_OK );
 }
 
-// d: check candidate path and optional compressed suffix
+// d: check candidate path and optional compressed suffixes
 static int tryCandidatePath( strbyte* candidate, struct stat* sbuf )
 {
+	int status;
+	size_t cur_len;
+	size_t suf_len;
+
 	if ( stat( candidate, sbuf ) == 0 ) {
 		return fileIsOk( candidate, sbuf );
 	}
 
-#ifndef NO_COMPRESS
-	size_t cur_len = strlen( candidate );
-	size_t z_len = strlen( ".Z" );
-	if ( ( cur_len + z_len + 1 ) <= ( size_t ) BUFSIZ ) {
+#ifndef NO_UNCOMPRESS
+	cur_len = strlen( candidate );
+
+	suf_len = strlen( ".Z" );
+	if ( ( cur_len + suf_len + 1 ) <= ( size_t ) BUFSIZ ) {
 		snprintf( candidate + cur_len, ( size_t ) BUFSIZ - cur_len, "%s", ".Z" );
 		if ( stat( candidate, sbuf ) == 0 ) {
 			return fileIsOk( candidate, sbuf );
 		}
+		candidate[cur_len] = '\0';
 	}
+
+#ifdef HAVE_GUNZIP
+	suf_len = strlen( ".gz" );
+	if ( ( cur_len + suf_len + 1 ) <= ( size_t ) BUFSIZ ) {
+		snprintf( candidate + cur_len, ( size_t ) BUFSIZ - cur_len, "%s", ".gz" );
+		status = stat( candidate, sbuf );
+		if ( status == 0 ) {
+			return fileIsOk( candidate, sbuf );
+		}
+		candidate[cur_len] = '\0';
+	}
+#endif
+
+#ifdef HAVE_BUNZIP2
+	suf_len = strlen( ".bz2" );
+	if ( ( cur_len + suf_len + 1 ) <= ( size_t ) BUFSIZ ) {
+		snprintf( candidate + cur_len, ( size_t ) BUFSIZ - cur_len, "%s", ".bz2" );
+		status = stat( candidate, sbuf );
+		if ( status == 0 ) {
+			return fileIsOk( candidate, sbuf );
+		}
+		candidate[cur_len] = '\0';
+	}
+#endif
 #endif
 
 	return 1;
