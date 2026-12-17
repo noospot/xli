@@ -3,7 +3,7 @@ INSTALL
 
 REQUIRED BUILD DEPENDENCIES
 
-	xli was tested to build on i386 and amd64 system, it could build with other arch.
+     xli was tested to build on i386 and amd64 system, it could build with other arch.
 
      on a debian system,
      apt install debhelper-compat libjpeg-dev libpng-dev libx11-dev libxext-dev libexif-dev libwebp-dev libtiff-dev pkgconf zlib1g-dev
@@ -23,44 +23,47 @@ REQUIRED BUILD DEPENDENCIES
 
 CONFIGURE
 
-    There are a few compilation flags in the Makefile file one may need/want to change.
-          
-    defines are:
+     There are a few compilation flags in the Makefile file one may need/want to change.
 
-	default is to use uncompress with .gz && .Z files
-	-DHAVE_GUNZIP use gunzip rather than uncompress   .gz , .Z
-	-HAVE_BUNZIP2 also use bunzip2  .bz2
-	-DNO_UNCOMPRESS if the system doesn't have uncompress or gunzip.
+     defines are:
 
-    if some dependencies are missing, those variables can be commented/unset:
-    HAS_JPEG HAS_PNG HAS_TIFF HAS_WEBP HAS_EXIF 
+     default is to use 'uncompress' with .gz && .Z files, to change, those variables can be commented/unset
+     HAVE_GUNZIP use 'gunzip' rather than 'uncompress'   .gz , .Z
+     HAVE_BUNZIP2 also use 'bunzip2'    .bz2
+     NO_UNCOMPRESS disable on-the fly decompression.
 
-    It maybe will matter changing some other variables to adapt to the system, as PKG_CONFIG, INSTALLDIR...
-  
+     if some dependencies are missing, those variables can be commented/unset:
+     HAS_JPEG HAS_PNG HAS_TIFF HAS_WEBP HAS_EXIF
+
+     It maybe will matter changing some other variables to adapt to the system, as PKG_CONFIG, INSTALLDIR...
+
 
 COMPILING
 
-    The easiest way of compiling it is to use the Makefile. Simply
-    run 'make', which should build xli.
+     The easiest way of compiling it is to use the Makefile.
+     Simply run 'make', which should build xli.
 
 
 INSTALL
 
-    to try the results:
-    ./xli   someimage
+     to try the results:
+     ./xli someimage
 
-    copy the binary to final location
-    cp xli  /usr/local/bin/
-	
+     copy the binary to final location
+     cp xli /usr/local/bin/xli
+
 
 DEBIAN PACKAGE
 
-    to build a debian package:
-	in the xli/ directory, run
-    dpkg-buildpackage -rfakeroot -D -b -uc
+     to build a debian package:
+ 
+     in the xli/ directory, run
+     make debian
 
-	the result is in upper dir
-	cd ..
+     the result is in upper dir
+     cd ..
 
-	install with
-	dpkg -i xli_version_arch.deb
+     install with
+     dpkg -i xli_version_arch.deb
+
+
