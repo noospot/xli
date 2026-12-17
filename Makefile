@@ -2,7 +2,7 @@
 # 
 
 
-# optionnal images filetypes (1 = enable, 0 = disable)
+# optional images filetypes (1 = enable, 0 = disable)
 HAS_JPEG = 1
 HAS_PNG  = 1
 HAS_TIFF = 1
@@ -84,7 +84,7 @@ endif
 GCCFLAGS= -fstrength-reduce -finline-functions
 CFLAGS += -Wall -Wextra  -DSYSPATHFILE=\"$(SYSPATHFILE)\" $(OPTIONALFLAGS) $(EXTRAFLAGS) $(GCCFLAGS) $(MISC_DEFINES)
 
-MISC= Makefile.std README ABOUTGAMMA CHANGES TODO INSTALL xli.man xliguide.txt 
+MISC= Makefile.std README ABOUTGAMMA CHANGES TODO INSTALL xli.1 xliguide.txt 
 
 BINMISC= chkgamma.jpg
 
@@ -94,14 +94,14 @@ INCS= cmuwmrast.h copyright.h fbm.h g3.h gif.h image.h imagetypes.h \
       tga.h bmp.h ddxli.h
 
 SRCS1= bright.c clip.c cmuwmrast.c compact.c dither.c faces.c fbm.c \
-       fill.c  g3.c gif.c halftone.c imagetypes.c img.c mac.c  \
+       fill.c g3.c gif.c halftone.c imagetypes.c img.c mac.c  \
        merge.c misc.c new.c options.c path.c pbm.c pcx.c \
        reduce.c rle.c rlelib.c root.c rotate.c send.c sgi.c smooth.c \
        sunraster.c value.c window.c xbm.c xli.c \
        xpm.c xwd.c zio.c zoom.c ddxli.c tga.c bmp.c $(OPT_SRCS)
 
 OBJS1= bright.o clip.o cmuwmrast.o compact.o dither.o faces.o fbm.o \
-       fill.o  g3.o gif.o halftone.o imagetypes.o img.o mac.o  \
+       fill.o g3.o gif.o halftone.o imagetypes.o img.o mac.o  \
        merge.o misc.o new.o options.o path.o pbm.o pcx.o \
        reduce.o rle.o rlelib.o root.o rotate.o send.o sgi.o smooth.o \
        sunraster.o value.o window.o xbm.o xli.o \
@@ -117,15 +117,6 @@ std:
 	@echo "Building standard distribution."
 	@$(MAKE) all CC=$(GCC) EXTRAFLAGS="$(GCCFLAGS)"
 
-# system-v build with cc
-sysv:
-	@echo "Building standard distribution for System-V."
-	$(MAKE) all CC=$(STD_CC) EXTRAFLAGS="-DSYSV"
-
-# sysv build with gcc
-sysv-gcc:
-	@echo "Building System-V distribution with GNU cc."
-	$(MAKE) all CC=$(GCC) EXTRAFLAGS="-DSYSV $(GCCFLAGS)"
 
 #install: $(SYSPATHFILE)
 #	$(RM) $(INSTALLDIR)/xli
@@ -157,29 +148,21 @@ debian:
 
 $(SYSPATHFILE):
 	@echo "*** Creating default $(SYSPATHFILE) since none found."
-	@echo "*** See the xli manual page for details on the contents"
-	@echo "*** of this file."
+	@echo "*** See the xli manual page about the contents "
+	@echo "*** $(SYSPATHFILE) could have."
 	cp /dev/null $(SYSPATHFILE)
-	echo "path= ~/Pictures" \
+	echo "path= ~/Images" \
 		>> $(SYSPATHFILE)
-	echo "extension=.gif .jpg .rle .sgi .ras .sun .xpm .xbm .pgm .ppm .pbm" \
+	echo "extension=.bmp .gif .itc .jpg .jpeg .ras .rle .sgi .sun .tga .tif .tiff .pbm .pcx .pgm .ppm .webp .xbm .xpm .xwd" \
 		>>$(SYSPATHFILE)
 
-# manual page
-xli.1: xli.man
-	$(RM) xli.1
-	cp -f xli.man  xli.1
-
 # text manual
-xli.txt: xli.man
+xli.txt: xli.1
 	$(RM) xli.txt
-	nroff -man -Tascii xli.man | col -b > xli.txt
+	nroff -man -Tascii xli.1 | col -b > xli.txt
 
 # devel versions
 devel:
 	@echo Building a devel version of xli.
-	make xli CFLAGS="-Wall -Wextra -Wstrict-prototypes -Winline -Wpadded   -Woverlength-strings -Wstack-protector -Wlong-long  -Wold-style-definition -fsanitize=address  -fno-omit-frame-pointer -g -DDEBUG -DSYSPATHFILE=\\\"$(SYSPATHFILE)\\\""
+	@$(MAKE) xli CFLAGS="-Wall -Wextra -Wstrict-prototypes -Winline -Wpadded -Woverlength-strings -Wstack-protector -Wlong-long -Wold-style-definition -fsanitize=address -fno-omit-frame-pointer -g -DDEBUG -DSYSPATHFILE=\\\"$(SYSPATHFILE)\\\""
 
-devel-sysv:
-	@echo Building a System-V devel version of xli
-	make xli CC=$(STD_CC) CFLAGS="-g -DDEBUG -DSYSPATHFILE=\\\"$(SYSPATHFILE)\\\" -DSYSV"
