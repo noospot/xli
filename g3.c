@@ -35,9 +35,6 @@
 
 #define BITS_TO_BYTES(bits)	(((bits)+7)/8)	// Bytes to contain bits
 #define TABSIZE(tab) (sizeof(tab)/sizeof(struct tableentry))
-#ifdef VMS
-	#define cols vmscols
-#endif
 
 /****
  **
