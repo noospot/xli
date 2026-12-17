@@ -14,6 +14,9 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 #ifdef HAS_JPEG
 	Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 #endif
+#ifdef HAS_JXL
+Image* jxlLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
+#endif
 Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 Image* bmpLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 
@@ -45,6 +48,9 @@ int sunRasterIdent( strbyte* fullname, strbyte* name );
 int gifIdent( strbyte* fullname, strbyte* name );
 #ifdef HAS_JPEG
 	int jpegIdent( strbyte* fullname, strbyte* name );
+#endif
+#ifdef HAS_JXL
+int jxlIdent( strbyte* fullname, strbyte* name );
 #endif
 int rleIdent( strbyte* fullname, strbyte* name );
 int bmpIdent( strbyte* fullname, strbyte* name );

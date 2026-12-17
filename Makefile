@@ -4,6 +4,7 @@
 
 # optional images filetypes (1 = enable, 0 = disable)
 HAS_JPEG = 1
+HAS_JXL = 1
 HAS_PNG  = 1
 HAS_TIFF = 1
 HAS_WEBP = 1
@@ -38,6 +39,13 @@ ifeq ($(HAS_JPEG),1)
 	LIBS     += `$(PKG_CONFIG) --libs libjpeg`
 	OPT_SRCS += jpeg.c
 	OPT_OBJS += jpeg.o
+endif
+
+ifeq ($(HAS_JXL),1)
+	CPPFLAGS += -DHAS_JXL `$(PKG_CONFIG) --cflags libjxl`
+	LIBS     += `$(PKG_CONFIG) --libs libjxl` -ljxl_threads
+	OPT_SRCS += jxl.c
+	OPT_OBJS += jxl.o
 endif
 
 ifeq ($(HAS_PNG),1)
