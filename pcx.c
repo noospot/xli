@@ -1,5 +1,7 @@
 //
-// pcx.c - load ZSoft PC Paintbrush (PCX) files
+// pcx.c 
+// 
+// load ZSoft PC Paintbrush (PCX) files
 //
 //
 // made next work by:
@@ -30,9 +32,11 @@
 //
 //
 
+#include <limits.h>
+
 #include "xli.h"
 #include "imagetypes.h"
-#include <limits.h>
+
 
 #define PCX_MAGIC      0x0a
 #define PCX_HDR_SIZE   128
@@ -710,22 +714,22 @@ int pcxIdent( strbyte* fullname, strbyte* name )
 
 	if ( pcxLoadHeader( zf, &hdr ) ) {
 		if ( hdr.encoding != 1 ) {
-			goto ident_done;
+			goto ident_ok;
 		}
 		if ( hdr.version > 5 || hdr.version == 1 ) {
-			goto ident_done;
+			goto ident_ok;
 		}
 		if ( hdr.bitsPerPixel != 1
 		&& hdr.bitsPerPixel != 2
 		&& hdr.bitsPerPixel != 4
 		&& hdr.bitsPerPixel != 8 ) {
-			goto ident_done;
+			goto ident_ok;
 		}
 		if ( hdr.planeCt < 1 || hdr.planeCt > 4 ) {
-			goto ident_done;
+			goto ident_ok;
 		}
 		if ( hdr.xmax < hdr.xmin || hdr.ymax < hdr.ymin ) {
-			goto ident_done;
+			goto ident_ok;
 		}
 		width = ( int ) hdr.xmax - ( int ) hdr.xmin + 1;
 		height = ( int ) hdr.ymax - ( int ) hdr.ymin + 1;
@@ -734,7 +738,7 @@ int pcxIdent( strbyte* fullname, strbyte* name )
 		ret = 1;
 	}
 
-ident_done:
+ident_ok:
 	zclose( zf );
 	return ret;
 }
