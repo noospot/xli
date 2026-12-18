@@ -1,25 +1,27 @@
-/** g3.c - read a Group 3 FAX file and product a bitmap
- **
- ** Adapted from Paul Haeberli's <paul@manray.sgi.com> G3 to Portable Bitmap
- ** code.
- **
- ** modified by jimf on 09.18.90 to fail on any load error.  this was done
- ** to cut down on the false positives caused by a lack of any read ID
- ** string.  the old errors are currently ifdef'ed out -- if wanting them,
- ** define ALLOW_G3_ERRORS.
- **/
-
-/* Edit History
-
-04/15/91   8 nazgul	Sanity check line widths
-			Doing a zclose on all failures
-04/14/91   1 schulert	add <sys/types> for SYSV systems
-04/13/91   6 nazgul	Handle reinvocation on the same file
-04/13/91   5 nazgul	Bug fix to retry with bitreversed, and do not double allocate on multiple calls
-04/12/91   4 nazgul	Spot faxes that do not have a 000 header
-			Handle faxes that have the bytes in the wrong order
-07/03/90   2 nazgul	Added recovery for premature EOF
-*/
+// g3.c
+// 
+// read a Group 3 FAX file and product a bitmap
+//
+//
+// 
+// Edit History
+// 
+// 19910415  8 nazgul	 Sanity check line widths
+// 		         Doing a zclose on all failures
+// 19910414  1 schulert  add <sys/types> for SYSV systems
+// 19910413  6 nazgul	 Handle reinvocation on the same file
+// 19910413  5 nazgul	 Bug fix to retry with bitreversed, and do not 
+//                       double allocate on multiple calls.
+// 19910412  4 nazgul	 Spot faxes that do not have a 000 header
+// 		         Handle faxes that have the bytes in the wrong order.
+// 19900918    jimf      fail on any load error, and reduce false positives 
+//                       caused by a lack of any read ID string.  
+// 19900703  2 nazgul	 Added recovery for premature EOF
+//
+// Adapted from Paul Haeberli's <paul@manray.sgi.com> G3 to Portable Bitmap
+// code.
+//
+//
 
 #include "xli.h"
 #include <sys/types.h>
@@ -27,20 +29,18 @@
 #include "g3.h"
 #include "imagetypes.h"
 
-/****
- **
- ** Local defines
- **
- ****/
+
+// 
+//  Local defines
+// 
 
 #define BITS_TO_BYTES(bits)	(((bits)+7)/8)	// Bytes to contain bits
 #define TABSIZE(tab) (sizeof(tab)/sizeof(struct tableentry))
+#define MAX_ERRORS	20
 
-/****
- **
- ** Local variables
- **
- ****/
+// 
+//  Local variables
+// 
 
 static int g3_eof = 0;
 static int g3_eols;
@@ -53,16 +53,13 @@ static int g3_verb;
 static int curbit;
 static int firstTime = 1;
 
-#define MAX_ERRORS	20
 
-/****
- **
- ** Local tables
- **
- ****/
-
+//
+// Local tables
+//
 tableentry* whash[HASHSIZE];
 tableentry* bhash[HASHSIZE];
+
 
 static int g3_skiptoeol( ZFILE* fd );
 static int g3_rawgetbit( ZFILE* fd );
@@ -288,16 +285,15 @@ static int g3_rawgetbit( ZFILE* fd )
 }
 
 
-/* All G3 images begin with a G3 EOL codeword which is eleven binary 0's
- * followed by one binary 1.  There could be up to 15 0' so that the image
- * starts on a byte boundary.
- */
-/*
- * They are all *supposed* to, but in fact some don't.  In fact pbmtog3 doesn't seem
- * to generate them.  So if that fails, we'll also try reading a line and seeing if
- * we get any errors.  Note that this means we had to move the call to g3_ident
- * to after the hash table init.  -nazgul
- */
+// All G3 images begin with a G3 EOL codeword which is eleven binary 0's
+// followed by one binary 1.  There could be up to 15 0' so that the image
+// starts on a byte boundary.
+// 
+// They are all *supposed* to, but in fact some don't.  In fact pbmtog3 doesn't seem
+// to generate them.  So if that fails, we'll also try reading a line and seeing if
+// we get any errors.  Note that this means we had to move the call to g3_ident
+// to after the hash table init.  -nazgul
+// 
 
 // Return TRUE if g3 image
 static bool	g3_ident( ZFILE* fd )
@@ -329,9 +325,9 @@ tryagain:
 	g3_error = NULL;
 	g3_eof = g3_eols = rows = cols = 0;
 
-	/* If we have the zeros we're off to a good start, otherwise,
-	 * skip some lines
-	 */
+	// If we have the zeros we're off to a good start, otherwise,
+	// skip some lines
+
 	for ( g3_rawzeros = 0; !g3_eof && !g3_rawgetbit( fd ) && g3_rawzeros < 16; ) {
 		;
 	}
@@ -356,11 +352,11 @@ tryagain:
 		}
 	}
 
-	/* Now get three lines and make sure they are the same length.  If not
-	 * give up.  Note that it is possible for this to give false positives
-	 * (value.o on a Sun IPC did) but it's unlikely enough that I think
-	 * we're okay.
-	 */
+	// Now get three lines and make sure they are the same length.  If not
+	// give up.  Note that it is possible for this to give false positives
+	// (value.o on a Sun IPC did) but it's unlikely enough that I think
+	// we're okay.
+	// 
 	if ( !g3_error ) {
 		col1 = g3_getfaxrow( fd, tmpline );
 	}
@@ -377,10 +373,10 @@ tryagain:
 	}
 	// if (ret) printf("%d = %d\n", col1, col2);
 
-	/* This bogus hack is to accommodate some fax modems which apparently
-	 * use a chip with a different byte order.  We simply try again with
-	 * the table reversed.
-	 */
+	// This bogus hack is to accommodate some fax modems which apparently
+	// use a chip with a different byte order.  We simply try again with
+	// the table reversed.
+	// 
 	if ( !ret && !reverse ) {
 		for ( i = 0; i < 8; ++i ) {
 			bmask[i] = 1 << i;
@@ -432,9 +428,9 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		g3_addtohash( bhash, extable, TABSIZE( extable ), BHASHA, BHASHB );
 	}
 
-	/* Calculate the number of bytes needed for maximum number of columns
-	 * (bits), create a temporary storage area for it.
-	 */
+	// Calculate the number of bytes needed for maximum number of columns
+	// (bits), create a temporary storage area for it.
+	// 
 	maxlinelen = BITS_TO_BYTES( MAXCOLS );
 
 	if ( !g3_ident( fd ) ) {
@@ -482,7 +478,7 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 }
 
 
-int	g3Ident( strbyte* fullname, strbyte* name )
+int g3Ident( strbyte* fullname, strbyte* name )
 {
 	ZFILE*	fd;
 	int i;
