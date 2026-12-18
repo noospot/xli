@@ -1,7 +1,7 @@
 //
-// zio.c:
+// zio.c
 // 
-// this properly opens and reads from an image file, compressed or otherwise.
+// opens and reads from an image file, compressed or otherwise.
 // 
 // 
 //
@@ -59,7 +59,7 @@ int zread( ZFILE* zf, byte* buf, int len )
 		// else we have run out of buffered data
 
 		// If we were reading from an aux buffer,
-		// retore the previous state
+		// restore the previous state
 		if ( zf->auxb != NULL ) {		// restore previous buffer
 			if ( zf->auxb != zf->buf ) {	// if not getc buffer
 				lfree( zf->auxb );      // was un-read buffer
@@ -151,6 +151,7 @@ skip_zread_iter:
 }
 
 #ifdef ZAPTOCACHE
+
 // append the given buffer data to the files read cache
 // (Allows reading blocks directly from input stream while
 // maintaining cache data)
@@ -185,8 +186,8 @@ static void _zaptocache( ZFILE* zf, byte* cbuf, int blen )
 	}
 }
 #endif
-// Return the files EOF status
 
+// Return the files EOF status
 int zeof( ZFILE* zf )
 {
 	return zf->eof;
@@ -199,9 +200,7 @@ void zclearerr( ZFILE* zf )
 }
 
 
-/* reset a read cache (reset means really close the file)
- */
-
+// reset a read cache (reset means really close the file)
 void zreset( strbyte* filename )
 {
 	int a;
@@ -211,8 +210,8 @@ void zreset( strbyte* filename )
 		return;
 	}
 
-	/* if NULL filename, reset the entire table
-	 */
+	// if NULL filename, reset the entire table
+
 	if ( !filename ) {
 		for ( a = 0; a < MAX_ZFILES; a++ ) {
 			if ( ZFileTable[a].filename ) {
@@ -304,16 +303,14 @@ ZFILE* zopen( strbyte* name )
 {
 	ZFILE* zf;
 
-	/* look for filename in open file table
-	 */
+	// look for filename in open file table
 
 	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ); zf++ ) {
 		if ( zf->filename && !strcmp( name, zf->filename ) ) {
 
-			/* if we try to reopen a file whose caching was
-			 * disabled, warn the user and try to recover.
-			 * we cannot recover if it was stdin.
-			 */
+			// if we try to reopen a file whose caching was
+			// disabled, warn the user and try to recover.
+			// we cannot recover if it was stdin.
 
 			if ( zf->nocache ) {
 				if ( zf->type == ZSTDIN ) {
@@ -338,8 +335,7 @@ ZFILE* zopen( strbyte* name )
 			return ( zf );
 		}
 	}
-	/* find unused ZFileTable entry
-	 */
+	// find unused ZFileTable entry
 
 	for ( zf = ZFileTable; zf < ( ZFileTable + MAX_ZFILES ) && zf->filename; zf++ ) {
 		// EMPTY
@@ -360,9 +356,8 @@ ZFILE* zopen( strbyte* name )
 }
 
 // Do an open given a file pointer
-// Return TRUE if open suceeded
-bool
-_zopen( ZFILE* zf )
+// Return TRUE if opened FALSE otherwise 
+bool _zopen( ZFILE* zf )
 {
 	strbyte* name = zf->filename;
 
@@ -387,10 +382,9 @@ _zopen( ZFILE* zf )
 		strbyte const* cmd = 0;
 
 #ifndef NO_UNCOMPRESS
-		/* if filename ends in `.Z' '.gz' or '.bz2', assign command to cmd
-		 * if the system doesn't have uncompress,
-		 * NO_UNCOMPRESS can be defined and it just won't try.
-		 */
+		// if filename ends in `.Z' '.gz' or '.bz2', assign command to cmd
+		// if the system doesn't have uncompress,
+		// NO_UNCOMPRESS can be defined and it just won't try.
 
 #ifdef HAVE_GUNZIP
 		// use gunzip with both .gz and .Z
@@ -543,10 +537,9 @@ strbyte* zgets( strbyte* buf, unsigned int size, ZFILE* zf )
 	return ( NULL );
 }
 
-/* Return a block of data back to the input stream.
- * Usefull if a load routine does its own buffering
- * and wants to return what is left after it has read an image.
- */
+// Return a block of data back to the input stream.
+// Usefull if a load routine does its own buffering
+// and wants to return what is left after it has read an image.
 void zunread( ZFILE* zf, byte const* buf, int len )
 {
 	byte* new;
@@ -590,9 +583,8 @@ void zunread( ZFILE* zf, byte const* buf, int len )
 }
 
 
-/* this turns off caching when an image has been identified and we will not
- * need to re-open it
- */
+// this turns off caching when an image has been identified and we will not
+// need to re-open it
 void znocache( ZFILE* zf )
 {
 	if ( FALSE == ZForceCache ) {
@@ -607,9 +599,8 @@ void zforcecache( bool v )
 }
 
 
-/* reset cache pointers in a ZFILE.  nothing is actually reset until a
- * zreset() is called with the filename.
- */
+// reset cache pointers in a ZFILE.  nothing is actually reset until a
+// zreset() is called with the filename.
 void zclose( ZFILE* zf )
 {
 	zf->dataptr = zf->data;
@@ -623,7 +614,7 @@ void zclose( ZFILE* zf )
 }
 
 // close the file and then re-open it.
-// Return TRUE on sucess.
+Return TRUE if valid, FALSE otherwise.
 bool
 _zreopen( ZFILE* zf )
 {
@@ -639,11 +630,9 @@ _zreopen( ZFILE* zf )
 	return ( TRUE );
 }
 
-/* Rewind the cached file. Warn the user if
- * this is not likely to work.
- * Return TRUE on sucess.
- */
-
+// Rewind the cached file. Warn the user if
+// this is not likely to work.
+Return TRUE if valid, FALSE otherwise.
 bool zrewind( ZFILE* zf )
 {
 	if ( zf->nocache ) {

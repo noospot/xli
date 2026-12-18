@@ -246,7 +246,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	// now we had better sort out the picture data
 
-	// rle stufff
+	// rle stuff
 	// Get space for a full color scan line
 	if ( ptype != SC_M && ptype != BW_NM ) {
 		scan = ( byte** ) lmalloc( sv_globals.sv_ncolors *

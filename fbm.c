@@ -265,7 +265,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	image->title= dupString( name );
 
 
-	// default linear grayscale ramp when 8-bit FBM imager is without a colormap
+	// default linear grayscale ramp when 8-bit FBM image is without a colormap
 	if ( fbmin_img_depth == 1 && fbmin_img_clrlen > 0 ) {
 		cm = ( byte* ) lmalloc( fbmin_img_clrlen );
 

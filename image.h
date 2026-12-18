@@ -223,7 +223,7 @@ static inline unsigned long memToValLSB( const void* ptr, unsigned int len )
 	return result;
 }
 
-// this is provided for orthagonality
+// this is provided for orthogonality
 
 // d: write 1 to 4 bytes in LSB-first byte order (least-significant byte first)
 static inline void valToMemLSB( unsigned long val, void* ptr, unsigned int len )

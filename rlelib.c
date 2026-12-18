@@ -964,7 +964,7 @@ int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
 /*****************************************************************
  * TAG( make_gamma )
  *
- * Makes a gamma compenstation map.
+ * Makes a gamma compensation map.
  * Inputs:
  *  gamma:			desired gamma
  * 	gammamap:		gamma mapping array

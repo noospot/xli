@@ -28,7 +28,7 @@ release version 1.18.1
 
 
 20261205
-window.c handle Expose events also if on backing-store path, fixes window update on xorg servers with backing-store anabled
+window.c handle Expose events also if on backing-store path, fixes window update on xorg servers with backing-store enabled
 cleanup manual page 
 cleaner cli -help print
 compact.c really compact cmap and reuse static array
@@ -120,9 +120,9 @@ renamed patchlevel patchlevel.h
 
 
 20250130 
-conditionned with a define loading gamma values from files
+conditioned with a define loading gamma values from files
 rle and png are doing. 
-remove abitrary gamma values set in jpeg.
+remove arbitrary gamma values set in jpeg.
 initialise with default instead of zero.
 env. vars & command line can set gamma .
 if wanting the xli<=1.17 method, change FILE_GAMMA 1 in xli.h
@@ -329,7 +329,7 @@ Last-Update: 2025-01-07
 patch: 400.png-fixes.patch
 Description: standard image ident description, multiple fixes
  change the way a png is reported with identify so it it nearer to the other filetypes.
- multiple smnall fixes.
+ multiple small fixes.
  fixing #474934
 Last-Update: 2025-01-07
 ---

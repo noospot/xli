@@ -377,7 +377,7 @@ tryagain:
 	}
 	// if (ret) printf("%d = %d\n", col1, col2);
 
-	/* This bogus hack is to accomodate some fax modems which apparently
+	/* This bogus hack is to accommodate some fax modems which apparently
 	 * use a chip with a different byte order.  We simply try again with
 	 * the table reversed.
 	 */
@@ -432,8 +432,8 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		g3_addtohash( bhash, extable, TABSIZE( extable ), BHASHA, BHASHB );
 	}
 
-	/* Calulate the number of bytes needed for maximum number of columns
-	 * (bits), create a temprary storage area for it.
+	/* Calculate the number of bytes needed for maximum number of columns
+	 * (bits), create a temporary storage area for it.
 	 */
 	maxlinelen = BITS_TO_BYTES( MAXCOLS );
 

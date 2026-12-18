@@ -41,6 +41,7 @@ static void delayAlarmHandler( int sig_no )
 static int getNextEventWithTimeout( Display* disp, XEvent* event )
 {
 
+
 	fd_set rmask;
 	int nfound;
 
@@ -93,7 +94,7 @@ static void setCursor( Display* disp, Window window, unsigned int iw, unsigned i
 }
 
 /*
- * place an image - ie. constain it to be as
+ * place an image - ie. contain it to be as
  * visible as possible in the window, then move it there.
  */
 
@@ -714,7 +715,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		const Atom NET_WM_NAME = XInternAtom( disp, "_NET_WM_NAME", 0 );
 		const Atom UTF8_STRING = XInternAtom( disp, "UTF8_STRING", 0 );
 		const Atom NET_WM_ICON_NAME = XInternAtom( disp, "_NET_WM_ICON_NAME", 0 );
-		if ( options->title ) {	// Option overides title
+		if ( options->title ) {	// Option overrides title
 			XStoreName( disp, ViewportWin, options->title );
 			XSetIconName( disp, ViewportWin, iconName( options->title ) );
 

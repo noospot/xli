@@ -316,7 +316,7 @@ OptionId optionNumber( strbyte* arg )
 				      && strncmp( arg + hyphen_count, Options[b].name, arg_len )==0 ) {
 					return ( Options[b].option_id );
 				}
-				// if another option beininning with the same string is found
+				// if another option beginning with the same string is found
 				if ( strncmp( arg + hyphen_count, Options[b].name, arg_len )==0 ) {
 					// Option substring is too short to disambiguate
 					return ( OPT_SHORTOPT );

@@ -771,7 +771,7 @@ skip_interlace_row:
 skip_seq_row1:
 				y = y + 1;
 			}
-		} else {	// less ususal case
+		} else {	// less usual case
 			pixptr= image->data;
 			y = 0;
 			while ( y < gifin_img_height ) {

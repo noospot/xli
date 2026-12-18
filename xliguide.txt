@@ -43,8 +43,8 @@ Identify function
 
 Loading the image
 
-       The load function is used to identify and load the file if it is recog‐
-       nized.  It  is  of the form: 
+       The load function is used to identify and load the file if it is recognised.
+       It  is  of the form: 
        Image *xyyzLoad(strbyte ∗fullname, ImageOptions ∗ image_ops, bool verbose) { }
 
        Identify the image as quickly as possible.
@@ -78,8 +78,7 @@ Loading the image
 
        Use printf to give verbose output on image details.
 
-       Use fprintf(stderr," ... ");  to give error warning if the file is cor‐
-       rupted.
+       Use fprintf(stderr," ... ");  to give error warning if the file is corrupted.
 
        use perror for a system error - ie. unable to open file.
 
@@ -91,11 +90,11 @@ Useful info in image_ops:
 
 Useful things to set in the image structure:
 
-	    strbyte ∗title;	/∗ name of image ∗/
-		rgb_cmap_t rgb;	/* planar RGB colormap of image if ICMAP type ∗/
-		byte ∗data;	/∗ data, rounded to full byte for each row ∗/
-	       float gamma;	/∗ gamma of display the image is adjusted ∗/
-				/∗ for, if known. ∗/
+	    strbyte ∗title;	  /∗ name of image ∗/
+		rgb_cmap_t rgb; /* planar RGB colormap of image if ICMAP type ∗/
+		byte ∗data;	  /∗ data, rounded to full byte for each row ∗/
+	       float gamma;	  /∗ gamma of display the image is adjusted ∗/
+				  /∗ for, if known. ∗/
 
 
 Creating and destroying Image structures:
@@ -177,8 +176,7 @@ File input resources:
 
 
        Some macros are provided to facilitate  reading	and  writing  elements
-       larger than a byte from/to a data buffer according to the desired endi‐
-       anness:
+       larger than a byte from/to a data buffer according to the desired endianness:
 
        Big endian: 
        #define memToVal(PTR,LEN)

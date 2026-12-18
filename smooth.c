@@ -170,7 +170,7 @@ Image* smooth( Image* isrc, int iterations, int verbose )
 
 	for ( a= 0; a < iterations; a++ ) {
 		tmp= doSmooth( src );
-		if( src != tmp && src != isrc ) {	// free imtermediate image
+		if( src != tmp && src != isrc ) {	// free intermediate image
 			freeImage( src );
 		}
 		src= tmp;
