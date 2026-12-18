@@ -46,7 +46,7 @@ jobs:
             build-essential \
             libexif-dev \
             libjpeg-dev \
-	          libjxl-dev \
+            libjxl-dev \
             libpng-dev \
             libtiff-dev \
             libwebp-dev \
