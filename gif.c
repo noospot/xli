@@ -21,11 +21,10 @@
 
 #include <string.h>
 
-/****
- **
- ** local variables
- **
- ****/
+
+//
+// local variables
+//
 
 static int interlace_start[4]= { // start line for interlacing
 	0, 4, 2, 1
@@ -47,9 +46,8 @@ static int  code_size;          // current code size
 static int  code_mask;          // current code mask
 static int  prev_code;          // previous code
 
-/*
- * NOTE: a long is assumed to be at least 32 bits wide
- */
+
+// NOTE: a long is assumed to be at least 32 bits wide
 static long work_data;          // working bit buffer
 static int  work_bits;          // working bit count
 
@@ -65,12 +63,9 @@ static byte pstk[PIXEL_STACK_SIZE];    // pixel stack
 static int  pstk_idx;           // pixel stack pointer
 
 
-/****
- **
- ** global variables
- **
- ****/
-
+// 
+//  global variables
+// 
 static int  gifin_rast_width;          // raster width
 static int  gifin_rast_height;         // raster height
 static byte gifin_g_cmap_flag;         // global colormap flag
@@ -95,9 +90,7 @@ static byte gifin_interlace_flag;      // interlace image format flag
 
 
 
-/*
- * d: push a single pixel onto the pixel stack or return error if overflow
- */
+// d: push a single pixel onto the pixel stack or return error if overflow
 static inline int push_pixel( int* pstk_idx, byte* pstk, byte p )
 {
 	if ( *pstk_idx == PIXEL_STACK_SIZE ) {
@@ -109,9 +102,8 @@ static inline int push_pixel( int* pstk_idx, byte* pstk, byte p )
 }
 
 
-/*
- * d: push a string denoted by a code onto the pixel stack
- */
+
+// d: push a string denoted by a code onto the pixel stack
 static inline int gifin_push_string( int code, int* pstk_idx, byte* pstk, int* prefix, int* extnsn, int* ps_rslt )
 {
 	int ps_code;
@@ -145,10 +137,8 @@ static inline int gifin_push_string( int code, int* pstk_idx, byte* pstk, int* p
 }
 
 
-/*
- * Look up the ascii message coresponding to
- * the error number.
- */
+// Look up the ascii message coresponding to
+// the error number.
 static inline strbyte* get_err_string( int errno )
 {
 	int i;
@@ -163,12 +153,8 @@ static inline strbyte* get_err_string( int errno )
 }
 
 
-
-
-/*
- * load a colormap from the input stream
- */
-
+// load a colormap from the input stream
+// 
 static inline int gifin_load_cmap( byte ( *cmap )[256], int ncolors )
 {
 	int i;
@@ -185,14 +171,11 @@ static inline int gifin_load_cmap( byte ( *cmap )[256], int ncolors )
 		i = i + 1;
 	}
 
-	// done!
 	return GIFIN_OK;
 }
 
 
-/*
- * verify raster and image dimensions
- */
+// verify raster and image dimensions
 static inline int verify_boundaries( int rwidth, int rheight )
 {
 	if ( rwidth <= MIN_GIF_WIDTH || rwidth > MAX_GIF_WIDTH ) {
@@ -205,10 +188,8 @@ static inline int verify_boundaries( int rwidth, int rheight )
 }
 
 
-/*
- * open a GIF file, using s as the input stream
- */
 
+// open a GIF file, using s as the input stream
 static int gifin_open_file( ZFILE* s, bool verbose )
 {
 	int errno;
@@ -293,15 +274,11 @@ static int gifin_open_file( ZFILE* s, bool verbose )
 		gifin_g_ncolors = 0;
 	}
 
-	// done!
 	return GIFIN_OK;
 }
 
 
-/*
- * read a new data block from the input stream
- */
-
+// read a new data block from the input stream
 static int gifin_read_data_block( void )
 {
 	// read the data block header
@@ -320,15 +297,12 @@ static int gifin_read_data_block( void )
 
 	buf_idx = 0;
 
-	// done!
 	return GIFIN_OK;
 }
 
 
-/*
- * skip an extension block in the input stream
- */
 
+// skip an extension block in the input stream
 static inline int gifin_skip_extension( void )
 {
 	int errno;
@@ -343,17 +317,14 @@ static inline int gifin_skip_extension( void )
 		}
 	} while ( buf_cnt > 0 );
 
-	// done!
 	return GIFIN_OK;
 }
 
 
-/*
- * open next GIF image in the input stream; returns GIFIN_OK if
- * successful. if there are no more images, returns GIFIN_DONE. (might
- * also return various GIFIN_ERR codes.)
- */
 
+// open next GIF image in the input stream; returns GIFIN_OK if
+// successful. if there are no more images, returns GIFIN_DONE. (might
+// also return various GIFIN_ERR codes.)
 static int gifin_open_image( void )
 {
 	int i;
@@ -470,7 +441,6 @@ static int gifin_open_image( void )
 	// initialize pixel stack
 	pstk_idx = 0;
 
-	// done!
 	return GIFIN_OK;
 }
 
@@ -599,15 +569,12 @@ static int gifin_get_pixel( int* pel )
 	pstk_idx = pstk_idx - 1;
 	*pel = ( int ) pstk[pstk_idx];
 
-	// done!
 	return GIFIN_OK;
 }
 
 
-/*
- * close an open GIF file
- */
 
+// close an open GIF file
 static int gifin_close_file( void )
 {
 	// make sure there's a file open
@@ -620,7 +587,6 @@ static int gifin_close_file( void )
 	file_open  = 0;
 	image_open = 0;
 
-	// done!
 	return GIFIN_OK;
 }
 
@@ -710,17 +676,15 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 
-	/* interlaced image -- futz with the vertical trace.  i wish i knew what
-	 * kind of drugs the GIF people were on when they decided that they
-	 * needed to support interlacing.
-	 */
-
+	// interlaced image -- futz with the vertical trace.  i wish i knew what
+	// kind of drugs the GIF people were on when they decided that they
+	// needed to support interlacing.
+	// 
 	if ( gifin_interlace_flag ) {
 		scanlen= image->height * image->pixlen;
 
-		/* interlacing takes four passes to read, each starting at a different
-		 * vertical point.
-		 */
+		// interlacing takes four passes to read, each starting at a different
+		// vertical point.
 
 		pass = 0;
 		while ( pass < 4 ) {
@@ -749,9 +713,7 @@ skip_interlace_row:
 		}
 	}
 
-	/* not an interlaced image, just read in sequentially
-	 */
-
+	// not an interlaced image, just read in sequentially
 	else {
 		if( image->pixlen == 1 ) {	// the usual case
 			pixptr= image->data;
@@ -768,7 +730,7 @@ skip_interlace_row:
 					pixptr = pixptr + ( 1 );
 					x = x + 1;
 				}
-skip_seq_row1:
+				skip_seq_row1:
 				y = y + 1;
 			}
 		} else {	// less usual case
@@ -786,7 +748,7 @@ skip_seq_row1:
 					pixptr = pixptr + ( image->pixlen );
 					x = x + 1;
 				}
-skip_seq_row2:
+				skip_seq_row2:
 				y = y + 1;
 			}
 		}

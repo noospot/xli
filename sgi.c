@@ -196,7 +196,7 @@ static bool sgiReadHeader( ZFILE* zf, SgiHeader* hdr, bool check_only, bool verb
 	return ( TRUE );
 }
 
-// d: describe SGI channel/colormap layout for identification
+// d: describe SGI channel/colormap layout
 static void sgiColorDesc( const SgiHeader* hdr, strbyte* out, size_t out_sz )
 {
 	if ( hdr->colormap != ( long ) SGI_CMAP_NORMAL ) {
