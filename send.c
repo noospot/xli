@@ -109,7 +109,7 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual,
 		                               NULL, &xii->shm, image->width, image->height );
 		xii->shm.shmid = shmget( IPC_PRIVATE,
 		                         xii->ximage->bytes_per_line * image->height,
-		                         IPC_CREAT | 0777 );
+		                         IPC_CREAT | 0600 );
 		if ( xii->shm.shmid >= 0 ) {
 			int ret;
 			XErrorHandler old_handler;
@@ -118,13 +118,19 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual,
 			                          shmat( xii->shm.shmid, 0, 0 );
 			xii->shm.readOnly = False;
 			XSync( xii->disp, False );
+
 			GotError = 0;
 			old_handler = XSetErrorHandler( shmErrorTrap );
 			ret = XShmAttach( xii->disp, &xii->shm );
 			XSync( xii->disp, False );
+
 			( void )XSetErrorHandler( old_handler );
+
 			if ( ret && !GotError ) {
 				shmctl( xii->shm.shmid, IPC_RMID, 0 );
+				if ( globals._Xdebug ) {
+					fprintf( stderr, "createImage: MIT-SHM attached (shmid=%d)\n", xii->shm.shmid );
+				}
 				return;
 			}
 			shmdt( xii->shm.shmaddr );
@@ -139,6 +145,11 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual,
 		fprintf( stderr, "create image: XCreateImage returned NULL\n" );
 		memoryExhausted();
 	}
+	if ( globals._Xdebug ) {
+		fprintf( stderr, "createImage: fallback XCreateImage (MIT-SHM unavailable or failed)\n" );
+	}
+
+
 	if ( xii->ximage->bytes_per_line <= 0 || image->height == 0 ) {
 		fprintf( stderr, "create image: invalid image dimensions\n" );
 		memoryExhausted();
@@ -323,6 +334,10 @@ static bool allocateTrueDirectColors( Display* disp, int scrn, Visual* visual,
 
 			// something completely unexpected happened
 			fprintf( stderr, "imageToXImage: XAllocColor failed on a TrueColor/Directcolor visual\n" );
+			if ( ( xii->cmap != None ) && ( xii->cmap != DefaultColormap( disp, scrn ) ) ) {
+				XFreeColormap( disp, xii->cmap );
+				xii->cmap = None;
+			}
 			lfree( ( byte* )*redvalue );
 			lfree( ( byte* )*greenvalue );
 			lfree( ( byte* )*bluevalue );
