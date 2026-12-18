@@ -1,56 +1,44 @@
-/*
- * mac.c:
- *
- * adapted from code by Patrick Naughton (naughton@sun.soe.clarkson.edu)
- *
- * macin.c
- * Mark Majhor
- * August 1990
- *
- * routines for reading MAC files
- *
- * Copyright 1990 Mark Majhor (see the included file
- * "mrmcpyrght.h" for complete copyright information)
- */
+// 
+// mac.c
+// 
+// routines decoding MAC files
+//
+// 
+//
+// 20250119 avoid false positive with a stricter check on filetype
+// 19910415  2 nazgul  Check for end of file instead of using -1 as a runlength!
+// 199008 Copyright 1990 Mark Majhor see file "mrmcpyrght.h"
+// 1987 original code macin.c by Patrick Naughton, naughton@sun.soe.clarkson.edu
+//
+//
+#include <ctype.h>
 
-/* Edit History
-
-04/15/91   2 nazgul	Check for end of file instead of using -1 as a runlength!
-
-*/
-# include "xli.h"
+#include "xli.h"
 #include "imagetypes.h"
-# include <ctype.h>
-# include "mac.h"
+#include "mac.h"
 
-/****
- **
- ** local variables
- **
- ****/
+//
+// local variables
+//
 
 static byte file_open = 0;	// status flags
 static byte image_open = 0;
 
 static ZFILE* ins;		// input stream
 
-/****
- **
- ** global variables
- **
- ****/
 
+// 
+//  global variables
+// 
 static int  macin_img_width;           // image width
 static int  macin_img_height;          // image height
 static int  macin_img_depth;	       // image depth
 static int  macin_img_planes;	       // image planes
 static int  macin_img_BPL;	       // image bytes per line
 
-/*
- * open MAC image in the input stream; returns MACIN_SUCCESS if
- * successful. (might also return various MACIN_ERR codes.)
- */
-// ARGSUSED
+
+// open MAC image in the input stream; returns MACIN_SUCCESS if
+// successful. (might also return various MACIN_ERR codes.)
 static int macin_open_image( ZFILE* s )
 {
 	byte mhdr[MAC_HDR_LEN+20];
@@ -65,14 +53,14 @@ static int macin_open_image( ZFILE* s )
 	file_open = 1;
 	ins = s;
 
-	/*
-	 * the mac paint files that came with xmac had an extra
-	 * 128 byte header on the front, with a image name in it.
-	 * true mac paint images don't seem to have this extra
-	 * header.  The following code tries to figure out what
-	 * type the image is and read the right amount of file
-	 * header (512 or 640 bytes).
-	 */
+
+	// the mac paint files that came with xmac had an extra
+	// 128 byte header on the front, with a image name in it.
+	// true mac paint images don't seem to have this extra
+	// header.  The following code tries to figure out what
+	// type the image is and read the right amount of file
+	// header (512 or 640 bytes).
+	// 
 	// read in the mac file header
 	hp = ( byte* ) mhdr;
 	if ( zread( ins, hp, ADD_HDR_LEN ) != ADD_HDR_LEN ) {
@@ -164,10 +152,8 @@ static int macin_open_image( ZFILE* s )
 	return MACIN_SUCCESS;
 }
 
-/*
- * close an open MAC file
- */
 
+// close an open MAC file
 static int macin_close_file( void )
 {
 	// make sure there's a file open
@@ -179,19 +165,17 @@ static int macin_close_file( void )
 	file_open  = 0;
 	image_open = 0;
 
-	// done!
 	return MACIN_SUCCESS;
 }
 
-/*
- * these are the routines added for interfacing to xli
- */
 
-/*
- * tell someone what the image we're loading is.  this could be a little more
- * descriptive
- */
+//
+// these are the routines added for interfacing to xli
+// 
 
+
+// describe the image.
+// could be a little more descriptive
 static void tellAboutImage( strbyte* name )
 {
 	printf( "%s is a %dx%d MacPaint image\n",
@@ -300,5 +284,4 @@ int macIdent( strbyte* fullname, strbyte* name )
 	zclose( zf );
 	return( ret );
 }
-
 
