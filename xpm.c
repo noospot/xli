@@ -293,7 +293,7 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	byte* dptr;
 	int colkey = image_ops->xpmkeyc;
 	int gotkey = XPMKEY_NONE;
-	int donecmap = 0;
+	int cmapok = 0;
 
 	if ( !( zf = zopen( fullname ) ) ) {
 		perror( "xpmLoad" );
@@ -354,7 +354,7 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				colkey = XPMKEY_C;
 		}
 	}
-	for ( donecmap = 0; !donecmap; ) {	// until we have read a colormap
+	for ( cmapok = 0; !cmapok; ) {	// until we have read a colormap
 		if ( format == XPM_FORMAT1 ) {
 			for ( ;; ) {	// keep reading lines
 				if ( !zgets( ( strbyte* ) buf, BUFSIZ - 1, zf ) ) {
@@ -376,7 +376,7 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 							zclose( zf );
 							return NULL;
 						}
-						donecmap = 1;
+						cmapok = 1;
 						break;
 					} else if ( !strcmp( p + 1, "colors[]" ) ) {
 						if ( gotkey == XPMKEY_M && colkey == XPMKEY_M ) {
@@ -396,7 +396,7 @@ skip_xpm_header_scan:
 				;
 			}
 		}
-		if ( donecmap ) {
+		if ( cmapok ) {
 			break;
 		}
 
@@ -519,7 +519,7 @@ skip_xpm_header_scan:
 					zclose( zf );
 					return NULL;
 				}
-				donecmap = 1;	// only 1 color map in new xpm files
+				cmapok = 1;	// only 1 color map in new xpm files
 			}
 
 			if( strcmp( p, "None" ) == 0
