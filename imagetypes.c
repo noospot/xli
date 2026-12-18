@@ -30,7 +30,7 @@ static struct {
 	{jpegIdent,	jpegLoad,	"JPEG Image JPEG, JFIF"},
 #endif
 #ifdef HAS_JXL
-	{jxlIdent,	jxlLoad,	"JPEG-XL jpeg Image"},
+	{jxlIdent,	jxlLoad,	"JPEG-XL Image JXL"},
 #endif		
 #ifdef HAS_WEBP
 	{webpIdent,	webpLoad,	"WEBP Image"},
