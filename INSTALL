@@ -22,7 +22,7 @@ REQUIRED BUILD DEPENDENCIES
      libwebp                   https://developers.google.com/speed/webp
      libtiff                   https://gitlab.com/libtiff/libtiff
      libexif                   https://libexif.github.io/
-     zlib  gz, zip             https://www.zlib.net/
+     zlib gz, zip              https://www.zlib.net/
 
      verify the command pkgconf or pkg-conf is around.
 
@@ -34,13 +34,13 @@ CONFIGURE
 
      defines are:
 
-     default is to use 'uncompress' with .gz && .Z files, to change, those variables can be commented/unset
      HAVE_GUNZIP use 'gunzip' rather than 'uncompress'   .gz , .Z
      HAVE_BUNZIP2 also use 'bunzip2'    .bz2
      NO_UNCOMPRESS disable on-the fly decompression.
+     default is to use 'uncompress' with .gz && .Z files, to change, those variables can be commented/unset
 
      if some dependencies are missing, those variables can be commented/unset:
-     HAS_JPEG HAS_PNG HAS_TIFF HAS_WEBP HAS_EXIF
+     HAS_JPEG HAS_JXL HAS_PNG HAS_TIFF HAS_WEBP HAS_EXIF
 
      It maybe will matter changing some other variables to adapt to the system, as PKG_CONFIG, INSTALLDIR...
 
