@@ -44,22 +44,31 @@ int info_about_jxl( const strbyte* filename_with_path, int verbose )
 		fprintf( stderr, "info_about_jxl: failed to open file %s\n", filename_with_path );
 		return ( 0 );
 	}
-	
+
+
 	// magic
-	byte infobuf[32];
+	byte streamchunk[4096];
 	// get a few bytes to skip directly if not a jxl
-	if ( zread(jfile, infobuf, 32 ) != 32 ) {
+	int rlen = zread(jfile, streamchunk, 4096 ) ;
+	if ( rlen <= 0 ) {
+		zclose( jfile );
 		return ( FALSE );
 	}
-	if ( infobuf[0] == 0xFF && infobuf[1] == 0x0A ) {
+
+	if ( rlen < 12 ) {
+		zclose( jfile );
+		return ( FALSE );
+	}
+
+	if ( streamchunk[0] == 0xFF && streamchunk[1] == 0x0A ) {
 		// JXL codestream
 	} else if (
-	      memToVal( infobuf, 4 ) == 0x0000000C
-	   && memToVal( infobuf + 4, 4 ) == 0x4A584C20
-	   && memToVal( infobuf + 8, 4 ) == 0x0D0A870A 
-	//   && memToVal( infobuf + 12, 4 ) == 0x00000014
-	//   && memToVal( infobuf + 16, 4 ) == 0x66747970
-	//   && memToVal( infobuf + 20, 4 ) == 0x6a786c20
+	      memToVal( streamchunk, 4 ) == 0x0000000C
+	   && memToVal( streamchunk + 4, 4 ) == 0x4A584C20
+	   && memToVal( streamchunk + 8, 4 ) == 0x0D0A870A 
+	//   && memToVal( streamchunk + 12, 4 ) == 0x00000014
+	//   && memToVal( streamchunk + 16, 4 ) == 0x66747970
+	//   && memToVal( streamchunk + 20, 4 ) == 0x6a786c20
 	) {
 		// ISOBMFF-style container	
 		// ========== JPEG XL SIGNATURE BOX, Exactly 12 bytes
@@ -78,13 +87,6 @@ int info_about_jxl( const strbyte* filename_with_path, int verbose )
 		return ( FALSE );      // bad magic number
 	}
 	
-	if ( !zrewind( jfile ) ) {
-		fprintf( stderr, "info_about_jxl: failed to rewind stream %s\n", filename_with_path );
-		zclose( jfile );
-		return ( 0 );
-	}
-	znocache( jfile );
-
 	JxlDecoder* jdec = JxlDecoderCreate( NULL );
 	if ( !jdec ) {
 		fprintf( stderr, "info_about_jxl: failed to create JxlDecoder %s\n", filename_with_path );
@@ -98,16 +100,6 @@ int info_about_jxl( const strbyte* filename_with_path, int verbose )
 		zclose( jfile );
 		return ( 0 );
 	}
-
-	byte streamchunk[4096];
-	int rlen = zread( jfile, streamchunk, 4096 );
-	if ( rlen <= 0 ) {
-		fprintf( stderr, "info_about_jxl: read error or empty file %s\n", filename_with_path );
-		JxlDecoderDestroy( jdec );
-		zclose( jfile );
-		return ( 0 );
-	}
-
 
 	if ( JxlSignatureCheck( streamchunk, ( size_t )rlen ) == JXL_SIG_NOT_ENOUGH_BYTES  ) {
 		fprintf( stderr, "info_about_jxl: too few data JPEG-XL signature in %s\n", filename_with_path );
@@ -140,8 +132,7 @@ int info_about_jxl( const strbyte* filename_with_path, int verbose )
 			}
 			ident_success = 1;
 			dec_running = FALSE;
-		}
-		else {
+		} else {
 			if ( jstatus == JXL_DEC_NEED_MORE_INPUT ) {
 				size_t rem = JxlDecoderReleaseInput( jdec );
 				if ( rem > 0 ) {
@@ -215,7 +206,7 @@ int jxlIdent( strbyte* filename_with_path, strbyte* name )
 
 	int res = info_about_jxl( filename_with_path, 1 );
 	if ( res == 0 ) {
-		fprintf( stderr, "jxlIdent: failed identification %s\n", filename_with_path );
+		//fprintf( stderr, "jxlIdent: failed identification %s\n", filename_with_path );
 		return ( 0 );
 	}
 	return ( 1 );
@@ -225,9 +216,8 @@ int jxlIdent( strbyte* filename_with_path, strbyte* name )
 Image* jxlLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbose )
 {
 	CURRFUNC( "jxlLoad" );
-	( void )verbose;
 
-	int res = info_about_jxl( filename_with_path, 0 );
+	int res = info_about_jxl( filename_with_path, verbose );
 	if ( res == 0 ) {
 		fprintf( stderr, "jxlLoad: identification failed %s\n", filename_with_path );
 		return ( NULL );
