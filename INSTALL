@@ -6,7 +6,7 @@ REQUIRED BUILD DEPENDENCIES
      xli was tested to build on i386 and amd64 system, it could build with other arch.
 
      on a debian system,
-     apt install debhelper-compat libjpeg-dev libjxl-dev libpng-dev libx11-dev libxext-dev libexif-dev libwebp-dev libtiff-dev pkgconf zlib1g-dev
+     apt install debhelper-compat libjpeg-dev libpng-dev libx11-dev libxext-dev libexif-dev libwebp-dev libtiff-dev pkgconf zlib1g-dev
 
      on other system in could matter finding include headers,
      
@@ -17,12 +17,11 @@ REQUIRED BUILD DEPENDENCIES
      - optional:
      
      libjpeg                   https://libjpeg.sourceforge.net/
-     libjxl                    https://github.com/libjxl/libjxl
      libpng                    http://www.libpng.org/
      libwebp                   https://developers.google.com/speed/webp
      libtiff                   https://gitlab.com/libtiff/libtiff
      libexif                   https://libexif.github.io/
-     zlib  gz, zip             https://www.zlib.net/
+     zlib gz, zip              https://www.zlib.net/
 
      verify the command pkgconf or pkg-conf is around.
 
@@ -34,10 +33,10 @@ CONFIGURE
 
      defines are:
 
-     default is to use 'uncompress' with .gz && .Z files, to change, those variables can be commented/unset
      HAVE_GUNZIP use 'gunzip' rather than 'uncompress'   .gz , .Z
      HAVE_BUNZIP2 also use 'bunzip2'    .bz2
      NO_UNCOMPRESS disable on-the fly decompression.
+     default is to use 'uncompress' with .gz && .Z files, to change, those variables can be commented/unset
 
      if some dependencies are missing, those variables can be commented/unset:
      HAS_JPEG HAS_PNG HAS_TIFF HAS_WEBP HAS_EXIF

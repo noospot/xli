@@ -25,7 +25,6 @@ version 1.18.2:
   Portable Network Graphics PNG
   GIF Image
   JPEG Image JPEG, JFIF, via libjpeg, optional
-  JPEG-XL image JXL, via libjxl, optional
   WEBP Image, via libwebp, optional
   Targa Image TGA
   BMP Image  Windows, OS/2
