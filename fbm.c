@@ -127,7 +127,6 @@ static int fbmin_close_file( void )
 	file_open  = 0;
 	image_open = 0;
 
-	// done!
 	return FBMIN_SUCCESS;
 }
 
