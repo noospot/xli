@@ -30,14 +30,12 @@ static void delayAlarmHandler( int sig_no )
 	AlarmWentOff = 1;
 }
 
-/* this is a bogus function whose only purpose is to interrupt
- * the XNextEvent signal call in imageInWindow().
- * This is added to allow automatic cycling through the specified list
- * of pictures. The amount of wait time is specified using the -delay
- * option, which is the number of seconds to pause between pictures.
- * - mfc 90/10/08
- */
-
+// this is a bogus function whose only purpose is to interrupt
+// the XNextEvent signal call in imageInWindow().
+// This is added to allow automatic cycling through the specified list
+// of pictures. The amount of wait time is specified using the -delay
+// option, which is the number of seconds to pause between pictures.
+// - mfc 90/10/08
 static int getNextEventWithTimeout( Display* disp, XEvent* event )
 {
 
@@ -59,7 +57,7 @@ static int getNextEventWithTimeout( Display* disp, XEvent* event )
 		FD_ZERO( &rmask );
 		FD_SET( ConnectionNumber( disp ), &rmask );
 		nfound = select( ConnectionNumber( disp ) + 1, &rmask,
-		                 ( fd_set* ) 0, ( fd_set* ) 0, /*(struct timeval *) */ 0 );
+		                 ( fd_set* ) 0, ( fd_set* ) 0, 0 );
 		switch ( nfound ) {
 			case -1:
 				if ( errno == EINTR ) {
@@ -93,11 +91,8 @@ static void setCursor( Display* disp, Window window, unsigned int iw, unsigned i
 	*cursor = swa.cursor;
 }
 
-/*
- * place an image - ie. contain it to be as
- * visible as possible in the window, then move it there.
- */
-
+// place an image - ie. contain it to be as
+// visible as possible in the window, then move it there.
 static void placeImage( Display* disp, int width, int height, int winwidth, int winheight, int* rx, int* ry )
 
 
@@ -134,9 +129,7 @@ static void placeImage( Display* disp, int width, int height, int winwidth, int 
 	XMoveWindow( disp, ImageWindow, pixx, pixy );
 }
 
-/* blit an image
- */
-
+// blit an image
 static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int height, int x, int y, int w, int h )
 {
 	if ( w > ( long int )width ) {
@@ -168,8 +161,8 @@ static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int 
 	sendXImage( ximageinfo, x, y, x, y, w, h );
 }
 
-/* clean up static window if we're through with it
- */
+// clean up static window if we're through with it
+ 
 
 void cleanUpWindow( DisplayInfo* dinfo )
 {
@@ -184,9 +177,7 @@ void cleanUpWindow( DisplayInfo* dinfo )
 	ViewportWin = 0;
 }
 
-/* clean up after displaying an image
- */
-
+// clean up after displaying an image
 static void cleanUpImage( Display* disp, int scrn, Cursor cursor, Pixmap pixmap, Image* image, XImageInfo* ximageinfo )
 {
 	( void )scrn;
@@ -197,10 +188,8 @@ static void cleanUpImage( Display* disp, int scrn, Cursor cursor, Pixmap pixmap,
 	freeXImage( image, ximageinfo );
 }
 
-/* this sets the colormap and WM_COLORMAP_WINDOWS properly for the
- * viewport.
- */
-
+// sets the colormap and WM_COLORMAP_WINDOWS properly for the
+// viewport.
 static void setViewportColormap( Display* disp, int scrn, Visual* visual )
 {
 	XSetWindowAttributes swa;
@@ -211,22 +200,20 @@ static void setViewportColormap( Display* disp, int scrn, Visual* visual )
 		cmap_atom = XInternAtom( disp, "WM_COLORMAP_WINDOWS", FALSE );
 	}
 
-	/* if the visual we're using is the same as the default visual (used by
-	 * the viewport window) then we can set the viewport window to use the
-	 * image's colormap.  this keeps most window managers happy.
-	 */
+	// if the visual we're using is the same as the default visual (used by
+	// the viewport window) then we can set the viewport window to use the
+	// image's colormap.  this keeps most window managers happy.
 
 	if ( visual == DefaultVisual( disp, scrn ) ) {
 		swa.colormap = ImageColormap;
 		XChangeWindowAttributes( disp, ViewportWin, CWColormap, &swa );
 		XDeleteProperty( disp, ViewportWin, cmap_atom );
-	}
-	/* smart window managers can handle it when we use a different colormap
-	 * in our subwindow so long as we set the WM_COLORMAP_WINDOWS property
-	 * ala ICCCM.
-	 */
+	} else {
 
-	else {
+		// smart window managers can handle it when we use a different colormap
+		// in our subwindow so long as we set the WM_COLORMAP_WINDOWS property
+		// ala ICCCM.
+
 		cmap_windows[0] = ImageWindow;
 		cmap_windows[1] = ViewportWin;
 		XChangeProperty( disp, ViewportWin, cmap_atom, XA_WINDOW, 32,
@@ -234,8 +221,7 @@ static void setViewportColormap( Display* disp, int scrn, Visual* visual )
 	}
 }
 
-/* attempts to convert an image title into a reasonable icon name
- */
+// attempts to convert an image title into a reasonable icon name
 static strbyte* iconName( strbyte* s )
 {
 	static strbyte buf[BUFSIZ];
@@ -247,13 +233,12 @@ static strbyte* iconName( strbyte* s )
 	buf[BUFSIZ - 1] = '\0';
 	strncpy( buf, s, BUFSIZ - 1 );
 	t = strchr( buf, ' ' );	// strip off stuff following 1st word.  this strips
-	if ( t ) {		// info added by processing functions too.
+	if ( t ) {		         // info added by processing functions too.
 		*t = '\0';
 	}
 
-	/* remove leading path.  if not using unix-style paths, one might
-	 * want to change this.
-	 */
+	// remove leading path.  if not using unix-style paths, one might
+	// want to change this.
 	if ( ( t = strrchr( buf, '/' ) ) ) {
 		memmove( buf, t + 1, strlen( t + 1 ) + 1 );
 	}
@@ -265,8 +250,7 @@ static strbyte* iconName( strbyte* s )
 }
 
 
-/* find the best visual of a particular class with a particular depth
- */
+// find the best visual of a particular class with a particular depth
 static Visual* bestVisualOfClassAndDepth( Display* disp, int scrn, int class, unsigned int depth )
 {
 	Visual* best = 0;
@@ -282,18 +266,15 @@ static Visual* bestVisualOfClassAndDepth( Display* disp, int scrn, int class, un
 		return ( Visual* ) 0;      // no visuals of this depth
 	}
 
-	/* not sure what to do if info has more than one visual of a particular
-	 * class and depth, so just return the first one.
-	 */
+	// not sure what to do if info has more than one visual of a particular
+	// class and depth, so just return the first one.
 
 	best = info->visual;
 	XFree( ( void* ) info );
 	return ( best );
 }
 
-/* tries to determine the best available visual to use for a particular
- * image
- */
+// tries to determine the best available visual to use for a particular image
 static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual, unsigned int* rdepth )
 {
 	int depth;
@@ -302,10 +283,9 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 	Visual* visual;
 	Visual* default_visual;
 
-	/* figure out the best depth the server supports.  note that some servers
-	 * (such as the HP 11.3 server) actually say they support some depths but
-	 * have no visuals that support that depth.  seems silly to me....
-	 */
+	// figure out the best depth the server supports.  note that some servers
+	// (such as the HP 11.3 server) actually say they support some depths but
+	// have no visuals that support that depth.  seems silly to me....
 
 	depth = 0;
 	screen = ScreenOfDisplay( disp, scrn );
@@ -322,17 +302,15 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 		printf( "bestVisual: didn't find any depths?!?\n" );
 		depth = DefaultDepth( disp, scrn );
 	}
-	/* given this depth, find the best possible visual
-	 */
 
+	// given this depth, find the best possible visual
 	default_visual = DefaultVisual( disp, scrn );
 	visual = 0;
 	switch ( image->type ) {
 		case ITRUE:
 
-			/* if the default visual is DirectColor or TrueColor prioritize such
-			 * that we use the default type if it exists at this depth
-			 */
+			// if the default visual is DirectColor or TrueColor prioritize such
+			// that we use the default type if it exists at this depth
 
 			if ( default_visual->class == TrueColor ) {
 				visual = bestVisualOfClassAndDepth( disp, scrn, TrueColor, depth );
@@ -363,8 +341,7 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 
 		case ICMAP:
 
-			/* if it's an RGB image, we want PseudoColor if we can get it
-			 */
+			// if it's an RGB image, we want PseudoColor if we can get it
 
 			visual = bestVisualOfClassAndDepth( disp, scrn, PseudoColor, depth );
 			if ( !visual ) {
@@ -396,9 +373,8 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 				visual = bestVisualOfClassAndDepth( disp, scrn, StaticGray, depth );
 			}
 
-			/* it seems pretty wasteful to use a TrueColor or DirectColor visual
-			 * to display a bitmap (2-color) image, so we look for those last
-			 */
+			// it seems pretty wasteful to use a TrueColor or DirectColor visual
+			// to display a bitmap (2-color) image, so we look for those last
 
 			if ( !visual ) {
 				visual = bestVisualOfClassAndDepth( disp, scrn, DirectColor, depth );
@@ -418,13 +394,11 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 	*rdepth = depth;
 }
 
-/* given a visual class, try to find the best visual of that class at
- * the best depth.  returns a null visual and depth if it couldn't find
- * any visual of that type at any depth
- * (This is used when the user has specified a visual class)
- */
-
-static void bestVisualOfClass( Display* disp, int scrn, Image* image, int visual_class, Visual** rvisual, unsigned int* rdepth )
+// given a visual class, try to find the best visual of that class at
+// the best depth.  returns a null visual and depth if it couldn't find
+// any visual of that type at any depth
+// (This is used when the user has specified a visual class)
+ static void bestVisualOfClass( Display* disp, int scrn, Image* image, int visual_class, Visual** rvisual, unsigned int* rdepth )
 {
 	Visual* visual;
 	Screen* screen;
@@ -432,9 +406,8 @@ static void bestVisualOfClass( Display* disp, int scrn, Image* image, int visual
 	int b;
 	int depth;
 
-	/* loop through depths looking for a visual of a good depth which matches
-	 * our visual class.
-	 */
+	// loop through depths looking for a visual of a good depth which matches
+	// our visual class.
 
 	screen = ScreenOfDisplay( disp, scrn );
 	visual = ( Visual* ) 0;
@@ -505,9 +478,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	oldcmap = None;
 	lastx = lasty = -1;
 
-	/* figure out the window size.  unless specifically requested to do so,
-	 * we will not exceed 90% of display real estate.
-	 */
+	// figure out the window size.  unless specifically requested to do so,
+	// we will not exceed 90% of display real estate.
 
 	if ( !globals.user_geometry ) {
 		winx = winy = winwidth = winheight = 0;
@@ -543,9 +515,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		}
 	}
 
-	/* if the user told us to fit the colormap, we must use the default
-	 * visual.
-	 */
+	// if the user told us to fit the colormap, we must use the default
+	// visual.
 
 	if ( globals.fit ) {
 		visual = DefaultVisual( disp, scrn );
@@ -575,23 +546,21 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		}
 	}
 
-	/* if we're in slideshow mode and the user told us to fit the colormap,
-	 * free it here.
-	 */
+	// if we're in slideshow mode and the user told us to fit the colormap,
+	// free it here.
 
 	if ( ViewportWin ) {
 		if ( globals.fit ) {
 			XDestroyWindow( disp, ImageWindow );
 			ImageWindow = 0;
 			ImageColormap = 0;
-		}
-		/* for the 1st image we display we can use the default cmap.
-		 * subsequent images use a private colormap (unless they're
-		 * bitmaps or grey scale) so we don't get color erosion when
-		 * switching images.
-		 */
+		} else if ( !options->gray && !BITMAPP( image ) ) {
 
-		else if ( !options->gray && !BITMAPP( image ) ) {
+			// for the 1st image we display we can use the default cmap.
+			// subsequent images use a private colormap (unless they're
+			// bitmaps or grey scale) so we don't get color erosion when
+			// switching images.
+
 			private_cmap = 1;
 		}
 	}
@@ -600,13 +569,27 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		fprintf( stderr, "Cannot convert Image to XImage\n" );
 		exit( 1 );
 	}
+
+	unsigned int wa_mask_view;
+	bool can_save_under = ( DoesSaveUnders( ScreenOfDisplay( disp, scrn ) ) != False );
+	int backing_cap = DoesBackingStore( ScreenOfDisplay( disp, scrn ) );
+
+	if ( globals._Xdebug ) {
+		fprintf( stderr, "imageInWindow: DoesBackingStore=%d DoesSaveUnders=%d shm=%d use_pixmap=%d\n",
+		         backing_cap, ( int )can_save_under, xii->shm.shmid, ( int )globals.use_pixmap );
+	}
+
 	swa_view.background_pixel = BlackPixel( disp, scrn );
 	swa_view.backing_store = NotUseful;
 	swa_view.cursor = XCreateFontCursor( disp, XC_watch );
 	swa_view.event_mask = ButtonPressMask | Button1MotionMask
 	                      | KeyPressMask | StructureNotifyMask | EnterWindowMask
 	                      | LeaveWindowMask | ExposureMask ;
-	swa_view.save_under = FALSE;
+	swa_view.save_under = can_save_under ? True : False;
+	wa_mask_view = CWBackingStore | CWBackPixel | CWCursor | CWEventMask;
+	if ( can_save_under ) {
+		wa_mask_view |= CWSaveUnder;
+	}
 
 	classhint.res_class = "xli";
 	classhint.res_name = "xli";
@@ -615,8 +598,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		                             winx, winy, winwidth, winheight, 0,
 		                             DefaultDepth( disp, scrn ), InputOutput,
 		                             DefaultVisual( disp, scrn ),
-		                             CWBackingStore | CWBackPixel | CWCursor
-		                             | CWEventMask | CWSaveUnder, &swa_view );
+		                             wa_mask_view, &swa_view );
+
 		oldimagewindow = 0;
 		XSetCommand( disp, ViewportWin, argv, argc );
 		XSetClassHint( disp, ViewportWin, &classhint );
@@ -644,62 +627,80 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	// create image window
 
 	swa_img.bit_gravity = NorthWestGravity;
-	swa_img.save_under = FALSE;
+	swa_img.save_under = can_save_under ? True : False;
 	swa_img.colormap = xii->cmap;
 	swa_img.border_pixel = 0;
 	swa_img.event_mask = KeyPressMask;	// (Some systems need this)
+	wa_mask_img = CWBitGravity | CWColormap | CWBorderPixel | CWEventMask;
+	if ( can_save_under ) {
+		wa_mask_img |= CWSaveUnder;
+	}
 	ImageWindow = XCreateWindow( disp, ViewportWin, winx, winy,
 	                             image->width, image->height, 0, xii->depth, InputOutput, visual,
-	                             CWBitGravity | CWColormap | CWSaveUnder | CWBorderPixel
-	                             | CWEventMask, &swa_img );
+	                             wa_mask_img, &swa_img );
 	ImageColormap = xii->cmap;
 	XSetCommand( disp, ImageWindow, argv, argc );
 	XSetClassHint( disp, ImageWindow, &classhint );
 
-	/* decide how we're going to handle repaints.  we have three modes:
-	 * use backing-store, use background pixmap, and use exposures.
-	 * if the server supports backing-store, we enable it and use it.
-	 * this really helps servers which are memory constrained.  if the
-	 * server does not have backing-store, we try to send the image to
-	 * a pixmap and use that as backing-store.  if that fails, we use
-	 * exposures to blit the image (which is ugly but it works).
-	 *
-	 * the "use_pixmap" flag forces background pixmap mode, which may
-	 * improve performance.
-	 */
+	// decide how we're going to handle repaints.  we have three modes:
+	// use backing-store, use background pixmap, and use exposures.
+	// if the server supports backing-store, we enable it and use it.
+	// this really helps servers which are memory constrained.  if the
+	// server does not have backing-store, we try to send the image to
+	// a pixmap and use that as backing-store.  if that fails, we use
+	// exposures to blit the image (which is ugly but it works).
+	// 
+	// the "use_pixmap" flag forces background pixmap mode, which may
+	// improve performance.
 
 	xii->drawable = ImageWindow;
-	if ( ( DoesBackingStore( ScreenOfDisplay( disp, scrn ) ) == NotUseful &&
-	       xii->shm.shmid < 0 ) || globals.use_pixmap ) {
+	if ( ( backing_cap == NotUseful && xii->shm.shmid < 0 ) || globals.use_pixmap ) {
 		if ( ( ( pixmap = ximageToPixmap( disp, ImageWindow, xii ) ) ==
 		       None ) && globals.verbose ) {
 			printf( "  Cannot create image in server, repaints will be ugly!\n" );
 		}
+		if ( globals._Xdebug ) {
+			fprintf( stderr, "imageInWindow: pixmap path taken -> pixmap=%lu\n",
+			         ( unsigned long )pixmap );
+		}
+	} else if ( globals._Xdebug ) {
+		fprintf( stderr, "imageInWindow: skipped ximageToPixmap (pixmap remains None)\n" );
 	}
-	/* build window attributes for the image window
-	 */
+
+	// build window attributes for the image window
 
 	wa_mask_img = 0;
 	if ( pixmap == None ) {
+		if ( globals._Xdebug ) {
+			fprintf( stderr, "imageInWindow: branch pixmap == None (Expose/BackingStore path)\n" );
+		}
 
-		/* No pixmap.  Must paint over the wire.  Ask for BackingStore
-		 * to cut down on the painting.  But, ask for Exposures so we
-		 * can paint both viewables and backingstore.
-		 */
+		// No pixmap.  Must paint over the wire.  Ask for BackingStore
+		// to cut down on the painting.  But, ask for Exposures so we
+		// can paint both viewables and backingstore.
 
 		swa_img.background_pixel = BlackPixel( disp, scrn );
 		wa_mask_img = wa_mask_img | ( CWBackPixel );
 		swa_img.event_mask = swa_img.event_mask | ( ExposureMask );
 		wa_mask_img = wa_mask_img | ( CWEventMask );
-		if ( xii->shm.shmid < 0 ) {
-			swa_img.backing_store = WhenMapped;
+		if ( backing_cap != NotUseful ) {
+			swa_img.backing_store = ( backing_cap == Always ) ? Always : WhenMapped;
 			wa_mask_img = wa_mask_img | ( CWBackingStore );
+			if ( globals._Xdebug ) {
+				fprintf( stderr, "imageInWindow: requesting backing_store=%d (shm=%d)\n",
+				         swa_img.backing_store, xii->shm.shmid );
+			}
+		} else if ( globals._Xdebug ) {
+			fprintf( stderr, "imageInWindow: no backing_store requested (shm=%d, cap=%d)\n",
+			         xii->shm.shmid, backing_cap );
 		}
 	} else {
+		if ( globals._Xdebug ) {
+			fprintf( stderr, "imageInWindow: branch pixmap != None (background tile path)\n" );
+		}
 
-		/* we have a pixmap so tile the window.  to move the image we only
-		 * have to move the window and the server should do the rest.
-		 */
+		// we have a pixmap so tile the window.  to move the image we only
+		// have to move the window and the server should do the rest.
 
 		swa_img.background_pixmap = pixmap;
 		wa_mask_img = wa_mask_img | ( CWBackPixmap );
@@ -708,7 +709,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		swa_img.backing_store = NotUseful;
 		wa_mask_img = wa_mask_img | ( CWBackingStore );
 	}
-	XChangeWindowAttributes( disp, ImageWindow, wa_mask_img, &swa_img );
+	XChangeWindowAttributes( disp, ImageWindow, wa_mask_img, &swa_img );	
 
 	// window title
 	{
@@ -791,8 +792,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 
 	setViewportColormap( disp, scrn, visual );
 
-	/* map windows and clean up old window if there was one.
-	 */
+	// map windows and clean up old window if there was one.
 
 	XMapWindow( disp, ImageWindow );
 	XMapWindow( disp, ViewportWin );
@@ -855,10 +855,6 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		            SubstructureNotifyMask | SubstructureRedirectMask,
 		            &xev );
 
-
-
-
-
 	}
 
 	// window manager symbol
@@ -886,9 +882,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		lfree( ( byte* ) icon_data );
 	}
 
-	/* start displaying image
-	 */
-
+	// start displaying image
 	placeImage( disp, image->width, image->height, winwidth, winheight, &pixx, &pixy );
 	if ( paint ) {
 		if ( ( winwidth != old_width ) || ( winheight != old_height ) ) {
@@ -901,9 +895,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	old_width = winwidth;
 	old_height = winheight;
 
-	/* flush output. this is so that -delay will be close to what was
-	 * asked for (i.e., do the flushing of output outside of the loop).
-	 */
+	// flush output. this is so that -delay will be close to what was
+	// asked for (i.e., do the flushing of output outside of the loop).
 	XSync( disp, FALSE );
 
 	setCursor( disp, ViewportWin, image->width, image->height,
@@ -918,11 +911,10 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	for ( ;; ) {
 		if ( delay > 0 ) {
 			if ( !getNextEventWithTimeout( disp, &event.event ) ) {
+
+				// timeout expired.  clean up and exit.
+
 				Cursor cursor = swa_view.cursor;
-
-				/* timeout expired.  clean up and exit.
-				 */
-
 				swa_view.cursor = XCreateFontCursor( disp, XC_watch );
 				XChangeWindowAttributes( disp, ImageWindow, CWCursor, &swa_view );
 				XFreeCursor( disp, cursor );
@@ -1090,8 +1082,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 				placeImage( disp, image->width, image->height, winwidth, winheight,
 				            &pixx, &pixy );
 
-				/* configure the cursor to indicate which directions we can drag
-				 */
+				// configure the cursor to indicate which directions we can drag
+				 
 
 				setCursor( disp, ViewportWin, image->width, image->height,
 				           winwidth, winheight, &( swa_view.cursor ) );
@@ -1103,6 +1095,12 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 				return ( '\0' );
 
 			case Expose:
+				// if ( globals._Xdebug ) {
+				// 	fprintf( stderr, "imageInWindow: Expose pixmap=%lu (%d,%d %ux%u)\n",
+				// 	         ( unsigned long )pixmap,
+				// 	         event.expose.x, event.expose.y,
+				// 	         event.expose.width, event.expose.height );
+				// }
 				blitImage( xii, image->width, image->height,
 				           event.expose.x, event.expose.y,
 				           event.expose.width, event.expose.height );
@@ -1121,11 +1119,9 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 				break;
 
 			case ClientMessage:
-				/* if we get a client message for the viewport window which has the
-				 * value of the delete atom, it means the window manager wants us to
-				 * die.
-				 */
-
+				// if we get a client message for the viewport window which has the
+				// value of the delete atom, it means the window manager wants us to
+				// die.
 				if ( ( event.message.window == ViewportWin ) &&
 				      ( event.message.data.l[0] == ( long int )delete_atom ) ) {
 					cleanUpImage( disp, scrn, swa_view.cursor, pixmap, image, xii );
