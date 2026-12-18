@@ -429,9 +429,8 @@ bool _zopen( ZFILE* zf )
 				i = i + 1;
 			}
 
-			/* protect in single quotes, replacing single quotes
-			 * with '"'"', so worst-case expansion is 5x
-			 */
+			// protect in single quotes, replacing single quotes
+			// with '"'"', so worst-case expansion is 5x
 			buf = ( strbyte* ) lmalloc( strlen( cmd ) + 1 + 5 * strlen( name ) + 1 + 1 );
 			strcpy( buf, cmd );
 			s = buf + strlen( buf );
@@ -543,7 +542,7 @@ strbyte* zgets( strbyte* buf, unsigned int size, ZFILE* zf )
 void zunread( ZFILE* zf, byte const* buf, int len )
 {
 	byte* new;
-	// int sizeaxb;	*/	/*  size of aux buffer
+	// int sizeaxb;		/*  size of aux buffer
 	int noinaxb;		// number unread in aux buffer
 	int nofraxb;		// number free in aux buffer
 
@@ -551,13 +550,15 @@ void zunread( ZFILE* zf, byte const* buf, int len )
 		return;
 	}
 	if ( zf->auxb != NULL ) {
-		// sizeaxb = zf->endptr - zf->auxb; */	/* size of aux buffer
+		// sizeaxb = zf->endptr - zf->auxb;     // size of aux buffer
 		noinaxb = zf->endptr - zf->bufptr;	// number unread in aux buffer
 		nofraxb = zf->bufptr - zf->auxb;	// number free in aux buffer
 	} else {
 		zf->oldbufptr = zf->bufptr;
 		zf->oldendptr = zf->endptr;
-		/* sizeaxb = */ noinaxb = nofraxb = 0;
+		// sizeaxb = 0
+		noinaxb = 0;
+		nofraxb = 0;
 	}
 	if ( len <= nofraxb ) {	// no need to alloc more
 		zf->bufptr = zf->bufptr - ( len );
@@ -614,9 +615,8 @@ void zclose( ZFILE* zf )
 }
 
 // close the file and then re-open it.
-Return TRUE if valid, FALSE otherwise.
-bool
-_zreopen( ZFILE* zf )
+// Return TRUE if re-opened, FALSE otherwise.
+bool _zreopen( ZFILE* zf )
 {
 	strbyte* tname;
 	tname = dupString( zf->filename );
@@ -630,9 +630,9 @@ _zreopen( ZFILE* zf )
 	return ( TRUE );
 }
 
-// Rewind the cached file. Warn the user if
-// this is not likely to work.
-Return TRUE if valid, FALSE otherwise.
+// Rewind the cached file. 
+// Warn the user if not likely to work.
+// Return TRUE if ok, FALSE otherwise.
 bool zrewind( ZFILE* zf )
 {
 	if ( zf->nocache ) {
