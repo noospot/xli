@@ -219,7 +219,6 @@ Image* jxlLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbo
 
 	int res = info_about_jxl( filename_with_path, verbose );
 	if ( res == 0 ) {
-		fprintf( stderr, "jxlLoad: identification failed %s\n", filename_with_path );
 		return ( NULL );
 	}
 
