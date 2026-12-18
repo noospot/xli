@@ -97,7 +97,7 @@ typedef enum option_id {
 } OptionId;
 
 typedef struct option_array {
-	strbyte* name;		// name minus preceeding '-'
+	strbyte* name;		// name minus preceding '-'
 	OptionId option_id;
 	strbyte* args;		// arguments the option uses or NULL if none
 	strbyte* description;	// option description

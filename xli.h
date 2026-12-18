@@ -169,7 +169,7 @@ typedef struct {
 #define ZSTDIN    2		// file is stdin
 
 
-// C library functions that may not be decalared elsewehere
+// C library functions that may not be declared elsewhere
 int atoi( const strbyte* );
 long atol( const strbyte* );
 double atof( const strbyte* );
@@ -185,7 +185,7 @@ strbyte* getenv( const strbyte* );
  * input images are preserved.
  *
  * This means that within an image processing function the following
- * technique of managing intermediate images is recomended:
+ * technique of managing intermediate images is recommended:
  *
  * Image *func(isrc)
  * Image *isrc;
@@ -207,7 +207,7 @@ strbyte* getenv( const strbyte* );
  *   return (dst);
  *
  * This may seem redundant in places, but allows changes to be made
- * without looking at the overal image structure usage.
+ * without looking at the overall image structure usage.
  *
  */
 

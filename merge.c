@@ -127,7 +127,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 				dstpixel= dstline + dststart;
 				srcpixel= srcline;
 				srcmask= 0x80;
-				if( dst->pixlen == 3 ) {	// the ususal case
+				if( dst->pixlen == 3 ) {	// the usual case
 					for ( x= 0; x < clipw; x++ ) {
 						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, 3 );
 						dstpixel = dstpixel + ( 3 );
@@ -137,7 +137,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 							srcmask= 0x80;
 						}
 					}
-				} else {	// less ususal case
+				} else {	// less usual case
 					for ( x= 0; x < clipw; x++ ) {
 						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, dst->pixlen );
 						dstpixel = dstpixel + ( dst->pixlen );
@@ -180,7 +180,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 					dstline = dstline + ( dstlinelen );
 					srcline = srcline + ( srclinelen );
 				}
-			} else {	// the less ususal
+			} else {	// the less usual
 				for ( y= 0; y < cliph; y++ ) {
 					dstpixel= dstline + dststart;
 					srcpixel= srcline;
@@ -292,7 +292,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 		if ( tmp == NULL ) {
 			memoryExhausted();
 		}
-		if ( src != tmp && src != isrc ) {	// free imtermediate, but preserve input
+		if ( src != tmp && src != isrc ) {	// free intermediate, but preserve input
 			freeImage( src );
 		}
 		src = tmp;

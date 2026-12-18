@@ -131,7 +131,7 @@ static int macin_open_image( ZFILE* s )
 		}
 
 		// some mac pict image seems as a macpaint.
-		// try finding if it's a  mac pict with 20 additionnal bytes.
+		// try finding if it's a  mac pict with 20 additional bytes.
 		if ( zread( ins, hp+MAC_HDR_LEN, 20 ) != 20 ) {
 			return MACIN_ERR_EOF;
 		}

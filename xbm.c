@@ -1,13 +1,12 @@
 //
 // xbm.c
 //
-// at one time this was XRdBitF.c.  it bears very little resemblence to it
-// now.  that was ugly code.  this is cleaner, faster, and more reliable
-// in most cases.
 //
 //
 //
-// Copyright, 1987, Massachusetts Institute of Technology
+// at one time this was XRdBitF.c.  it bears very little resemblance to it
+// now.
+// // Copyright, 1987, Massachusetts Institute of Technology
 // 19890610 Copyright 1989 Jim Frost.  See file "copyright.h"
 //
 //

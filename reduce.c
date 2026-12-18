@@ -39,7 +39,7 @@
 #endif
 
 typedef struct {
-	float weightedvar;             // weighted variance(set to 0 if un-cutable)
+	float weightedvar;             // weighted variance(set to 0 if un-cuttable)
 	float mean[3];                 // centroid
 	unsigned long weight;          // # of pixels in box
 	unsigned long freq[3][256];    // Projected frequencies
@@ -403,7 +403,7 @@ static void QuantHistogram( Image* image, Box* box )
 }
 
 
-// Interatively cut the boxes.
+// Iteratively cut the boxes.
 static int CutBoxes( Box* boxes, int colors )
 {
 	int curbox;
@@ -419,7 +419,7 @@ static int CutBoxes( Box* boxes, int colors )
 		int n;
 		n = GreatestVariance( boxes, curbox );
 		if ( n == curbox ) {
-			break;      // all are un-cutable
+			break;      // all are un-cuttable
 		}
 		if ( CutBox( &boxes[n], &boxes[curbox] ) ) {
 			curbox = curbox + 1;      // cut successfully
@@ -432,7 +432,7 @@ static int CutBoxes( Box* boxes, int colors )
 
 // Return the number of the box in 'boxes' with the greatest variance.
 // Restrict the search to those boxes with indices between 0 and n-1.
-// Return n if none of the boxes are cutable.
+// Return n if none of the boxes are cuttable.
 static int GreatestVariance( Box* boxes, int n )
 {
 	register int i;
@@ -502,7 +502,7 @@ static bool CutBox( Box* box, Box* newbox )
 			totalvar[i] = newboxes[i][0].weightedvar +
 			              newboxes[i][1].weightedvar;
 		} else {
-			totalvar[i] = HUGE;      // Not cutable on that axis
+			totalvar[i] = HUGE;      // Not cuttable on that axis
 		}
 		i = i + 1;
 	}
@@ -536,7 +536,7 @@ static bool CutBox( Box* box, Box* newbox )
 
 
 // Compute the 'optimal' cutpoint for the given box along the axis
-// indcated by 'color'.  Store the boxes which result from the cut
+// indicated by 'color'.  Store the boxes which result from the cut
 // in newbox1 and newbox2.
 // If it is not possible to
 static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 )
