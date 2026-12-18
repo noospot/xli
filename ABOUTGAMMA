@@ -1,169 +1,210 @@
-###########################################################################
+########################################################################
 
 "A note on gamma correction and images"
 
-Author: Graeme W. Gill
-        graeme@labtam.oz.au
+Original Author: 19930516 Graeme W. Gill graeme@labtam.oz.au
+Revision: 20261218 by gemini bot
+neutral tone, modern filetypes, LCD/OLED displays, and sRGB/HDR
 
-Date: 1993/05/16
- 
 
-"What is all this gamma stuff anyway ?"
---------------------------------------
+Overview of Gamma
+-----------------
 
-Although it would be nice to think that "an image is an image",
-there are a lot of complications. Not only are there a whole bunch of
-different image formats (gif, jpeg, tiff etc etc), there is a whole
-lot of other technical stuff that makes dealing with images a bit
-complicated. Gamma is one of those things. If you've ever downloaded
-images from BBS or the net, you've probably noticed (with most image
-viewing programs) that some images look ok, some look too dark, and some
-look too light. "Why is this ?" you may ask. This, is gamma correction
-(or the lack of it).
+Beyond differences in file formats (e.g., GIF, JPEG, TIFF, PNG, AVIF),
+several technical properties govern digital image rendering, with gamma
+correction and electro-optical transfer functions playing a central
+role. Images retrieved from networks or shared across platforms
+frequently exhibit varying brightness across viewing programs: some
+render with accurate tonal balance, while others appear excessively dark
+or washed out. These variations reflect differences in gamma encoding,
+display calibration, and color profile handling.
 
-Why do we need gamma correction at all ?
---------------------------------------
 
-Gamma correction is needed because of the nature of CRTs (cathode
-ray tubes - the monitors usually used for viewing images). If you
-have some sort of real live scene and turn it into a computer
-image by measuring the amount of light coming from each point of
-the scene, then you have created a "linear" or un-gamma-corrected
-image. This is a good thing in many ways because you can manipulate
-the image as if the values in the image file were light (ie. adding
-and multiplying will work just like real light in the real world).
-Now if you take the image file and turn each pixel value into a voltage
-and feed it into a CRT, you find that the CRT _doesn't_ give you
-an amount of light proportional to the voltage. The amount of light
-coming from the phosphor in the screen depends on the the voltage
-something like this:
+The Need for Gamma Correction and Transfer Functions
+----------------------------------------------------
 
-Light_out = voltage ^ crt_gamma
+Gamma correction addresses both the historical electrical
+characteristics of cathode ray tube (CRT) monitors and the perceptual
+encoding requirements of modern LCD and OLED displays. Measuring light
+intensity directly from a real-world scene produces a "linear" (un-
+gamma-corrected) image. Linear representation facilitates image
+processing and 3D rendering, where mathematical operations such as
+addition, multiplication, and alpha blending correspond directly to
+physical light behavior.
 
-So if you just dump your nice linear image out to a CRT, the image
-will look much too dark. To fix this up you have to "gamma correct"
-the image first. You need to do the opposite of what the CRT
-will do to the image, so that things cancel out, and you get
-what you want. So you have to do this to your image:
+On legacy CRT displays, input signal voltage and emitted phosphor light
+follow a non-linear exponential relationship rather than a direct
+proportion:
 
-gamma_corrected_image = image ^ (1/crt_gamma)
+    Light_out = voltage ^ crt_gamma
 
-For most CRTs, the crt_gamma is somewhere between 1.0 and 3.0.
+For most CRTs, crt_gamma lies between 1.0 and 3.0 (typically ~2.2 to
+2.5). Without compensation, linear pixel values map to excessively low
+luminance on a CRT screen. Applying an inverse power function prior to
+display balances the monitor's response curve:
 
-If that is all it is, why does it seem so complicated ?
------------------------------------------------------
+    gamma_corrected_image = image ^ (1 / crt_gamma)
 
-The problem is that not all display programs do gamma correction.
-Also not all sources of images give you linear images (Video cameras
-or video signals in general). Because of this, a lot of images
-already have some gamma correction done to them, and you are 
-rarely sure how much. If you try and display one of those images
-with a program that does gamma correction for you, the image gets
-corrected twice and looks way to light. If you display one of those
-images with a program that doesn't do gamma correction, then it will
-look vaguely right, but not perfect, because the gamma correction is
-not exactly right for you particular CRT.
+Modern flat-panel displays (LCD and OLED) differ physically from analog
+CRT electron guns, yet their design incorporates non-linear transfer
+functions across two key dimensions: backward compatibility with
+existing media ecosystems, and perceptual bit-depth efficiency aligned
+with the human eye's logarithmic sensitivity to dark tones.
 
-Whose fault is all this ?
+* Standard Dynamic Range (SDR / sRGB & Rec. 709): Modern SDR displays
+   emulate the legacy CRT power response through standardized Electro-
+   Optical Transfer Functions (EOTFs). sRGB defines a piecewise curve
+   closely approximating a power-law gamma of 2.2, whereas broadcast
+   Rec. 709 / BT.1886 targets an effective display gamma of 2.4.
+
+* High Dynamic Range (HDR / PQ & HLG): HDR displays employ specialized
+   transfer functions spanning wide luminance ranges (up to 10,000
+   nits). Perceptual Quantizer (PQ, SMPTE ST 2084) maps absolute
+   luminance levels to human contrast sensitivity, while Hybrid Log-
+   Gamma (HLG) pairs a lower-luminance gamma segment with a logarithmic
+   highlight curve.
+
+
+Sources of Inconsistency
+------------------------
+
+Rendering inconsistencies arise across multiple pipeline stages,
+including transfer-function mismatches, ignored color metadata, and
+uncalibrated encoding workflows:
+
+* Double correction: Applying gamma encoding to an already sRGB- or
+   gamma-encoded image compounds the non-linear curve, yielding washed-
+   out shadows and reduced contrast.
+
+* Mismatched transfer functions: Outputting linear data without an EOTF
+   produces overly dark midtones, while presenting HDR (PQ/HLG) signals
+   on an SDR display without tone mapping clips highlights and distorts
+   contrast.
+
+
+Factors Behind Gamma Discrepancies
+----------------------------------
+
+Three primary factors contribute to tonal discrepancies across systems:
+
+1. Viewing applications or operating system compositors that ignore
+   color profiles or apply incompatible transfer functions.
+
+2. Image file formats that lack a standardized transfer specification or
+   omit color space metadata.
+
+3. Images generated or exported with inconsistent gamma assumptions
+   across uncalibrated workflows.
+
+Historically, formats such as the Utah Raster Toolkit (.rle) introduced
+fields to record image gamma, while the early 1992 JFIF (JPEG)
+specification originally specified linear data (gamma 1.0)--a convention
+rarely followed in practice, as 8-bit JPEG quantization exhibits severe
+shadow banding without perceptual gamma encoding. Modern image formats
+address these requirements through explicit gamma metadata, embedded ICC
+color profiles, or standardized transfer functions:
+
+* PNG (.png): Provides a dedicated gAMA chunk to store the image's gamma
+   value, alongside cHRM and iCCP chunks for full color management.
+
+* JPEG (.jpg), TIFF (.tiff), and WebP (.webp): Commonly embed ICC color
+   profiles (such as sRGB, Adobe RGB, or Display P3) defining the tone
+   response curve. Under modern web and imaging standards (such as
+   W3C/CSS and ICC conventions), untagged files default to sRGB
+   (approximate gamma 2.2).
+
+* AVIF (.avif) and HEIF (.heif): Utilize Coding-Independent Code Points
+   (CICP) metadata to signal standardized transfer functions (such as
+   sRGB, PQ, or HLG).
+
+* OpenEXR (.exr): Standardizes on linear light storage (gamma 1.0) at
+   high floating-point bit depths for visual effects and compositing
+   workflows.
+
+Image loaders such as xli support independent configuration for both
+monitor gamma and individual image gamma values. Command-line utilities
+(such as the Netpbm toolkit) also provide gamma adjustment, requiring
+manual calculation of the combined factor across existing image gamma
+removal and target display gamma application. Modern color-managed
+applications instead read embedded ICC profiles or CICP tags and
+automatically transform pixel values for the connected LCD or OLED
+display.
+
+
+Determining Viewer Behavior and Display Gamma
+---------------------------------------------
+
+Viewer behavior and display gamma can be evaluated by loading
+chkgamma.jpg (included in the xli distribution), a file containing two
+grayscale ramps designed to appear perceptually linear--one rendered
+with continuous tones and the other with dithering.
+
+* Corrected viewer: Both ramps appear symmetrical, with the point of
+   equal brightness situated near the vertical center (best observed
+   from a slight distance with unfocused eyes).
+
+* Uncorrected viewer: The left-hand ramp exhibits an extended dark
+   region and a compressed white region, placing the point of equal
+   brightness above the vertical center.
+
+Where a viewer supports display gamma configuration, increasing the
+gamma setting lowers an elevated equal-brightness point toward the
+center, while decreasing the value raises a low point. The calibrated
+display gamma typically falls near 2.2. In xli, this parameter is tested
+via the -dispgamma flag and persisted by setting the DISPLAY_GAMMA
+environment variable in .profile. On modern desktop environments,
+display response is also verified using hardware colorimeters and
+standardized ICC/HDR test patterns.
+
+
+Determining Image Gamma
 -----------------------
 
-It is really three things. One is all those display programs
-out there that don't do gamma correction properly. Another is
-that most image formats don't specify a standard gamma, or
-don't have some way or recording what their gamma correction is.
-The third thing is that not many people understand what gamma
-correction is all about, and create a lot of images with varying
-gamma's.
+Identifying an image's native transfer function relies on metadata
+inspection and format conventions:
 
-At least two file formats do the right thing.
-The Utah Raster Toolkit .rle format has a semi-standard way of recording
-the gamma of an image. The JFIF file standard (that uses JPEG compression)
-specifies that the image to be encoded must have a gamma of 1.0 (ie. a
-linear image - but not everyone obeys the rules).
+* Standard 8-bit images (.jpg, .png, .webp, .gif): Modern files almost
+   universally use sRGB (approximate gamma 2.2) or Display P3 unless an
+   embedded ICC profile or gAMA chunk specifies otherwise.
 
-Some image loaders (for instance xli - an X11 image utility)
-allow you to specify not only the gamma of the monitor you
-are using, but the individual gamma values of image you are trying to
-view. Other image viewers (eg. xv another X11 image program) and
-utilities (eg. the pbm toolkit) provide ways of changing the gamma
-of an image, but you have to figure out the overall gamma correction
-yourself, allowing for undoing any gamma correction the image has,
-and then the gamma correction you need to suite your CRT monitor.
+* High-bit-depth HDR images (.avif, .heif, .jxl): Signal PQ or HLG
+   transfer functions via CICP metadata.
 
-[ Note that xv 2.21 doesn't provide an easy way of modifying the
-gamma of an image. You need to adjust the R, G and B curves to the
-appropriate gamma in the ColEdit controls. Altering the Intensity
-in the HSV controls doesn't do the right thing, as it fails to
-take account of the effect gamma has on H and S. This tends
-to give a tint to the image. ]
+* Scene-linear floating-point images (.exr, .hdr): Store linear light
+   values (gamma 1.0) for compositing and lighting calculations.
 
-How can I figure out what my viewer does, or what gamma my screen has ?
----------------------------------------------------------------------
+Visual inspection under controlled viewing conditions further
+distinguishes encoding types:
 
-The simplest way to do that is to try loading the file chkgamma.jpg
-(provided with xli distribution), which is a JFIF jpeg format file
-containing two grayscale ramps. The ramps are chosen to look linear
-to the human eye, one using continuous tones, and the other using
-dithering.  If your viewer does the right thing and gamma corrects
-images, then the two ramps should look symmetrical, and the point
-at which they look equally bright should be almost exactly half
-way from the top to the bottom. (To find this point it helps if
-you move away a little from the screen, and de-focus your eyes a
-bit.)
+* In a color-managed or gamma-correcting viewer: Linear, sRGB, and HDR
+   images render with accurate tonal balance when properly tagged or
+   configured.
 
-If your viewer doesn't do gamma correction, then left hand ramp will have
-a long dark part and a short white part, and the point of equal brightness
-will be above the center.
+* In an unmanaged or non-correcting viewer: Linear images appear
+   excessively dark, whereas sRGB images appear approximately balanced
+   on standard SDR monitors.
 
-If your viewer does have a way of setting the right amount of gamma correction
-for a display, then if the equal brightness point is above center increase the
-gamma, and decrease it if it is below the center. The value will usually be
-around 2.2 
 
-[with xli for instance, you can adjust the display gamma with the
--dispgamma flag, and once you've got it right, you can set the DISPLAY_GAMMA
-environment variable in your .profile]
+Trade-offs of Linear vs. Gamma-Corrected Storage
+------------------------------------------------
 
-How do I figure out what the gamma of an image is ?
--------------------------------------------------
+Distribution formats (such as web images and broadcast/streaming video)
+favor non-linear encoding (sRGB, gamma 2.2/2.4, PQ, or HLG) for storage
+efficiency. Given the human visual system's heightened sensitivity to
+subtle variations in dark tones relative to bright highlights, non-
+linear curves allocate finer quantization steps to shadows, preventing
+visible banding within 8-bit or 10-bit channels.
 
-This is the most tricky bit. As a general rule it seems that a lot of
-true color (ie. 24 bit, .ppm .jpg) images have a gamma of
-1.0 (linear), although there are many about that have some gamma
-correction. It seems that the majority of pseudo color images
-(ie. 8 bit images with color maps - .gif etc.) are gamma corrected
-to some degree or other.
+Conversely, performing image operations (scaling, blurring, alpha
+blending, or color grading) directly on gamma-encoded values introduces
+mathematical distortion and dark edge artifacts. Precision processing
+relies on converting non-linear data into high-precision linear space
+(16-bit integer or 16/32-bit floating point) prior to manipulation,
+followed by re-encoding to the target display transfer function.
 
-If your viewer does gamma correction then linear images will
-look good, and gamma corrected images will look too light.
+Modern imaging pipelines integrate both representations: scene-linear
+floating-point formats (such as OpenEXR) serve production and
+compositing stages, while standardized non-linear formats (such as sRGB
+or PQ/HLG with ICC/CICP metadata) serve final distribution.
 
-If your viewer doesn't do gamma correction, then linear images will
-look too dark, and gamma corrected images will ok.
-
-Why Linear images are sometimes not such a good thing
------------------------------------------------------
-
-One of the reason that many high quality formats (such as
-Video) use gamma correction is that it actually makes better
-use of the storage medium. This is because the human
-eye has a logarithmic response to light, and gamma correction
-has a similar compression characteristic. This means images 
-could make better use of 8 bits per color (for instance),
-if they used gamma correction. The implication though, is that
-every time you want to do any image processing you should
-convert the 8 bit image to 12 or so linear bits to retain
-the same accuracy. Since little popular software does this, and
-none of the popular image formats can agree on a standard
-gamma correction factor, it is difficult to justify gamma corrected
-images at the popular level.
-
-If some image formats can standardize on a particular gamma,
-and if image manipulation software takes care to use
-extra precision when dealing with linearized internal data,
-then gamma corrected distribution of images would be a good thing.
-
-(I am told that the Kodak PhotoCD format for instance, has a
-standard gamma correction factor that enables it to get the
-highest quality out of the bits used to hold the image).
-
-###########################################################################
+########################################################################
