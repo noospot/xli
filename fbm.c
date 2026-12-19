@@ -39,19 +39,19 @@ static FBMFILEHDR phdr;		// header structure
  **
  ****/
 
-static int  fbmin_img_width;           // image width
-static int  fbmin_img_height;          // image height
-static int  fbmin_img_depth;	       // Depth (1 for B+W, 3 for RGB)
-static int  fbmin_img_bits;	       // Bits per pixel
-static int  fbmin_img_rowlen;	       // length of one row of data
-static int  fbmin_img_plnlen;	       // length of one plane of data
-static int  fbmin_img_clrlen;	       // length of the colormap
-static double  fbmin_img_aspect;       // image aspect ratio
-static int  fbmin_img_physbits;	       // physical bits per pixel
-static strbyte* fbmin_img_title;	       // name of image
-static strbyte* fbmin_img_credit;	       // credit for image
+static int  fbm_img_width;           // image width
+static int  fbm_img_height;          // image height
+static int  fbm_img_depth;	       // Depth (1 for B+W, 3 for RGB)
+static int  fbm_img_bits;	       // Bits per pixel
+static int  fbm_img_rowlen;	       // length of one row of data
+static int  fbm_img_plnlen;	       // length of one plane of data
+static int  fbm_img_clrlen;	       // length of the colormap
+static double  fbm_img_aspect;       // image aspect ratio
+static int  fbm_img_physbits;	       // physical bits per pixel
+static strbyte* fbm_img_title;	       // name of image
+static strbyte* fbm_img_credit;	       // credit for image
 
-static int fbmin_image_test( void );
+static int fbm_image_test( void );
 
 static strbyte* get_err_string( int errcode )
 {
@@ -66,16 +66,16 @@ static strbyte* get_err_string( int errcode )
 }
 
 /*
- * open FBM image in the input stream; returns FBMIN_SUCCESS if
- * successful. (might also return various FBMIN_ERR codes.)
+ * open FBM image in the input stream; returns FBM_SUCCESS if
+ * successful. (might also return various FBM_ERR codes.)
  */
-static int fbmin_open_image( ZFILE* s )
+static int fbm_open_image( ZFILE* s )
 {
 	byte* hp;		// header pointer
 
 	// make sure there isn't already a file open
 	if ( file_open ) {
-		return( FBMIN_ERR_FAO );
+		return( FBM_ERR_FAO );
 	}
 
 	// remember that we've got this file open
@@ -85,116 +85,116 @@ static int fbmin_open_image( ZFILE* s )
 	// read in the fbm file header
 	hp = ( byte* ) &phdr;
 	if ( zread( ins, hp, sizeof( phdr ) ) != sizeof( phdr ) ) {
-		return FBMIN_ERR_BAD_SIG;      // can't be FBM file
+		return FBM_ERR_BAD_SIG;      // can't be FBM file
 	}
 
 	if ( strncmp( FBM_MAGIC, phdr.magic, sizeof( FBM_MAGIC ) ) != 0 ) {
-		return FBMIN_ERR_BAD_SIG;
+		return FBM_ERR_BAD_SIG;
 	}
 
 	// Now extract relevant features of FBM file header
-	fbmin_img_width    = atoi( phdr.cols );
-	fbmin_img_height   = atoi( phdr.rows );
-	fbmin_img_depth    = atoi( phdr.planes );
-	fbmin_img_bits     = atoi( phdr.bits );
-	fbmin_img_rowlen   = atoi( phdr.rowlen );
-	fbmin_img_plnlen   = atoi( phdr.plnlen );
-	fbmin_img_clrlen   = atoi( phdr.clrlen );
-	fbmin_img_aspect   = atof( phdr.aspect );
-	fbmin_img_physbits = atoi( phdr.physbits );
-	fbmin_img_title    = phdr.title;
-	fbmin_img_credit   = phdr.credits;
+	fbm_img_width    = atoi( phdr.cols );
+	fbm_img_height   = atoi( phdr.rows );
+	fbm_img_depth    = atoi( phdr.planes );
+	fbm_img_bits     = atoi( phdr.bits );
+	fbm_img_rowlen   = atoi( phdr.rowlen );
+	fbm_img_plnlen   = atoi( phdr.plnlen );
+	fbm_img_clrlen   = atoi( phdr.clrlen );
+	fbm_img_aspect   = atof( phdr.aspect );
+	fbm_img_physbits = atoi( phdr.physbits );
+	fbm_img_title    = phdr.title;
+	fbm_img_credit   = phdr.credits;
 
-	if ( fbmin_image_test() != FBMIN_SUCCESS ) {
-		return FBMIN_ERR_BAD_SD;
+	if ( fbm_image_test() != FBM_SUCCESS ) {
+		return FBM_ERR_BAD_SD;
 	}
 
-	return FBMIN_SUCCESS;
+	return FBM_SUCCESS;
 }
 
 /*
  * close an open FBM file
  */
 
-static int fbmin_close_file( void )
+static int fbm_close_file( void )
 {
 	// make sure there's a file open
 	if ( !file_open ) {
-		return FBMIN_ERR_NFO;
+		return FBM_ERR_NFO;
 	}
 
 	// mark file (and image) as closed
 	file_open  = 0;
 	image_open = 0;
 
-	return FBMIN_SUCCESS;
+	return FBM_SUCCESS;
 }
 
 // d: validate row length against width and plane length without overflow
-static int fbmin_image_test( void )
+static int fbm_image_test( void )
 {
 	long plane_min;
 
-	if ( fbmin_img_width < 1 || fbmin_img_width > 32767 ) {
-		fprintf ( stderr, "Invalid width (%d) on input\n", fbmin_img_width );
-		return FBMIN_ERR_BAD_SD;
+	if ( fbm_img_width < 1 || fbm_img_width > 32767 ) {
+		fprintf ( stderr, "Invalid width (%d) on input\n", fbm_img_width );
+		return FBM_ERR_BAD_SD;
 	}
 
-	if ( fbmin_img_height < 1 || fbmin_img_height > 32767 ) {
-		fprintf ( stderr, "Invalid height (%d) on input\n", fbmin_img_height );
-		return FBMIN_ERR_BAD_SD;
+	if ( fbm_img_height < 1 || fbm_img_height > 32767 ) {
+		fprintf ( stderr, "Invalid height (%d) on input\n", fbm_img_height );
+		return FBM_ERR_BAD_SD;
 	}
 
-	if ( fbmin_img_depth != 1 && fbmin_img_depth != 3 ) {
+	if ( fbm_img_depth != 1 && fbm_img_depth != 3 ) {
 		fprintf ( stderr, "Invalid number of planes (%d) on input %s\n",
-		          fbmin_img_depth, "(must be 1 or 3)" );
-		return FBMIN_ERR_BAD_SD;
+		          fbm_img_depth, "(must be 1 or 3)" );
+		return FBM_ERR_BAD_SD;
 	}
 
-	if ( fbmin_img_bits < 1 || fbmin_img_bits > 8 ) {
+	if ( fbm_img_bits < 1 || fbm_img_bits > 8 ) {
 		fprintf ( stderr, "Invalid number of bits (%d) on input %s\n",
-		          fbmin_img_bits, "(must be [1..8])" );
-		return FBMIN_ERR_BAD_SD;
+		          fbm_img_bits, "(must be [1..8])" );
+		return FBM_ERR_BAD_SD;
 	}
 
-	if ( fbmin_img_physbits != 1 && fbmin_img_physbits != 8 ) {
+	if ( fbm_img_physbits != 1 && fbm_img_physbits != 8 ) {
 		fprintf ( stderr, "Invalid number of physbits (%d) on input %s\n",
-		          fbmin_img_physbits, "(must be 1 or 8)" );
-		return FBMIN_ERR_BAD_SD;
+		          fbm_img_physbits, "(must be 1 or 8)" );
+		return FBM_ERR_BAD_SD;
 	}
 
-	if ( fbmin_img_rowlen < 1 || fbmin_img_rowlen > 32767 ) {
+	if ( fbm_img_rowlen < 1 || fbm_img_rowlen > 32767 ) {
 		fprintf ( stderr, "Invalid row length (%d) on input\n",
-		          fbmin_img_rowlen );
-		return FBMIN_ERR_BAD_SD;
+		          fbm_img_rowlen );
+		return FBM_ERR_BAD_SD;
 	}
 
-	if ( fbmin_img_rowlen < fbmin_img_width ) {
+	if ( fbm_img_rowlen < fbm_img_width ) {
 		fprintf ( stderr, "Invalid row length (%d) < width (%d) on input\n",
-		          fbmin_img_rowlen, fbmin_img_width );
-		return FBMIN_ERR_BAD_SD;
+		          fbm_img_rowlen, fbm_img_width );
+		return FBM_ERR_BAD_SD;
 	}
 
-	plane_min = ( long ) fbmin_img_height * ( long ) fbmin_img_rowlen;
+	plane_min = ( long ) fbm_img_height * ( long ) fbm_img_rowlen;
 
-	if ( fbmin_img_depth > 1 && fbmin_img_plnlen < 1 ) {
+	if ( fbm_img_depth > 1 && fbm_img_plnlen < 1 ) {
 		fprintf ( stderr, "Invalid plane length (%d) on input\n",
-		          fbmin_img_plnlen );
-		return FBMIN_ERR_BAD_SD;
+		          fbm_img_plnlen );
+		return FBM_ERR_BAD_SD;
 	}
 
-	if ( ( long ) fbmin_img_plnlen < plane_min ) {
+	if ( ( long ) fbm_img_plnlen < plane_min ) {
 		fprintf ( stderr, "Invalid plane length (%d) < (%d) * (%d) on input\n",
-		          fbmin_img_plnlen, fbmin_img_height, fbmin_img_rowlen );
-		return FBMIN_ERR_BAD_SD;
+		          fbm_img_plnlen, fbm_img_height, fbm_img_rowlen );
+		return FBM_ERR_BAD_SD;
 	}
 
-	if ( fbmin_img_aspect < 0.01 || fbmin_img_aspect > 100.0 ) {
+	if ( fbm_img_aspect < 0.01 || fbm_img_aspect > 100.0 ) {
 		fprintf ( stderr, "Invalid aspect ratio %g on input\n",
-		          fbmin_img_aspect );
-		return FBMIN_ERR_BAD_SD;
+		          fbm_img_aspect );
+		return FBM_ERR_BAD_SD;
 	}
-	return FBMIN_SUCCESS;
+	return FBM_SUCCESS;
 }
 
 /*
@@ -209,8 +209,8 @@ static int fbmin_image_test( void )
 static void tellAboutImage( strbyte* name )
 {
 	printf( "%s is a %dx%d FBM image, depth %d with %d colors\n", name,
-	        fbmin_img_width, fbmin_img_height, fbmin_img_bits * fbmin_img_depth,
-	        fbmin_img_clrlen / 3 );
+	        fbm_img_width, fbm_img_height, fbm_img_bits * fbm_img_depth,
+	        fbm_img_clrlen / 3 );
 }
 
 Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
@@ -236,10 +236,10 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( ! ( zf= zopen( fullname ) ) ) {
 		return( NULL );
 	}
-	if ( ( retv = fbmin_open_image( zf ) ) != FBMIN_SUCCESS ) { // read image header
-		fbmin_close_file();
+	if ( ( retv = fbm_open_image( zf ) ) != FBM_SUCCESS ) { // read image header
+		fbm_close_file();
 		zclose( zf );
-		if( retv != FBMIN_ERR_BAD_SIG ) {
+		if( retv != FBM_ERR_BAD_SIG ) {
 			fprintf ( stderr, "fbmLoad: %s - aborting, '%s'\n",name, get_err_string( retv ) );
 		}
 		return( NULL );
@@ -251,26 +251,26 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	znocache( zf );
 
 
-	if( fbmin_img_depth==1 ) {
-		if( fbmin_img_bits==1 ) {
-			image= newBitImage( fbmin_img_width, fbmin_img_height );
+	if( fbm_img_depth==1 ) {
+		if( fbm_img_bits==1 ) {
+			image= newBitImage( fbm_img_width, fbm_img_height );
 		} else {
-			image = newCMapImage( fbmin_img_width, fbmin_img_height, fbmin_img_bits );
+			image = newCMapImage( fbm_img_width, fbm_img_height, fbm_img_bits );
 		}
 	} else {	// must be 3
-		image = newTrueImage( fbmin_img_width, fbmin_img_height );
+		image = newTrueImage( fbm_img_width, fbm_img_height );
 	}
 
 	image->title= dupString( name );
 
 
 	// default linear grayscale ramp when 8-bit FBM image is without a colormap
-	if ( fbmin_img_depth == 1 && fbmin_img_clrlen > 0 ) {
-		cm = ( byte* ) lcalloc( fbmin_img_clrlen );
+	if ( fbm_img_depth == 1 && fbm_img_clrlen > 0 ) {
+		cm = ( byte* ) lcalloc( fbm_img_clrlen );
 
-		if ( zread( ins, cm, fbmin_img_clrlen ) != fbmin_img_clrlen ) {
-			fprintf ( stderr, "fbmLoad: %s - can't read colormap (%d bytes)\n", name, fbmin_img_clrlen );
-			fbmin_close_file();
+		if ( zread( ins, cm, fbm_img_clrlen ) != fbm_img_clrlen ) {
+			fprintf ( stderr, "fbmLoad: %s - can't read colormap (%d bytes)\n", name, fbm_img_clrlen );
+			fbm_close_file();
 			lfree( cm );
 			zclose( zf );
 			freeImage( image );
@@ -280,7 +280,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		 * fbm color map is organized as
 		 * buf[3][16]
 		 */
-		y = fbmin_img_clrlen / 3;
+		y = fbm_img_clrlen / 3;
 		unsigned int max_entries = image->rgb.size;
 		if ( y < 0 ) {
 			y = 0;
@@ -289,7 +289,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			          name, y, max_entries );
 			y = ( int ) max_entries;
 		}
-		r = &cm[0], g = &cm[fbmin_img_clrlen / 3], b = &cm[2 * ( fbmin_img_clrlen / 3 )];
+		r = &cm[0], g = &cm[fbm_img_clrlen / 3], b = &cm[2 * ( fbm_img_clrlen / 3 )];
 		for ( x = 0; x < y; x++, r++, g++, b++ ) {
 			image->rgb.red[x]   = ( Intensity )( ( unsigned int ) *r << 8 );
 			image->rgb.green[x] = ( Intensity )( ( unsigned int ) *g << 8 );
@@ -299,12 +299,12 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		lfree( cm ); 
 		cm = NULL;
 		// else if has a colormap
-	} else if ( fbmin_img_depth == 1 && fbmin_img_bits > 1 ) {
+	} else if ( fbm_img_depth == 1 && fbm_img_bits > 1 ) {
 		unsigned int cmap_entries;
 		unsigned int ramp_step;
 		unsigned int channel_val;
 
-		cmap_entries = 1U << ( unsigned int ) fbmin_img_bits;
+		cmap_entries = 1U << ( unsigned int ) fbm_img_bits;
 		if ( cmap_entries > image->rgb.size ) {
 			cmap_entries = image->rgb.size;
 		}
@@ -327,22 +327,22 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 
-	width = fbmin_img_width;
-	rowpad = fbmin_img_rowlen - width;
-	plnpad = fbmin_img_plnlen - ( fbmin_img_height * fbmin_img_rowlen );
+	width = fbm_img_width;
+	rowpad = fbm_img_rowlen - width;
+	plnpad = fbm_img_plnlen - ( fbm_img_height * fbm_img_rowlen );
 
-	if( fbmin_img_depth == 1 ) {
-		if( fbmin_img_bits==1 ) {
+	if( fbm_img_depth == 1 ) {
+		if( fbm_img_bits==1 ) {
 			int xx;
 			int bb;
 			byte* rb;
 			rb = ( byte* ) lcalloc( width > rowpad ? width : rowpad );
 			pixptr = image->data;
-			for ( j = 0; j < fbmin_img_height; j++, pixptr += ( ( width+7 )/8 ) ) {
+			for ( j = 0; j < fbm_img_height; j++, pixptr += ( ( width+7 )/8 ) ) {
 				if ( zread( ins, rb, width ) != width ) {
 					fprintf( stderr, "fbmLoad: %s -mono- Short read within image data\n", name );
 					lfree( rb );
-					fbmin_close_file();
+					fbm_close_file();
 					zclose( zf );
 					return( image );
 				}
@@ -356,7 +356,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				if ( zread( ins, rb, rowpad ) != rowpad ) {
 					fprintf( stderr, "fbmLoad: %s - Short read within row padding\n", name );
 					lfree( rb );
-					fbmin_close_file();
+					fbm_close_file();
 					zclose( zf );
 					return( image );
 				}
@@ -366,18 +366,18 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			byte* rb;
 			rb = ( byte* ) lcalloc( rowpad );
 			pixptr = image->data;
-			for ( j = 0; j < fbmin_img_height; j++, pixptr += width ) {
+			for ( j = 0; j < fbm_img_height; j++, pixptr += width ) {
 				if ( zread( ins, pixptr, width ) != width ) {
 					fprintf( stderr, "fbmLoad: %s - Short read within image data\n", name );
 					lfree( rb );
-					fbmin_close_file();
+					fbm_close_file();
 					zclose( zf );
 					return( image );
 				}
 				if ( zread( ins, rb, rowpad ) != rowpad ) {
 					fprintf( stderr,"fbmLoad: %s - Short read within row padding\n", name );
 					lfree( rb );
-					fbmin_close_file();
+					fbm_close_file();
 					zclose( zf );
 					return( image );
 				}
@@ -389,13 +389,13 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		byte* rb;
 		rb = ( byte* ) lcalloc( width > rowpad ? ( width > plnpad ? width : plnpad )
 		                        :( rowpad > plnpad ? rowpad : plnpad ) );
-		for ( k = 0; k < fbmin_img_depth; k++ ) {
+		for ( k = 0; k < fbm_img_depth; k++ ) {
 			pixptr = image->data + k;
-			for ( j = 0; j < fbmin_img_height; j++ ) {
+			for ( j = 0; j < fbm_img_height; j++ ) {
 				if ( zread( ins, rb, width ) != width ) {
 					fprintf( stderr, "fbmLoad: %s -depth 3- Short read within image data at row %d\n", name, j );
 					lfree( rb );
-					fbmin_close_file();
+					fbm_close_file();
 					zclose( zf );
 					return( image );
 				}
@@ -405,7 +405,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				if ( zread( ins, rb, rowpad ) != rowpad ) {
 					fprintf( stderr,"fbmLoad: %s - Short read within row padding\n", name );
 					lfree( rb );
-					fbmin_close_file();
+					fbm_close_file();
 					zclose( zf );
 					return( image );
 				}
@@ -413,7 +413,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			if ( zread( ins, rb, plnpad ) != plnpad ) {
 				fprintf( stderr,"fbmLoad: %s - Short read within plane padding\n", name );
 				lfree( rb );
-				fbmin_close_file();
+				fbm_close_file();
 				zclose( zf );
 				return( image );
 			}
@@ -421,7 +421,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		lfree( rb );
 	}
 
-	fbmin_close_file();
+	fbm_close_file();
 
 	zclose( zf );
 	return( image );
@@ -436,18 +436,18 @@ int fbmIdent( strbyte* fullname, strbyte* name )
 	if ( ! ( zf= zopen( fullname ) ) ) {
 		return( 0 );
 	}
-	if ( ( retv = fbmin_open_image( zf ) ) == FBMIN_SUCCESS ) {
+	if ( ( retv = fbm_open_image( zf ) ) == FBM_SUCCESS ) {
 		tellAboutImage( name );
 		ret = 1;
 	} else {
-		if ( retv != FBMIN_ERR_BAD_SIG ) {
+		if ( retv != FBM_ERR_BAD_SIG ) {
 			fprintf ( stderr, "FBM file error\n" );
 			ret = 1;		// file was identified as FBM
 		} else {
 			ret = 0;
 		}
 	}
-	fbmin_close_file();
+	fbm_close_file();
 	zclose( zf );
 	return( ret );
 }

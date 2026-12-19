@@ -19,42 +19,34 @@
 # define BIG			1		// msb first byte order
 # define LITTLE			0		// lsb first byte order
 
-#define FBMIN_SUCCESS       0   // success
+#define FBM_SUCCESS       0   // success
 
-#define FBMIN_ERR_BAD_SD   -1   // bad screen descriptor
-#define FBMIN_ERR_BAD_SIG  -2   // bad signature
-#define FBMIN_ERR_EOD      -3   // unexpected end of raster data
-#define FBMIN_ERR_EOF      -4   // unexpected end of input stream
-#define FBMIN_ERR_FAO      -5   // file already open
-#define FBMIN_ERR_IAO      -6   // image already open
-#define FBMIN_ERR_NFO      -7   // no file open
-#define FBMIN_ERR_NIO      -8   // no image open
-
-#define FBMIN_ERR_BAD_SD_STR   "Bad screen descriptor"
-#define FBMIN_ERR_BAD_SIG_STR  "Bad signature"
-#define FBMIN_ERR_EOD_STR      "Unexpected end of raster data"
-#define FBMIN_ERR_EOF_STR      "Unexpected end of input stream"
-#define FBMIN_ERR_FAO_STR      "File already open"
-#define FBMIN_ERR_IAO_STR      "Image already open"
-#define FBMIN_ERR_NFO_STR      "No file open"
-#define FBMIN_ERR_NIO_STR      "No image open"
+#define FBM_ERR_BAD_SD   -1   // bad screen descriptor
+#define FBM_ERR_BAD_SIG  -2   // bad signature
+#define FBM_ERR_EOD      -3   // unexpected end of raster data
+#define FBM_ERR_EOF      -4   // unexpected end of input stream
+#define FBM_ERR_FAO      -5   // file already open
+#define FBM_ERR_IAO      -6   // image already open
+#define FBM_ERR_NFO      -7   // no file open
+#define FBM_ERR_NIO      -8   // no image open
 
 typedef struct {
 	int err_no;
+	int reserved0;  // reserved
 	strbyte* name;
 } fbm_err_string;
 
 #ifdef FBM_C
-fbm_err_string fbm_err_strings[] = {
-	{FBMIN_ERR_BAD_SD, FBMIN_ERR_BAD_SD_STR},
-	{FBMIN_ERR_BAD_SIG, FBMIN_ERR_BAD_SIG_STR},
-	{FBMIN_ERR_EOD, FBMIN_ERR_EOD_STR},
-	{FBMIN_ERR_EOF, FBMIN_ERR_EOF_STR},
-	{FBMIN_ERR_FAO, FBMIN_ERR_FAO_STR},
-	{FBMIN_ERR_IAO, FBMIN_ERR_IAO_STR},
-	{FBMIN_ERR_NFO, FBMIN_ERR_NFO_STR},
-	{FBMIN_ERR_NIO, FBMIN_ERR_NIO_STR},
-	{0}
+static const fbm_err_string fbm_err_strings[] = {
+	{ FBM_ERR_BAD_SD,  .name="Bad screen descriptor" },
+	{ FBM_ERR_BAD_SIG, .name="Bad signature" },
+	{ FBM_ERR_EOD,     .name="Unexpected end of raster data" },
+	{ FBM_ERR_EOF,     .name="Unexpected end of input stream" },
+	{ FBM_ERR_FAO,     .name="File already open" },
+	{ FBM_ERR_IAO,     .name="Image already open" },
+	{ FBM_ERR_NFO,     .name="No file open" },
+	{ FBM_ERR_NIO,     .name="No image open" },
+	{ 0,               .name=NULL }
 };
 #endif
 
