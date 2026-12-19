@@ -205,8 +205,6 @@ static int tryCandidatePath( strbyte* candidate, struct stat* sbuf )
 
 #ifndef NO_UNCOMPRESS
 
-	int status;
-
 	cur_len = strlen( candidate );
 
 	suf_len = strlen( ".Z" );
@@ -219,11 +217,12 @@ static int tryCandidatePath( strbyte* candidate, struct stat* sbuf )
 	}
 
 #ifdef HAVE_GUNZIP
+	int status_gz;
 	suf_len = strlen( ".gz" );
 	if ( ( cur_len + suf_len + 1 ) <= ( size_t ) BUFSIZ ) {
 		snprintf( candidate + cur_len, ( size_t ) BUFSIZ - cur_len, "%s", ".gz" );
-		status = stat( candidate, sbuf );
-		if ( status == 0 ) {
+		status_gz = stat( candidate, sbuf );
+		if ( status_gz == 0 ) {
 			return fileIsOk( candidate, sbuf );
 		}
 		candidate[cur_len] = '\0';
@@ -231,11 +230,12 @@ static int tryCandidatePath( strbyte* candidate, struct stat* sbuf )
 #endif
 
 #ifdef HAVE_BUNZIP2
+	int status_bz;
 	suf_len = strlen( ".bz2" );
 	if ( ( cur_len + suf_len + 1 ) <= ( size_t ) BUFSIZ ) {
 		snprintf( candidate + cur_len, ( size_t ) BUFSIZ - cur_len, "%s", ".bz2" );
-		status = stat( candidate, sbuf );
-		if ( status == 0 ) {
+		status_bz = stat( candidate, sbuf );
+		if ( status_bz == 0 ) {
 			return fileIsOk( candidate, sbuf );
 		}
 		candidate[cur_len] = '\0';

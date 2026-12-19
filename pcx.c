@@ -59,8 +59,11 @@ struct PcxHeaderInfo {
 	short bitsPerPixel;
 	short bytesPerLine;
 	short paletteInfo;
+	short reserved0; // reserved
 	bool hasCmap16;
+	byte reserved1; // reserved
 	struct PcxRgb8 cmap16[16];
+	short reserved2; // reserved
 };
 
 static const struct PcxRgb8 stdPalette16[16] = {
