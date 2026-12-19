@@ -1,11 +1,9 @@
-/* image.h:
- * portable image type declarations
- *
- * jim frost 10.02.89
- *
- * Copyright 1989 Jim Frost.  See included file "copyright.h" for complete
- * copyright information.
- */
+// image.h:
+// portable image type declarations
+// 
+// 
+// 19890210 Copyright 1989 Jim Frost.  See file "copyright.h"
+// 
 
 #ifndef XLI_IMAGE_H
 #define XLI_IMAGE_H
@@ -16,9 +14,10 @@ typedef struct rgbcmap {
 	unsigned int size;	// size of RGB cmap
 	unsigned int used;	// number of colors used in RGB cmap
 	bool compacted;	        // 1 if colormap was compacted
-	byte reserved0;         // padding
-	byte reserved1;         // padding
-	byte reserved2;         // padding
+	byte reserved0;         // reserved
+	byte reserved1;         // reserved
+	byte reserved2;         // reserved
+	int  reserved3;         // reserved
 	Intensity* red;		// color values in X style
 	Intensity* green;
 	Intensity* blue;
@@ -26,23 +25,25 @@ typedef struct rgbcmap {
 
 // image structure
 typedef struct {
-	strbyte* title;		// name of image
-	unsigned int type;	// type of image
-	rgb_cmap_t rgb;		// RGB map of image if ICMAP type
-	unsigned int width;	// width of image in pixels
-	unsigned int height;	// height of image in pixels
-	unsigned int depth;	// depth of image in bits if ICMAP type
-	unsigned int pixlen;	// length of pixel if ICMAP type
-	byte* data;		// data rounded to full byte for each row
-	float gamma;		// gamma of display the image is adjusted for
-	unsigned long flags;	// sundry flags
-} Image;
-
-#define IBITMAP 0		// image is a bitmap
-#define ICMAP    1		// image is RGB
-#define ITRUE   2		// image is true color
-
-#define FLAG_ISCALE 1		// image scaled by decoder
+	strbyte* title;		 // name of image
+	unsigned int type;	 // type of image
+	unsigned int reserved0;  // reserved
+	rgb_cmap_t rgb;		 // RGB map of image if ICMAP type
+	unsigned int width;	 // width of image in pixels
+	unsigned int height;	 // height of image in pixels
+	unsigned int depth;	 // depth of image in bits if ICMAP type
+	unsigned int pixlen;	 // length of pixel if ICMAP type
+	byte* data;		 // data rounded to full byte for each row
+	float gamma;		 // gamma of display the image is adjusted for
+	unsigned int reserved1;  // reserved
+	unsigned long flags;	 // sundry flags
+} Image; 
+ 
+#define IBITMAP 0		 // image is a bitmap
+#define ICMAP    1		 // image is RGB
+#define ITRUE   2		 // image is true color
+ 
+#define FLAG_ISCALE 1		 // image scaled by decoder
 
 #define UNSET_GAMMA 0.0
 
