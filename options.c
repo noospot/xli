@@ -24,248 +24,439 @@ static OptionArray Options[] = {
 	// general options
 
 	{
-		"debug", DBUG, NULL, "Turn on synchronous mode for debugging. Dump core on error. ",
+		.name = "debug",
+		.option_id = DBUG,
+		.args = NULL,
+		.description = "Turn on synchronous mode for debugging. Dump core on error. ",
 	},
 	{
-		"dumpcore", DUMPCORE, NULL, "Dump core immediately on error signal. ",
+		.name = "dumpcore",
+		.option_id = DUMPCORE,
+		.args = NULL,
+		.description = "Dump core immediately on error signal. ",
 	},
 	{
-		"default", DEFAULT, NULL, "Set the root background to the default pattern and colors. ",
+		.name = "default",
+		.option_id = DEFAULT,
+		.args = NULL,
+		.description = "Set the root background to the default pattern and colors. ",
 	},
 	{
-		"delay", DELAY, "seconds", "Set the automatic advance delay for all images. ",
+		.name = "delay",
+		.option_id = DELAY,
+		.args = "seconds",
+		.description = "Set the automatic advance delay for all images. ",
 	},
 	{
-		"display", DISPLAY, NULL, "Indicate the X display to use. ",
+		.name = "display",
+		.option_id = DISPLAY,
+		.args = NULL,
+		.description = "Indicate the X display to use. ",
 	},
 	{
-		"dispgamma", DISPLAYGAMMA, "value", "Specify the gamma of the display. Default value is 2.2. "
-		"If images need brightening or darkening, use the -gamma option. "
+		.name = "dispgamma",
+		.option_id = DISPLAYGAMMA,
+		.args = "value",
+		.description = "Specify the gamma of the display. Default value is 2.2. "
+		"If images need brightening or darkening, use the -gamma option. ",
 	},
 	{
-		"fillscreen", FILLSCREEN, NULL, "Use the whole screen for displaying an image. "
+		.name = "fillscreen",
+		.option_id = FILLSCREEN,
+		.args = NULL,
+		.description = "Use the whole screen for displaying an image. "
 		"The image will be zoomed so that it just fits the size of the screen. "
 		"If -onroot is also specified, it will be zoomed to completely fill the screen. ",
 	},
 	{
-		"fit", FIT, NULL, "Force the image(s) to use the default colormap. ",
+		.name = "fit",
+		.option_id = FIT,
+		.args = NULL,
+		.description = "Force the image(s) to use the default colormap. ",
 	},
 	{
-		"forall", FORALL, NULL, "Let option fillscreen and onroot affect all images. ",
+		.name = "forall",
+		.option_id = FORALL,
+		.args = NULL,
+		.description = "Let option fillscreen and onroot affect all images. ",
 	},
 	{
-		"fork", FORK, NULL, "Background automatically. Turns on -quiet. ",
+		.name = "fork",
+		.option_id = FORK,
+		.args = NULL,
+		.description = "Background automatically. Turns on -quiet. ",
 	},
 	{
-		"fullscreen", FULLSCREEN, NULL,
-		"Use the whole screen for displaying an image. The image will be surrounded by "
+		.name = "fullscreen",
+		.option_id = FULLSCREEN,
+		.args = NULL,
+		.description = "Use the whole screen for displaying an image. The image will be surrounded by "
 		"a border if it is smaller than the screen. If -onroot is also specified, "
 		"the image will be zoomed so that it just fits the size of the screen. ",
 	},
 	{
-		"geometry", GEOMETRY, "window_geometry",
-		"Specify the size of the display window. Ignored if -fullscreen or -fillscreen is given. "
+		.name = "geometry",
+		.option_id = GEOMETRY,
+		.args = "window_geometry",
+		.description = "Specify the size of the display window. Ignored if -fullscreen or -fillscreen is given. "
 		"If used in conjunction with -onroot, defines the size of the base image. ",
 	},
 	{
-		"goto", GOTO, "image_name", "When the end of the list of images is reached, go to image_name. ",
+		.name = "goto",
+		.option_id = GOTO,
+		.args = "image_name",
+		.description = "When the end of the list of images is reached, go to image_name. ",
 	},
 	{
-		"help", HELP, NULL, "Print help. ",
+		.name = "help",
+		.option_id = HELP,
+		.args = NULL,
+		.description = "Print help. ",
 	},
 	{
-		"h", HELP, NULL, "Alias, see -help. ",
+		.name = "h",
+		.option_id = HELP,
+		.args = NULL,
+		.description = "Alias, see -help. ",
 	},
 	{
-		"identify", IDENTIFY, NULL, "Identify images rather than displaying them. ",
+		.name = "identify",
+		.option_id = IDENTIFY,
+		.args = NULL,
+		.description = "Identify images rather than displaying them. ",
 	},
 	{
-		"install", INSTALL, NULL, "Force colormap installation. Useful with window managers "
+		.name = "install",
+		.option_id = INSTALL,
+		.args = NULL,
+		.description = "Force colormap installation. Useful with window managers "
 		"unable to handle colormap installation, but should be avoided "
 		"unless necessary. ",
 	},
 	{
-		"list", LIST, NULL, "List the images along the image path. Also see '-path'. ",
+		.name = "list",
+		.option_id = LIST,
+		.args = NULL,
+		.description = "List the images along the image path. Also see '-path'. ",
 	},
 	{
-		"onroot", ONROOT, NULL,
-		"Place the image on the root window. If used in conjunction with -fullscreen, "
+		.name = "onroot",
+		.option_id = ONROOT,
+		.args = NULL,
+		.description = "Place the image on the root window. If used in conjunction with -fullscreen, "
 		"the image will be zoomed to just fit. If used with -fillscreen, the image will "
 		"be zoomed to completely fill the screen. -border, -at, and -center also affect the "
 		"results. ",
 	},
 	{
-		"path", PATH, NULL, "Display the image path and default extensions loaded from the .xlirc file. ",
+		.name = "path",
+		.option_id = PATH,
+		.args = NULL,
+		.description = "Display the image path and default extensions loaded from the .xlirc file. ",
 	},
 	{
-		"pixmap", PIXMAP, NULL, "Use a pixmap as backing store. "
+		.name = "pixmap",
+		.option_id = PIXMAP,
+		.args = NULL,
+		.description = "Use a pixmap as backing store. "
 		"May improve performance but may not work on memory-limited servers. ",
 	},
 	{
-		"private", PRIVATE, NULL, "Use a private colormap. "
+		.name = "private",
+		.option_id = PRIVATE,
+		.args = NULL,
+		.description = "Use a private colormap. "
 		"Happens automatically if a visual other than the default is used, "
 		"opposite of -fit. ",
 	},
 	{
-		"quiet", QUIET, NULL, "Turn off verbose mode. "
+		.name = "quiet",
+		.option_id = QUIET,
+		.args = NULL,
+		.description = "Turn off verbose mode. "
 		"Default if using -onroot or -windowid. ",
 	},
 	{
-		"q", QUIET, NULL, "Alias, see -quiet. ",
+		.name = "q",
+		.option_id = QUIET,
+		.args = NULL,
+		.description = "Alias, see -quiet. ",
 	},
 	{
-		"supported", SUPPORTED, NULL, "Print a list of supported image types. ",
+		.name = "supported",
+		.option_id = SUPPORTED,
+		.args = NULL,
+		.description = "Print a list of supported image types. ",
 	},
 	{
-		"verbose", VERBOSE, NULL, "Turn on verbose mode. Default if using -view. ",
+		.name = "verbose",
+		.option_id = VERBOSE,
+		.args = NULL,
+		.description = "Turn on verbose mode. Default if using -view. ",
 	},
 	{
-		"v", VERBOSE, NULL, "Alias, see -verbose. ",
+		.name = "v",
+		.option_id = VERBOSE,
+		.args = NULL,
+		.description = "Alias, see -verbose. ",
 	},
 	{
-		"version", VER_NUM, NULL, "Show xli version number. ",
+		.name = "version",
+		.option_id = VER_NUM,
+		.args = NULL,
+		.description = "Show xli version number. ",
 	},
 	{
-		"view", VIEW, NULL, "View an image in a window. Default behavior. ",
+		.name = "view",
+		.option_id = VIEW,
+		.args = NULL,
+		.description = "View an image in a window. Default behavior. ",
 	},
 	{
-		"visual", VISUAL, NULL, "Force the use of a particular visual to display an image. "
+		.name = "visual",
+		.option_id = VISUAL,
+		.args = NULL,
+		.description = "Force the use of a particular visual to display an image. "
 		"Normally xli will attempt to pick a visual which is reasonable for the supplied image. ",
 	},
 	{
-		"windowid", WINDOWID, "window_id", "Display the image in an existing particular window. "
+		.name = "windowid",
+		.option_id = WINDOWID,
+		.args = "window_id",
+		.description = "Display the image in an existing particular window. "
 		"Similar to -onroot and is useful for servers which use an untagged virtual root. "
 		"The window ID should be supplied as a hexadecimal number, eg 0x40003. ",
 	},
 	{
-		"cache", CACHE, NULL, "Cache entire input, useful for interactively twiddling images "
+		.name = "cache",
+		.option_id = CACHE,
+		.args = NULL,
+		.description = "Cache entire input, useful for interactively twiddling images "
 		"loaded by standard input. ",
 	},
 	{
-		"delete", DELETE, NULL, "Enable deleting images with the 'x' key. ",
+		.name = "delete",
+		.option_id = DELETE,
+		.args = NULL,
+		.description = "Enable deleting images with the 'x' key. ",
 	},
 	{
-		"focus", FOCUS, NULL, "Take keyboard focus when viewing in window. ",
+		.name = "focus",
+		.option_id = FOCUS,
+		.args = NULL,
+		.description = "Take keyboard focus when viewing in window. ",
 	},
 
 	// image options
 
 	{
-		"at", AT, NULL, "Load the image onto the base image (if using -merge) or the root window (if "
+		.name = "at",
+		.option_id = AT,
+		.args = NULL,
+		.description = "Load the image onto the base image (if using -merge) or the root window (if "
 		"using -onroot) at a specific location. ",
 	},
 	{
-		"background", BACKGROUND, "color", "Set the background pixel color for a monochrome image. "
+		.name = "background",
+		.option_id = BACKGROUND,
+		.args = "color",
+		.description = "Set the background pixel color for a monochrome image. "
 		"See also -foreground and -invert. ",
 	},
 	{
-		"border", BORDER, "color", "Set the color used for the border around centered, placed or clipped images. ",
+		.name = "border",
+		.option_id = BORDER,
+		.args = "color",
+		.description = "Set the color used for the border around centered, placed or clipped images. ",
 	},
 	{
-		"brighten", BRIGHT, "percentage", "Brighten or darken the image by a percentage. "
+		.name = "brighten",
+		.option_id = BRIGHT,
+		.args = "percentage",
+		.description = "Brighten or darken the image by a percentage. "
 		"Values greater than 100 will brighten the image, values smaller than 100 will darken it. "
 		"See also the -gamma option. ",
 	},
 	{
-		"center", CENTER, NULL, "Center the image, on the base image (if using -merge) "
+		.name = "center",
+		.option_id = CENTER,
+		.args = NULL,
+		.description = "Center the image, on the base image (if using -merge) "
 		"or the root window (if using -onroot). ",
 	},
 	{
-		"clip", CLIP, "X,Y,W,H", "Clip out the rectangle specified by X,Y,W,H and use that as the image. ",
+		.name = "clip",
+		.option_id = CLIP,
+		.args = "X,Y,W,H",
+		.description = "Clip out the rectangle specified by X,Y,W,H and use that as the image. ",
 	},
 	{
-		"colordither", COLORDITHER, NULL, "Dither the image if the number of colors is reduced. "
+		.name = "colordither",
+		.option_id = COLORDITHER,
+		.args = NULL,
+		.description = "Dither the image if the number of colors is reduced. "
 		"It will be slower, but will give a better looking result when 256 colors or less are used. ",
 	},
 	{
-		"cdither", COLORDITHER, NULL, "Alias, See -colordither. ",
+		.name = "cdither",
+		.option_id = COLORDITHER,
+		.args = NULL,
+		.description = "Alias, See -colordither. ",
 	},
 	{
-		"colors", COLORS, "number_of_colors", "Specify the maximum number of colors to be used in displaying the image. "
+		.name = "colors",
+		.option_id = COLORS,
+		.args = "number_of_colors",
+		.description = "Specify the maximum number of colors to be used in displaying the image. "
 		"Values of 1-32768 are acceptable. ",
 	},
 	{
-		"dither", DITHER, NULL, "Dither the image into monochrome. ",
+		.name = "dither",
+		.option_id = DITHER,
+		.args = NULL,
+		.description = "Dither the image into monochrome. ",
 	},
 	{
-		"expand", EXPAND, NULL, "Expand the image to TrueColor depth. ",
+		.name = "expand",
+		.option_id = EXPAND,
+		.args = NULL,
+		.description = "Expand the image to TrueColor depth. ",
 	},
 	{
-		"foreground", FOREGROUND, "color", "Set the foreground pixel color for a monochrome image. "
+		.name = "foreground",
+		.option_id = FOREGROUND,
+		.args = "color",
+		.description = "Set the foreground pixel color for a monochrome image. "
 		"See -background and -invert.",
 	},
 	{
-		"gamma", GAMMA, "value", "Specify the gamma of the display the image was intended to be displayed on. ",
+		.name = "gamma",
+		.option_id = GAMMA,
+		.args = "value",
+		.description = "Specify the gamma of the display the image was intended to be displayed on. ",
 	},
 	{
-		"gray", GRAY, NULL, "Convert a color image to grayscale. Also called -grey. ",
+		.name = "gray",
+		.option_id = GRAY,
+		.args = NULL,
+		.description = "Convert a color image to grayscale. Also called -grey. ",
 	},
 	{
-		"grey", GRAY, NULL, "Alias, see -gray. ",
+		.name = "grey",
+		.option_id = GRAY,
+		.args = NULL,
+		.description = "Alias, see -gray. ",
 	},
 	{
-		"halftone", HALFTONE, NULL, "Dither the image into monochrome using a halftone dither. "
+		.name = "halftone",
+		.option_id = HALFTONE,
+		.args = NULL,
+		.description = "Dither the image into monochrome using a halftone dither. "
 		"Keeps image detail yet grows the image up by sixteen times. ",
 	},
 	{
-		"idelay", IDELAY, NULL, "Set image automatic advance delay, as seconds. "
+		.name = "idelay",
+		.option_id = IDELAY,
+		.args = NULL,
+		.description = "Set image automatic advance delay, as seconds. "
 		"Overrides -delay temporarily. ",
 	},
 	{
-		"invert", INVERT, NULL, "Invert colors of a monochrome image. ",
+		.name = "invert",
+		.option_id = INVERT,
+		.args = NULL,
+		.description = "Invert colors of a monochrome image. ",
 	},
 	{
-		"iscale", ISCALE, "scale factor",
-		"Scale the image using a fast, image-dependent method, if available. "
+		.name = "iscale",
+		.option_id = ISCALE,
+		.args = "scale factor",
+		.description = "Scale the image using a fast, image-dependent method, if available. "
 		"Positive values make the image smaller, negative values larger. "
 		"Specifying `auto' will fast-scale the image to fit on the screen. ",
 	},
 	{
-		"merge", MERGE, NULL, "Merge image onto the previous image. "
+		.name = "merge",
+		.option_id = MERGE,
+		.args = NULL,
+		.description = "Merge image onto the previous image. "
 		"When used in conjunction with -at, -center, and -clip, collages can be generated. ",
 	},
 	{
-		"name", NAME, NULL, "Specify that the next argument is to be the name of an image. "
+		.name = "name",
+		.option_id = NAME,
+		.args = NULL,
+		.description = "Specify that the next argument is to be the name of an image. "
 		"Useful for loading images whose names look to be options. ",
 	},
 	{
-		"newoptions", NEWOPTIONS, NULL, "Clear the options which propagate to all following images. "
+		.name = "newoptions",
+		.option_id = NEWOPTIONS,
+		.args = NULL,
+		.description = "Clear the options which propagate to all following images. "
 		"Turn off image processing options which were specified for previous images. ",
 	},
 	{
-		"normalize", NORMALIZE, NULL, "Normalize the image. "
+		.name = "normalize",
+		.option_id = NORMALIZE,
+		.args = NULL,
+		.description = "Normalize the image. "
 		"Expands color coverage to fit the colormap as closely as possible. ",
 	},
 	{
-		"rotate", ROTATE, "degrees", "Rotate the image by 90, 180, or 270 degrees. ",
+		.name = "rotate",
+		.option_id = ROTATE,
+		.args = "degrees",
+		.description = "Rotate the image by 90, 180, or 270 degrees. ",
 	},
 	{
-		"smooth", SMOOTH, NULL, "Perform a smoothing convolution on the image. "
+		.name = "smooth",
+		.option_id = SMOOTH,
+		.args = NULL,
+		.description = "Perform a smoothing convolution on the image. "
 		"Useful for making a zoomed image look less blocky. "
 		"Multiple -smooth arguments will run the smoother multiple times. ",
 	},
 	{
-		"title", TITLE, "window_title", "Set the title of the window used to display the image. ",
+		.name = "title",
+		.option_id = TITLE,
+		.args = "window_title",
+		.description = "Set the title of the window used to display the image. ",
 	},
 	{
-		"xpm", XPM, "{ m | g4 | g | c }", "Select the preferred xpm color mapping: "
+		.name = "xpm",
+		.option_id = XPM,
+		.args = "{ m | g4 | g | c }",
+		.description = "Select the preferred xpm color mapping: "
 		"( m = mono, g4 = 4 level gray, g = gray, c = color ). ",
 	},
 	{
-		"xzoom", XZOOM, "percentage", "Zoom the image along the X axis by a percentage. See -zoom. ",
+		.name = "xzoom",
+		.option_id = XZOOM,
+		.args = "percentage",
+		.description = "Zoom the image along the X axis by a percentage. See -zoom. ",
 	},
 	{
-		"yzoom", YZOOM, "percentage", "Zoom the image along the Y axis by a percentage. See -zoom. ",
+		.name = "yzoom",
+		.option_id = YZOOM,
+		.args = "percentage",
+		.description = "Zoom the image along the Y axis by a percentage. See -zoom. ",
 	},
 	{
-		"zoom", ZOOM, NULL, "Zoom the image along both axes. "
+		.name = "zoom",
+		.option_id = ZOOM,
+		.args = NULL,
+		.description = "Zoom the image along both axes. "
 		"Values smaller than 100 will reduce the size of the image, "
 		"values greater than 100 will enlarge it. "
 		"See also -xzoom and -yzoom. ",
 	},
-
-
-	{NULL, OPT_NOTOPT, NULL, NULL}
+	{
+		.name = NULL,
+		.option_id = OPT_NOTOPT,
+		.args = NULL,
+		.description = NULL,
+	}
 };
 
 

@@ -82,9 +82,9 @@ struct XtndRsetup {
 	        h_pixelbits,
 	        h_ncmap;
 	byte    h_cmaplen;
-	byte    reserved0;	// padding
-	byte    reserved1;	// padding
-	byte    reserved2;	// padding
+	byte    reserved0;	// reserved
+	byte    reserved1;	// reserved
+	byte    reserved2;	// reserved
 };
 
 // "Old" RLE format magic numbers
@@ -496,7 +496,7 @@ rle_getcom( strbyte* name, struct sv_globals* globals )
 
 struct inst {
 	unsigned opcode:8, datum:8;
-	short reserved; 	// padding
+	short reserved; 	// reserved
 };
 
 // read a byte from th input file

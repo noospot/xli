@@ -14,12 +14,14 @@
 
 #include "xli.h"
 
+// d: build scaled coordinate lookup table for zoom axis
 static unsigned int* buildIndex( unsigned int width, unsigned int zoom, unsigned int* rwidth )
 {
 	unsigned int* index;
 	unsigned int a;
-	unsigned long long scaled;
-	unsigned long long alloc_bytes;
+	uint64_t scaled;
+	uint64_t alloc_bytes;
+	uint64_t scale_base;
 
 	if ( width == 0 || rwidth == NULL ) {
 		return NULL;
@@ -28,19 +30,20 @@ static unsigned int* buildIndex( unsigned int width, unsigned int zoom, unsigned
 		zoom = 100;
 	}
 
-	scaled = ( ( unsigned long long )width * ( unsigned long long )zoom ) / 100ULL;
-	if ( scaled == 0 || scaled > ( unsigned long long )UINT_MAX ) {
+	scale_base =  100 ;
+	scaled = ( ( uint64_t )width * ( uint64_t )zoom ) / scale_base;
+	if ( scaled == 0 || scaled > ( uint64_t )UINT_MAX ) {
 		*rwidth = 0;
 		return NULL;
 	}
 	*rwidth = ( unsigned int )scaled;
 
-	if ( ( unsigned long long )*rwidth > ( unsigned long long )( UINT_MAX / sizeof( unsigned int ) ) ) {
+	if ( ( uint64_t )*rwidth > ( uint64_t )( UINT_MAX / sizeof( unsigned int ) ) ) {
 		*rwidth = 0;
 		return NULL;
 	}
-	alloc_bytes = ( unsigned long long )*rwidth * ( unsigned long long )sizeof( unsigned int );
-	if ( alloc_bytes > ( unsigned long long )UINT_MAX ) {
+	alloc_bytes = ( uint64_t )*rwidth * ( uint64_t )sizeof( unsigned int );
+	if ( alloc_bytes > ( uint64_t )UINT_MAX ) {
 		*rwidth = 0;
 		return NULL;
 	}
@@ -53,8 +56,8 @@ static unsigned int* buildIndex( unsigned int width, unsigned int zoom, unsigned
 
 	a = 0;
 	while ( a < *rwidth ) {
-		index[a] = ( unsigned int )( ( ( unsigned long long )a * ( unsigned long long )width ) /
-		                           ( unsigned long long )*rwidth );
+		index[a] = ( unsigned int )( ( ( uint64_t )a * ( uint64_t )width ) /
+		                           ( uint64_t )*rwidth );
 		a = a + 1;
 	}
 	return index;

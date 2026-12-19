@@ -232,10 +232,17 @@ static Image* anyToTrue( Image* src, Image* dst,
 /* put src image on dst image
  */
 
+// d: merge src image onto dst image with signed clipping bounds
 Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 {
 	unsigned int clipw;
 	unsigned int cliph;
+	int64_t x_end;
+	int64_t y_end;
+	int64_t x_pos;
+	int64_t y_pos;
+	int64_t dst_w;
+	int64_t dst_h;
 	Image* src = isrc;
 	Image* dst = idst;
 	Image* outimage;
@@ -248,20 +255,24 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 	/* adjust clipping of src to fit within dst
 	 */
 
-	clipw= src->width;
-	cliph= src->height;
-	if ( ( ( long long ) atx + ( long long ) clipw ) <= 0 ||
-	      ( ( long long ) aty + ( long long ) cliph ) <= 0 ||
-	      ( long long ) atx >= ( long long ) dst->width ||
-	      ( long long ) aty >= ( long long ) dst->height ) { // not on dst, ignore
+	clipw = src->width;
+	cliph = src->height;
+	x_pos = ( int64_t )atx;
+	y_pos = ( int64_t )aty;
+	dst_w = ( int64_t )dst->width;
+	dst_h = ( int64_t )dst->height;
+	x_end = x_pos + ( int64_t )clipw;
+	y_end = y_pos + ( int64_t )cliph;
+
+	if ( x_end <= 0 || y_end <= 0 || x_pos >= dst_w || y_pos >= dst_h ) {
 		return dst;
 	}
 
-	if ( ( ( long long ) atx + ( long long ) clipw ) > ( long long ) dst->width ) {
-		clipw = ( unsigned int ) ( ( long long ) dst->width - ( long long ) atx );
+	if ( x_end > dst_w ) {
+		clipw = ( unsigned int )( dst_w - x_pos );
 	}
-	if ( ( ( long long ) aty + ( long long ) cliph ) > ( long long ) dst->height ) {
-		cliph = ( unsigned int ) ( ( long long ) dst->height - ( long long ) aty );
+	if ( y_end > dst_h ) {
+		cliph = ( unsigned int )( dst_h - y_pos );
 	}
 
 	/* extra clipping required for negative offsets
@@ -274,7 +285,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 
 		if ( atx < 0 ) {
 			clipx = -atx;
-			clipw = clipw + ( atx );
+			clipw = clipw + ( unsigned int )atx;
 			atx = 0;
 		} else {
 			clipx = 0;
@@ -282,7 +293,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 
 		if ( aty < 0 ) {
 			clipy = -aty;
-			cliph = cliph + ( aty );
+			cliph = cliph + ( unsigned int )aty;
 			aty = 0;
 		} else {
 			clipy = 0;
@@ -292,16 +303,16 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 		if ( tmp == NULL ) {
 			memoryExhausted();
 		}
-		if ( src != tmp && src != isrc ) {	// free intermediate, but preserve input
+		if ( src != tmp && src != isrc ) {
 			freeImage( src );
 		}
 		src = tmp;
 	}
 
 	if ( BITMAPP( dst ) && BITMAPP( src ) ) {
-		outimage= bitmapToBitmap( src, dst, ( unsigned int )atx, ( unsigned int )aty, clipw, cliph );
+		outimage = bitmapToBitmap( src, dst, ( unsigned int )atx, ( unsigned int )aty, clipw, cliph );
 	} else {
-		if ( !TRUEP( dst ) ) {		// convert to true
+		if ( !TRUEP( dst ) ) {
 			Image* tmp;
 			tmp = expandtotrue( dst );
 			if ( tmp == NULL ) {
@@ -314,7 +325,6 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 		}
 		outimage = anyToTrue( src, dst, ( unsigned int )atx, ( unsigned int )aty, clipw, cliph );
 	}
-	// do the right thing
 	if ( dst != outimage && dst != idst ) {
 		freeImage( dst );
 	}
