@@ -41,12 +41,15 @@ typedef struct {
 	unsigned short xsize;
 	unsigned short ysize;
 	unsigned short zsize;
+	unsigned int reserved0;
 	long pixmin;
 	long pixmax;
 	long colormap;
-	long reserved0;  // reserved
+	long reserved1;  // reserved
 	strbyte title[SGI_NAME_LEN + 1];
-	unsigned int reserved1;  // reserved
+	byte reserved5;
+	unsigned short reserved2;
+	unsigned int reserved3;
 } SgiHeader;
 
 // d: skip n bytes forward from current ZFILE position
