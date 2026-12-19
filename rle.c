@@ -249,10 +249,10 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	// rle stuff
 	// Get space for a full color scan line
 	if ( ptype != SC_M && ptype != BW_NM ) {
-		scan = ( byte** ) lmalloc( sv_globals.sv_ncolors *
+		scan = ( byte** ) lcalloc( sv_globals.sv_ncolors *
 		                           sizeof( byte* ) );
 		for ( i = 0; i < sv_globals.sv_ncolors; i++ ) {
-			scan[i] = ( byte* ) lmalloc( x_len );
+			scan[i] = ( byte* ) lcalloc( x_len );
 		}
 	}
 	if ( ptype == C_NM || ptype == C_M ) {	// 24 bit color type result

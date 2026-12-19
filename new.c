@@ -70,7 +70,7 @@ strbyte* dupString( strbyte* s )
 	if ( !s ) {
 		return ( NULL );
 	}
-	d = ( strbyte* ) lmalloc( strlen( s ) + 1 );
+	d = ( strbyte* ) lcalloc( strlen( s ) + 1 );
 	strcpy( d, s );
 	return ( d );
 }
@@ -81,9 +81,9 @@ void newCMapData( rgb_cmap_t* rgb, unsigned int size )
 	rgb->used = 0;
 	rgb->size = size;
 	rgb->compacted = FALSE;
-	rgb->red = ( Intensity* ) lmalloc( sizeof( Intensity ) * size );
-	rgb->green = ( Intensity* ) lmalloc( sizeof( Intensity ) * size );
-	rgb->blue = ( Intensity* ) lmalloc( sizeof( Intensity ) * size );
+	rgb->red = ( Intensity* ) lcalloc( sizeof( Intensity ) * size );
+	rgb->green = ( Intensity* ) lcalloc( sizeof( Intensity ) * size );
+	rgb->blue = ( Intensity* ) lcalloc( sizeof( Intensity ) * size );
 }
 
 void resizeCMapData( rgb_cmap_t* rgb, unsigned int size )
@@ -133,7 +133,7 @@ static Image* newImage( unsigned width, unsigned height )
 	Image* image;
 
 	CURRFUNC( "newImage" );
-	image = ( Image* ) lmalloc( sizeof( Image ) );
+	image = ( Image* ) lcalloc( sizeof( Image ) );
 	image->title = 0;
 	image->width = width;
 	image->height = height;
@@ -191,7 +191,7 @@ Image* newCMapImage( unsigned int width, unsigned int height, unsigned int depth
 	image->depth = depth;
 	image->pixlen = pixlen;
 	image->data =
-	      ( byte* ) lmalloc( ovmul( ovmul( width, height ), pixlen ) );
+	      ( byte* ) lcalloc( ovmul( ovmul( width, height ), pixlen ) );
 
 	return image;
 }
@@ -207,7 +207,7 @@ Image* newTrueImage( unsigned int width, unsigned int height )
 	image->depth = 24;
 	image->pixlen = 3;
 	image->data =
-	      ( byte* ) lmalloc( ovmul( ovmul( width, height ), 3 ) );
+	      ( byte* ) lcalloc( ovmul( ovmul( width, height ), 3 ) );
 
 	return image;
 }
@@ -237,7 +237,7 @@ byte* lmalloc( unsigned int size )
 	if ( size == 0 ) {
 		size = 1;
 		if ( globals._Xdebug ) {
-			fprintf( stderr, "lmalloc given zero size!\n" );
+			fprintf( stderr, "lcalloc given zero size!\n" );
 		}
 	}
 	if ( !( area = ( byte* ) malloc( size ) ) ) {

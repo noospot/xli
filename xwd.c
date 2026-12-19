@@ -370,7 +370,7 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 	trailer = unit - ( ( xunits * unit ) - ilinelen );
 	xunits = xunits - 1;		// we want to use one less than the actual # of units
 	shift = ( unit - trailer ) * 8;
-	line = ( byte* ) lmalloc( dlinelen );
+	line = ( byte* ) lcalloc( dlinelen );
 
 	for ( y = 0; y < header.pixmap_height; y++ ) {
 		if ( zread( zf, ( byte* ) line, dlinelen ) != dlinelen ) {
@@ -496,7 +496,7 @@ static Image* loadXYPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 		lsb_bits = 0;
 	}
 
-	line = ( byte* ) lmalloc( ( size_t ) dlinelen );
+	line = ( byte* ) lcalloc( ( size_t ) dlinelen );
 	if ( line == NULL ) {
 		freeImage( image );
 		return NULL;
@@ -609,7 +609,7 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 	}
 	ilinelen = image->width * image->pixlen;
 
-	line = ( byte* ) lmalloc( dlinelen );
+	line = ( byte* ) lcalloc( dlinelen );
 
 	for ( y = 0; y < header.pixmap_height; y++ ) {
 		if ( zread( zf, ( byte* ) line, dlinelen ) != dlinelen ) {
@@ -748,7 +748,7 @@ static Image* loadTrueColorZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, 
 		return NULL;
 	}
 
-	line = ( byte* ) lmalloc( dlinelen );
+	line = ( byte* ) lcalloc( dlinelen );
 	if ( line == NULL ) {
 		freeImage( image );
 		return NULL;
@@ -839,7 +839,7 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		return ( NULL );
 	}
 	cmap_alloc = ( size_t ) header.ncolors * sizeofXWDColor;
-	cmap = ( XWDColor* ) lmalloc( cmap_alloc > 0U ? cmap_alloc : 1U );
+	cmap = ( XWDColor* ) lcalloc( cmap_alloc > 0U ? cmap_alloc : 1U );
 	if ( cmap == NULL ) {
 		zclose( zf );
 		return ( NULL );

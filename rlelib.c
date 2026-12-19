@@ -285,7 +285,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 		cmap = ( rle_pixel** )lcalloc( ( nmap +1 ) * sizeof( rle_pixel* ) );
 		cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 		cmap = cmap + 1;	// keep size in cmap[-1]
-		cmap[0] = ( rle_pixel* )lmalloc( 256 * sizeof( rle_pixel ) );
+		cmap[0] = ( rle_pixel* )lcalloc( 256 * sizeof( rle_pixel ) );
 		for ( i = 0; i < 256; i++ ) {
 			cmap[0][i] = i;
 		}
@@ -309,7 +309,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
 			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 			cmap = cmap + 1;	// keep size in cmap[-1]
-			cmap[0] = ( rle_pixel* )lmalloc( maplen * sizeof( rle_pixel ) );
+			cmap[0] = ( rle_pixel* )lcalloc( maplen * sizeof( rle_pixel ) );
 			for ( i = 0; i < maplen; i++ ) {
 				if ( i < cmaplen ) {
 					cmap[0][i] = globals->sv_cmap[i] >> 8;
@@ -331,7 +331,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 			cmap = cmap + 1;	// keep size in cmap[-1]
 			for ( j = 0; j < globals->sv_ncmap; j++ ) {
-				cmap[j] = ( rle_pixel* )lmalloc( maplen * sizeof( rle_pixel ) );
+				cmap[j] = ( rle_pixel* )lcalloc( maplen * sizeof( rle_pixel ) );
 				for ( i = 0; i < maplen; i++ ) {
 					if ( i < cmaplen ) {
 						cmap[j][i] = globals->sv_cmap[j*cmaplen + i] >> 8;
@@ -351,7 +351,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 			cmap = cmap + 1;	// keep size in cmap[-1]
 			for ( j = 0; j < globals->sv_ncmap; j++ ) {
-				cmap[j] = ( rle_pixel* )lmalloc( maplen * sizeof( rle_pixel ) );
+				cmap[j] = ( rle_pixel* )lcalloc( maplen * sizeof( rle_pixel ) );
 				for ( i = 0; i < maplen; i++ ) {
 					if ( i < cmaplen ) {
 						cmap[j][i] = globals->sv_cmap[j*cmaplen + i] >> 8;
@@ -369,7 +369,7 @@ buildmap( struct sv_globals* globals, int minmap, double gamma )
 
 	// Gamma compensate if requested
 	if ( gamma != 1.0 ) {
-		gammap = ( rle_pixel* )lmalloc( 256 * sizeof( rle_pixel ) );
+		gammap = ( rle_pixel* )lcalloc( 256 * sizeof( rle_pixel ) );
 		for ( i = 0; i < 256; i++ ) {
 			gammap[i] = ( int )( 0.5 + 255.0 * pow( i / 255.0, gamma ) );
 		}
@@ -573,9 +573,9 @@ int rle_get_setup( struct sv_globals* globals )
 	}
 
 	if ( !( setup.h_flags & H_NO_BACKGROUND ) ) {
-		globals->sv_bg_color = ( int* )lmalloc(
+		globals->sv_bg_color = ( int* )lcalloc(
 		                             ( unsigned )( sizeof( int ) * setup.h_ncolors ) );
-		bg_color = ( rle_pixel* )lmalloc(
+		bg_color = ( rle_pixel* )lcalloc(
 		                 ( unsigned )( 1 + ( setup.h_ncolors / 2 ) * 2 ) );
 		zread( infile, ( byte* )bg_color, 1 + ( setup.h_ncolors / 2 ) * 2 );
 		for ( i = 0; i < setup.h_ncolors; i++ ) {
@@ -610,7 +610,7 @@ int rle_get_setup( struct sv_globals* globals )
 	if ( globals->sv_ncmap > 0 ) {
 		register int maplen =
 		      globals->sv_ncmap * ( 1 << globals->sv_cmaplen );
-		globals->sv_cmap = ( rle_map* )lmalloc(
+		globals->sv_cmap = ( rle_map* )lcalloc(
 		                         ( unsigned )( sizeof( rle_map ) * maplen ) );
 		if ( globals->sv_cmap == NULL ) {
 			fprintf( stderr,
@@ -631,7 +631,7 @@ int rle_get_setup( struct sv_globals* globals )
 
 		BREAD2( comlen );	// get comment length
 		evenlen = ( comlen + 1 ) & ~1;	// make it even
-		comment_buf = ( strbyte* )lmalloc( ( unsigned ) evenlen );
+		comment_buf = ( strbyte* )lcalloc( ( unsigned ) evenlen );
 		if ( comment_buf == NULL ) {
 			fprintf( stderr,
 			         "Malloc failed for comment buffer of size %d in rle_get_setup\n",
@@ -648,7 +648,7 @@ int rle_get_setup( struct sv_globals* globals )
 		i = i + 1;			// extra for NULL pointer at end
 		// Get space to put pointers to comments
 		globals->sv_comments =
-		      ( strbyte** )lmalloc( ( unsigned )( i * sizeof( strbyte* ) ) );
+		      ( strbyte** )lcalloc( ( unsigned )( i * sizeof( strbyte* ) ) );
 		if ( globals->sv_comments == NULL ) {
 			fprintf( stderr,
 			         "Malloc failed for %d comment pointers in rle_get_setup\n",

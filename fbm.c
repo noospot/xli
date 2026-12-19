@@ -266,7 +266,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	// default linear grayscale ramp when 8-bit FBM image is without a colormap
 	if ( fbmin_img_depth == 1 && fbmin_img_clrlen > 0 ) {
-		cm = ( byte* ) lmalloc( fbmin_img_clrlen );
+		cm = ( byte* ) lcalloc( fbmin_img_clrlen );
 
 		if ( zread( ins, cm, fbmin_img_clrlen ) != fbmin_img_clrlen ) {
 			fprintf ( stderr, "fbmLoad: %s - can't read colormap (%d bytes)\n", name, fbmin_img_clrlen );
@@ -336,7 +336,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			int xx;
 			int bb;
 			byte* rb;
-			rb = ( byte* ) lmalloc( width > rowpad ? width : rowpad );
+			rb = ( byte* ) lcalloc( width > rowpad ? width : rowpad );
 			pixptr = image->data;
 			for ( j = 0; j < fbmin_img_height; j++, pixptr += ( ( width+7 )/8 ) ) {
 				if ( zread( ins, rb, width ) != width ) {
@@ -364,7 +364,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			lfree( rb );
 		} else {
 			byte* rb;
-			rb = ( byte* ) lmalloc( rowpad );
+			rb = ( byte* ) lcalloc( rowpad );
 			pixptr = image->data;
 			for ( j = 0; j < fbmin_img_height; j++, pixptr += width ) {
 				if ( zread( ins, pixptr, width ) != width ) {
@@ -387,7 +387,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	} else {  // depth == 3 case
 		int xx;
 		byte* rb;
-		rb = ( byte* ) lmalloc( width > rowpad ? ( width > plnpad ? width : plnpad )
+		rb = ( byte* ) lcalloc( width > rowpad ? ( width > plnpad ? width : plnpad )
 		                        :( rowpad > plnpad ? rowpad : plnpad ) );
 		for ( k = 0; k < fbmin_img_depth; k++ ) {
 			pixptr = image->data + k;

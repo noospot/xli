@@ -308,7 +308,7 @@ static bool	g3_ident( ZFILE* fd )
 
 	g3_verb = 0;
 	col1 = col2 = col3 = 0;
-	tmpline = ( byte* ) lmalloc( maxlinelen );
+	tmpline = ( byte* ) lcalloc( maxlinelen );
 
 	// In case this got reset by a previous pass through here
 	for ( i = 0; i < 8; ++i ) {
