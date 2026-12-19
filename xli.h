@@ -60,6 +60,8 @@ typedef struct {
 	unsigned int bright;	// brightness multiplier
 	int clipx, clipy;	// Offset and area of image to be used
 	unsigned int clipw, cliph;
+	unsigned int reserved0;          // reserved
+
 	strbyte* border;	// Border colour used in clipping
 	XColor bordercol;	// X RGB of above
 	unsigned int colors;	// max # of colors to use for this image
@@ -79,8 +81,10 @@ typedef struct {
 	int iscale;		// image-dependent scaling factor
 	bool iscale_auto;	// automatically iscale to fit on screen
 	bool zoom_auto;	        // automatically zoom to fit on screen
-	short reserved0;        // padding
-	int reserved1;          // padding
+	short reserved1;        // reserved
+	unsigned int reserved2;          // reserved
+	unsigned int reserved3;          // reserved
+	unsigned int reserved4;          // reserved	
 } ImageOptions;
 
 // globals and global options
@@ -90,12 +94,16 @@ typedef struct {
 	strbyte* lastfunc;	// name of last function called (used in error handlers)
 	int _Xdebug;		// dump on X error flag
 	int _DumpCore;		// dump on signal flag
+	unsigned int reserved0;         // reserved
+
 	float display_gamma;
 	strbyte* dname;
 	bool forall;
 	bool fillscreen;
 	bool fit;
 	bool fullscreen;
+	unsigned int reserved1;         // reserved
+
 	strbyte* go_to;		// label to goto
 	bool identify;
 	bool install;
@@ -104,7 +112,9 @@ typedef struct {
 	int visual_class;	// user-defined visual class
 	bool set_default;
 	bool use_pixmap;
-	short reserved;         // padding
+	short reserved2;         // reserved
+	unsigned int reserved3;         // reserved
+
 	strbyte* user_geometry;	// -geometry passed by user
 
 	unsigned int dest_window;	// window id to put image onto
@@ -112,6 +122,8 @@ typedef struct {
 	bool verbose;
 	bool delete;		// enable deleting current image with 'x'
 	bool focus;		// take keyboard focus when viewing in window
+	unsigned int reserved4;        // reserved
+	unsigned int reserved5;        // reserved
 } GlobalsRec;
 
 // Global declarations
@@ -141,14 +153,16 @@ struct cache {
 	byte buf[BUFSIZ];
 	struct cache* next;
 	bool eof;
-	byte  reserved0;   // padding
-	short reserved1;   // padding
+	byte  reserved0;   // reserved
+	short reserved1;   // reserved
+	unsigned int reserved2;   // reserved
 };
 
 
 
 typedef struct {
 	unsigned int type;	// ZIO file type
+	unsigned int reserved0; // reserved
 	FILE* stream;		// file input stream
 	strbyte* filename;	// filename
 	struct cache* data;	// data cache
@@ -161,7 +175,8 @@ typedef struct {
 	byte buf[BUFSIZ];	// getc buffer when un-cached
 	bool nocache;	        // TRUE if caching has been disabled
 	bool eof;		// TRUE if we are at encountered EOF
-	short reserved0;        // padding
+	short reserved1;        // reserved
+	unsigned int reserved2;  // reserved
 } ZFILE;
 
 #define ZSTANDARD 0		// standard file

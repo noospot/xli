@@ -172,5 +172,5 @@ xli.txt: xli.1
 # devel versions
 devel:
 	@echo Building a devel version of xli.
-	@$(MAKE) xli CFLAGS="-Wall -Wextra -Wstrict-prototypes -Winline -Wpadded -Woverlength-strings -Wstack-protector -Wlong-long -Wold-style-definition -fsanitize=address -fno-omit-frame-pointer -g -DDEBUG -DSYSPATHFILE=\\\"$(SYSPATHFILE)\\\""
+	@$(MAKE) xli CFLAGS="-std=gnu99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Wstrict-prototypes -Winline -Wpadded -Woverlength-strings -Wstack-protector -Wlong-long -Wold-style-definition -fsanitize=address -fno-omit-frame-pointer -g -DDEBUG -DSYSPATHFILE=\\\"$(SYSPATHFILE)\\\""
 

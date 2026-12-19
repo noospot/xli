@@ -33,6 +33,7 @@ typedef struct {
 	int height;
 	Display* disp;
 	int scrn;
+	unsigned int reserved0;         // reserved
 	Colormap colormap;
 } DisplayInfo;
 
@@ -44,6 +45,7 @@ typedef struct {
 	Drawable drawable;	// drawable to send image to
 	Pixel* index;		// array of pixel values allocated
 	int no;			// number of pixels in the array
+	unsigned int reserved0; // reserved
 	Pixel foreground;	// foreground and background pixels for mono images
 	Pixel background;
 	Colormap cmap;		// colormap used for image
@@ -51,9 +53,10 @@ typedef struct {
 	XImage* ximage;		// ximage structure
 	XShmSegmentInfo shm;	// valid if shm.shmid >= 0
 	bool rootimage;	        // True if is a root image - eg, retain colors
-	byte reserved0;         // Padding
-	byte reserved1;         // Padding
-	byte reserved2;         // Padding
+	byte reserved1;         // reserved
+	byte reserved2;         // reserved
+	byte reserved3;         // reserved
+	unsigned int reserved4; // reserved
 } XImageInfo;
 
 // ddxli.c

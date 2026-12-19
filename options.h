@@ -1,17 +1,16 @@
-/* options.h:
- *
- * optionNumber() definitions
- *
- * jim frost 10.03.89
- *
- * Copyright 1989 Jim Frost.  See included file "copyright.h" for complete
- * copyright information.
- */
+// options.h:
+// 
+// optionNumber() definitions
+// 
+//
+// 
+// 19891003 Copyright 1989 Jim Frost.  See file "copyright.h"
+// 
 
-/* enum with the options in it.
- * If adding an option here, adding its information to Options[] in options.c is
- * required before it becomes available.
- */
+
+// enum with the options in it.
+// If adding an option here, adding its information to Options[] in options.c is
+// required before it becomes available.
 
 typedef enum option_id {
 
@@ -99,8 +98,11 @@ typedef enum option_id {
 typedef struct option_array {
 	strbyte* name;		// name minus preceding '-'
 	OptionId option_id;
+	unsigned int reserved0; // reserved
 	strbyte* args;		// arguments the option uses or NULL if none
 	strbyte* description;	// option description
+//	unsigned int reserved0; // reserved
+//	unsigned int reserved1; // reserved
 } OptionArray;
 
 OptionId optionNumber( strbyte* arg );	// options.c

@@ -195,7 +195,7 @@ static int fileIsOk( strbyte* fullname, struct stat* sbuf )
 // d: check candidate path and optional compressed suffixes
 static int tryCandidatePath( strbyte* candidate, struct stat* sbuf )
 {
-	int status;
+
 	size_t cur_len;
 	size_t suf_len;
 
@@ -204,6 +204,9 @@ static int tryCandidatePath( strbyte* candidate, struct stat* sbuf )
 	}
 
 #ifndef NO_UNCOMPRESS
+
+	int status;
+
 	cur_len = strlen( candidate );
 
 	suf_len = strlen( ".Z" );

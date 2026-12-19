@@ -398,7 +398,7 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 // the best depth.  returns a null visual and depth if it couldn't find
 // any visual of that type at any depth
 // (This is used when the user has specified a visual class)
- static void bestVisualOfClass( Display* disp, int scrn, Image* image, int visual_class, Visual** rvisual, unsigned int* rdepth )
+static void bestVisualOfClass( Display* disp, int scrn, Image* image, int visual_class, Visual** rvisual, unsigned int* rdepth )
 {
 	Visual* visual;
 	Screen* screen;

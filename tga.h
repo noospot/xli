@@ -23,9 +23,9 @@ typedef struct {
 	unsigned int OrgBit;		// 1 bit, vertical origin: 0=lower , 1=upper
 	unsigned int IntrLve;		// 2 bits, interleaving flag
 	bool      RLE;		        // Run length encoded
-	byte      reserved0;		// padding
-	byte      reserved1;		// padding
-	byte      reserved2;		// padding
+	byte      reserved0;		// reserved
+	byte      reserved1;		// reserved
+	byte      reserved2;		// reserved
 } tgaHeader;
 
 // Definitions for image types.  0..127 targa reserved 128-255 dev

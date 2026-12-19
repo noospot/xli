@@ -116,8 +116,8 @@ extern struct sv_globals {
 			      vert_skip;
 			byte is_eof,	// Set when EOF or EofOp encountered
 			     is_seek;	// If true, can seek input file
-			byte res0;     // padding
-			byte res1;       // padding
+			byte res0;     // reserved
+			byte res1;       // reserved
 		} get;
 		struct {
 			int	nblank;

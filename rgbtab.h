@@ -7,7 +7,7 @@ typedef struct {
 	byte red;
 	byte green;
 	byte blue;
-	byte attr;       // padding, not used
+	byte attr;       // reserved, not used
 } xliXColorTableEntry;
 
 xliXColorTableEntry xliXColorTable[] = {
