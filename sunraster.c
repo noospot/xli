@@ -240,7 +240,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			return NULL;
 		}
 		
-		map= lmalloc( mapsize );
+		map= lcalloc( mapsize );
 		if ( zread( zf, map, mapsize ) < ( long int )mapsize ) {
 			fprintf( stderr,"sunRasterLoad: %s - Bad read on colormap\n",name );
 			lfree( map );
@@ -297,7 +297,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 		linelen= image->width * ( depth == 24 ? 3 : 4 );
 		fillnum= ( linelen % 2 ? 1 : 0 );
-		buf= lmalloc( linelen );
+		buf= lcalloc( linelen );
 		for ( y= 0; y < image->height; y++ ) {
 			if ( !sunread( zf, buf, linelen, enc, name ) ) {
 				lfree( buf );

@@ -45,7 +45,7 @@ static unsigned int* buildIndex( unsigned int width, unsigned int zoom, unsigned
 		return NULL;
 	}
 
-	index = ( unsigned int* )lmalloc( ( unsigned int )alloc_bytes );
+	index = ( unsigned int* )lcalloc( ( unsigned int )alloc_bytes );
 	if ( index == NULL ) {
 		*rwidth = 0;
 		return NULL;

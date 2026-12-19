@@ -86,7 +86,7 @@ int main( int argc, strbyte* argv[] )
 	CURRFUNC( "main" );
 
 	maximages = INIT_MAXIMAGES;
-	images = ( ImageOptions* ) lmalloc( maximages * sizeof( ImageOptions ) );
+	images = ( ImageOptions* ) lcalloc( maximages * sizeof( ImageOptions ) );
 
 	persist_ops.border = ( strbyte* ) 0;
 	persist_ops.bright = 0;

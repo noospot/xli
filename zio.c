@@ -125,7 +125,7 @@ int zread( ZFILE* zf, byte* buf, int len )
 		}
 		// We are caching and have to read another buffer or maybe we have
 		// to read the very first buffer (zf->data and dataptr == NULL)
-		zf->dataptr = ( struct cache* ) lmalloc( sizeof( struct cache ) );
+		zf->dataptr = ( struct cache* ) lcalloc( sizeof( struct cache ) );
 		zf->dataptr->next = NULL;
 		zf->dataptr->eof = FALSE;
 		if ( zf->data == NULL ) {	// If very first read
@@ -166,7 +166,7 @@ static void _zaptocache( ZFILE* zf, byte* cbuf, int blen )
 		}
 
 		// create new cache data block
-		newdat = ( struct cache* ) lmalloc( sizeof( struct cache ) );
+		newdat = ( struct cache* ) lcalloc( sizeof( struct cache ) );
 		memcpy( newdat->buf, cbuf,  len );
 		newdat->end = newdat->buf + len;
 		newdat->next = NULL;
@@ -431,7 +431,7 @@ bool _zopen( ZFILE* zf )
 
 			// protect in single quotes, replacing single quotes
 			// with '"'"', so worst-case expansion is 5x
-			buf = ( strbyte* ) lmalloc( strlen( cmd ) + 1 + 5 * strlen( name ) + 1 + 1 );
+			buf = ( strbyte* ) lcalloc( strlen( cmd ) + 1 + 5 * strlen( name ) + 1 + 1 );
 			strcpy( buf, cmd );
 			s = buf + strlen( buf );
 			*s++ = '\'';
@@ -568,7 +568,7 @@ void zunread( ZFILE* zf, byte const* buf, int len )
 		if ( len < 100 ) {
 			extra = 100;
 		}
-		new = ( byte* ) lmalloc( extra + noinaxb + len );
+		new = ( byte* ) lcalloc( extra + noinaxb + len );
 		memcpy( new + extra, buf, len );	// copy new aux data
 		if ( noinaxb != 0 ) {	// copy old data
 			memcpy( new + extra + len, zf->bufptr, noinaxb );

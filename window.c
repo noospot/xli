@@ -872,7 +872,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		//       before sending it over the wire.
 		// source: libGLFW source code  https://www.glfw.org/
 		n_elements = 2 + xli_wm_symbol[0] * xli_wm_symbol[1];
-		icon_data = ( unsigned long* ) lmalloc( n_elements * sizeof( unsigned long ) );
+		icon_data = ( unsigned long* ) lcalloc( n_elements * sizeof( unsigned long ) );
 		for ( i = 0; i < n_elements; i++ ) {
 			icon_data[i] = ( unsigned long ) xli_wm_symbol[i];
 		}

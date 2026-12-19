@@ -259,9 +259,9 @@ static bool allocateTrueDirectColors( Display* disp, int scrn, Visual* visual,
 	XColor xcolor;
 
 	xcolor.flags = DoRed | DoGreen | DoBlue;
-	*redvalue = ( Pixel* )lmalloc( sizeof( Pixel ) * 256 );
-	*greenvalue = ( Pixel* )lmalloc( sizeof( Pixel ) * 256 );
-	*bluevalue = ( Pixel* )lmalloc( sizeof( Pixel ) * 256 );
+	*redvalue = ( Pixel* )lcalloc( sizeof( Pixel ) * 256 );
+	*greenvalue = ( Pixel* )lcalloc( sizeof( Pixel ) * 256 );
+	*bluevalue = ( Pixel* )lcalloc( sizeof( Pixel ) * 256 );
 
 	if ( visual == DefaultVisual( disp, scrn ) ) {
 		xii->cmap = DefaultColormap( disp, scrn );
@@ -384,7 +384,7 @@ static Image* allocateIndexedColors( Display* disp, int scrn, Visual* visual,
 	c = 0;
 
 	retry: // retrying because we couldn't get a fit
-	xii->index = ( Pixel* )lmalloc( sizeof( Pixel ) * ( image->rgb.used + NOFLASH_COLORS ) );
+	xii->index = ( Pixel* )lcalloc( sizeof( Pixel ) * ( image->rgb.used + NOFLASH_COLORS ) );
 
 	// private_cmap flag is invalid if not a dynamic visual
 	switch ( visual->class ) {
@@ -751,7 +751,7 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 				unsigned int g8;
 				unsigned int b8;
 
-				rgb_cmap = ( Pixel* )lmalloc( sizeof( Pixel ) * image->rgb.used );
+				rgb_cmap = ( Pixel* )lcalloc( sizeof( Pixel ) * image->rgb.used );
 				idx = 0;
 				while ( idx < image->rgb.used ) {
 					r8 = ( unsigned int )( image->rgb.red[idx] >> 8 );
@@ -972,7 +972,7 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 	greenvalue = NULL;
 	bluevalue = NULL;
 	orig_image = image;
-	xii = ( XImageInfo* )lmalloc( sizeof( XImageInfo ) );
+	xii = ( XImageInfo* )lcalloc( sizeof( XImageInfo ) );
 	xii->disp = disp;
 	xii->scrn = scrn;
 	xii->depth = 0;
