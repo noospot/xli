@@ -1,11 +1,13 @@
 20261218
 JXL load/decode jpeg-xl images files
+tried improving handling of xorg options SaveUnder and BackingStore, also with SHM.
 
 
 20261215
 45+ coverity scan issues fixed, see https://scan.coverity.com/projects/noospot-xli
 improved documentations.
 TIFF identification prints infos about TIFF type, colors encoding, and other things. 
+zoom.c fit image entirely within window if image fits, while zooming. 
 
 
 20261210
