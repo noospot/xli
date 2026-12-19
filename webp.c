@@ -117,30 +117,19 @@ static inline uint32_t fetch_int32( FILE* fh )
 
 static inline uint32_t fetch_leint32( FILE* fh )
 {
-	byte i;
-	int ch;
-	int shift;
-	uint32_t fi;
+	int c0 = fgetc( fh );
+	int c1 = fgetc( fh );
+	int c2 = fgetc( fh );
+	int c3 = fgetc( fh );
 
-	fi = 0;
-	i = 0;
-	while ( i < 4 ) {
-		ch = fgetc( fh );
-		if ( ch == EOF ) {
-			fprintf( stderr, "fetch_leint32: unexpected EOF\n" );
-			return 0;
-		}
-		if ( ch < 0 ) {
-			ch=0;
-		}
-		if ( ch >0xFF ) {
-			ch=0xFF;
-		}
-		shift = i * 8;
-		fi = fi | ( ( uint32_t ) ch << shift  );
-		i = i + 1;
+	if ( c0 == EOF || c1 == EOF || c2 == EOF || c3 == EOF ) {
+		fprintf( stderr, "fetch_leint32: unexpected EOF\n" );
+		return 0;
 	}
-	return fi;
+	return ( ( uint32_t )( unsigned int )c0 )
+	     | ( ( uint32_t )( unsigned int )c1 << 8 )
+	     | ( ( uint32_t )( unsigned int )c2 << 16 )
+	     | ( ( uint32_t )( unsigned int )c3 << 24 );
 }
 
 // d: check if a file is likely a WebP image based on its header.
