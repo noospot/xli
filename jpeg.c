@@ -504,7 +504,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	rowbytes =  ( size_t ) cinfo.output_width *  ( size_t )  cinfo.out_color_components;
 	assert(  ( size_t ) image->pixlen * ( size_t )  image->width == rowbytes );
 
-	rows = ( byte** ) lmalloc( ( unsigned int ) rows_bytes );
+	rows = ( byte** ) lcalloc( ( unsigned int ) rows_bytes );
 	
 	i = 0;
 	while ( i < image->height ) {

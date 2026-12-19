@@ -47,10 +47,10 @@ static Image* doSmooth( Image* isrc )
 		memoryExhausted();
 	}
 	if ( src->title != NULL ) {
-		dest->title = ( strbyte* ) lmalloc( strlen( src->title ) + 12 );
+		dest->title = ( strbyte* ) lcalloc( strlen( src->title ) + 12 );
 		sprintf( dest->title, "%s (smoothed)", src->title );
 	} else {
-		dest->title = ( strbyte* ) lmalloc( 12 );
+		dest->title = ( strbyte* ) lcalloc( 12 );
 		strcpy( dest->title, "(smoothed)" );
 	}
 	dest->gamma = src->gamma;

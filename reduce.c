@@ -1220,9 +1220,9 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 		epixel = ( ( int* ) lcalloc( ( inimage->width + 2 ) * 3 * sizeof( int ) ) ) + 3;
 
 		// set up index mapping tables
-		ored = ( Intensity* ) lmalloc( sizeof( Intensity ) * outimage->rgb.size );
-		ogreen = ( Intensity* ) lmalloc( sizeof( Intensity ) * outimage->rgb.size );
-		oblue = ( Intensity* ) lmalloc( sizeof( Intensity ) * outimage->rgb.size );
+		ored = ( Intensity* ) lcalloc( sizeof( Intensity ) * outimage->rgb.size );
+		ogreen = ( Intensity* ) lcalloc( sizeof( Intensity ) * outimage->rgb.size );
+		oblue = ( Intensity* ) lcalloc( sizeof( Intensity ) * outimage->rgb.size );
 		if ( UNSET_GAMMA == gamma || ( gamma / inimage->gamma ) == 1.0 ) {
 			for ( x = 0; ( unsigned int ) x < outimage->rgb.size; x++ ) {
 				ored[x] = outimage->rgb.red[x] >> 8;

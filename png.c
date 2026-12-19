@@ -316,7 +316,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	{
 		unsigned int i;
 
-		row = ( byte** ) lmalloc( image->height * sizeof( byte* ) );
+		row = ( byte** ) lcalloc( image->height * sizeof( byte* ) );
 		for ( i = 0; i < image->height; ++i ) {
 			row[i] = image->data + i * png_get_rowbytes( png, info );
 		}
