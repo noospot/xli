@@ -94,7 +94,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 	while ( rot < rotate ) {
 		dimage = NULL;
 		switch ( simage->type ) {
-			case IBITMAP:
+			case MB_BINARY:
 				dimage = newBinaryImage( simage->height, simage->width );
 				x = 0;
 				while ( x < simage->rgb.used ) {
@@ -125,7 +125,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				}
 				break;
 
-			case ICMAP:
+			case MB_CMAP:
 				dimage = newCMapImage( simage->height, simage->width, simage->depth );
 				x = 0;
 				while ( x < simage->rgb.used ) {
@@ -181,7 +181,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				lfree( ( byte* ) yptr );
 				break;
 
-			case ITRUE:
+			case MB_TRUE:
 				if ( IS_TRUEP( simage ) ) {
 					dimage = newTrueImage( simage->height, simage->width );
 				}
@@ -269,7 +269,7 @@ void mirror_vertical( Image* image, int width, int height )
 	int k;
 
 	switch ( image->type ) {
-		case IBITMAP: {
+		case MB_BINARY: {
 			int linelen = ( width + 7 ) / 8;
 			byte* line = ( byte* ) lcalloc( ( unsigned int ) linelen );
 			i = 0;
@@ -290,7 +290,7 @@ void mirror_vertical( Image* image, int width, int height )
 			lfree( line );
 		}
 		break;
-		case ICMAP: {
+		case MB_CMAP: {
 			int pixlen = ( int ) image->pixlen;
 			byte* pix = ( byte* ) lcalloc( ( unsigned int ) pixlen );
 			i = 0;
@@ -310,7 +310,7 @@ void mirror_vertical( Image* image, int width, int height )
 			lfree( pix );
 		}
 		break;
-		case ITRUE:
+		case MB_TRUE:
 			i = 0;
 			while ( i < height ) {
 				j = 0;
@@ -345,7 +345,7 @@ void mirror_horizontal( Image* image, int width, int height )
 	int j;
 
 	switch ( image->type ) {
-		case IBITMAP: {
+		case MB_BINARY: {
 			int linelen = ( width + 7 ) / 8;
 			byte* line = ( byte* ) lcalloc( ( unsigned int ) linelen );
 			i = 0;
@@ -360,7 +360,7 @@ void mirror_horizontal( Image* image, int width, int height )
 			lfree( line );
 		}
 		break;
-		case ICMAP: {
+		case MB_CMAP: {
 			int linelen = width * ( int ) image->pixlen;
 			byte* line = ( byte* ) lcalloc( ( unsigned int ) linelen );
 			i = 0;
@@ -375,7 +375,7 @@ void mirror_horizontal( Image* image, int width, int height )
 			lfree( line );
 		}
 		break;
-		case ITRUE:
+		case MB_TRUE:
 			i = 0;
 			while ( i < ( height / 2 ) ) {
 				j = 0;

@@ -39,7 +39,6 @@ static int  code_size;          // current code size
 static int  code_mask;          // current code mask
 static int  prev_code;          // previous code
 
-
 // NOTE: a long is assumed to be at least 32 bits wide
 static long work_data;          // working bit buffer
 static int  work_bits;          // working bit count
@@ -93,7 +92,6 @@ static inline int push_pixel( int* pstk_idx, byte* pstk, byte p )
 	*pstk_idx = *pstk_idx + 1;
 	return GIF_OK;
 }
-
 
 
 // d: push a string denoted by a code onto the pixel stack
@@ -314,10 +312,10 @@ static inline int gif_skip_extension( void )
 }
 
 
-
-// open next GIF image in the input stream; returns GIF_OK if
-// successful. if there are no more images, returns GIF_DONE. (might
-// also return various GIF_ERR codes.)
+// open next GIF image, load header, cmap. 
+// returns GIF_OK if ok. 
+// if there are no more images, returns GIF_DONE. 
+// might also return various GIF_ERR codes.
 static int gif_open_image( void )
 {
 	int i;

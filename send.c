@@ -172,7 +172,7 @@ static Image* adaptImageForVisual( Image* image, Image* orig_image, Visual* visu
                                    unsigned int verbose, int* gammamap, bool* dogamma )
 {
 	switch ( image->type ) {
-		case ITRUE:
+		case MB_TRUE:
 			switch ( visual->class ) {
 				case TrueColor:
 				case DirectColor:
@@ -209,7 +209,7 @@ static Image* adaptImageForVisual( Image* image, Image* orig_image, Visual* visu
 			}
 			break;
 
-		case ICMAP:
+		case MB_CMAP:
 			switch ( visual->class ) {
 				case TrueColor:
 				case DirectColor:
@@ -229,7 +229,7 @@ static Image* adaptImageForVisual( Image* image, Image* orig_image, Visual* visu
 			}
 			break;
 
-		case IBITMAP:
+		case MB_BINARY:
 			// noop
 			break;
 	}
@@ -746,7 +746,7 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 			createImage( xii, image, visual, ddepth, ZPixmap );
 
 			rgb_cmap = NULL;
-			if ( ICMAP == image->type && image->rgb.used > 0 ) {
+			if ( MB_CMAP == image->type && image->rgb.used > 0 ) {
 				unsigned int r8;
 				unsigned int g8;
 				unsigned int b8;
@@ -769,7 +769,7 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 
 			src = image->data;
 			data = ( byte* )xii->ximage->data;
-			if ( !dogamma && ITRUE == image->type && 3 == image->pixlen &&
+			if ( !dogamma && MB_TRUE == image->type && 3 == image->pixlen &&
 			      MSBFirst == xii->ximage->byte_order && 3 == dpixlen &&
 			      0x00ff0000UL == visual->red_mask &&
 			      0x0000ff00UL == visual->green_mask &&
@@ -784,7 +784,7 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 					data = data + xii->ximage->bytes_per_line;
 					y = y - 1;
 				}
-			} else if ( !dogamma && ITRUE == image->type && 3 == image->pixlen ) {
+			} else if ( !dogamma && MB_TRUE == image->type && 3 == image->pixlen ) {
 				y = image->height;
 				while ( y > 0 ) {
 					dst = data;
@@ -882,7 +882,7 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 
 		default:
 
-			// only ICMAP images make it this far.
+			// only MB_CMAP images make it this far.
 
 			createImage( xii, image, visual, ddepth, ZPixmap );
 
@@ -1014,13 +1014,13 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 
 	// create an XImage and related colormap based on the image type we have.
 	switch ( image->type ) {
-		case IBITMAP:
+		case MB_BINARY:
 			packBitmapToXImage( disp, scrn, visual, ddepth, image, xii,
 			                    c, redvalue, greenvalue, bluevalue );
 			break;
 
-		case ICMAP:
-		case ITRUE:
+		case MB_CMAP:
+		case MB_TRUE:
 			packColorToXImage( disp, scrn, visual, ddepth, image, xii,
 			                   c, dogamma, gammamap, redvalue, greenvalue, bluevalue );
 			break;

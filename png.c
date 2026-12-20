@@ -173,11 +173,11 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	znocache( zfp );
 
 	// the rules:
-	// bit depth over 8        ITRUE
-	// rgb colour              ITRUE
-	// 1 bit gray              IBITMAP
-	// other gray              ICMAP
-	// palette colour          ICMAP
+	// bit depth over 8        MB_TRUE
+	// rgb colour              MB_TRUE
+	// 1 bit gray              MB_BINARY
+	// other gray              MB_CMAP
+	// palette colour          MB_CMAP
 
 	bit_depth = png_get_bit_depth( png, info );
 	color_type = png_get_color_type( png, info );
@@ -286,7 +286,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	}
 	{
 		double g;
-		if ( png_get_valid( png, info, PNG_INFO_gAMA ) && image->type != IBITMAP ) {
+		if ( png_get_valid( png, info, PNG_INFO_gAMA ) && image->type != MB_BINARY ) {
 			png_get_gAMA( png, info, &g );
 		}
 		if ( FILE_GAMMA ) {
@@ -303,7 +303,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		unsigned int width = image->width;
 		unsigned int pixlen = image->pixlen;
 
-		if ( IBITMAP == image->type ) {
+		if ( MB_BINARY == image->type ) {
 			expected_rowbytes = ( ( size_t )width + 7 ) / 8;
 		} else {
 			expected_rowbytes = ( size_t )width * ( size_t )pixlen;
