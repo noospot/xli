@@ -29,7 +29,7 @@ static void babble( strbyte* name, struct rheader* header )
 			printf( "run-length encoded " );
 			break;
 		case RRGB:
-			printf( "RGB " ); // RGB format instead of BGR
+			printf( "RGB " ); // RGB instead of BGR
 			break;
 		case RTIFF:
 			printf( "TIFF " );

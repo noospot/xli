@@ -1,5 +1,6 @@
+// bmp.c
 //
-// Read a Microsoft/IBM BMP file.
+// Microsoft/IBM BMP file.
 //
 // Created for xli by Graeme Gill,
 //

@@ -113,8 +113,8 @@ static Image* anyToTrue( Image* src, Image* dst,
 
 	switch ( src->type ) {
 		case IBITMAP:
-			fg= RGB_TO_TRUE( src->rgb.red[1], src->rgb.green[1], src->rgb.blue[1] );
-			bg= RGB_TO_TRUE( src->rgb.red[0], src->rgb.green[0], src->rgb.blue[0] );
+			fg= CMAP_TO_TRUE( src->rgb.red[1], src->rgb.green[1], src->rgb.blue[1] );
+			bg= CMAP_TO_TRUE( src->rgb.red[0], src->rgb.green[0], src->rgb.blue[0] );
 			dstlinelen= dst->width * dst->pixlen;
 			srclinelen= ( src->width / 8 ) + ( src->width % 8 ? 1 : 0 );
 			dstline= dst->data + (  ( size_t )aty *  ( size_t )dstlinelen );
@@ -226,7 +226,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 	return( dst );
 }
 
-// put src image on dst image
+// src image on dst image
 
 // d: merge src image onto dst image with signed clipping bounds
 Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )

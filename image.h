@@ -40,7 +40,7 @@ typedef struct {
 } Image;
 
 #define IBITMAP 0		 // image is a bitmap
-#define ICMAP    1		 // image is RGB
+#define ICMAP    1		 // image is CMAP
 #define ITRUE   2		 // image is true color
 
 #define FLAG_ISCALE 1		 // image scaled by decoder
@@ -104,8 +104,8 @@ static inline unsigned long TRUE_BLUE( unsigned long pixval )
 	return ( pixval & ( unsigned long ) 0xFF );
 }
 
-// d: pack 16-bit per-channel RGB values into true-color pixel word
-static inline unsigned long RGB_TO_TRUE( unsigned int r, unsigned int g, unsigned int b )
+// d: pack 16-bit per-channel CMAP rgb values into true-color pixel word
+static inline unsigned long CMAP_TO_TRUE( unsigned int r, unsigned int g, unsigned int b )
 {
 	unsigned long red_part;
 	unsigned long green_part;
@@ -118,7 +118,7 @@ static inline unsigned long RGB_TO_TRUE( unsigned int r, unsigned int g, unsigne
 }
 
 
-// d: intensity sum with 16-bit RGB channels
+// d: intensity sum with 16-bit CMAP rgb channels
 static inline unsigned int colorIntensity( unsigned int r, unsigned int g, unsigned int b )
 {
 	unsigned int r_idx;

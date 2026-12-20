@@ -170,7 +170,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 	switch ( image->type ) {
 		case ICMAP:
 			if ( verbose ) {
-				printf( "  Reducing RGB image color usage to %d colors...", colors );
+				printf( "  Reducing CMAP image color usage to %d colors...", colors );
 				fflush( stdout );
 			}
 			QuantHistogram( image, &Boxes[0] );
@@ -178,7 +178,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 
 		case ITRUE:
 			if ( verbose ) {
-				printf( "  Converting true color image to RGB image with %d colors...",
+				printf( "  Converting true color image to CMAP image with %d colors...",
 				        colors );
 				fflush( stdout );
 			}
@@ -683,8 +683,7 @@ skip_zero_freq:
 }
 
 // Compute RGB to colormap index map.
-static void ComputeCMap( Box* boxes, int colors, unsigned short* cmap,
-                         int ditherf )
+static void ComputeCMap( Box* boxes, int colors, unsigned short* cmap, int ditherf )
 {
 	register int i;
 
@@ -1506,8 +1505,8 @@ Image* expandtotrue( Image* image )
 
 	switch ( image->type ) {
 		case IBITMAP:
-			fg = RGB_TO_TRUE( image->rgb.red[1], image->rgb.green[1], image->rgb.blue[1] );
-			bg = RGB_TO_TRUE( image->rgb.red[0], image->rgb.green[0], image->rgb.blue[0] );
+			fg = CMAP_TO_TRUE( image->rgb.red[1], image->rgb.green[1], image->rgb.blue[1] );
+			bg = CMAP_TO_TRUE( image->rgb.red[0], image->rgb.green[0], image->rgb.blue[0] );
 			line = image->data;
 			dpixel = new_image->data;
 			linelen = ( image->width / 8 ) + ( image->width % 8 ? 1 : 0 );
@@ -1550,7 +1549,7 @@ Image* expandtotrue( Image* image )
 						if ( temp >= ( unsigned long ) image->rgb.used ) {
 							temp = 0;
 						}
-						temp = RGB_TO_TRUE( image->rgb.red[temp],
+						temp = CMAP_TO_TRUE( image->rgb.red[temp],
 						                    image->rgb.green[temp],
 						                    image->rgb.blue[temp] );
 						valToMem( temp, dpixel, 3 );
@@ -1566,7 +1565,7 @@ Image* expandtotrue( Image* image )
 						if ( temp >= ( unsigned long ) image->rgb.used ) {
 							temp = 0;
 						}
-						temp = RGB_TO_TRUE( image->rgb.red[temp],
+						temp = CMAP_TO_TRUE( image->rgb.red[temp],
 						                    image->rgb.green[temp],
 						                    image->rgb.blue[temp] );
 						valToMem( temp, dpixel, new_image->pixlen );
@@ -1581,7 +1580,7 @@ Image* expandtotrue( Image* image )
 }
 
 
-// expand a bitmap image into an indexed RGB pixmap
+// expand a bitmap image into an indexed CMAP pixmap
 Image* expandbittoICMAP( Image* image, unsigned int depth )
 {
 	Image* new_image;
@@ -1642,7 +1641,7 @@ Image* expandbittoICMAP( Image* image, unsigned int depth )
 }
 
 
-// expand an indexed RGB pixmaps depth
+// expand an indexed CMAP pixmaps depth
 Image* expandICMAPdepth( Image* image, unsigned int depth )
 {
 	Image* new_image;
