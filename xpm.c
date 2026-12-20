@@ -136,11 +136,7 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 				*h = value;
 			} else if ( !strcmp( p, "ncolors" ) ) {
 				*ncolors = value;
-			}
-
-			// this one is ugly
-
-			else if ( !strcmp( p, "pixel" ) ) {		// this isn't pretty but it works
+			} else if ( !strcmp( p, "pixel" ) ) {		// this isn't pretty but it works
 				if ( p == what ) {
 					goto skip_xpm_define;
 				}

@@ -704,10 +704,8 @@ skip_interlace_row:
 			}
 			pass = pass + 1;
 		}
-	}
-
 	// not an interlaced image, just read in sequentially
-	else {
+	} else {
 		if( image->pixlen == 1 ) {	// the usual case
 			pixptr= image->data;
 			y = 0;

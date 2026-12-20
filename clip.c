@@ -161,7 +161,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 							*( tmp->rgb.blue + border_pv ) = blue;
 							tmp->rgb.used = tmp->rgb.used + 1;
 						}
-						// free intermediate image, but preserve input
+						// free intermediate image, keep source
 						if ( simage != tmp && simage != iimage ) {
 							freeImage( simage );
 						}
@@ -261,7 +261,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 	}
 	dimage->title= dupString( simage->title );
 	dimage->gamma= simage->gamma;
-	if ( simage != iimage ) {	// free intermediate image, but preserver input
+	if ( simage != iimage ) {	// free intermediate image, keep source
 		freeImage( simage );
 	}
 	if ( globals.verbose ) {
