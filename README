@@ -1,15 +1,17 @@
-xli - an Xorg image viewer utility - since 1989
+xli 1.18 - an Xorg image viewer utility - since 1989
 
 xli packages in many linux distros are based on a 2006 version.
 
-xli version 1.18.1 is an attempt at merging many patches, with multiple origins:
+xli version 1.18.2 is an attempt at merging many patches, with multiple origins:
 debian patches, netbsd patches, +35 other patches...
 
 with also local changes:
 
-* exif rotation with jpg images, via libexif, optional
-* webp support, via libwebp, optional
-* tiff support, via libtiff, optional
+* jpg images exif rotation, via libexif, optional
+* webp images , via libwebp, optional
+* tiff images , via libtiff, optional
+* jpeg-xl images , via libjxl, optional
+* additional images variants in most builtin decoders/loaders.  
 * window symbol and title with standard wm hints
 * cli option '-identify' results consistency, easier to reuse
 * toggle fullscreen, while running, with F11
@@ -49,9 +51,9 @@ version 1.18.2:
 A variety of options are available to modify images prior to viewing:
 clipping, dithering, depth reduction, zoom (X, Y axis or both), 
 brightening or darkening, input gamma correction, and image merging.  
-When applicable, these options are done automatically (eg. a color image 
-to be displayed on a monochrome screen will be dithered automatically).
-see xli manual page
+Some of these options could be run automatically. (eg. a color image to
+be displayed on a monochrome screen will be dithered automatically).
+see xli manual page.
 
 
 KEYS
@@ -75,7 +77,8 @@ github issues tracker https://github.com/noospot/xli/issues
 
 
 COMPILING and INSTALLING
-see INSTALL file
+
+see INSTALL file.
 
 
 © 1989-2026 the xli developers
