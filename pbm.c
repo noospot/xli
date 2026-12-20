@@ -299,7 +299,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	switch ( pbm_type ) {
 		case PBMPLAIN:
-			image = newBitImage( width, height );
+			image = newBinaryImage( width, height );
 			image->title = dupString( name );
 			linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
 			destline = image->data;
@@ -345,7 +345,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			break;
 
 		case PBMRAW    :
-			image = newBitImage( width, height );
+			image = newBinaryImage( width, height );
 			image->title = dupString( name );
 			destline = image->data;
 			linelen = ( width + 7 ) / 8;
@@ -387,7 +387,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			break;
 
 		case PBMCOMPACT:
-			image = newBitImage( width, height );
+			image = newBinaryImage( width, height );
 			image->title = dupString( name );
 			destline = image->data;
 			linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );

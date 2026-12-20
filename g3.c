@@ -1,6 +1,6 @@
 // g3.c
 //
-// read a Group 3 FAX file and product a bitmap
+// read a Group 3 FAX file and product a binary image
 //
 //
 //
@@ -440,7 +440,7 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	g3_verb = verbose;
 
 	znocache( fd );
-	image = newBitImage( MAXCOLS, MAXROWS );
+	image = newBinaryImage( MAXCOLS, MAXROWS );
 
 	currline = image->data;
 	cols = 0;

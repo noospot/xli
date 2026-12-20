@@ -116,7 +116,7 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	width = ( int )raw_width;
 	height = ( int )raw_height;
 
-	image = newBitImage( ( unsigned int )width, ( unsigned int )height );
+	image = newBinaryImage( ( unsigned int )width, ( unsigned int )height );
 
 	image->title = dupString( name );
 	linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );

@@ -247,7 +247,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	// allocate the memory to hold the image using the fields
 	//  of png_info.
 	if ( PNG_COLOR_TYPE_GRAY == color_type && 1 == bit_depth ) {
-		image = newBitImage( png_get_image_width( png, info ),
+		image = newBinaryImage( png_get_image_width( png, info ),
 		                     png_get_image_height( png, info ) );
 		png_set_invert_mono( png );
 	} else if ( PNG_COLOR_TYPE_PALETTE == color_type ) {

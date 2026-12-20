@@ -39,7 +39,7 @@ typedef struct {
 	unsigned long flags;	 // sundry flags
 } Image;
 
-#define IBITMAP 0		 // image is a bitmap
+#define IBITMAP 0		 // image is a binary image
 #define ICMAP    1		 // image is CMAP
 #define ITRUE   2		 // image is true color
 
@@ -53,8 +53,8 @@ extern unsigned short RedIntensity[];
 extern unsigned short GreenIntensity[];
 extern unsigned short BlueIntensity[];
 
-// d: check whether image is bitmap type
-static inline bool BITMAPP( const Image* image )
+// d: check whether image is binary image type
+static inline bool IS_BINARYP( const Image* image )
 {
 	if ( image == NULL ) {
 		return FALSE;
@@ -63,7 +63,7 @@ static inline bool BITMAPP( const Image* image )
 }
 
 // d: check whether image is indexed type
-static inline bool CMAPP( const Image* image )
+static inline bool IS_CMAPP( const Image* image )
 {
 	if ( image == NULL ) {
 		return FALSE;
@@ -72,7 +72,7 @@ static inline bool CMAPP( const Image* image )
 }
 
 // d: check whether image is true-color type
-static inline bool TRUEP( const Image* image )
+static inline bool IS_TRUEP( const Image* image )
 {
 	if ( image == NULL ) {
 		return FALSE;

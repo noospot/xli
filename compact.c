@@ -13,7 +13,7 @@ void compact_cmap( Image* image, unsigned int verbose )
 {
 	CURRFUNC( "compact_cmap" );
 
-	if ( !CMAPP( image ) || image->rgb.compacted ) {
+	if ( !IS_CMAPP( image ) || image->rgb.compacted ) {
 		return;
 	}
 

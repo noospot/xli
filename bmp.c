@@ -1715,7 +1715,7 @@ Image* bmpLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		unsigned int used = ( 1 << hdr.biPixelSize );
 
 		if ( hdr.biPixelSize == 1 ) {	// 2 colors  type
-			image = newBitImage( hdr.biWidth, hdr.abs_height );
+			image = newBinaryImage( hdr.biWidth, hdr.abs_height );
 		} else {   // palette type, must be 1, 2, 4 or 8 bit mapped type
 			image = newCMapImage( hdr.biWidth, hdr.abs_height, hdr.biPixelSize );
 		}

@@ -47,7 +47,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 
 	CURRFUNC( "dither" );
 	// check the source image
-	if ( BITMAPP( cimage ) ) {
+	if ( IS_BINARYP( cimage ) ) {
 		return( NULL );
 	}
 
@@ -60,7 +60,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 		printf( "  Dithering image..." );
 		fflush( stdout );
 	}
-	image = newBitImage( cimage->width, cimage->height );
+	image = newBinaryImage( cimage->width, cimage->height );
 	if ( cimage->title ) {
 		image->title = ( strbyte* )lcalloc( strlen( cimage->title ) + 12 );
 		sprintf( image->title, "%s (dithered)", cimage->title );
@@ -70,7 +70,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 	// if the number of entries in the colormap isn't too large, compute
 	// the grey level for each entry and store it in grey[]. else the
 	// grey levels will be computed on the fly.
-	if ( CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
+	if ( IS_CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
 		grey = ( int* )lcalloc( sizeof( int ) * cimage->rgb.used );
 		i = 0;
 		while ( i < cimage->rgb.used ) {
@@ -110,7 +110,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 			color = memToVal( src, spl );
 			src = src + ( spl );
 
-			if ( CMAPP( cimage ) ) {
+			if ( IS_CMAPP( cimage ) ) {
 				if ( cimage->rgb.used == 0 ) {
 					fprintf( stderr, "dither: empty colormap\n" );
 					level = 0;
