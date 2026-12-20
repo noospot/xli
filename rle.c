@@ -1,13 +1,13 @@
-/*
- * rle - read in a Utah RLE Toolkit type image.
- *
- * Author:      Graeme Gill
- * Date:        30/5/90
- *
- * Modified 24/5/91 to return 24 bit images if they are found rather
- * than dithering them down to 8 bits.
- *
- */
+// 
+// rle.c
+// 
+// Utah RLE Toolkit type image.
+// 
+// 19900530 rle.c Graeme Gill
+// 19910524 Modified to return 24 bit images if they are found rather
+// than dithering them down to 8 bits.
+// 
+// 
 
 #define MIN(a,b) ( (a)<(b) ? (a) : (b))
 
@@ -15,7 +15,7 @@
 #include "imagetypes.h"
 #include "rle.h"
 
-// input file stuff
+// file
 static int ptype;		// picture type :
 #define BW_NM	0		// black and white, no map
 #define BW_M	1		// black and white, and a map
@@ -23,7 +23,7 @@ static int ptype;		// picture type :
 #define C_NM	3		// full color, no maps
 #define C_M		4	// full color with color maps
 static rle_pixel** fmaps;	// file color maps from buildmap()
-static byte** scan;	// buffer for input data
+static byte** scan;	        // image data
 static int x_min;		// copy of picture x_min
 static int y_min;		// copy of picture y_min
 
