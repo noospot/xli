@@ -429,7 +429,7 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 }
 
 
-// decode XYPixmap scanlines bitplane-by-bitplane into RGB pixel indices
+// decode XYPixmap scanlines bitplane-by-bitplane into CMAP pixel indices
 // this is a lot like the above function but OR's planes together to
 // build the destination.  1-bit images are handled by XYBitmap.
 static Image* loadXYPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type )
