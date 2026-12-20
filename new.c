@@ -150,7 +150,7 @@ Image* newBinaryImage( unsigned width, unsigned height )
 
 	CURRFUNC( "newBinaryImage" );
 	image = newImage( width, height );
-	image->type = IBITMAP;
+	image->type = MB_BINARY;
 	newCMapData( &( image->rgb ), ( unsigned int ) 2 );
 	*( image->rgb.red ) = *( image->rgb.green ) = *( image->rgb.blue ) = 65535;
 	*( image->rgb.red + 1 ) = *( image->rgb.green + 1 ) = *( image->rgb.blue + 1 ) = 0;
@@ -186,7 +186,7 @@ Image* newCMapImage( unsigned int width, unsigned int height, unsigned int depth
 	pixlen = ( ( depth + 7 ) / 8 );
 	numcolors = depthToColors( depth );
 	image = newImage( width, height );
-	image->type = ICMAP;
+	image->type = MB_CMAP;
 	newCMapData( &( image->rgb ), numcolors );
 	image->depth = depth;
 	image->pixlen = pixlen;
@@ -202,7 +202,7 @@ Image* newTrueImage( unsigned int width, unsigned int height )
 
 	CURRFUNC( "NewTrueImage" );
 	image = newImage( width, height );
-	image->type = ITRUE;
+	image->type = MB_TRUE;
 	image->rgb.used = image->rgb.size = 0;
 	image->depth = 24;
 	image->pixlen = 3;

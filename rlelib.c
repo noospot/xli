@@ -673,7 +673,7 @@ int rle_get_setup( struct rle_decoder* globals )
 	debug_f = 0;
 
 	if ( !zeof( infile ) ) {
-		return 0;      // success!
+		return 0;      // ok!
 	} else {
 		globals->sv_private.get.is_eof = 1;
 		return -4;
