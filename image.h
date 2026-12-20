@@ -1,9 +1,9 @@
 // image.h:
 // portable image type declarations
-// 
-// 
+//
+//
 // 19890210 Copyright 1989 Jim Frost.  See file "copyright.h"
-// 
+//
 
 #ifndef XLI_IMAGE_H
 #define XLI_IMAGE_H
@@ -37,12 +37,12 @@ typedef struct {
 	float gamma;		 // gamma of display the image is adjusted for
 	unsigned int reserved1;  // reserved
 	unsigned long flags;	 // sundry flags
-} Image; 
- 
+} Image;
+
 #define IBITMAP 0		 // image is a bitmap
 #define ICMAP    1		 // image is RGB
 #define ITRUE   2		 // image is true color
- 
+
 #define FLAG_ISCALE 1		 // image scaled by decoder
 
 #define UNSET_GAMMA 0.0

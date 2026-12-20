@@ -254,7 +254,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		png_color* pp;
 
 		image = newCMapImage( png_get_image_width( png, info ),
-		                     png_get_image_height( png, info ), bit_depth );
+		                      png_get_image_height( png, info ), bit_depth );
 		png_get_PLTE( png, info, &pp, &np );
 		for ( i = 0; i < np; ++i ) {
 			image->rgb.red[i] = pp[i].red * 0x101;
@@ -266,12 +266,12 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		int i;
 		int depth = bit_depth;
 		if ( orig_depth ) {
-		    depth = orig_depth;
+			depth = orig_depth;
 		}
 		int maxval = ( 1 << depth ) - 1;
 
 		image = newCMapImage( png_get_image_width( png, info ),
-		                     png_get_image_height( png, info ), depth );
+		                      png_get_image_height( png, info ), depth );
 		for ( i = 0; i <= maxval; i++ ) {
 			image->rgb.red[i] = PM_SCALE( i, maxval, 0xffff );
 			image->rgb.green[i] = PM_SCALE( i, maxval, 0xffff );

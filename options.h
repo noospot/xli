@@ -1,11 +1,11 @@
 // options.h:
-// 
-// optionNumber() definitions
-// 
 //
-// 
+// optionNumber() definitions
+//
+//
+//
 // 19891003 Copyright 1989 Jim Frost.  See file "copyright.h"
-// 
+//
 
 
 // enum with the options in it.

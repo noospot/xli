@@ -459,7 +459,7 @@ static Image* loadXYPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 	unsigned long cur;
 
 	image = newCMapImage( header.pixmap_width, header.pixmap_height,
-	                     header.pixmap_depth );
+	                      header.pixmap_depth );
 	if ( image == NULL ) {
 		return NULL;
 	}
@@ -588,7 +588,7 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 	unsigned long pixel;	// pixel we're working on
 
 	image = newCMapImage( header.pixmap_width, header.pixmap_height,
-	                     header.pixmap_depth );
+	                      header.pixmap_depth );
 
 	// for pixmaps that aren't simple depths, we round to a depth of 8.  this
 	// is what Xlib does, be it right nor not.
@@ -845,7 +845,7 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		return ( NULL );
 	}
 	if ( cmap_alloc > 0U
-	&& zread( zf, ( byte* ) cmap, ( int ) cmap_alloc ) != ( int ) cmap_alloc ) {
+	      && zread( zf, ( byte* ) cmap, ( int ) cmap_alloc ) != ( int ) cmap_alloc ) {
 		fprintf( stderr, "Short read in colormap!\n" );
 		lfree( ( byte* ) cmap );
 		zclose( zf );
@@ -1003,7 +1003,7 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				image->rgb.green[pixelval] = memToValLSB( cmapptr + 6, 2 );
 				image->rgb.blue[pixelval] = memToValLSB( cmapptr + 8, 2 );
 			}
-			next_cmap_entry:
+next_cmap_entry:
 			a = a + 1;
 			cmapptr = cmapptr + sizeofXWDColor;
 		}

@@ -1,14 +1,14 @@
 // gif.h
-// 
-// xli GIF files loader 
+//
+// xli GIF files loader
 //
 //
-// 
+//
 // 198911 gifin.h, gifin.c Copyright 1989 Kirk L. Johnson, see file "kljcpyrght.h"
-// 
+//
 //
 
- 
+
 // gif return codes
 #define GIF_OK            0   // ok
 #define GIF_DONE          1   // no more images

@@ -684,7 +684,7 @@ skip_zero_freq:
 
 // Compute RGB to colormap index map.
 static void ComputeCMap( Box* boxes, int colors, unsigned short* cmap,
-                           int ditherf )
+                         int ditherf )
 {
 	register int i;
 
