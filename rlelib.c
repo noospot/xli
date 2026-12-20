@@ -518,7 +518,7 @@ static int	   debug_f;		// if non-zero, print debug info
 // Outputs:
 // 	globals:    Initialized with information from the
 // 		    input file.
-// 	Returns 0 on success, -1 if the file is not an RLE file,
+// 	Returns 0 if ok, -1 if the file is not an RLE file,
 // 	-2 if malloc of the color map failed, -3 if an immediate EOF
 // 	is hit (empty input file), and -4 if an EOF is encountered reading
 // 	the setup information.
