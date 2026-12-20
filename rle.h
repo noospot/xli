@@ -50,7 +50,7 @@ typedef unsigned short rle_map;
 #define SV_ALPHA    -1		// Alpha channel here
 
 // rle_get_setup return values
-#define	RLE_SUCCESS	0
+#define	RLE_OK	0
 #define	RLE_NOT_RLE	-1
 #define	RLE_NO_SPACE	-2
 #define	RLE_EMPTY	-3

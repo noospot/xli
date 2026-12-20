@@ -28,20 +28,20 @@ typedef struct {
 	strbyte* title;		 // name of image
 	unsigned int type;	 // type of image
 	unsigned int reserved0;  // reserved
-	rgb_cmap_t rgb;		 // RGB map of image if ICMAP type
+	rgb_cmap_t rgb;		 // RGB map of image if MB_CMAP type
 	unsigned int width;	 // width of image in pixels
 	unsigned int height;	 // height of image in pixels
-	unsigned int depth;	 // depth of image in bits if ICMAP type
-	unsigned int pixlen;	 // length of pixel if ICMAP type
+	unsigned int depth;	 // depth of image in bits if MB_CMAP type
+	unsigned int pixlen;	 // length of pixel if MB_CMAP type
 	byte* data;		 // data rounded to full byte for each row
 	float gamma;		 // gamma of display the image is adjusted for
 	unsigned int reserved1;  // reserved
 	unsigned long flags;	 // sundry flags
 } Image;
 
-#define IBITMAP 0		 // image is a binary image
-#define ICMAP    1		 // image is CMAP
-#define ITRUE   2		 // image is true color
+#define MB_BINARY 0		 // image is a binary image
+#define MB_CMAP    1		 // image is CMAP
+#define MB_TRUE   2		 // image is true color
 
 #define FLAG_ISCALE 1		 // image scaled by decoder
 
@@ -59,7 +59,7 @@ static inline bool IS_BINARYP( const Image* image )
 	if ( image == NULL ) {
 		return FALSE;
 	}
-	return ( image->type == IBITMAP );
+	return ( image->type == MB_BINARY );
 }
 
 // d: check whether image is indexed type
@@ -68,7 +68,7 @@ static inline bool IS_CMAPP( const Image* image )
 	if ( image == NULL ) {
 		return FALSE;
 	}
-	return ( image->type == ICMAP );
+	return ( image->type == MB_CMAP );
 }
 
 // d: check whether image is true-color type
@@ -77,7 +77,7 @@ static inline bool IS_TRUEP( const Image* image )
 	if ( image == NULL ) {
 		return FALSE;
 	}
-	return ( image->type == ITRUE );
+	return ( image->type == MB_TRUE );
 }
 
 // d: extract red channel byte from packed true-color pixel value

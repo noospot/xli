@@ -91,7 +91,7 @@ Useful info in image_ops:
 Useful things to set in the image structure:
 
 	    strbyte ∗title;	  /∗ name of image ∗/
-		rgb_cmap_t rgb; /* planar RGB colormap of image if ICMAP type ∗/
+		rgb_cmap_t rgb; /* planar RGB colormap of image if MB_CMAP type ∗/
 		byte ∗data;	  /∗ data, rounded to full byte for each row ∗/
 	       float gamma;	  /∗ gamma of display the image is adjusted ∗/
 				  /∗ for, if known. ∗/

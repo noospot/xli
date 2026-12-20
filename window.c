@@ -307,7 +307,7 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 	default_visual = DefaultVisual( disp, scrn );
 	visual = 0;
 	switch ( image->type ) {
-		case ITRUE:
+		case MB_TRUE:
 
 			// if the default visual is DirectColor or TrueColor prioritize such
 			// that we use the default type if it exists at this depth
@@ -339,7 +339,7 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 			}
 			break;
 
-		case ICMAP:
+		case MB_CMAP:
 
 			// if it's an CMAP image, we want PseudoColor if we can get it
 
@@ -361,7 +361,7 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 			}
 			break;
 
-		case IBITMAP:
+		case MB_BINARY:
 			visual = bestVisualOfClassAndDepth( disp, scrn, PseudoColor, depth );
 			if ( !visual ) {
 				visual = bestVisualOfClassAndDepth( disp, scrn, StaticColor, depth );

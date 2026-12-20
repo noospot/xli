@@ -140,9 +140,9 @@ extern GlobalsRec globals;
 // command line or by setting an environment variable.
 #define DEFAULT_DISPLAY_GAMMA 2.2
 
-// the default ICMAP image gamma. This can be overridden on cli
+// the default MB_CMAP image gamma. This can be overridden on cli
 
-#define DEFAULT_ICMAP_GAMMA 2.2
+#define DEFAULT_MB_CMAP_GAMMA 2.2
 
 // Compare gammas equality
 #define GAMMA_NOT_EQUAL(g1,g2)   ((g1) > ((g2) + 0.00001) || (g1) < ((g2) - 0.00001))
@@ -339,8 +339,8 @@ void make_gamma( double gamma, int* gammamap );
 // reduce.c
 Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verbose );
 Image* expandtotrue( Image* image );
-Image* expandBINARYtoICMAP( Image* image, unsigned int depth );
-Image* expandICMAPdepth( Image* image, unsigned int depth );
+Image* expandBINARYtoMB_CMAP( Image* image, unsigned int depth );
+Image* expandMB_CMAPdepth( Image* image, unsigned int depth );
 
 // rotate.c
 Image* rotate( Image* iimage, int rotate, int verbose );

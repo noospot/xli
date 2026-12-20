@@ -112,7 +112,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 	}
 
 	switch ( src->type ) {
-		case IBITMAP:
+		case MB_BINARY:
 			fg= CMAP_TO_TRUE( src->rgb.red[1], src->rgb.green[1], src->rgb.blue[1] );
 			bg= CMAP_TO_TRUE( src->rgb.red[0], src->rgb.green[0], src->rgb.blue[0] );
 			dstlinelen= dst->width * dst->pixlen;
@@ -150,7 +150,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 			}
 			break;
 
-		case ICMAP:
+		case MB_CMAP:
 			dstlinelen= dst->width * dst->pixlen;
 			srclinelen= src->width * src->pixlen;
 			dststart= atx * dst->pixlen;
@@ -200,7 +200,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 			}
 			break;
 
-		case ITRUE:
+		case MB_TRUE:
 			dstlinelen= dst->width * dst->pixlen;
 			srclinelen= src->width * src->pixlen;
 			dststart= atx * dst->pixlen;

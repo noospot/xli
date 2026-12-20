@@ -16,11 +16,11 @@
 #include "imagetypes.h"
 #include "mac.h"
 
+
 // local variables
 static byte file_open = 0;	// status flags
 static byte image_open = 0;
 static ZFILE* ins;		// input stream
-
 
 //  global variables
 static int  mac_img_width;           // image width
@@ -30,8 +30,9 @@ static int  mac_img_planes;	       // image planes
 static int  mac_img_BPL;	       // image bytes per line
 
 
-// open MAC image in the input stream; returns MAC_SUCCESS if
-// successful. (might also return various MAC_ERR codes.)
+// open MAC image, load header.
+// returns MAC_OK if ok.
+// might also return various MAC_ERR codes.
 static int mac_open_image( ZFILE* s )
 {
 	byte mhdr[MAC_HDR_LEN+20];
@@ -112,7 +113,7 @@ static int mac_open_image( ZFILE* s )
 		}
 
 		// some mac pict image seems as a macpaint.
-		// try finding if it's a  mac pict with 20 additional bytes.
+		// try finding if it's a mac pict with 20 additional bytes.
 		if ( zread( ins, hp+MAC_HDR_LEN, 20 ) != 20 ) {
 			return MAC_ERR_EOF;
 		}
@@ -142,7 +143,7 @@ static int mac_open_image( ZFILE* s )
 	mac_img_planes = 1;		// always 1
 	mac_img_BPL    = BYTES_LINE;
 
-	return MAC_SUCCESS;
+	return MAC_OK;
 }
 
 
@@ -158,7 +159,7 @@ static int mac_close_file( void )
 	file_open  = 0;
 	image_open = 0;
 
-	return MAC_SUCCESS;
+	return MAC_OK;
 }
 
 
@@ -191,7 +192,7 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( ! ( zf = zopen( fullname ) ) ) {
 		return( NULL );
 	}
-	if ( mac_open_image( zf ) != MAC_SUCCESS ) { // read image header
+	if ( mac_open_image( zf ) != MAC_OK ) { // read image header
 		mac_close_file();
 		zclose( zf );
 		return( NULL );
@@ -267,7 +268,7 @@ int macIdent( strbyte* fullname, strbyte* name )
 	if ( ! ( zf = zopen( fullname ) ) ) {
 		return( 0 );
 	}
-	if ( mac_open_image( zf ) == MAC_SUCCESS ) {
+	if ( mac_open_image( zf ) == MAC_OK ) {
 		tellAboutImage( name );
 		ret = 1;
 	} else {

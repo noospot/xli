@@ -154,7 +154,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 
 
 	switch ( oimage->type ) {
-		case IBITMAP:
+		case MB_BINARY:
 			image= newBinaryImage( xwidth, ywidth );
 			for ( x= 0; x < oimage->rgb.used; x++ ) {
 				*( image->rgb.red + x )= *( oimage->rgb.red + x );
@@ -199,7 +199,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 			}
 			break;
 
-		case ICMAP:
+		case MB_CMAP:
 			image= newCMapImage( xwidth, ywidth, oimage->depth );
 			for ( x= 0; x < oimage->rgb.used; x++ ) {
 				*( image->rgb.red + x )= *( oimage->rgb.red + x );
@@ -248,7 +248,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 			}
 			break;
 
-		case ITRUE:
+		case MB_TRUE:
 			if ( !IS_CMAPP( oimage ) ) {
 				image= newTrueImage( xwidth, ywidth );
 			}

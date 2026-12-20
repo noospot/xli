@@ -12,7 +12,7 @@
 #define MAC_MAGIC	0x0
 
 //  macin return codes
-#define MAC_SUCCESS       0   // success
+#define MAC_OK       0   // ok
 //  macin errors codes
 #define MAC_ERR_BAD_SD   -1   // bad screen descriptor
 #define MAC_ERR_BAD_SIG  -2   // bad signature

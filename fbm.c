@@ -60,10 +60,10 @@ static const strbyte* get_err_string( int errcode )
 	return "";
 }
 
-// 
-// open FBM image in the input stream; returns FBM_SUCCESS if
-// successful. (might also return various FBM_ERR codes.)
-// 
+
+// open FBM image and load header. 
+// returns FBM_OK if ok.
+// might also return various FBM_ERR codes.
 static int fbm_open_image( ZFILE* s )
 {
 	byte* hp;		// header pointer
@@ -100,11 +100,11 @@ static int fbm_open_image( ZFILE* s )
 	fbm_img_title    = phdr.title;
 	fbm_img_credit   = phdr.credits;
 
-	if ( fbm_image_test() != FBM_SUCCESS ) {
+	if ( fbm_image_test() != FBM_OK ) {
 		return FBM_ERR_BAD_SD;
 	}
 
-	return FBM_SUCCESS;
+	return FBM_OK;
 }
 
 
@@ -120,7 +120,7 @@ static int fbm_close_file( void )
 	file_open  = 0;
 	image_open = 0;
 
-	return FBM_SUCCESS;
+	return FBM_OK;
 }
 
 // d: validate row length against width and plane length without overflow
@@ -187,7 +187,7 @@ static int fbm_image_test( void )
 		          fbm_img_aspect );
 		return FBM_ERR_BAD_SD;
 	}
-	return FBM_SUCCESS;
+	return FBM_OK;
 }
 
 
@@ -225,7 +225,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( ! ( zf= zopen( fullname ) ) ) {
 		return( NULL );
 	}
-	if ( ( retv = fbm_open_image( zf ) ) != FBM_SUCCESS ) { // read image header
+	if ( ( retv = fbm_open_image( zf ) ) != FBM_OK ) { // read image header
 		fbm_close_file();
 		zclose( zf );
 		if( retv != FBM_ERR_BAD_SIG ) {
@@ -425,7 +425,7 @@ int fbmIdent( strbyte* fullname, strbyte* name )
 	if ( ! ( zf= zopen( fullname ) ) ) {
 		return( 0 );
 	}
-	if ( ( retv = fbm_open_image( zf ) ) == FBM_SUCCESS ) {
+	if ( ( retv = fbm_open_image( zf ) ) == FBM_OK ) {
 		tellAboutImage( name );
 		ret = 1;
 	} else {

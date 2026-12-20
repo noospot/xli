@@ -12,7 +12,7 @@
 
 // alter an image's brightness by a given percentage
 
-// d: scale ICMAP palette or ITRUE pixel bytes by brightness percentage
+// d: scale MB_CMAP palette or MB_TRUE pixel bytes by brightness percentage
 void brighten( Image* image, unsigned int percent, unsigned int verbose )
 {
 	unsigned int a;
@@ -36,7 +36,7 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 	fperc= ( float )percent / 100.0;
 
 	switch ( image->type ) {
-		case ICMAP:
+		case MB_CMAP:
 			a= 0;
 			while ( a < image->rgb.used ) {
 				newrgb= *( image->rgb.red + a ) * fperc;
@@ -58,7 +58,7 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 			}
 			break;
 
-		case ITRUE: {
+		case MB_TRUE: {
 			size_t byte_total;
 			size_t idx;
 
@@ -81,7 +81,7 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 	}
 }
 
-// d: apply gamma lookup correction to ICMAP entries or ITRUE sample bytes
+// d: apply gamma lookup correction to MB_CMAP entries or MB_TRUE sample bytes
 void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 {
 	unsigned int a;
@@ -102,7 +102,7 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 	make_gamma( target_gam/image->gamma,gammamap );
 
 	switch ( image->type ) {
-		case ICMAP:
+		case MB_CMAP:
 			a = 0;
 			while ( a < image->rgb.used ) {
 				*( image->rgb.red + a )= gammamap[( *( image->rgb.red + a ) )>>8]<<8;
@@ -112,7 +112,7 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 			}
 			break;
 
-		case ITRUE:
+		case MB_TRUE:
 			size= image->width * image->height * 3;
 			destptr= image->data;
 			a = 0;
@@ -214,7 +214,7 @@ Image* normalize( Image* image, unsigned int verbose )
 		fflush( stdout );
 	}
 	switch ( image->type ) {
-		case ICMAP:
+		case MB_CMAP:
 			min= 256;
 			max = 0;
 			a = 0;
@@ -279,7 +279,7 @@ Image* normalize( Image* image, unsigned int verbose )
 			newimage->gamma= image->gamma;
 			break;
 
-		case ITRUE:
+		case MB_TRUE:
 			srcptr= image->data;
 			min= 255;
 			max= 0;
@@ -345,7 +345,7 @@ Image* normalize( Image* image, unsigned int verbose )
 
 // convert to grayscale
 
-// d: convert ICMAP colormap entries or ITRUE pixels to luminance gray
+// d: convert MB_CMAP colormap entries or MB_TRUE pixels to luminance gray
 void gray( Image* image, int verbose )
 {
 	unsigned int a;
@@ -369,7 +369,7 @@ void gray( Image* image, int verbose )
 		fflush( stdout );
 	}
 	switch ( image->type ) {
-		case ICMAP:
+		case MB_CMAP:
 			a= 0;
 			while (  a < image->rgb.used ) {
 				intensity= colorIntensity( image->rgb.red[a],
@@ -382,7 +382,7 @@ void gray( Image* image, int verbose )
 			}
 			break;
 
-		case ITRUE:
+		case MB_TRUE:
 			size= image->width * image->height;
 			destptr= image->data;
 			a = 0;

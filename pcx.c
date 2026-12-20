@@ -462,7 +462,7 @@ static bool pcxDecode16Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo*
 		return FALSE;
 	}
 
-	if ( image->type != IBITMAP ) {
+	if ( image->type != MB_BINARY ) {
 		pcxApply16Map( image, hdr->cmap16, hdr->hasCmap16, bpp, planes );
 	}
 
@@ -479,7 +479,7 @@ static bool pcxDecode16Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo*
 			pcxPlanesToPixels( rawrow, pcxrow, bpr, planes );
 		}
 
-		if ( image->type == IBITMAP ) {
+		if ( image->type == MB_BINARY ) {
 			dst_row = image->data + ( row * out_bpr );
 			memset( dst_row, 0, out_bpr );
 			col = 0;
@@ -515,7 +515,7 @@ static bool pcxDecode16Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo*
 	return !hit_eof;
 }
 
-// d: decode 8-bit 1-plane 256-color PCX with trailing palette into ICMAP Image
+// d: decode 8-bit 1-plane 256-color PCX with trailing palette into MB_CMAP Image
 static bool pcxDecode256Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo* hdr, unsigned int width, unsigned int height )
 {
 	unsigned int bpr;
@@ -597,7 +597,7 @@ static bool pcxDecode256Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo
 	return !hit_eof;
 }
 
-// d: decode 8-bit 3-plane or 4-plane PCX into ITRUE Image
+// d: decode 8-bit 3-plane or 4-plane PCX into MB_TRUE Image
 static bool pcxDecodeTrueCol( ZFILE* zf, Image* image, const struct PcxHeaderInfo* hdr, unsigned int width, unsigned int height )
 {
 	unsigned int bpr;

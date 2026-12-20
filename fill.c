@@ -127,12 +127,12 @@ void fill( Image* image, unsigned int fx, unsigned int fy, unsigned int fw, unsi
 	}
 
 	switch ( image->type ) {
-		case IBITMAP:
+		case MB_BINARY:
 			fill_2c( image, fx, fy, fw, fh, pixval );
 			break;
 
-		case ICMAP:
-		case ITRUE:
+		case MB_CMAP:
+		case MB_TRUE:
 			fill_cmap_true( image, fx, fy, fw, fh, pixval );
 			break;
 

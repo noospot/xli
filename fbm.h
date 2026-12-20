@@ -21,7 +21,7 @@
 #define BIG			1		// msb first byte order
 #define LITTLE			0		// lsb first byte order
 
-#define FBM_SUCCESS       0   // success
+#define FBM_OK       0   // ok
 
 #define FBM_ERR_BAD_SD   -1   // bad screen descriptor
 #define FBM_ERR_BAD_SIG  -2   // bad signature

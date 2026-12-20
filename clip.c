@@ -126,8 +126,8 @@ Image* clip( Image* iimage, int clipx, int clipy,
 		blue = ( int )( 0.5 + 65535 * pow( ( double )blue / 65535.0, 1.0/simage->gamma ) );
 
 		switch ( simage->type ) {
-			case IBITMAP:
-			case ICMAP:
+			case MB_BINARY:
+			case MB_CMAP:
 
 				for ( border_pv= 0; border_pv < simage->rgb.used; border_pv++ ) {
 					if ( *( simage->rgb.red + border_pv ) == red
@@ -151,11 +151,11 @@ Image* clip( Image* iimage, int clipx, int clipy,
 						simage->rgb.used = simage->rgb.used + 1;
 					} else {	// else need more color space
 						Image* tmp;
-						if ( simage->depth >= 16 ) {	// don't create ICMAP with depth > 16
+						if ( simage->depth >= 16 ) {	// don't create MB_CMAP with depth > 16
 							tmp = expandtotrue( simage );
 							border_pv =  CMAP_TO_TRUE( red,green,blue );
 						} else {	// add more depth (copes with bitmap)
-							tmp = expandICMAPdepth( simage,simage->depth+1 );
+							tmp = expandMB_CMAPdepth( simage,simage->depth+1 );
 							*( tmp->rgb.red + border_pv ) = red;
 							*( tmp->rgb.green + border_pv ) = green;
 							*( tmp->rgb.blue + border_pv ) = blue;
@@ -169,7 +169,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 					}
 				}
 				break;
-			case ITRUE:
+			case MB_TRUE:
 				border_pv =  CMAP_TO_TRUE( red,green,blue );
 				break;
 			default:
@@ -179,7 +179,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 	}
 
 	switch ( simage->type ) {
-		case IBITMAP:
+		case MB_BINARY:
 
 			// this could be sped up; i don't care
 
@@ -225,8 +225,8 @@ Image* clip( Image* iimage, int clipx, int clipy,
 			}
 			break;
 
-		case ICMAP:
-		case ITRUE:
+		case MB_CMAP:
+		case MB_TRUE:
 			if ( IS_CMAPP( simage ) ) {
 				dimage= newCMapImage( clipw, cliph, simage->depth );
 				for ( x= 0; x < simage->rgb.used; x++ ) {

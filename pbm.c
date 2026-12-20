@@ -480,7 +480,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				*( image->rgb.blue + y ) = PM_SCALE( y, maxval, 0xffff );
 			}
 			image->rgb.used = maxval + 1;
-			image->gamma = 1.0;	// override xli ICMAP guess
+			image->gamma = 1.0;	// override xli MB_CMAP guess
 			image->title = dupString( name );
 			destptr = image->data;
 			size = height * width;

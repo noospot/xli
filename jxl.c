@@ -120,7 +120,7 @@ int info_about_jxl( const strbyte* filename_with_path, int verbose )
 
 	JxlBasicInfo jinfo;
 	bool dec_running = TRUE;
-	int ident_success = 0;
+	int ident_ok = 0;
 
 	while ( dec_running ) {
 		int jstatus = JxlDecoderProcessInput( jdec );
@@ -130,7 +130,7 @@ int info_about_jxl( const strbyte* filename_with_path, int verbose )
 				dec_running = FALSE;
 				goto skip_ident_iter;
 			}
-			ident_success = 1;
+			ident_ok = 1;
 			dec_running = FALSE;
 		} else {
 			if ( jstatus == JXL_DEC_NEED_MORE_INPUT ) {
@@ -153,7 +153,7 @@ skip_ident_iter:
 		;
 	}
 
-	if ( ident_success ) {
+	if ( ident_ok ) {
 		unsigned int w = jinfo.xsize;
 		unsigned int h = jinfo.ysize;
 		byte cc = jinfo.num_color_channels;
@@ -193,7 +193,7 @@ skip_ident_iter:
 
 	JxlDecoderDestroy( jdec );
 	zclose( jfile );
-	return ( ident_success );
+	return ( ident_ok );
 }
 
 // d: check if a file is likely a JPEG-XL image based on its header.
@@ -414,7 +414,7 @@ skip_jxl_load_iter:
 		return ( NULL );
 	}
 	rec->title = dupString( image_ops->name );
-	rec->gamma = DEFAULT_ICMAP_GAMMA;
+	rec->gamma = DEFAULT_MB_CMAP_GAMMA;
 
 	if ( has_alpha ) {
 		unsigned int i = 0;

@@ -168,7 +168,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 	cmap = ( unsigned short* ) lcalloc( ColormaxI * ColormaxI * ColormaxI * sizeof( unsigned short ) );
 
 	switch ( image->type ) {
-		case ICMAP:
+		case MB_CMAP:
 			if ( verbose ) {
 				printf( "  Reducing CMAP image color usage to %d colors...", colors );
 				fflush( stdout );
@@ -176,7 +176,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 			QuantHistogram( image, &Boxes[0] );
 			break;
 
-		case ITRUE:
+		case MB_TRUE:
 			if ( verbose ) {
 				printf( "  Converting true color image to CMAP image with %d colors...",
 				        colors );
@@ -264,7 +264,7 @@ static void QuantHistogram( Image* image, Box* box )
 	memset( gf, 0, ColormaxI * sizeof( unsigned long ) );
 	memset( bf, 0, ColormaxI * sizeof( unsigned long ) );
 
-	if ( image->type == ICMAP ) {
+	if ( image->type == MB_CMAP ) {
 		Intensity* red = image->rgb.red;
 		Intensity* green = image->rgb.green;
 		Intensity* blue = image->rgb.blue;
@@ -320,7 +320,7 @@ static void QuantHistogram( Image* image, Box* box )
 				y = y - 1;
 			}
 		}
-	} else {		// assume ITRUE
+	} else {		// assume MB_TRUE
 		pixel = image->data;
 		if ( image->pixlen == 3 ) {		// most common
 			for ( y = image->height; y > 0; y-- ) {
@@ -422,7 +422,7 @@ static int CutBoxes( Box* boxes, int colors )
 			break;      // all are un-cuttable
 		}
 		if ( CutBox( &boxes[n], &boxes[curbox] ) ) {
-			curbox = curbox + 1;      // cut successfully
+			curbox = curbox + 1;      // cut
 		}
 	}
 
@@ -1053,7 +1053,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 
 	if ( !ditherf ) {
 		switch ( inimage->type ) {
-			case ICMAP:
+			case MB_CMAP:
 				if ( outimage->pixlen == 1 && inimage->pixlen == 1 ) {	// most common
 					for ( y = inimage->height; y > 0; y-- ) {
 						for ( x = inimage->width; x > 0; x-- ) {
@@ -1080,7 +1080,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 				}
 				break;
 
-			case ITRUE:
+			case MB_TRUE:
 				if ( inimage->pixlen == 3 && outimage->pixlen == 1 ) {	// common
 					for ( y = inimage->height; y > 0; y-- ) {
 						register unsigned long temp;
@@ -1251,7 +1251,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 		}
 
 		switch ( inimage->type ) {
-			case ICMAP: {
+			case MB_CMAP: {
 				Intensity* red = inimage->rgb.red;
 				Intensity* green = inimage->rgb.green;
 				Intensity* blue = inimage->rgb.blue;
@@ -1365,7 +1365,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 			}
 			break;
 
-			case ITRUE:
+			case MB_TRUE:
 				if ( inimage->pixlen == 3 && outimage->pixlen == 1 ) {	// common
 					for ( x = inimage->width * 3, ip = epixel; x > 0; x--, ip++, pixel++ ) {
 						*ip = *pixel;
@@ -1504,7 +1504,7 @@ Image* expandtotrue( Image* image )
 	new_image->gamma = image->gamma;
 
 	switch ( image->type ) {
-		case IBITMAP:
+		case MB_BINARY:
 			fg = CMAP_TO_TRUE( image->rgb.red[1], image->rgb.green[1], image->rgb.blue[1] );
 			bg = CMAP_TO_TRUE( image->rgb.red[0], image->rgb.green[0], image->rgb.blue[0] );
 			line = image->data;
@@ -1538,7 +1538,7 @@ Image* expandtotrue( Image* image )
 			}
 			new_image->gamma = 1.0;		// will be linear now
 			break;
-		case ICMAP:
+		case MB_CMAP:
 			spixel = image->data;
 			dpixel = new_image->data;
 			if ( image->pixlen == 1 && new_image->pixlen == 3 ) {	// most common
@@ -1581,7 +1581,7 @@ Image* expandtotrue( Image* image )
 
 
 // expand a binary image image into an indexed CMAP pixmap
-Image* expandBINARYtoICMAP( Image* image, unsigned int depth )
+Image* expandBINARYtoMB_CMAP( Image* image, unsigned int depth )
 {
 	Image* new_image;
 	unsigned int x;
@@ -1592,7 +1592,7 @@ Image* expandBINARYtoICMAP( Image* image, unsigned int depth )
 	unsigned int linelen;
 	byte mask;
 
-	CURRFUNC( "expandBINARYtoICMAP" );
+	CURRFUNC( "expandBINARYtoMB_CMAP" );
 	if ( !IS_BINARYP( image ) ) {
 		return ( image );
 	}
@@ -1642,7 +1642,7 @@ Image* expandBINARYtoICMAP( Image* image, unsigned int depth )
 
 
 // expand an indexed CMAP pixmaps depth
-Image* expandICMAPdepth( Image* image, unsigned int depth )
+Image* expandMB_CMAPdepth( Image* image, unsigned int depth )
 {
 	Image* new_image;
 	unsigned int i;
@@ -1651,12 +1651,12 @@ Image* expandICMAPdepth( Image* image, unsigned int depth )
 	byte* spixel;
 	byte* dpixel;
 
-	CURRFUNC( "expandICMAP" );
+	CURRFUNC( "expandMB_CMAP" );
 	if ( IS_TRUEP( image ) ) {
 		return ( image );
 	}
 	if ( IS_BINARYP( image ) ) {
-		return expandBINARYtoICMAP( image, depth );
+		return expandBINARYtoMB_CMAP( image, depth );
 	}
 
 	if (  ( ( depth + 7 ) / 8 ) == image->pixlen ) {	// no change in storage
