@@ -192,9 +192,8 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 			if ( ( XGetWindowProperty ( disp, nthwindowsren[i], __SWM_VROOT,0,1,
 			                            False, XA_WINDOW,
 			                            &actual_type, &actual_format,
-			                            &nitems, &bytesafter, &newRoot )
-			       == Success ) &&
-			      newRoot ) {
+			                            &nitems, &bytesafter, &newRoot ) == Success ) 
+			&& newRoot ) {
 				root = *( ( Window* ) newRoot );
 				break;
 			}

@@ -51,7 +51,7 @@ typedef char strbyte;
 typedef struct {
 	strbyte* name;		// name of image
 	strbyte* fullname;	// full pathname for -delete
-	int loader_idx;		// loader last used successfully with image
+	int loader_idx;		// last loader to exit without error
 	int atx, aty;		// location to load image at
 	bool ats;		// TRUE if atx and aty have been set
 	bool center;		// true if image is to be centered
@@ -60,7 +60,7 @@ typedef struct {
 	unsigned int bright;	// brightness multiplier
 	int clipx, clipy;	// Offset and area of image to be used
 	unsigned int clipw, cliph;
-	unsigned int reserved0;          // reserved
+	unsigned int reserved0; // reserved
 
 	strbyte* border;	// Border colour used in clipping
 	XColor bordercol;	// X RGB of above

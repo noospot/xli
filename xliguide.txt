@@ -123,6 +123,7 @@ File input resources:
        compressed files, and also by default buffer  the  file	in  memory  to
        speed  up  the detection of the image type. The following functions are
        available: 
+       
        /∗ Open a file by name and return a pointer to a file descriptor. ∗/ 
        ZFILE ∗zopen(strbyte ∗name)
 
@@ -152,7 +153,7 @@ File input resources:
        /∗
 	 Rewind the cached file. This won't work if the file
 	 is stdin and we have read past the cached part of
-	 the file. Return TRUE on success.
+	 the file. Returns true if moved back to the start.
 	∗/ 
 	boolean zrewind(ZFILE ∗zf)
 
