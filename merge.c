@@ -73,7 +73,7 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 		srcline = srcline + ( srclinelen );
 	}
 	if ( globals.verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 	return( dst );
 }
@@ -221,7 +221,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 			break;
 	}
 	if ( globals.verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 	return( dst );
 }

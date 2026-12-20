@@ -172,7 +172,7 @@ Image* smooth( Image* isrc, int iterations, int verbose )
 	}
 
 	if ( verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 
 	return( src );

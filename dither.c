@@ -169,7 +169,7 @@ Image* dither( Image* cimage, unsigned int verbose )
 	lfree( ( byte* )( curr-1 ) );
 	lfree( ( byte* )( next-1 ) );
 	if ( verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 	return( image );
 }

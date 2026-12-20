@@ -314,7 +314,7 @@ static inline int gif_skip_extension( void )
 
 // open next GIF image, load header, cmap. 
 // returns GIF_OK if ok. 
-// if there are no more images, returns GIF_DONE. 
+// if there are no more images, returns GIF_END. 
 // might also return various GIF_ERR codes.
 static int gif_open_image( void )
 {
@@ -349,7 +349,7 @@ static int gif_open_image( void )
 
 	// check for end of file marker
 	if ( separator == GIF_TERMINATOR ) {
-		return GIF_DONE;
+		return GIF_END;
 	}
 
 	// make sure we've got an image separator
@@ -588,7 +588,7 @@ static int gif_close_file( void )
 /// print infos about image.
 static void tellAboutImage( strbyte* name, int img_status )
 {
-	if ( img_status == GIF_DONE ) {
+	if ( img_status == GIF_END ) {
 		printf( "%s is a %dx%d %s GIF stream with %d colors\n",
 		        name, gif_rast_width, gif_rast_height,
 		        gif_version_name[gif_version],
@@ -628,7 +628,7 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 	open_img_status = gif_open_image();
 	if ( open_img_status != GIF_OK ) { // read image header
-		if ( open_img_status == GIF_DONE ) {
+		if ( open_img_status == GIF_END ) {
 			tellAboutImage( name, open_img_status );
 			fprintf( stderr, "gifLoad: %s - GIF terminator reached with no image data\n", name );
 		}
@@ -757,7 +757,7 @@ skip_seq_row2:
 			freeImage( image );
 		}
 		image = timage;
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 	return( image );
 }
@@ -777,7 +777,7 @@ int gifIdent( strbyte* fullname, strbyte* name )
 		if ( img_status == GIF_OK ) {
 			tellAboutImage( name, img_status );
 			ret = 1;
-		} else if ( img_status == GIF_DONE ) {
+		} else if ( img_status == GIF_END ) {
 			tellAboutImage( name, img_status );
 			fprintf( stderr,"gifIdent: header-only stream, no image data\n" );
 			ret = 1;

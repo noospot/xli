@@ -77,7 +77,7 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 		break;
 	}
 	if ( verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 }
 
@@ -126,7 +126,7 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 
 	image->gamma = target_gam;
 	if ( verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 }
 
@@ -338,7 +338,7 @@ Image* normalize( Image* image, unsigned int verbose )
 	}
 
 	if ( verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 	return( newimage );
 }
@@ -399,6 +399,6 @@ void gray( Image* image, int verbose )
 			break;
 	}
 	if ( verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 }

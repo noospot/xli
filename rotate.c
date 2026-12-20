@@ -83,7 +83,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 
 	if ( rotate <= 0 ) {
 		if ( verbose ) {
-			printf( "done\n" );
+			printf( "ok\n" );
 		}
 		return ( iimage );
 	}
@@ -254,7 +254,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 	}
 	dimage->gamma = iimage->gamma;
 	if ( verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 
 	return ( dimage );

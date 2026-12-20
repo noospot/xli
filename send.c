@@ -501,7 +501,7 @@ retry: // retrying because we couldn't get a fit
 				}
 				image = dimage;
 				if ( verbose ) {
-					printf( "done\n" );
+					printf( "ok\n" );
 				}
 				fit = 0;
 				if ( a > 0 ) {

@@ -304,7 +304,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 	lfree( ( byte* )xindex );
 	lfree( ( byte* )yindex );
 	if ( verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 	return( image );
 }
