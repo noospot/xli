@@ -727,6 +727,7 @@ static void SetCMap( int boxnum, Box* box, unsigned short* cmap )
 // nearest neighbor structure
 typedef struct {
 	int length;		// number of colors
+	int reserved0;  // reserved
 	byte* red, *green, *blue;
 	unsigned short* pixel;
 } NN;
