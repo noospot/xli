@@ -1,5 +1,5 @@
 // img.h
-// 
+//
 // GEM Raster Image structures/definitions
 //
 //

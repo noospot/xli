@@ -20,9 +20,9 @@
 #include "fbm.h"
 #include "imagetypes.h"
 
-// 
+//
 // local variables
-// 
+//
 
 static byte file_open = 0;	// status flags
 static byte image_open = 0;
@@ -30,9 +30,9 @@ static byte image_open = 0;
 static ZFILE* ins;		// input stream
 static FBMFILEHDR phdr;		// header structure
 
-// 
+//
 //  global variables
-// 
+//
 
 static int  fbm_img_width;           // image width
 static int  fbm_img_height;          // image height
@@ -61,7 +61,7 @@ static const strbyte* get_err_string( int errcode )
 }
 
 
-// open FBM image and load header. 
+// open FBM image and load header.
 // returns FBM_OK if ok.
 // might also return various FBM_ERR codes.
 static int fbm_open_image( ZFILE* s )
@@ -265,10 +265,10 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			freeImage( image );
 			return( NULL );
 		}
-		// 
+		//
 		// fbm color map is organized as
 		// buf[3][16]
-		// 
+		//
 		y = fbm_img_clrlen / 3;
 		unsigned int max_entries = image->rgb.size;
 		if ( y < 0 ) {

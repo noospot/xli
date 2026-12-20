@@ -1,11 +1,11 @@
 // smooth.c
-// 
-// a smoothing convolution using a 3x3 area.
-// 
 //
-// 
+// a smoothing convolution using a 3x3 area.
+//
+//
+//
 // 19900920 Copyright 1990, 1991 Jim Frost. See file "copyright.h".
-// 
+//
 
 
 #include "xli.h"

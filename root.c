@@ -1,14 +1,14 @@
 // root.c
-// 
-// loads an image onto the root window.  
-// 
+//
+// loads an image onto the root window.
+//
 //
 //
 //
 // changes to allow proper freeing of previously allocated resources made by Deron Dann Johnson
 // (dj@eng.sun.com).
 // 19891003  Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
-// 
+//
 
 
 #include "xli.h"
@@ -192,8 +192,8 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 			if ( ( XGetWindowProperty ( disp, nthwindowsren[i], __SWM_VROOT,0,1,
 			                            False, XA_WINDOW,
 			                            &actual_type, &actual_format,
-			                            &nitems, &bytesafter, &newRoot ) == Success ) 
-			&& newRoot ) {
+			                            &nitems, &bytesafter, &newRoot ) == Success )
+			      && newRoot ) {
 				root = *( ( Window* ) newRoot );
 				break;
 			}

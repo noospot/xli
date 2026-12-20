@@ -760,7 +760,7 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 	bval = ( ( bval & ~NNmaxc ) << 1 ) + NNmaxc;
 
 #define SQUARE(aa) ((aa) * ( aa))
-// sum of squares distance (in 2 * scale) 
+// sum of squares distance (in 2 * scale)
 #define QERR(r1,g1,b1,r2,g2,b2) \
 	(SQUARE(r1 - (r2 >>7)) +  \
 	 SQUARE(g1 - (g2 >>7)) +  \
@@ -1550,8 +1550,8 @@ Image* expandtotrue( Image* image )
 							temp = 0;
 						}
 						temp = CMAP_TO_TRUE( image->rgb.red[temp],
-						                    image->rgb.green[temp],
-						                    image->rgb.blue[temp] );
+						                     image->rgb.green[temp],
+						                     image->rgb.blue[temp] );
 						valToMem( temp, dpixel, 3 );
 						spixel = spixel + ( 1 );
 						dpixel = dpixel + ( 3 );
@@ -1566,8 +1566,8 @@ Image* expandtotrue( Image* image )
 							temp = 0;
 						}
 						temp = CMAP_TO_TRUE( image->rgb.red[temp],
-						                    image->rgb.green[temp],
-						                    image->rgb.blue[temp] );
+						                     image->rgb.green[temp],
+						                     image->rgb.blue[temp] );
 						valToMem( temp, dpixel, new_image->pixlen );
 						spixel = spixel + ( image->pixlen );
 						dpixel = dpixel + ( new_image->pixlen );

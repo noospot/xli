@@ -1,11 +1,11 @@
 // xwd.h:
-// 
+//
 // portable-ized xwd file information.  they could have made this easier.
-// 
-// 
-// 
+//
+//
+//
 // 19900724 Copyright 1989 Jim Frost.  See file "copyright.h".
-// 
+//
 
 #define XWD_VERSION 7 // XWD version we support
 

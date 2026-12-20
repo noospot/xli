@@ -312,9 +312,9 @@ static inline int gif_skip_extension( void )
 }
 
 
-// open next GIF image, load header, cmap. 
-// returns GIF_OK if ok. 
-// if there are no more images, returns GIF_END. 
+// open next GIF image, load header, cmap.
+// returns GIF_OK if ok.
+// if there are no more images, returns GIF_END.
 // might also return various GIF_ERR codes.
 static int gif_open_image( void )
 {
@@ -702,7 +702,7 @@ skip_interlace_row:
 			}
 			pass = pass + 1;
 		}
-	// not an interlaced image, just read in sequentially
+		// not an interlaced image, just read in sequentially
 	} else {
 		if( image->pixlen == 1 ) {	// the usual case
 			pixptr= image->data;

@@ -1,7 +1,7 @@
-// tga.h 
-// 
+// tga.h
+//
 //  Targa files
-// 
+//
 //
 
 #define TGA_HEADER_LEN 18

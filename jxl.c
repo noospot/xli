@@ -1,9 +1,9 @@
 // jxl.c
-// 
+//
 // JPEG-XL (libjxl) image loader xli
-// 
+//
 // compiling require adding -ljxl
-// 
+//
 
 #include "xli.h"
 #include "imagetypes.h"

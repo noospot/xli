@@ -1,10 +1,10 @@
-// jpeg.c 
+// jpeg.c
 //
 // JPEG code for libjpeg v6
-// 
+//
 // derived from xli 1.16 jpeg.c and IJG code -- smar@reptiles.org
-// 
-// 
+//
+//
 
 #include "xli.h"
 #include "imagetypes.h"
@@ -20,7 +20,7 @@
 // they are adjusted to look ok on a "typical" monitor using a gamma naive
 // viewer/windowing system.  We give in to the inevitable here and use 2.2
 // DEFAULT_DISPLAY_GAMMA
-// 
+//
 
 //#define INPUT_BUF_SIZE 32768
 #define INPUT_BUF_SIZE 65536
@@ -214,7 +214,7 @@ static int xli_jpg_com( j_decompress_ptr cinfo )
 		//  Nonprintables are converted to \nnn form,
 		//  while \ is converted to \\.
 		//  Newlines in CR, CR/LF, or LF form will be printed as one newline.
-		// 
+		//
 		if ( ch == '\r' ) {
 			printf( "\n" );
 		} else if ( ch == '\n' && lastch != '\r' ) {

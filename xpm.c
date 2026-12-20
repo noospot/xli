@@ -1,20 +1,20 @@
 // xpm.c:
-// 
+//
 // XPixMap format file read and identify routines.  these can handle any
 // "format 1" XPixmap file with up to a memory limited number of strbytes
 // per pixel. It also handles XPM2 C and XPM3 format files.
 // It is not nearly as picky as it might be.
-// 
+//
 // unlike most image loading routines, this is X specific since it
 // requires X color name parsing.  to handle this we have global X
 // variables for display and screen.  it's ugly but it keeps the rest
 // of the image routines clean.
-// 
+//
 // Copyright 1989 Jim Frost.  See included file "copyright.h" for complete
 // copyright information.
-// 
+//
 // Modified 16/10/92 by GWG to add version 2C and 3 support.
-// 
+//
 
 
 #include "xli.h"
@@ -88,7 +88,7 @@ int xpmoption( strbyte* s )
 
 
 // Return TRUE if we think this is an XPM file
-// 
+//
 // image dimensions
 // strbytes per pixel
 // number of colors

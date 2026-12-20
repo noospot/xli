@@ -1,11 +1,11 @@
 // sunraster.h
-// 
+//
 // header for Sun rasterfiles,
 // used to improve portability and to avoid distribution problems.
 //
-// 
+//
 // Copyright 1989 Jim Frost.  See file "copyright.h".
-// 
+//
 
 
 struct rheader {

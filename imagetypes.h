@@ -1,11 +1,11 @@
 //  imagetypes.h
-// 
+//
 //  supported image types and the imagetypes array declaration.
 //  to add a new image type, only the makefile and this header need to be
 //  changed.
-// 
+//
 // 19891015 jim frost
-// 
+//
 //
 
 Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
