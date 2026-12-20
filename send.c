@@ -963,7 +963,7 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 
 	// set up to adjust the image gamma for the display gamma we've got
 	if ( GAMMA_NOT_EQUAL( display_gamma, image->gamma )
-	      && !( BITMAPP( image ) ) ) {
+	      && !( IS_BINARYP( image ) ) ) {
 		make_gamma( display_gamma / image->gamma, gammamap );
 		dogamma = TRUE;
 	}

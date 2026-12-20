@@ -214,7 +214,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 	}
 	if ( options->xzoom || options->yzoom ) {
 		// if the image is to be blown up, compress before doing it
-		if ( !options->colors && CMAPP( image ) &&
+		if ( !options->colors && IS_CMAPP( image ) &&
 		      ( ( !options->xzoom && ( options->yzoom > 100 ) ) ||
 		        ( !options->yzoom && ( options->xzoom > 100 ) ) ||
 		        ( options->xzoom + options->yzoom > 200 ) ) ) {
@@ -267,8 +267,8 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 
 	// forcibly reduce colormap
 	if ( options->colors
-	      && ( TRUEP( image )
-	           || ( CMAPP( image )
+	      && ( IS_TRUEP( image )
+	           || ( IS_CMAPP( image )
 	                && ( options->colors < image->rgb.used ) ) ) ) {
 		tmpimage = reduce( image, options->colors, options->colordither, UNSET_GAMMA, globals.verbose );
 		if ( tmpimage != image && iimage != image ) {
@@ -300,7 +300,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		applyMonoColors( dinfo, image, options );
 	}
 
-	if ( options->expand && !TRUEP( image ) ) {
+	if ( options->expand && !IS_TRUEP( image ) ) {
 		// expand image to truecolor
 		if ( globals.verbose ) {
 			fprintf( stderr, "  Expanding image to TRUE color\n" );
@@ -315,7 +315,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		}
 	}
 
-	if ( CMAPP( image ) && !image->rgb.compacted ) {
+	if ( IS_CMAPP( image ) && !image->rgb.compacted ) {
 		// make sure colormap is minimized
 		compact_cmap( image, globals.verbose );
 	}

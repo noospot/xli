@@ -151,7 +151,7 @@ static byte DitherBits[GRAYS][4] = {
 
 // simple dithering algorithm, really optimized for the 4x4 array
 
-// d: dither color image into 4x4 halftoned bit image
+// d: dither color image into 4x4 halftoned binary image
 Image* halftone( Image* cimage, unsigned int verbose )
 {
 	Image* image;
@@ -168,7 +168,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 	unsigned int y;	// random counters
 
 	CURRFUNC( "halftone" );
-	if ( BITMAPP( cimage ) ) {
+	if ( IS_BINARYP( cimage ) ) {
 		return ( NULL );
 	}
 
@@ -182,7 +182,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 		printf( "  Halftoning image..." );
 		fflush( stdout );
 	}
-	image = newBitImage( cimage->width * 4, cimage->height * 4 );
+	image = newBinaryImage( cimage->width * 4, cimage->height * 4 );
 	if ( cimage->title ) {
 		image->title = ( strbyte* ) lcalloc( strlen( cimage->title ) + 13 );
 		sprintf( image->title, "%s (halftoned)", cimage->title );
@@ -201,7 +201,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 	// than (1 << depth), which is bogus anyway.  this calculation is done
 	// on a per-pixel basis if the colormap is too big.
 
-	if ( CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
+	if ( IS_CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
 		index = ( unsigned int* ) lcalloc( sizeof( unsigned int ) * cimage->rgb.used );
 		x = 0;
 		while ( x < cimage->rgb.used ) {
@@ -228,7 +228,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 		while ( x < cimage->width ) {
 			dp2 = dp + ( x >> 1 );
 			color = memToVal( sp, spl );
-			if ( CMAPP( cimage ) ) {
+			if ( IS_CMAPP( cimage ) ) {
 				if ( cimage->rgb.used == 0 ) {
 					fprintf( stderr, "halftone: empty colormap\n" );
 					dindex = 0;
@@ -282,7 +282,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 		dp = dp + ( dll << 2 );	// (dll * 4) but I like shifts
 		y = y + 1;
 	}
-	if ( CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
+	if ( IS_CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
 		lfree( ( byte* ) index );
 	}
 	if ( verbose ) {

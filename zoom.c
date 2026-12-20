@@ -155,7 +155,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 
 	switch ( oimage->type ) {
 		case IBITMAP:
-			image= newBitImage( xwidth, ywidth );
+			image= newBinaryImage( xwidth, ywidth );
 			for ( x= 0; x < oimage->rgb.used; x++ ) {
 				*( image->rgb.red + x )= *( oimage->rgb.red + x );
 				*( image->rgb.green + x )= *( oimage->rgb.green + x );
@@ -249,7 +249,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 			break;
 
 		case ITRUE:
-			if ( !CMAPP( oimage ) ) {
+			if ( !IS_CMAPP( oimage ) ) {
 				image= newTrueImage( xwidth, ywidth );
 			}
 			pixlen= oimage->pixlen;

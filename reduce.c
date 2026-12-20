@@ -148,11 +148,11 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 		colors = MAXCOLORS;
 	}
 
-	if ( BITMAPP( image ) || ( CMAPP( image ) && image->rgb.used <= colors ) ) {
+	if ( IS_BINARYP( image ) || ( IS_CMAPP( image ) && image->rgb.used <= colors ) ) {
 		return ( image );
 	}
 
-	if ( TRUEP( image ) && image->pixlen != 3 ) {
+	if ( IS_TRUEP( image ) && image->pixlen != 3 ) {
 		fprintf( stderr, "reduce: true color image has strange pixel length?\n" );
 		return ( image );
 	}
@@ -1495,7 +1495,7 @@ Image* expandtotrue( Image* image )
 	byte mask;
 
 	CURRFUNC( "expandtotrue" );
-	if ( TRUEP( image ) ) {
+	if ( IS_TRUEP( image ) ) {
 		return ( image );
 	}
 
@@ -1580,8 +1580,8 @@ Image* expandtotrue( Image* image )
 }
 
 
-// expand a bitmap image into an indexed CMAP pixmap
-Image* expandbittoICMAP( Image* image, unsigned int depth )
+// expand a binary image image into an indexed CMAP pixmap
+Image* expandBINARYtoICMAP( Image* image, unsigned int depth )
 {
 	Image* new_image;
 	unsigned int x;
@@ -1592,8 +1592,8 @@ Image* expandbittoICMAP( Image* image, unsigned int depth )
 	unsigned int linelen;
 	byte mask;
 
-	CURRFUNC( "expandbittoICMAP" );
-	if ( !BITMAPP( image ) ) {
+	CURRFUNC( "expandBINARYtoICMAP" );
+	if ( !IS_BINARYP( image ) ) {
 		return ( image );
 	}
 
@@ -1652,11 +1652,11 @@ Image* expandICMAPdepth( Image* image, unsigned int depth )
 	byte* dpixel;
 
 	CURRFUNC( "expandICMAP" );
-	if ( TRUEP( image ) ) {
+	if ( IS_TRUEP( image ) ) {
 		return ( image );
 	}
-	if ( BITMAPP( image ) ) {
-		return expandbittoICMAP( image, depth );
+	if ( IS_BINARYP( image ) ) {
+		return expandBINARYtoICMAP( image, depth );
 	}
 
 	if (  ( ( depth + 7 ) / 8 ) == image->pixlen ) {	// no change in storage

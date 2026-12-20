@@ -169,7 +169,7 @@ Image* xbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		v10p = tv10p;
 	}
 
-	image= newBitImage( w, h );
+	image= newBinaryImage( w, h );
 
 	if ( title != NULL ) {
 		image->title= title;

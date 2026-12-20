@@ -242,7 +242,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	if( fbm_img_depth==1 ) {
 		if( fbm_img_bits==1 ) {
-			image= newBitImage( fbm_img_width, fbm_img_height );
+			image= newBinaryImage( fbm_img_width, fbm_img_height );
 		} else {
 			image = newCMapImage( fbm_img_width, fbm_img_height, fbm_img_bits );
 		}

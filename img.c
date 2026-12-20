@@ -983,7 +983,7 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			memoryExhausted();
 		}
 
-		image = newBitImage( width, header.lines );
+		image = newBinaryImage( width, header.lines );
 		image->title = dupString( name );
 		img_decode_plane_stream( zf, &header, &fmt_info, plane_memblock, bpl, 1 );
 		memcpy( image->data, plane_memblock, ( size_t ) mono_bytes );

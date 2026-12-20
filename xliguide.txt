@@ -101,8 +101,8 @@ Creating and destroying Image structures:
 
        The image structure is created by a call to one of three routines:
        
-       /∗ new monochrome bitmap ∗/
-       Image ∗newBitImage( unsigned int width, unsigned int  height)
+       /∗ new monochrome binary image ∗/
+       Image ∗newBinaryImage( unsigned int width, unsigned int  height)
 
        /∗ new colormap image with a color map ∗/
        Image ∗newCMapImage(unsigned int width, unsigned int height, unsigned int depth)

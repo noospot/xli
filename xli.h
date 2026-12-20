@@ -312,7 +312,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 extern unsigned long DepthToColorsTable[];
 unsigned long colorsToDepth( long unsigned int ncolors );
 strbyte* dupString( strbyte* s );
-Image* newBitImage( unsigned int width, unsigned int height );
+Image* newBinaryImage( unsigned int width, unsigned int height );
 Image* newCMapImage( unsigned int width, unsigned int height, unsigned int depth );
 Image* newTrueImage( unsigned int width, unsigned int height );
 void freeImage( Image* image );
@@ -339,7 +339,7 @@ void make_gamma( double gamma, int* gammamap );
 // reduce.c
 Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verbose );
 Image* expandtotrue( Image* image );
-Image* expandbittoICMAP( Image* image, unsigned int depth );
+Image* expandBINARYtoICMAP( Image* image, unsigned int depth );
 Image* expandICMAPdepth( Image* image, unsigned int depth );
 
 // rotate.c

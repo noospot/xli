@@ -374,7 +374,7 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 			}
 
 			// it seems pretty wasteful to use a TrueColor or DirectColor visual
-			// to display a bitmap (2-color) image, so we look for those last
+			// to display a binary image (2-color) image, so we look for those last
 
 			if ( !visual ) {
 				visual = bestVisualOfClassAndDepth( disp, scrn, DirectColor, depth );
@@ -554,11 +554,11 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 			XDestroyWindow( disp, ImageWindow );
 			ImageWindow = 0;
 			ImageColormap = 0;
-		} else if ( !options->gray && !BITMAPP( image ) ) {
+		} else if ( !options->gray && !IS_BINARYP( image ) ) {
 
 			// for the 1st image we display we can use the default cmap.
 			// subsequent images use a private colormap (unless they're
-			// bitmaps or grey scale) so we don't get color erosion when
+			// binary images or grey scale) so we don't get color erosion when
 			// switching images.
 
 			private_cmap = 1;

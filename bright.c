@@ -20,7 +20,7 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 	float        fperc;
 	byte*        destptr;
 
-	if ( BITMAPP( image ) ) {
+	if ( IS_BINARYP( image ) ) {
 		return;
 	}
 
@@ -89,7 +89,7 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 	unsigned int size;
 	byte*        destptr;
 
-	if ( BITMAPP( image ) ) {	// bitmap gamma looks ok on any screen
+	if ( IS_BINARYP( image ) ) {	// binary image gamma looks ok on any screen
 		image->gamma = target_gam;
 		return;
 	}
@@ -131,21 +131,21 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 }
 
 // Apply default gamma values to an image
-// d: set default gamma metadata on bitmap image when unset
+// d: set default gamma metadata on binary image image when unset
 void defaultgamma( Image* image )
 {
-	if ( BITMAPP( image ) ) { // We can't change the gamma of a bitmap
+	if ( IS_BINARYP( image ) ) { // We can't change the gamma of a binary image
 		image->gamma = globals.display_gamma;
 		if ( globals.verbose ) {
-			printf( "  Default gamma is arbitrary for bitmap\n" );
+			printf( "  Default gamma is arbitrary for binary image\n" );
 			fflush( stdout );
 		}
 		return;
 	}
-	if ( CMAPP( image ) ) {
+	if ( IS_CMAPP( image ) ) {
 		return;
 	}
-	if ( TRUEP( image ) ) {
+	if ( IS_TRUEP( image ) ) {
 		return;
 	}
 }
@@ -201,7 +201,7 @@ Image* normalize( Image* image, unsigned int verbose )
 	byte* destptr;
 	byte          array[256];
 
-	if ( BITMAPP( image ) ) {
+	if ( IS_BINARYP( image ) ) {
 		return( image );
 	}
 
@@ -356,7 +356,7 @@ void gray( Image* image, int verbose )
 	Intensity blue;
 	byte* destptr;
 
-	if ( BITMAPP( image ) ) {
+	if ( IS_BINARYP( image ) ) {
 		return;
 	}
 

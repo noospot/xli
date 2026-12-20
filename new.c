@@ -143,12 +143,12 @@ static Image* newImage( unsigned width, unsigned height )
 	return image;
 }
 
-Image* newBitImage( unsigned width, unsigned height )
+Image* newBinaryImage( unsigned width, unsigned height )
 {
 	Image* image;
 	unsigned int linelen;
 
-	CURRFUNC( "newBitImage" );
+	CURRFUNC( "newBinaryImage" );
 	image = newImage( width, height );
 	image->type = IBITMAP;
 	newCMapData( &( image->rgb ), ( unsigned int ) 2 );
@@ -158,7 +158,7 @@ Image* newBitImage( unsigned width, unsigned height )
 	image->depth = 1;
 	if ( width > XLI_MAX_WIDTH ) {
 		width = XLI_MAX_WIDTH;
-		fprintf( stderr, "newBitImage: width should be <= %d\n",XLI_MAX_WIDTH );
+		fprintf( stderr, "newBinaryImage: width should be <= %d\n",XLI_MAX_WIDTH );
 	}
 	linelen = ( ( width + 7 ) / 8 );
 	image->data = ( byte* ) lcalloc( ovmul( linelen, height ) );
@@ -218,7 +218,7 @@ void freeImageData( Image* image )
 		lfree( ( byte* ) image->title );
 		image->title = NULL;
 	}
-	if ( !TRUEP( image ) ) {
+	if ( !IS_TRUEP( image ) ) {
 		freeCMapData( &( image->rgb ) );
 	}
 	lfree( image->data );

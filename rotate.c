@@ -13,8 +13,8 @@
 
 #include "xli.h"
 
-// d: convert source bitmap byte and bit offset into rotated destination coordinates
-static void rotate_bitmap( int num, int pos, int width, int height,
+// d: convert source binary image byte and bit offset into rotated destination coordinates
+static void rotate_binary( int num, int pos, int width, int height,
                            int* new_num, int* new_pos )
 {
 	int slen;		// Length of source line
@@ -95,7 +95,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 		dimage = NULL;
 		switch ( simage->type ) {
 			case IBITMAP:
-				dimage = newBitImage( simage->height, simage->width );
+				dimage = newBinaryImage( simage->height, simage->width );
 				x = 0;
 				while ( x < simage->rgb.used ) {
 					*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
@@ -114,7 +114,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 					b = 0;
 					while ( b < 8 ) {
 						if ( ( sp[i] & ( byte ) bit[b] ) != 0 ) {
-							rotate_bitmap( ( int ) i, ( int ) b,
+							rotate_binary( ( int ) i, ( int ) b,
 							               ( int ) simage->width,
 							               ( int ) simage->height, &newi, &newb );
 							dp[newi] = dp[newi] | ( byte ) bit[newb];
@@ -182,7 +182,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				break;
 
 			case ITRUE:
-				if ( TRUEP( simage ) ) {
+				if ( IS_TRUEP( simage ) ) {
 					dimage = newTrueImage( simage->height, simage->width );
 				}
 

@@ -10,7 +10,7 @@
 
 #include "xli.h"
 
-// if merging bitmaps they don't have to be converted to
+// if merging binary images they don't have to be converted to
 // 24-bit.  this saves a lot of space.
 static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned int aty, unsigned int clipw, unsigned int cliph )
 {
@@ -303,10 +303,10 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 		src = tmp;
 	}
 
-	if ( BITMAPP( dst ) && BITMAPP( src ) ) {
+	if ( IS_BINARYP( dst ) && IS_BINARYP( src ) ) {
 		outimage = bitmapToBitmap( src, dst, ( unsigned int )atx, ( unsigned int )aty, clipw, cliph );
 	} else {
-		if ( !TRUEP( dst ) ) {
+		if ( !IS_TRUEP( dst ) ) {
 			Image* tmp;
 			tmp = expandtotrue( dst );
 			if ( tmp == NULL ) {

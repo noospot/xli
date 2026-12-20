@@ -197,7 +197,7 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		return( NULL );
 	}
 
-	image = newBitImage( mac_img_width, mac_img_height );
+	image = newBinaryImage( mac_img_width, mac_img_height );
 	image->title = dupString( name );
 
 	if ( verbose ) {

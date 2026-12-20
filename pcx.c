@@ -777,7 +777,7 @@ Image* pcxLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	is_16_or_pal = FALSE;
 
 	if ( hdr.bitsPerPixel == 1 && hdr.planeCt == 1 ) {
-		image = newBitImage( width, height );
+		image = newBinaryImage( width, height );
 		is_16_or_pal = TRUE;
 	} else if ( ( hdr.bitsPerPixel == 1 || hdr.bitsPerPixel == 2 || hdr.bitsPerPixel == 4 ) &&
 	            ( hdr.planeCt >= 1 && hdr.planeCt <= 4 ) ) {

@@ -22,7 +22,7 @@
 GlobalsRec globals;
 
 
-// root weave bitmap used with the -default option, in the order that xli likes.
+// root weave binary image used with the -default option, in the order that xli likes.
 #define root_weave_width 4
 #define root_weave_height 4
 static byte root_weave_bits[] = {
@@ -279,7 +279,7 @@ int main( int argc, strbyte* argv[] )
 		bool tempverb;
 
 		INIT_IMAGE_OPTS( ioptions );
-		idisp = newBitImage( root_weave_width, root_weave_height );
+		idisp = newBinaryImage( root_weave_width, root_weave_height );
 		idisp->gamma = globals.display_gamma;
 		old_data = idisp->data;
 		idisp->data = root_weave_bits;
