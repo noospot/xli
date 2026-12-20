@@ -1,6 +1,6 @@
 //
-// pcx.c 
-// 
+// pcx.c
+//
 // load ZSoft PC Paintbrush (PCX) files
 //
 //
@@ -645,10 +645,10 @@ static bool pcxDecodeTrueCol( ZFILE* zf, Image* image, const struct PcxHeaderInf
 		introw = ( byte* ) calloc( ( size_t ) bpr, sizeof( byte ) );
 	}
 	if ( redrow == NULL
-	|| grnrow == NULL
-	|| blurow == NULL
-	|| ( planes == 4U
-	&& introw == NULL ) ) {
+	      || grnrow == NULL
+	      || blurow == NULL
+	      || ( planes == 4U
+	           && introw == NULL ) ) {
 		free( introw );
 		free( blurow );
 		free( grnrow );
@@ -723,9 +723,9 @@ int pcxIdent( strbyte* fullname, strbyte* name )
 			goto ident_ok;
 		}
 		if ( hdr.bitsPerPixel != 1
-		&& hdr.bitsPerPixel != 2
-		&& hdr.bitsPerPixel != 4
-		&& hdr.bitsPerPixel != 8 ) {
+		      && hdr.bitsPerPixel != 2
+		      && hdr.bitsPerPixel != 4
+		      && hdr.bitsPerPixel != 8 ) {
 			goto ident_ok;
 		}
 		if ( hdr.planeCt < 1 || hdr.planeCt > 4 ) {
@@ -772,10 +772,10 @@ Image* pcxLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	if ( hdr.encoding != 1
-	|| hdr.version > 5
-	|| hdr.xmax < hdr.xmin
-	|| hdr.ymax < hdr.ymin
-	|| hdr.bytesPerLine <= 0 ) {
+	      || hdr.version > 5
+	      || hdr.xmax < hdr.xmin
+	      || hdr.ymax < hdr.ymin
+	      || hdr.bytesPerLine <= 0 ) {
 		zclose( zf );
 		return NULL;
 	}

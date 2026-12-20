@@ -1,11 +1,11 @@
 // imagetypes.c:
-// 
-// ImageTypes array
-// 
 //
-// 
+// ImageTypes array
+//
+//
+//
 // 19890927 Copyright 1989, 1991 Jim Frost. See file "copyright.h".
-// 
+//
 //
 
 #include "xli.h"
@@ -31,7 +31,7 @@ static struct {
 #endif
 #ifdef HAS_JXL
 	{jxlIdent,	jxlLoad,	"JPEG-XL Image JXL"},
-#endif		
+#endif
 #ifdef HAS_WEBP
 	{webpIdent,	webpLoad,	"WEBP Image"},
 #endif

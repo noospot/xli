@@ -1,11 +1,11 @@
 // new.c:
-// 
-// functions to allocate and deallocate structures and structure data
-// 
 //
-// 
+// functions to allocate and deallocate structures and structure data
+//
+//
+//
 // 19890929 Copyright 1989, 1991 Jim Frost. See file "copyright.h".
-// 
+//
 //
 
 #include <string.h>

@@ -77,8 +77,8 @@ bool tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
 	if ( filename_with_path == NULL ) {
 		return 0;
 	}
-	
-	
+
+
 	FILE* fp = fopen( filename_with_path, "rb" );
 	if ( fp == NULL ) {
 		return 0;
@@ -98,19 +98,19 @@ bool tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
 	fclose( fp );
 
 	bool II = ( magic[0] == 'I'
-	        &&  magic[1] == 'I'
-	        && (magic[2] == 42 || magic[2] == 43 )
-	        &&  magic[3] == 0 );
+	            &&  magic[1] == 'I'
+	            && ( magic[2] == 42 || magic[2] == 43 )
+	            &&  magic[3] == 0 );
 
 	bool MM = ( magic[0] == 'M'
-		&&  magic[1] == 'M'
-		&&  magic[2] == 0
-		&&  (magic[3] == 42 || magic[3] == 43 ) );
+	            &&  magic[1] == 'M'
+	            &&  magic[2] == 0
+	            &&  ( magic[3] == 42 || magic[3] == 43 ) );
 
 	if ( !( II || MM ) ) {
 		return 0;
 	}
-	
+
 	TIFFErrorHandler prev_warn;
 
 	prev_warn = TIFFSetWarningHandler( tiff_silent_warning );
@@ -127,22 +127,22 @@ bool tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
 	uint16_t extraCount = 0;
 	const uint16_t* extraTypes = NULL;
 	const strbyte* layout;
-	
+
 	TIFFGetField( tif, TIFFTAG_IMAGEWIDTH, &w );
 	TIFFGetField( tif, TIFFTAG_IMAGELENGTH, &h );
 	TIFFGetFieldDefaulted( tif, TIFFTAG_SAMPLESPERPIXEL, &samplesPerPixel );
 	TIFFGetFieldDefaulted( tif, TIFFTAG_PHOTOMETRIC, &photometric );
 
-	#if defined( TIFFLIB_VERSION ) && ( TIFFLIB_VERSION >= 20220512 )
+#if defined( TIFFLIB_VERSION ) && ( TIFFLIB_VERSION >= 20220512 )
 	if ( TIFFIsBigTIFF( tif ) ) {
 		sort = "BigTIFF";
 	} else {
 		sort = "TIFF";
 	}
-	#else
+#else
 	sort = "TIFF";
-	#endif
-	
+#endif
+
 	if ( TIFFIsTiled( tif ) ) {
 		layout = "tiled, ";
 	} else {
@@ -155,7 +155,7 @@ bool tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
 	} else {
 		photo_str = tiff_photometric_name( photometric );
 	}
-	
+
 	if ( verbose ) {
 		int has_extra;
 

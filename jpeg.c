@@ -120,7 +120,7 @@ static void xli_jpg_zio_src( j_decompress_ptr cinfo, ZFILE* zfp )
 	if ( !cinfo->src ) {
 		cinfo->src = ( struct jpeg_source_mgr* )
 		             ( *cinfo->mem->alloc_small ) ( ( j_common_ptr ) cinfo, JPOOL_PERMANENT,
-		                             sizeof( xli_jpg_src ) );
+		                         sizeof( xli_jpg_src ) );
 	}
 	src = ( xli_jpg_src* ) cinfo->src;
 	src->pub.init_source = xli_jpg_init_src;
@@ -162,7 +162,7 @@ static void describe_jpeg( j_decompress_ptr cinfo, strbyte* filename )
 			printf( "Totally Weird" );
 			break;
 	}
-	
+
 	printf( ", %s, %d-bit",
 	        cinfo->progressive_mode ? "progressive" : "baseline",
 	        cinfo->data_precision );
@@ -185,8 +185,8 @@ static unsigned int xli_jpg_getc( j_decompress_ptr cinfo )
 
 	if ( datasrc->bytes_in_buffer == 0 ) {
 		// || bytes_in_buffer == 0 here to avoid warnings
-		if ( !( *datasrc->fill_input_buffer ) ( cinfo ) 
-		|| datasrc->bytes_in_buffer == 0 ) {
+		if ( !( *datasrc->fill_input_buffer ) ( cinfo )
+		      || datasrc->bytes_in_buffer == 0 ) {
 			return 0;
 		}
 	}
@@ -417,7 +417,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	// if xli args -gray/-grey were used, set grayscale also if jpeg file has color.
 	if ( image_ops != NULL && image_ops->gray &&
-	        ( cinfo.jpeg_color_space == JCS_YCbCr || cinfo.jpeg_color_space == JCS_RGB ) ) {
+	      ( cinfo.jpeg_color_space == JCS_YCbCr || cinfo.jpeg_color_space == JCS_RGB ) ) {
 		cinfo.out_color_space = JCS_GRAYSCALE;
 	}
 
@@ -505,7 +505,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	assert(  ( size_t ) image->pixlen * ( size_t )  image->width == rowbytes );
 
 	rows = ( byte** ) lcalloc( ( unsigned int ) rows_bytes );
-	
+
 	i = 0;
 	while ( i < image->height ) {
 		rows[i] = image->data + ( size_t )i * ( size_t )rowbytes;
@@ -523,7 +523,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	zclose( zfp );
 	lfree( ( byte* ) rows );
 	rows = NULL;
-	
+
 #ifdef HAS_EXIF
 	image = exif_rotation( image, fullname );
 #endif

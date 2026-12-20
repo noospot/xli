@@ -1,13 +1,13 @@
-// 
+//
 // rle.c
-// 
+//
 // Utah RLE Toolkit type image.
-// 
+//
 // 19900530 rle.c Graeme Gill
 // 19910524 Modified to return 24 bit images if they are found rather
 // than dithering them down to 8 bits.
-// 
-// 
+//
+//
 
 #define MIN(a,b) ( (a)<(b) ? (a) : (b))
 

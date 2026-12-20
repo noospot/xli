@@ -1,9 +1,9 @@
 //
 // zio.c
-// 
+//
 // opens and reads from an image file, compressed or otherwise.
-// 
-// 
+//
+//
 //
 //
 //
@@ -11,11 +11,11 @@
 // better performance of per character reads.
 //
 // 19900912 hacked to cache reads and to use stdin.
-// 
+//
 // 19891003 jim frost Copyright 1989, 1990 Jim Frost. See file "copyright.h".
-// 
-// 
-// 
+//
+//
+//
 
 
 #include <ctype.h>
@@ -356,7 +356,7 @@ ZFILE* zopen( strbyte* name )
 }
 
 // Do an open given a file pointer
-// Return TRUE if opened FALSE otherwise 
+// Return TRUE if opened FALSE otherwise
 bool _zopen( ZFILE* zf )
 {
 	strbyte* name = zf->filename;
@@ -630,7 +630,7 @@ bool _zreopen( ZFILE* zf )
 	return ( TRUE );
 }
 
-// Rewind the cached file. 
+// Rewind the cached file.
 // Warn the user if not likely to work.
 // Return TRUE if ok, FALSE otherwise.
 bool zrewind( ZFILE* zf )

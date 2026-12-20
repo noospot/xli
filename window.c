@@ -67,7 +67,7 @@ static int getNextEventWithTimeout( Display* disp, XEvent* event )
 					goto alarm_next_iter;
 				}
 		}
-		alarm_next_iter:
+alarm_next_iter:
 		;
 	}			// end while ! AlarmWentOff
 	return ( 0 );
@@ -162,7 +162,7 @@ static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int 
 }
 
 // clean up static window if we're through with it
- 
+
 
 void cleanUpWindow( DisplayInfo* dinfo )
 {
@@ -649,7 +649,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	// server does not have backing-store, we try to send the image to
 	// a pixmap and use that as backing-store.  if that fails, we use
 	// exposures to blit the image (which is ugly but it works).
-	// 
+	//
 	// the "use_pixmap" flag forces background pixmap mode, which may
 	// improve performance.
 
@@ -709,7 +709,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		swa_img.backing_store = NotUseful;
 		wa_mask_img = wa_mask_img | ( CWBackingStore );
 	}
-	XChangeWindowAttributes( disp, ImageWindow, wa_mask_img, &swa_img );	
+	XChangeWindowAttributes( disp, ImageWindow, wa_mask_img, &swa_img );
 
 	// window title
 	{
@@ -975,7 +975,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 				}
 
 				if( ( ( ( long int )image->width > winwidth )
-				|| ( ( long int )image->height > winheight ) ) ) {
+				      || ( ( long int )image->height > winheight ) ) ) {
 					switch ( ks ) {
 						case XK_Left:
 						case XK_KP_Left:
@@ -1057,7 +1057,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 
 			case MotionNotify:
 				if ( ( ( long int )image->width <= winwidth )
-				&& ( ( long int )image->height <= winheight ) ) {
+				      && ( ( long int )image->height <= winheight ) ) {
 					break;      // we're AT&T
 				}
 				mousex = event.button.x;
@@ -1083,7 +1083,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 				            &pixx, &pixy );
 
 				// configure the cursor to indicate which directions we can drag
-				 
+
 
 				setCursor( disp, ViewportWin, image->width, image->height,
 				           winwidth, winheight, &( swa_view.cursor ) );

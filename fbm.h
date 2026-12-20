@@ -14,10 +14,10 @@
 
 
 
-# define FBM_MAX_TITLE		80		// For title and credits
+#define FBM_MAX_TITLE		80		// For title and credits
 
-# define BIG			1		// msb first byte order
-# define LITTLE			0		// lsb first byte order
+#define BIG			1		// msb first byte order
+#define LITTLE			0		// lsb first byte order
 
 #define FBM_SUCCESS       0   // success
 
@@ -50,7 +50,7 @@ static const fbm_err_string fbm_err_strings[] = {
 };
 #endif
 
-# define FBM_MAGIC	"%bitmap"
+#define FBM_MAGIC	"%bitmap"
 
 // FBM bitmap headers in files (null terminated 12 bytes ascii strings)
 typedef struct fbm_filehdr_struct {

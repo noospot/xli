@@ -1,11 +1,11 @@
 // zoom.c:
-// 
-// zoom an image
-// 
 //
-// 
-// 19891011 Copyright 1989 Jim Frost.  See file "copyright.h" 
-// 
+// zoom an image
+//
+//
+//
+// 19891011 Copyright 1989 Jim Frost.  See file "copyright.h"
+//
 //  TODO FIXME   redo zoom entirely
 //
 
@@ -57,7 +57,7 @@ static unsigned int* buildIndex( unsigned int width, unsigned int zoom, unsigned
 	a = 0;
 	while ( a < *rwidth ) {
 		index[a] = ( unsigned int )( ( ( uint64_t )a * ( uint64_t )width ) /
-		                           ( uint64_t )*rwidth );
+		                             ( uint64_t )*rwidth );
 		a = a + 1;
 	}
 	return index;
@@ -150,7 +150,7 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 			lfree( ( byte* )yindex );
 		}
 		return( oimage );
-	}	
+	}
 
 
 	switch ( oimage->type ) {

@@ -1,30 +1,30 @@
-// rle.c 
+// rle.c
 //
 //
 //
 // This software is copyrighted as noted below.  It may be freely copied,
 // modified, and redistributed, provided that the copyright notice is
 // preserved on all copies.
-// 
+//
 // There is no warranty or other guarantee of fitness for this software,
 // it is provided solely "as is".  Bug reports or fixes may be sent
 // to the author, who may or may not act on them as he desires.
-// 
+//
 // This software may not be included in a program or other software product
 // without supplying the source, or without informing the end-user that the
 // source is available for no extra charge.
-// 
+//
 // If modifying this software, a notice should be included, giving the
 // name of the person performing the modification, the date of modification,
 // and the reason for such modification.
-// 
-// 
-// 
+//
+//
+//
 // 19880713  Graeme W. Gill Added optimised dither square size globals
 // 19840729 svfb_global.h - externally visible variables for svfb.
 // 19840729 Copyright (c) 1984 Todd W. Fuqua Computer Science Dept. University of Utah
 //
-// 
+//
 
 enum sv_dispatch {
 	RUN_DISPATCH
@@ -34,11 +34,11 @@ enum sv_dispatch {
 
 // ****************************************************************
 // TAG( rle_pixel rle_map )
-// 
+//
 // Typedef for 8-bit (or less) pixel data.
-// 
+//
 // Typedef for 16-bit color map data.
-// 
+//
 typedef byte rle_pixel;
 typedef unsigned short rle_map;
 
@@ -82,7 +82,7 @@ extern struct rle_decoder {
 	// Bit map of channels to read/save.  Indexed by (channel mod 256).
 	// Alpha channel sets bit 255.
 	byte    sv_bits[256/8];
-	// 
+	//
 	// Local storage for rle_getrow & sv_putrow.
 	// rle_getrow has
 	// 	    scan_y	int	    current Y scanline
@@ -91,7 +91,7 @@ extern struct rle_decoder {
 	// 	    nblank	int	    number of blank lines
 	// 	    brun	short(*)[2] Array of background runs.
 	// 	    fileptr	long	    Position in output file.
-	// 
+	//
 	union {
 		struct {
 			int  scan_y;
@@ -111,12 +111,12 @@ extern struct rle_decoder {
 	int reserved;  // reserved
 } sv_globals;
 
-	// Bit map of channels to read/save.  Indexed by (channel mod 256).
-	// Alpha channel sets bit 255.
-	// 
-	// Indexing (0 <= c <= 255):
-	// 	    sv_bits[c/8] & (1 << (c%8))
-	// 
+// Bit map of channels to read/save.  Indexed by (channel mod 256).
+// Alpha channel sets bit 255.
+//
+// Indexing (0 <= c <= 255):
+// 	    sv_bits[c/8] & (1 << (c%8))
+//
 #define SV_SET_BIT(glob,bit) \
      ((glob).sv_bits[((bit)&0xff)/8] |= (1<<((bit)&0x7)))
 #define SV_CLR_BIT(glob,bit) \
@@ -124,7 +124,7 @@ extern struct rle_decoder {
 #define SV_BIT(glob,bit) \
 	((glob).sv_bits[((bit)&0xff)/8] & (1<<((bit)&0x7)))
 
-	
+
 // buildmap - build a more usable colormap from data in globals struct.
 extern rle_pixel** buildmap( struct rle_decoder* globals, int minmap, double gamma );
 

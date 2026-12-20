@@ -84,7 +84,7 @@ typedef struct {
 	short reserved1;        // reserved
 	unsigned int reserved2;          // reserved
 	unsigned int reserved3;          // reserved
-	unsigned int reserved4;          // reserved	
+	unsigned int reserved4;          // reserved
 } ImageOptions;
 
 // globals and global options

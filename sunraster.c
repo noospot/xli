@@ -211,8 +211,8 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			break;
 		case 8:
 			image= newCMapImage( memToVal( header.width, 4 ),
-			                    memToVal( header.height, 4 ),
-			                    memToVal( header.depth, 4 ) );
+			                     memToVal( header.height, 4 ),
+			                     memToVal( header.depth, 4 ) );
 			break;
 		case 24:
 		case 32:
@@ -239,7 +239,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			zclose( zf );
 			return NULL;
 		}
-		
+
 		map= lcalloc( mapsize );
 		if ( zread( zf, map, mapsize ) < ( long int )mapsize ) {
 			fprintf( stderr,"sunRasterLoad: %s - Bad read on colormap\n",name );

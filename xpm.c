@@ -151,8 +151,8 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 				}
 				*( --p ) = '\0';
 				if ( !( p = strrchr( what, '_' ) )
-				        || ( p == what )
-				        || strcmp( ++p, "per" ) ) {
+				      || ( p == what )
+				      || strcmp( ++p, "per" ) ) {
 					goto skip_xpm_define;
 				}
 				*( --p ) = '\0';
@@ -197,7 +197,7 @@ skip_xpm_define:
 			}
 			if ( sscanf( buf, "static char * %s", what ) == 1 ) {
 				if ( strlen( what ) >= ( unsigned ) 2 && what[strlen( what ) - 2] == '['
-				        && what[strlen( what ) - 1] == ']' ) {
+				      && what[strlen( what ) - 1] == ']' ) {
 					what[strlen( what ) - 2] = '\000';      // remove "[]"
 				}
 				if ( strlen( what ) > ( unsigned ) 0 ) {	// if not titleless
@@ -249,13 +249,13 @@ skip_xpm_define:
 	}
 	// cpp > 4 would cause integer overflow in color lookup calculation
 	if ( !*format
-	        || !*w
-	        || !*h
-	        || !*ncolors
-	        || !*cpp
-	        || *cpp > 4
-	        || *w > XLI_MAX_WIDTH
-	        || *h > XLI_MAX_HEIGHT ) {
+	      || !*w
+	      || !*h
+	      || !*ncolors
+	      || !*cpp
+	      || *cpp > 4
+	      || *w > XLI_MAX_WIDTH
+	      || *h > XLI_MAX_HEIGHT ) {
 		if ( *imagetitle ) {
 			lfree( ( byte* )*imagetitle );
 		}
@@ -365,9 +365,9 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					return NULL;
 				}
 				if ( ( sscanf( buf, "static char * %s", what ) == 1 ) &&
-				        ( p = strrchr( what, '_' ) ) && ( !strcmp( p + 1, "colors[]" )
-				                        || !strcmp( p + 1, "mono[]" )
-				                        || !strcmp( p + 1, "pixels[]" ) ) ) {
+				      ( p = strrchr( what, '_' ) ) && ( !strcmp( p + 1, "colors[]" )
+				                                        || !strcmp( p + 1, "mono[]" )
+				                                        || !strcmp( p + 1, "pixels[]" ) ) ) {
 					if ( !strcmp( p + 1, "pixels[]" ) ) {
 						if ( gotkey == XPMKEY_NONE ) {
 							fprintf( stderr, "xpmLoad: %s - colormap is missing\n", name );
@@ -489,7 +489,7 @@ skip_xpm_header_scan:
 				usekey = colkey;
 				for ( p = buf; p != NULL; ) {
 					if ( ( p = nword( p, what ) ) != NULL
-					        && !strcmp( what, xpmkeys[usekey] ) ) {
+					      && !strcmp( what, xpmkeys[usekey] ) ) {
 						if ( nword( p, what ) ) {
 							p = what;
 							break;	// found a color definition
@@ -500,7 +500,7 @@ skip_xpm_header_scan:
 					for ( b = XPMKEY_C; b >= XPMKEY_M && p == NULL; b-- ) {	// try all the rest
 						for ( p = buf; p != NULL; ) {
 							if ( ( p = nword( p, what ) ) != NULL
-							        && !strcmp( what, xpmkeys[b] ) ) {
+							      && !strcmp( what, xpmkeys[b] ) ) {
 								if ( nword( p, what ) ) {
 									p = what;
 									fprintf( stderr, "xpmLoad: %s - couldn't find color key '%s', using '%s'\n",
@@ -523,7 +523,7 @@ skip_xpm_header_scan:
 			}
 
 			if( strcmp( p, "None" ) == 0
-			        || strcmp( p, "none" ) == 0 ) {
+			      || strcmp( p, "none" ) == 0 ) {
 				if( image_ops->bg ) {
 					if ( !xliParseXColor( &globals.dinfo, image_ops->bg, &xcolor ) ) {
 						fprintf( stderr, "xpmLoad: Bad background color name '%s'\n", image_ops->bg );

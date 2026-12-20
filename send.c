@@ -29,9 +29,9 @@ static int pixmapErrorTrap( Display* disp, XErrorEvent* pErrorEvent )
 	XGetErrorText( disp, pErrorEvent->error_code, buf, MAXERRORLEN );
 	buf[MAXERRORLEN] = '\0';
 	fprintf( stderr, "serial #%ld (request code %d) Got Error %s\n",
-	        pErrorEvent->serial,
-	        pErrorEvent->request_code,
-	        buf );
+	         pErrorEvent->serial,
+	         pErrorEvent->request_code,
+	         buf );
 	return( 0 );
 }
 
@@ -270,7 +270,7 @@ static bool allocateTrueDirectColors( Display* disp, int scrn, Visual* visual,
 		                             visual, AllocNone );
 	}
 
-	retry_direct: // if a DirectColor allocation fails on * default colormap
+retry_direct: // if a DirectColor allocation fails on * default colormap
 
 	// number of distinct colors
 	redcolors = 1;
@@ -383,7 +383,7 @@ static Image* allocateIndexedColors( Display* disp, int scrn, Visual* visual,
 	xcolor.flags = DoRed | DoGreen | DoBlue;
 	c = 0;
 
-	retry: // retrying because we couldn't get a fit
+retry: // retrying because we couldn't get a fit
 	xii->index = ( Pixel* )lcalloc( sizeof( Pixel ) * ( image->rgb.used + NOFLASH_COLORS ) );
 
 	// private_cmap flag is invalid if not a dynamic visual
@@ -963,7 +963,7 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 
 	// set up to adjust the image gamma for the display gamma we've got
 	if ( GAMMA_NOT_EQUAL( display_gamma, image->gamma )
-	&& !( BITMAPP( image ) ) ) {
+	      && !( BITMAPP( image ) ) ) {
 		make_gamma( display_gamma / image->gamma, gammamap );
 		dogamma = TRUE;
 	}

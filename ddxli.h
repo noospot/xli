@@ -1,8 +1,8 @@
-// 
+//
 // General Device dependent code for xli.
-// 
+//
 // Author; Graeme W. Gill
-// 
+//
 
 
 #ifndef DDXLI_H

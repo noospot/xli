@@ -49,7 +49,7 @@ int info_about_jxl( const strbyte* filename_with_path, int verbose )
 	// magic
 	byte streamchunk[4096];
 	// get a few bytes to skip directly if not a jxl
-	int rlen = zread(jfile, streamchunk, 4096 ) ;
+	int rlen = zread( jfile, streamchunk, 4096 ) ;
 	if ( rlen <= 0 ) {
 		zclose( jfile );
 		return ( FALSE );
@@ -64,29 +64,29 @@ int info_about_jxl( const strbyte* filename_with_path, int verbose )
 		// JXL codestream
 	} else if (
 	      memToVal( streamchunk, 4 ) == 0x0000000C
-	   && memToVal( streamchunk + 4, 4 ) == 0x4A584C20
-	   && memToVal( streamchunk + 8, 4 ) == 0x0D0A870A 
-	//   && memToVal( streamchunk + 12, 4 ) == 0x00000014
-	//   && memToVal( streamchunk + 16, 4 ) == 0x66747970
-	//   && memToVal( streamchunk + 20, 4 ) == 0x6a786c20
+	      && memToVal( streamchunk + 4, 4 ) == 0x4A584C20
+	      && memToVal( streamchunk + 8, 4 ) == 0x0D0A870A
+	      //   && memToVal( streamchunk + 12, 4 ) == 0x00000014
+	      //   && memToVal( streamchunk + 16, 4 ) == 0x66747970
+	      //   && memToVal( streamchunk + 20, 4 ) == 0x6a786c20
 	) {
-		// ISOBMFF-style container	
+		// ISOBMFF-style container
 		// ========== JPEG XL SIGNATURE BOX, Exactly 12 bytes
 		// 0x0000000C // Box Size, 12 bytes
 		// 0x4A584C20 // 'JXL '
-		// 0x0D0A870A // magic (CR + LF + 0x87 + LF) - catches text 
+		// 0x0D0A870A // magic (CR + LF + 0x87 + LF) - catches text
 		// =========== FILE TYPE BOX Exactly 20 bytes
 		// 0x00000014 // Box Size, 20 bytes
 		// 0x66747970 // Box Type 'ftyp'
 		// 0x6a786c20 // Major Brand 'jxl '
 		// 0x00000000 // version, not anytime
 		// 0x6a786c20 // Compatible Brand 1 ASCII 'jxl '
-		// =========== 
+		// ===========
 	} else {
 		zclose( jfile );
 		return ( FALSE );      // bad magic number
 	}
-	
+
 	JxlDecoder* jdec = JxlDecoderCreate( NULL );
 	if ( !jdec ) {
 		fprintf( stderr, "info_about_jxl: failed to create JxlDecoder %s\n", filename_with_path );
@@ -107,7 +107,7 @@ int info_about_jxl( const strbyte* filename_with_path, int verbose )
 		zclose( jfile );
 		return ( 0 );
 	}
-		
+
 
 	if ( JxlSignatureCheck( streamchunk, ( size_t )rlen ) == JXL_SIG_INVALID ) {
 		fprintf( stderr, "info_about_jxl: invalid JPEG-XL signature in %s\n", filename_with_path );
@@ -141,17 +141,15 @@ int info_about_jxl( const strbyte* filename_with_path, int verbose )
 				rlen = zread( jfile, streamchunk, 4096 );
 				if ( rlen > 0 ) {
 					JxlDecoderSetInput( jdec, streamchunk, ( size_t )rlen );
-				}
-				else {
+				} else {
 					JxlDecoderCloseInput( jdec );
 					dec_running = FALSE;
 				}
-			}
-			else {
+			} else {
 				dec_running = FALSE;
 			}
 		}
-		skip_ident_iter:
+skip_ident_iter:
 		;
 	}
 
@@ -304,8 +302,7 @@ Image* jxlLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbo
 				}
 			}
 			JxlResizableParallelRunnerSetThreads( runner, JxlResizableParallelRunnerSuggestThreads( jinfo.xsize, jinfo.ysize ) );
-		}
-		else {
+		} else {
 			if ( jstatus == JXL_DEC_NEED_MORE_INPUT ) {
 				if ( !input_closed ) {
 					size_t rem = JxlDecoderReleaseInput( jdec );
@@ -315,27 +312,23 @@ Image* jxlLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbo
 					rlen = zread( jfile, streamchunk, 4096 );
 					if ( rlen > 0 ) {
 						JxlDecoderSetInput( jdec, streamchunk, ( size_t )rlen );
-					}
-					else {
+					} else {
 						JxlDecoderCloseInput( jdec );
 						input_closed = TRUE;
 					}
-				}
-				else {
+				} else {
 					fprintf( stderr, "jxlLoad: decoder needs more input after stream close for %s\n", filename_with_path );
 					jdec_running = FALSE;
 					goto skip_jxl_load_iter;
 				}
-			}
-			else {
+			} else {
 				if ( jstatus == JXL_DEC_NEED_IMAGE_OUT_BUFFER ) {
 					size_t jout_size;
 					JxlPixelFormat jfmt;
 
 					if ( has_alpha ) {
 						jfmt.num_channels = 4;
-					}
-					else {
+					} else {
 						jfmt.num_channels = 3;
 					}
 					jfmt.data_type = JXL_TYPE_UINT8;
@@ -368,18 +361,15 @@ Image* jxlLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbo
 						jdec_running = FALSE;
 						goto skip_jxl_load_iter;
 					}
-				}
-				else {
+				} else {
 					if ( jstatus == JXL_DEC_FULL_IMAGE ) {
 						jdec_running = FALSE;
 						goto skip_jxl_load_iter;
-					}
-					else {
+					} else {
 						if ( jstatus == JXL_DEC_SUCCESS ) {
 							jdec_running = FALSE;
 							goto skip_jxl_load_iter;
-						}
-						else {
+						} else {
 							if ( jstatus == JXL_DEC_ERROR ) {
 								fprintf( stderr, "jxlLoad: decoder error encountered %s\n", filename_with_path );
 								if ( pixelstore ) {
@@ -388,8 +378,7 @@ Image* jxlLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbo
 								}
 								jdec_running = FALSE;
 								goto skip_jxl_load_iter;
-							}
-							else {
+							} else {
 								goto skip_jxl_load_iter;
 							}
 						}
@@ -397,7 +386,7 @@ Image* jxlLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbo
 				}
 			}
 		}
-		skip_jxl_load_iter:
+skip_jxl_load_iter:
 		;
 	}
 
@@ -436,8 +425,7 @@ Image* jxlLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbo
 			rec->data[i * 3 + 2] = colorreg_applyalpha( pixelstore[i * 4 + 2], a );
 			i = i + 1;
 		}
-	}
-	else {
+	} else {
 		memcpy( rec->data, pixelstore, ( size_t )( w * h * 3 ) );
 	}
 

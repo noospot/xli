@@ -1,6 +1,9 @@
+// bmp.h
 //
-// bmp.h - bmp images files
+// bmp images files
 //
+
+
 // image bfType
 #define C_WIN		1
 #define C_OS2		2
@@ -46,7 +49,7 @@ typedef struct {
 	strbyte* name;		// image name
 // file header
 	int bfType;		// Windows or OS/2
-	int reserved0; 
+	int reserved0;
 	unsigned long bfFileSize;	// size of file in bytes
 	unsigned int bfxHotSpot;	// not used
 	unsigned int bfyHotSpot;	// not used
