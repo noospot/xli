@@ -46,6 +46,7 @@ typedef struct {
 	strbyte* name;		// image name
 // file header
 	int bfType;		// Windows or OS/2
+	int reserved0; 
 	unsigned long bfFileSize;	// size of file in bytes
 	unsigned int bfxHotSpot;	// not used
 	unsigned int bfyHotSpot;	// not used
@@ -54,7 +55,7 @@ typedef struct {
 	unsigned long biInfoHeaderSize;	// size of info header in bytes
 	unsigned long biWidth;		// image width in pixels
 	int32_t biHeight;		// image height in pixels  !! can be negative !!
-	int32_t reserved0;              // reserved   FIXME maybe change biWidth type instead
+	int32_t reserved1;              // reserved   FIXME maybe change biWidth type instead
 	unsigned int biPlanes;		// planes. must == 1
 	unsigned int biPixelSize;	// bits per pixels. must be one of 1 2 4 8 16 24 32 64
 	unsigned long biCompression;	// compression type
