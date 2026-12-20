@@ -1,72 +1,56 @@
-// gif.h:
+// gif.h
 // 
-// gifin.h
-// kirk johnson
-// november 1989
-// external interface to gifin.c
+// xli GIF files loader 
+//
+//
 // 
-// Copyright 1989 Kirk L. Johnson, see file "kljcpyrght.h"
+// 198911 gifin.h, gifin.c Copyright 1989 Kirk L. Johnson, see file "kljcpyrght.h"
 // 
-// 
+//
 
-// 
-// gifin return codes
-// 
-#define GIFIN_OK            0   // ok
-#define GIFIN_DONE          1   // no more images
-
-#define GIFIN_ERR_BAD_SD   -1   // bad screen descriptor
-#define GIFIN_ERR_BAD_SEP  -2   // bad image separator
-#define GIFIN_ERR_BAD_SIG  -3   // bad signature
-#define GIFIN_ERR_EOD      -4   // unexpected end of raster data
-#define GIFIN_ERR_EOF      -5   // unexpected end of input stream
-#define GIFIN_ERR_FAO      -6   // file already open
-#define GIFIN_ERR_IAO      -7   // image already open
-#define GIFIN_ERR_NFO      -8   // no file open
-#define GIFIN_ERR_NIO      -9   // no image open
-#define GIFIN_ERR_PSO      -10  // pixel stack overflow
-#define GIFIN_ERR_TAO      -11  // table overflow
-#define GIFIN_ERR_BAD_DES  -12  // bad image descriptor
-#define GIFIN_ERR_BAD_DIM  -13  // image dimensions error
-#define GIFIN_ERR_BAD_NCL  -14  // colors count error
-
-#define GIFIN_ERR_BAD_SD_STR   "Bad screen descriptor"
-#define GIFIN_ERR_BAD_SEP_STR  "Bad image separator"
-#define GIFIN_ERR_BAD_SIG_STR  "Bad signature"
-#define GIFIN_ERR_EOD_STR      "Unexpected end of raster data"
-#define GIFIN_ERR_EOF_STR      "Unexpected end of input stream"
-#define GIFIN_ERR_FAO_STR      "File already open"
-#define GIFIN_ERR_IAO_STR      "Image already open"
-#define GIFIN_ERR_NFO_STR      "No file open"
-#define GIFIN_ERR_NIO_STR      "No image open"
-#define GIFIN_ERR_PSO_STR      "Pixel stack overflow"
-#define GIFIN_ERR_TAO_STR      "Table overflow"
-#define GIFIN_ERR_BAD_DES_STR  "Bad image descriptor"
-#define GIFIN_ERR_BAD_DIM_STR  "Image dimensions error"
-#define GIFIN_ERR_BAD_NCL_STR  "Number of colors error"
+ 
+// gif return codes
+#define GIF_OK            0   // ok
+#define GIF_DONE          1   // no more images
+// gif errors codes
+#define GIF_ERR_BAD_SD   -1   // bad screen descriptor
+#define GIF_ERR_BAD_SEP  -2   // bad image separator
+#define GIF_ERR_BAD_SIG  -3   // bad signature
+#define GIF_ERR_EOD      -4   // unexpected end of raster data
+#define GIF_ERR_EOF      -5   // unexpected end of input stream
+#define GIF_ERR_FAO      -6   // file already open
+#define GIF_ERR_IAO      -7   // image already open
+#define GIF_ERR_NFO      -8   // no file open
+#define GIF_ERR_NIO      -9   // no image open
+#define GIF_ERR_PSO      -10  // pixel stack overflow
+#define GIF_ERR_TAO      -11  // table overflow
+#define GIF_ERR_BAD_DES  -12  // bad image descriptor
+#define GIF_ERR_BAD_DIM  -13  // image dimensions error
+#define GIF_ERR_BAD_NCL  -14  // colors count error
 
 typedef struct {
 	int err_no;
-	strbyte* name;
+	int reserved0; // reserved
+	const strbyte* name;
 } gif_err_string;
 
 #ifdef GIF_C
-gif_err_string gif_err_strings[] = {
-	{GIFIN_ERR_BAD_SD, GIFIN_ERR_BAD_SD_STR},
-	{GIFIN_ERR_BAD_SEP, GIFIN_ERR_BAD_SEP_STR},
-	{GIFIN_ERR_BAD_SIG, GIFIN_ERR_BAD_SIG_STR},
-	{GIFIN_ERR_EOD, GIFIN_ERR_EOD_STR},
-	{GIFIN_ERR_EOF, GIFIN_ERR_EOF_STR},
-	{GIFIN_ERR_FAO, GIFIN_ERR_FAO_STR},
-	{GIFIN_ERR_IAO, GIFIN_ERR_IAO_STR},
-	{GIFIN_ERR_NFO, GIFIN_ERR_NFO_STR},
-	{GIFIN_ERR_NIO, GIFIN_ERR_NIO_STR},
-	{GIFIN_ERR_PSO, GIFIN_ERR_PSO_STR},
-	{GIFIN_ERR_TAO, GIFIN_ERR_TAO_STR},
-	{GIFIN_ERR_BAD_DES, GIFIN_ERR_BAD_DES_STR},
-	{GIFIN_ERR_BAD_DIM, GIFIN_ERR_BAD_DIM_STR},
-	{GIFIN_ERR_BAD_NCL, GIFIN_ERR_BAD_NCL_STR},
-	{0}
+static const gif_err_string gif_err_strings[] = {
+	{ GIF_ERR_BAD_SD,  .name="Bad screen descriptor" },
+	{ GIF_ERR_BAD_SEP, .name="Bad image separator" },
+	{ GIF_ERR_BAD_SIG, .name="Bad signature" },
+	{ GIF_ERR_EOD,     .name="Unexpected end of raster data" },
+	{ GIF_ERR_EOF,     .name="Unexpected end of input stream" },
+	{ GIF_ERR_FAO,     .name="File already open" },
+	{ GIF_ERR_IAO,     .name="Image already open" },
+	{ GIF_ERR_NFO,     .name="No file open" },
+	{ GIF_ERR_NIO,     .name="No image open" },
+	{ GIF_ERR_PSO,     .name="Pixel stack overflow" },
+	{ GIF_ERR_TAO,     .name="Table overflow" },
+	{ GIF_ERR_BAD_DES, .name="Bad image descriptor" },
+	{ GIF_ERR_BAD_DIM, .name="Image dimensions error" },
+	{ GIF_ERR_BAD_NCL, .name="Number of colors error" },
+	{ 0,                 .name=NULL }
 };
 #endif
 
@@ -93,8 +77,8 @@ gif_err_string gif_err_strings[] = {
 #define GIF_EXTENSION   '!'     // GIF extension block marker
 #define GIF_TERMINATOR  ';'     // GIF terminator
 
-#define STRING_TABLE_SIZE  4096 // string table size
-#define PIXEL_STACK_SIZE  4096         // pixel stack size
+#define STRING_TABLE_SIZE 4096  // string table size
+#define PIXEL_STACK_SIZE  4096  // pixel stack size
 
 #define NULL_CODE  -1           // string table null code
 
@@ -107,12 +91,12 @@ strbyte* gif_version_name[] = {
 
 
 // limits
-#define MIN_GIF_WIDTH 0                // could be used to store palette
-#define MIN_GIF_HEIGHT 0
-#define MAX_GIF_WIDTH 65535
-#define MAX_GIF_HEIGHT 65535
-#define MIN_GIF_COLORS 1
-#define MAX_GIF_COLORS 256
-#define MIN_GIF_CODESIZE 2
-#define MAX_GIF_CODESIZE 12
-#define MAX_GIF_BLOCKSIZE 255
+#define GIF_MIN_WIDTH 0            // sometimes used to store palette
+#define GIF_MIN_HEIGHT 0
+#define GIF_MAX_WIDTH 65535
+#define GIF_MAX_HEIGHT 65535
+#define GIF_MIN_COLORS 1
+#define GIF_MAX_COLORS 256
+#define GIF_MIN_CODESIZE 2
+#define GIF_MAX_CODESIZE 12
+#define GIF_MAX_BLOCKSIZE 255
