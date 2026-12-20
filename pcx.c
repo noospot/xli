@@ -238,22 +238,14 @@ static void pcxUnpackPixels( byte* pixels, const byte* bitplanes, unsigned int b
 			pixels[( i * 4 ) + 2] = ( byte ) ( ( bits >> 2 ) & 0x03 );
 			pixels[( i * 4 ) + 3] = ( byte ) ( bits & 0x03 );
 		} else if ( bpp == 1 ) {
-			if ( ( bits & 0x80 ) != 0 ) { pixels[( i * 8 ) + 0] = 1; }
-			else { pixels[( i * 8 ) + 0] = 0; }
-			if ( ( bits & 0x40 ) != 0 ) { pixels[( i * 8 ) + 1] = 1; }
-			else { pixels[( i * 8 ) + 1] = 0; }
-			if ( ( bits & 0x20 ) != 0 ) { pixels[( i * 8 ) + 2] = 1; }
-			else { pixels[( i * 8 ) + 2] = 0; }
-			if ( ( bits & 0x10 ) != 0 ) { pixels[( i * 8 ) + 3] = 1; }
-			else { pixels[( i * 8 ) + 3] = 0; }
-			if ( ( bits & 0x08 ) != 0 ) { pixels[( i * 8 ) + 4] = 1; }
-			else { pixels[( i * 8 ) + 4] = 0; }
-			if ( ( bits & 0x04 ) != 0 ) { pixels[( i * 8 ) + 5] = 1; }
-			else { pixels[( i * 8 ) + 5] = 0; }
-			if ( ( bits & 0x02 ) != 0 ) { pixels[( i * 8 ) + 6] = 1; }
-			else { pixels[( i * 8 ) + 6] = 0; }
-			if ( ( bits & 0x01 ) != 0 ) { pixels[( i * 8 ) + 7] = 1; }
-			else { pixels[( i * 8 ) + 7] = 0; }
+			if ( ( bits & 0x80 ) != 0 ) { pixels[( i * 8 ) + 0] = 1; } else { pixels[( i * 8 ) + 0] = 0; }
+			if ( ( bits & 0x40 ) != 0 ) { pixels[( i * 8 ) + 1] = 1; } else { pixels[( i * 8 ) + 1] = 0; }
+			if ( ( bits & 0x20 ) != 0 ) { pixels[( i * 8 ) + 2] = 1; } else { pixels[( i * 8 ) + 2] = 0; }
+			if ( ( bits & 0x10 ) != 0 ) { pixels[( i * 8 ) + 3] = 1; } else { pixels[( i * 8 ) + 3] = 0; }
+			if ( ( bits & 0x08 ) != 0 ) { pixels[( i * 8 ) + 4] = 1; } else { pixels[( i * 8 ) + 4] = 0; }
+			if ( ( bits & 0x04 ) != 0 ) { pixels[( i * 8 ) + 5] = 1; } else { pixels[( i * 8 ) + 5] = 0; }
+			if ( ( bits & 0x02 ) != 0 ) { pixels[( i * 8 ) + 6] = 1; } else { pixels[( i * 8 ) + 6] = 0; }
+			if ( ( bits & 0x01 ) != 0 ) { pixels[( i * 8 ) + 7] = 1; } else { pixels[( i * 8 ) + 7] = 0; }
 		}
 		i = i + 1;
 	}

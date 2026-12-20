@@ -258,11 +258,9 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			image->rgb.used= mapsize;
 		}
 		lfree( map );
-	}
 
 	// Handle 8-bit greyscale via a simple ramp function...
-
-	else if ( depth == 8 ) {
+	} else if ( depth == 8 ) {
 		for ( mapsize = 256, y= 0; y < mapsize; y++ ) {
 			*( image->rgb.red + y )= ( y << 8 );
 			*( image->rgb.green + y )= ( y << 8 );

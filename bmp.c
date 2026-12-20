@@ -538,9 +538,8 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 				} else {
 					effective_clr_used = max_colors;
 				}
-			}
 			// Fallback to header field or absolute bit-depth limit
-			else if ( effective_clr_used == 0 ) {
+			} else if ( effective_clr_used == 0 ) {
 				effective_clr_used = max_colors;
 			}
 		} else {
