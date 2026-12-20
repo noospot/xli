@@ -827,7 +827,7 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 							}
 						} else {
 							if ( dogamma ) {
-								p = RGB_TO_TRUE( ( unsigned int )gammamap[TRUE_RED( p )] << 8,
+								p = CMAP_TO_TRUE( ( unsigned int )gammamap[TRUE_RED( p )] << 8,
 								                 ( unsigned int )gammamap[TRUE_GREEN( p )] << 8,
 								                 ( unsigned int )gammamap[TRUE_BLUE( p )] << 8 );
 							}
@@ -859,7 +859,7 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 							}
 						} else {
 							if ( dogamma ) {
-								p = RGB_TO_TRUE( ( unsigned int )gammamap[TRUE_RED( p )] << 8,
+								p = CMAP_TO_TRUE( ( unsigned int )gammamap[TRUE_RED( p )] << 8,
 								                 ( unsigned int )gammamap[TRUE_GREEN( p )] << 8,
 								                 ( unsigned int )gammamap[TRUE_BLUE( p )] << 8 );
 							}

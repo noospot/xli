@@ -153,7 +153,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 						Image* tmp;
 						if ( simage->depth >= 16 ) {	// don't create ICMAP with depth > 16
 							tmp = expandtotrue( simage );
-							border_pv =  RGB_TO_TRUE( red,green,blue );
+							border_pv =  CMAP_TO_TRUE( red,green,blue );
 						} else {	// add more depth (copes with bitmap)
 							tmp = expandICMAPdepth( simage,simage->depth+1 );
 							*( tmp->rgb.red + border_pv ) = red;
@@ -170,7 +170,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 				}
 				break;
 			case ITRUE:
-				border_pv =  RGB_TO_TRUE( red,green,blue );
+				border_pv =  CMAP_TO_TRUE( red,green,blue );
 				break;
 			default:
 				printf( "clip: Unsupported image type\n" );

@@ -1,6 +1,6 @@
 // sgi.c:
 //
-// Silicon Graphics (SGI) RGB image loader for xli
+// xli Silicon Graphics (SGI) RGB image loader
 //
 //
 // 20261210
