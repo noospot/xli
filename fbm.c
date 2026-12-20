@@ -53,7 +53,7 @@ static strbyte* fbm_img_credit;	       // credit for image
 
 static int fbm_image_test( void );
 
-static strbyte* get_err_string( int errcode )
+static const strbyte* get_err_string( int errcode )
 {
 	int i = 0;
 	while ( fbm_err_strings[i].err_no != 0 ) {
