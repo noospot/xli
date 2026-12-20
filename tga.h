@@ -1,6 +1,8 @@
-/*
- *tga.h - header file for Targa files
- */
+// tga.h 
+// 
+//  Targa files
+// 
+//
 
 #define TGA_HEADER_LEN 18
 
@@ -29,7 +31,7 @@ typedef struct {
 } tgaHeader;
 
 // Definitions for image types.  0..127 targa reserved 128-255 dev
-#define TGA_Null 0      // No image data included. */ /* Not used
+#define TGA_Null 0      // No image data included.  // Not used
 #define TGA_Map 1       // color-mapped images.
 #define TGA_RGB 2       // RGBA images.
 #define TGA_Mono 3      // greyscale images.
@@ -37,8 +39,8 @@ typedef struct {
 #define TGA_RLERGB 10   // Runlength encoded RGBA images.
 #define TGA_RLEMono 11  // Runlength encoded greyscale images.
 
-#define TGA_CompMap 32	// color-mapped data, using Huffman, Delta, and runlength encoding. */ /* Not used
-#define TGA_CompMap4 33	// color-mapped data, using Huffman, Delta, and runlength encoding. 4-pass quadtree-type process. */ /* Not used
+#define TGA_CompMap 32	// color-mapped data, using Huffman, Delta, and runlength encoding. // Not used
+#define TGA_CompMap4 33	// color-mapped data, using Huffman, Delta, and runlength encoding. 4-pass quadtree-type process. // Not used
 
 #define TGA_IMAGE_TYPE(tt) \
 	tt ==  1 ? "Pseudo color " : \

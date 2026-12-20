@@ -1,7 +1,10 @@
-/* JPEG code for libjpeg v6
- * derived from xli 1.16 jpeg.c and IJG code
- * any bugs are my fault -- smar@reptiles.org
- */
+// jpeg.c 
+//
+// JPEG code for libjpeg v6
+// 
+// derived from xli 1.16 jpeg.c and IJG code -- smar@reptiles.org
+// 
+// 
 
 #include "xli.h"
 #include "imagetypes.h"
@@ -12,12 +15,12 @@
 #include <ctype.h>
 #include <limits.h>
 
-/* JFIF defines the gamma of pictures to be 1.0.  Unfortunately no-one
- * takes any notice (sigh), and the majority of images are like gifs -
- * they are adjusted to look ok on a "typical" monitor using a gamma naive
- * viewer/windowing system.  We give in to the inevitable here and use 2.2
- * DEFAULT_DISPLAY_GAMMA
- */
+// JFIF defines the gamma of pictures to be 1.0.  Unfortunately no-one
+// takes any notice (sigh), and the majority of images are like gifs -
+// they are adjusted to look ok on a "typical" monitor using a gamma naive
+// viewer/windowing system.  We give in to the inevitable here and use 2.2
+// DEFAULT_DISPLAY_GAMMA
+// 
 
 //#define INPUT_BUF_SIZE 32768
 #define INPUT_BUF_SIZE 65536
@@ -95,12 +98,9 @@ static void xli_jpg_skip( j_decompress_ptr cinfo, long int n )
 }
 
 
-/*
-maybe in future we can exploit zio's rewind capability to
-provide a resync_to_restart function here?
-*/
 
-
+// maybe in future we can exploit zio's rewind capability to
+// provide a resync_to_restart function here?
 static void xli_jpg_term( j_decompress_ptr cinfo )
 {
 	// return unread input to the zstream
@@ -210,11 +210,11 @@ static int xli_jpg_com( j_decompress_ptr cinfo )
 
 	while ( --length >= 0 ) {
 		ch = xli_jpg_getc( cinfo );
-		/* Emit the byte in a readable form.
-		   * Nonprintables are converted to \nnn form,
-		   * while \ is converted to \\.
-		   * Newlines in CR, CR/LF, or LF form will be printed as one newline.
-		 */
+		// Emit the byte in a readable form.
+		//  Nonprintables are converted to \nnn form,
+		//  while \ is converted to \\.
+		//  Newlines in CR, CR/LF, or LF form will be printed as one newline.
+		// 
 		if ( ch == '\r' ) {
 			printf( "\n" );
 		} else if ( ch == '\n' && lastch != '\r' ) {

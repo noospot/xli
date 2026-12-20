@@ -1,20 +1,20 @@
-/* xpm.c:
- *
- * XPixMap format file read and identify routines.  these can handle any
- * "format 1" XPixmap file with up to a memory limited number of strbytes
- * per pixel. It also handles XPM2 C and XPM3 format files.
- * It is not nearly as picky as it might be.
- *
- * unlike most image loading routines, this is X specific since it
- * requires X color name parsing.  to handle this we have global X
- * variables for display and screen.  it's ugly but it keeps the rest
- * of the image routines clean.
- *
- * Copyright 1989 Jim Frost.  See included file "copyright.h" for complete
- * copyright information.
- *
- * Modified 16/10/92 by GWG to add version 2C and 3 support.
- */
+// xpm.c:
+// 
+// XPixMap format file read and identify routines.  these can handle any
+// "format 1" XPixmap file with up to a memory limited number of strbytes
+// per pixel. It also handles XPM2 C and XPM3 format files.
+// It is not nearly as picky as it might be.
+// 
+// unlike most image loading routines, this is X specific since it
+// requires X color name parsing.  to handle this we have global X
+// variables for display and screen.  it's ugly but it keeps the rest
+// of the image routines clean.
+// 
+// Copyright 1989 Jim Frost.  See included file "copyright.h" for complete
+// copyright information.
+// 
+// Modified 16/10/92 by GWG to add version 2C and 3 support.
+// 
 
 
 #include "xli.h"
@@ -39,11 +39,10 @@ static void freeCtable( strbyte** ctable, int ncolors )
 	lfree( ( byte* ) ctable );
 }
 
-/*
- * put the next word from the string s into b,
- * and return a pointer beyond the word returned.
- * Return NULL if no word is found.
- */
+
+// put the next word from the string s into b,
+// and return a pointer beyond the word returned.
+// Return NULL if no word is found.
 static strbyte* nword( strbyte* s, strbyte* b )
 {
 	while ( *s != '\0' && ( *s == ' ' || *s == '\t' ) ) {
@@ -71,12 +70,10 @@ static strbyte* nword( strbyte* s, strbyte* b )
 #define XPMKEY_G    4		// >4 level greyscale
 #define XPMKEY_C    5		// color
 
-strbyte* xpmkeys[6] =
-{"", "s", "m", "g4", "g", "c"};
+strbyte* xpmkeys[6] = {"", "s", "m", "g4", "g", "c"};
 
-/*
- * encapsulate option processing
- */
+
+// encapsulate option processing
 int xpmoption( strbyte* s )
 {
 	int i;
@@ -89,9 +86,9 @@ int xpmoption( strbyte* s )
 	return XPMKEY_NONE;
 }
 
-/*
- * Return TRUE if we think this is an XPM file
- */
+
+// Return TRUE if we think this is an XPM file
+// 
 // image dimensions
 // strbytes per pixel
 // number of colors
@@ -108,9 +105,8 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 
 	*imagetitle = NULL;
 
-	/* read #defines until we have all that are necessary or until we
-	 * get an error
-	 */
+	// read #defines until we have all that are necessary or until we
+	// get an error
 
 	*format = *w = *h = *ncolors = 0;
 	for ( ; maxlines-- > 0; ) {
@@ -142,8 +138,7 @@ static bool isXpixmap( ZFILE* zf, unsigned int* w, unsigned int* h, unsigned int
 				*ncolors = value;
 			}
 
-			/* this one is ugly
-			 */
+			// this one is ugly
 
 			else if ( !strcmp( p, "pixel" ) ) {		// this isn't pretty but it works
 				if ( p == what ) {
@@ -330,10 +325,8 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		        name, w, h, format, ncolors, image->title );
 	}
 
-	/*
-	 * decide which version of the xpm file to read in
-	 */
 
+	// decide which version of the xpm file to read in
 	if ( colkey == XPMKEY_NONE ) {	// if the user hasn't specified it
 		switch ( xliDefaultVisual() ) {
 			case StaticGray:
@@ -400,8 +393,7 @@ skip_xpm_header_scan:
 			break;
 		}
 
-		/* read the colors array and build the image colormap
-		 */
+		// read the colors array and build the image colormap
 
 		znocache( zf );
 		if ( ctable != NULL ) {
@@ -450,8 +442,8 @@ skip_xpm_header_scan:
 					return NULL;
 				}
 			}
-			/* read color definition and parse it
-			 */
+
+			// read color definition and parse it
 
 			// Locate the start of the next string
 			if ( format == XPM_FORMAT1 ) {
@@ -542,9 +534,8 @@ skip_xpm_header_scan:
 		}
 	}
 
-	/* convert the linear search color table into a lookup table
-	 * for better speed (but could use a lot of memory!).
-	 */
+	// convert the linear search color table into a lookup table
+	// for better speed (but could use a lot of memory!).
 
 	cmin = 1 << ( sizeof( int ) * 8 - 2 );	// Hmm. should use INT_MAX
 	cmax = 0;
@@ -576,12 +567,10 @@ skip_xpm_header_scan:
 	}
 	freeCtable( ctable, ncolors );
 
-	/*
-	 * Now look for the pixel array
-	 */
 
-	/* read in image data
-	 */
+	// Now look for the pixel array
+
+	// read in image data
 
 	dptr = image->data;
 	for ( y = 0; y < h; y++ ) {

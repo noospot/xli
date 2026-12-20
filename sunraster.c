@@ -1,13 +1,12 @@
-/* sunraster.c:
- *
- * sun rasterfile image type
- *
- * jim frost 09.27.89
- *
- * Copyright 1989, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
-
+//  sunraster.c
+// 
+//  sun rasterfile image type
+// 
+//
+// 
+//  19890927 Copyright 1989, 1991 Jim Frost. See file "copyright.h".
+// 
+// 
 
 #include "xli.h"
 #include "imagetypes.h"
@@ -55,9 +54,8 @@ static void babble( strbyte* name, struct rheader* header )
 			break;
 
 		case 32:
-			/* isn't it nice how the sunraster.h file doesn't bother to mention that
-			 * 32-bit depths are allowed?
-			 */
+			// isn't it nice how the sunraster.h file doesn't bother to mention that
+			// 32-bit depths are allowed?
 			printf( "32 plane color " );
 			break;
 	}
@@ -97,18 +95,14 @@ int sunRasterIdent( strbyte* fullname, strbyte* name )
 	return( r );
 }
 
-/* read either rl-encoded or normal image data
- * Return TRUE if read was ok
- */
-// true if encoded file
+// read either rl-encoded or normal image data
+// Return TRUE if read was ok
 static bool sunread( ZFILE* zf, byte* buf, unsigned int len, unsigned int enc, strbyte* name )
 {
 	static byte rbyte;
 	static byte remaining= 0;
 
-	/* rl-encoded read
-	 */
-
+	// rl-encoded read
 	if ( enc ) {
 		while ( len-- ) {
 			if ( remaining ) {
@@ -200,9 +194,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	znocache( zf ); // turn off caching; we don't need it anymore
 
-	/* get an image to put the data in
-	 */
-
+	// get an image to put the data in
 	depth= memToVal( header.depth, 4 );
 	switch( depth ) {
 		case 1:
@@ -227,9 +219,8 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 	image->title= dupString( name );
 
-	/*
-	 *  Handle color map...
-	 */
+
+	//  Handle color map...
 	mapsize= memToVal( header.maplen, 4 );
 	if ( mapsize ) {
 		if ( mapsize > SUN_MAX_MAP_BYTES ) {
@@ -269,9 +260,8 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		lfree( map );
 	}
 
-	/*
-	 *  Handle 8-bit greyscale via a simple ramp function...
-	 */
+	// Handle 8-bit greyscale via a simple ramp function...
+
 	else if ( depth == 8 ) {
 		for ( mapsize = 256, y= 0; y < mapsize; y++ ) {
 			*( image->rgb.red + y )= ( y << 8 );
@@ -280,17 +270,14 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 		image->rgb.used= mapsize;
 	}
-	/* 24-bit and 32-bit handle themselves.  currently we don't support
-	 * a colormap for them.
-	 */
 
+	// 24-bit and 32-bit handle themselves.  currently we don't support
+	// a colormap for them.
 	enc= ( memToVal( header.type, 4 ) == RRLENCODED );
 	lineptr= image->data;
 
-	/* if it's a 32-bit image, we read the line and then strip off the
-	 * top byte of each pixel to get truecolor format
-	 */
-
+	// if it's a 32-bit image, we read the line and then strip off the
+	// top byte of each pixel to get truecolor format
 	if ( depth >= 24 ) {
 		byte* buf;
 		byte* bp;

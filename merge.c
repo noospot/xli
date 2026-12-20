@@ -1,20 +1,17 @@
-/* merge.c:
- *
- * merge two images
- *
- * jim frost 09.27.89
- *
- * Copyright 1989, 1990, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
-
+// merge.c
+//
+// merge two images
+//
+//
+//
+// 19890927 Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
+// 
+//
 
 #include "xli.h"
 
-/* if merging bitmaps they don't have to be converted to
- * 24-bit.  this saves a lot of space.
- */
-
+// if merging bitmaps they don't have to be converted to
+// 24-bit.  this saves a lot of space.
 static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned int aty, unsigned int clipw, unsigned int cliph )
 {
 	unsigned int  dstlinelen;
@@ -229,8 +226,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 	return( dst );
 }
 
-/* put src image on dst image
- */
+// put src image on dst image
 
 // d: merge src image onto dst image with signed clipping bounds
 Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
@@ -252,8 +248,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 		fflush( stdout );
 	}
 
-	/* adjust clipping of src to fit within dst
-	 */
+	// adjust clipping of src to fit within dst
 
 	clipw = src->width;
 	cliph = src->height;
@@ -275,8 +270,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 		cliph = ( unsigned int )( dst_h - y_pos );
 	}
 
-	/* extra clipping required for negative offsets
-	 */
+	// extra clipping required for negative offsets
 
 	if ( atx < 0 || aty < 0 ) {
 		int clipx;

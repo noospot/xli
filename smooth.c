@@ -1,12 +1,11 @@
-/* smooth.c:
- *
- * a smoothing convolution using a 3x3 area.
- *
- * jim frost 09.20.90
- *
- * Copyright 1990, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
+// smooth.c
+// 
+// a smoothing convolution using a 3x3 area.
+// 
+//
+// 
+// 19900920 Copyright 1990, 1991 Jim Frost. See file "copyright.h".
+// 
 
 
 #include "xli.h"
@@ -30,8 +29,7 @@ static Image* doSmooth( Image* isrc )
 	unsigned long avggreen;
 	unsigned long avgblue;
 
-	/* build true color image from old image and allocate new image
-	 */
+	// build true color image from old image and allocate new image
 
 	tmp = expandtotrue( src );
 	if ( tmp == NULL ) {
@@ -55,9 +53,8 @@ static Image* doSmooth( Image* isrc )
 	}
 	dest->gamma = src->gamma;
 
-	/* run through src and take a guess as to what the color should
-	 * actually be.
-	 */
+	// run through src and take a guess as to what the color should
+	// actually be.
 
 	destptr= dest->data;
 	linelen= src->pixlen * src->width;
@@ -99,8 +96,7 @@ static Image* doSmooth( Image* isrc )
 					}
 				}
 
-				/* average the pixel values
-				 */
+				// average the pixel values
 
 				*destptr++ = ( ( avgred + 8 ) / 9 );
 				*destptr++ = ( ( avggreen + 8 ) / 9 );
@@ -135,8 +131,7 @@ static Image* doSmooth( Image* isrc )
 					}
 				}
 
-				/* average the pixel values
-				 */
+				// average the pixel values
 
 				avgred= ( ( avgred + 8 ) / 9 );
 				avggreen= ( ( avggreen + 8 ) / 9 );

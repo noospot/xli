@@ -1,7 +1,11 @@
-/*
- * Based on example.c from libpng by Guy Eric Schalnat, Andreas Dilger,
- * Glenn Randers-Pehrson et al.  Any bugs are my fault. -- smar@reptiles.org
- */
+// png.c
+//
+//
+//
+//  Based on example.c from libpng by Guy Eric Schalnat, Andreas Dilger,
+//  Glenn Randers-Pehrson et al. -- smar@reptiles.org
+// 
+//
 
 #include "xli.h"
 #include "imagetypes.h"
@@ -168,13 +172,12 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 
 	znocache( zfp );
 
-	/* the rules:
-	   bit depth over 8        ITRUE
-	   rgb colour              ITRUE
-	   1 bit gray              IBITMAP
-	   other gray              ICMAP
-	   palette colour          ICMAP
-	 */
+	// the rules:
+	// bit depth over 8        ITRUE
+	// rgb colour              ITRUE
+	// 1 bit gray              IBITMAP
+	// other gray              ICMAP
+	// palette colour          ICMAP
 
 	bit_depth = png_get_bit_depth( png, info );
 	color_type = png_get_color_type( png, info );
@@ -241,9 +244,8 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	bit_depth = png_get_bit_depth( png, info );
 	color_type = png_get_color_type( png, info );
 
-	/* allocate the memory to hold the image using the fields
-	 *  of png_info.
-	 */
+	// allocate the memory to hold the image using the fields
+	//  of png_info.
 	if ( PNG_COLOR_TYPE_GRAY == color_type && 1 == bit_depth ) {
 		image = newBitImage( png_get_image_width( png, info ),
 		                     png_get_image_height( png, info ) );
