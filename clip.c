@@ -265,7 +265,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 		freeImage( simage );
 	}
 	if ( globals.verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 	return( dimage );
 }

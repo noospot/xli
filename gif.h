@@ -11,7 +11,7 @@
 
 // gif return codes
 #define GIF_OK            0   // ok
-#define GIF_DONE          1   // no more images
+#define GIF_END          1   // no more images
 // gif errors codes
 #define GIF_ERR_BAD_SD   -1   // bad screen descriptor
 #define GIF_ERR_BAD_SEP  -2   // bad image separator
