@@ -1107,16 +1107,17 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 // visual class to name and back table
 static struct visual_class_name {
 	int class;		// numerical value of class
+	int revserved;          // reserved
 	strbyte* name;		// actual name of class
 } VisualClassName[] = {
-	{TrueColor,	"TrueColor"},
-	{DirectColor,	"DirectColor"},
-	{PseudoColor,	"PseudoColor"},
-	{StaticColor,	"StaticColor"},
-	{GrayScale,	"GrayScale"},
-	{StaticGray,	"StaticGray"},
-	{StaticGray,	"StaticGrey"},
-	{-1,		( strbyte* ) 0}
+	{TrueColor,	 .name="TrueColor"},
+	{DirectColor, .name="DirectColor"},
+	{PseudoColor, .name="PseudoColor"},
+	{StaticColor, .name="StaticColor"},
+	{GrayScale,	 .name="GrayScale"},
+	{StaticGray,	 .name="StaticGray"},
+	{StaticGray,	 .name="StaticGrey"},
+	{-1,		 .name=( strbyte* ) 0}
 };
 
 
