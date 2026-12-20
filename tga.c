@@ -1,15 +1,15 @@
 // tga.c
-// 
+//
 // xli TrueVision Targa file.
-// 
-// 
-// 
-// 
+//
+//
+//
+//
 // Created for xli by Graeme Gill,
 // partially based on netpbm/tgatoppm Copyright 1989 by Jef Poskanzer,
 // which was partially based on tga2rast, version 1.0, by Ian MacPhedran.
-// 
-// 
+//
+//
 
 #include "xli.h"
 #include "imagetypes.h"

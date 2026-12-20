@@ -1,11 +1,11 @@
 // clip.c
-// 
-// return a new image which is a clipped subsection of the old image
-// 
 //
-// 
+// return a new image which is a clipped subsection of the old image
+//
+//
+//
 // 19891004 Copyright 1989, 1991 Jim Frost. See file "copyright.h".
-// 
+//
 
 
 #include "xli.h"

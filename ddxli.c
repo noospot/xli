@@ -1,9 +1,9 @@
 // ddxli.c
 //
 // General Device dependent code for xli.
-// 
+//
 // Author; Graeme W. Gill
-// 
+//
 //
 #include "xli.h"
 

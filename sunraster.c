@@ -1,12 +1,12 @@
 //  sunraster.c
-// 
-//  sun rasterfile image type
-// 
 //
-// 
+//  sun rasterfile image type
+//
+//
+//
 //  19890927 Copyright 1989, 1991 Jim Frost. See file "copyright.h".
-// 
-// 
+//
+//
 
 #include "xli.h"
 #include "imagetypes.h"
@@ -199,7 +199,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	switch( depth ) {
 		case 1:
 			image= newBinaryImage( memToVal( header.width, 4 ),
-			                    memToVal( header.height, 4 ) );
+			                       memToVal( header.height, 4 ) );
 			break;
 		case 8:
 			image= newCMapImage( memToVal( header.width, 4 ),
@@ -259,7 +259,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 		lfree( map );
 
-	// Handle 8-bit greyscale via a simple ramp function...
+		// Handle 8-bit greyscale via a simple ramp function...
 	} else if ( depth == 8 ) {
 		for ( mapsize = 256, y= 0; y < mapsize; y++ ) {
 			*( image->rgb.red + y )= ( y << 8 );
