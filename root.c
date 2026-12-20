@@ -1,14 +1,14 @@
-/* root.c:
- *
- * loads an image onto the root window.  changes to allow proper
- * freeing of previously allocated resources made by Deron Dann Johnson
- * (dj@eng.sun.com).
- *
- * jim frost 10.03.89
- *
- * Copyright 1989, 1990, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
+// root.c
+// 
+// loads an image onto the root window.  
+// 
+//
+//
+//
+// changes to allow proper freeing of previously allocated resources made by Deron Dann Johnson
+// (dj@eng.sun.com).
+// 19891003  Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
+// 
 
 
 #include "xli.h"
@@ -16,12 +16,10 @@
 
 #define RETAIN_PROP_NAME	"_XSETROOT_ID"
 
-/* Sets the close-down mode of the client to 'RetainPermanent'
- * so all client resources will be preserved after the client
- * exits.  Puts a property on the default root window containing
- * an XID of the client so that the resources can later be killed.
- */
-
+// Sets the close-down mode of the client to 'RetainPermanent'
+// so all client resources will be preserved after the client
+// exits.  Puts a property on the default root window containing
+// an XID of the client so that the resources can later be killed.
 static void preserveResource( Display* dpy, Window w )
 {
 	// create dummy resource
@@ -40,10 +38,8 @@ static void preserveResource( Display* dpy, Window w )
 }
 
 
-/* Flushes any resources previously retained by the client,
- * if any exist.
- */
-
+//  Flushes any resources previously retained by the client,
+//  if any exist.
 static void freePrevious( Display* dpy, Window w )
 {
 	Pixmap* pm;
@@ -60,7 +56,7 @@ static void freePrevious( Display* dpy, Window w )
 	// look for existing resource allocation
 	nitems = sizeof( Pixmap )/4;
 	returncode = XGetWindowProperty( dpy, w, atom,
-	                                 0, nitems, 1/*delete*/,
+	                                 0, nitems, 1,  // delete
 	                                 XA_PIXMAP, &actual_type,
 	                                 &format, &nitems,
 	                                 &bytes_after, &prop_return );
@@ -105,11 +101,9 @@ static void freePrevious( Display* dpy, Window w )
 	XFree( prop_return );
 }
 
-/* this returns the root window for DECWindows servers.  this is right
- * out of xsetroot with minor formatting changes.
- * (Later DEC OSF/1 releases don't need this stuff)
- */
-
+// this returns the root window for DECWindows servers.  this is right
+// out of xsetroot with minor formatting changes.
+// (Later DEC OSF/1 releases don't need this stuff)
 static Window getWmRootWindow( Display* dpy, Window root )
 {
 	Window parent;
@@ -173,11 +167,9 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	} else {
 		root = RootWindow( disp, scrn );
 
-		/* look for DECWindows servers because they do strange stuff with the
-		 * root window.
-		 * (Later DEC OSF/1 releases don't need this stuff)
-		 */
-
+		// look for DECWindows servers because they do strange stuff with the
+		// root window.
+		// (Later DEC OSF/1 releases don't need this stuff)
 		for ( s = ServerVendor( disp ); *s; s++ ) {
 			if ( !strncmp( s, "DECWINDOWS", 10 ) &&
 			      !strstr( s, "OSF/1" ) ) {
@@ -185,10 +177,8 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 			}
 		}
 
-		/* Added for window managers like swm and tvtwm that follow
-		 * solbourne's virtual root window concept.
-		 */
-
+		// Added for window managers like swm and tvtwm that follow
+		// solbourne's virtual root window concept.
 		__SWM_VROOT = XInternAtom( disp, "__SWM_VROOT", FALSE );
 		XQueryTree( disp, root, &rootReturn, &parentReturn, &nthwindowsren,
 		            &numnthwindowsren );

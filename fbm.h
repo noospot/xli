@@ -1,18 +1,20 @@
-/*****************************************************************
- * based on fbm.h by Michael Mauldin
- * The original file had the following copyright:
- *
- * Copyright (C) 1989,1990 by Michael Mauldin.  Permission is granted
- * to use this file in whole or in part for any purpose, educational,
- * recreational or commercial, provided that this copyright notice
- * is retained unchanged.  This software is available to all free of
- * charge by anonymous FTP and in the UUNET archives.
- *
- * fbm.h: Fuzzy Bitmap Definition
- *
- *****************************************************************/
-
-
+// fbm.h
+//
+// Fuzzy Bitmap Definition
+//
+//***************************************************************
+// based on fbmin.h by Michael Mauldin
+// The original file had the following copyright:
+//
+// Copyright (C) 1989,1990 by Michael Mauldin.  Permission is granted
+// to use this file in whole or in part for any purpose, educational,
+// recreational or commercial, provided that this copyright notice
+// is retained unchanged.  This software is available to all free of
+// charge by anonymous FTP and in the UUNET archives.
+//
+//***************************************************************
+//
+//
 
 #define FBM_MAX_TITLE		80		// For title and credits
 

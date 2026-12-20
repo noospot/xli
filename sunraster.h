@@ -1,13 +1,11 @@
-/* sunraster.h
- *
- * header for Sun rasterfiles,
- * used to improve portability and to avoid distribution problems.
- * if having SunOS, a better description is /usr/include/rasterfile.h
- *
- * Copyright 1989 Jim Frost.  See included file "copyright.h" for complete
- * copyright information.
- */
-
+// sunraster.h
+// 
+// header for Sun rasterfiles,
+// used to improve portability and to avoid distribution problems.
+//
+// 
+// Copyright 1989 Jim Frost.  See file "copyright.h".
+// 
 
 
 struct rheader {
@@ -21,14 +19,12 @@ struct rheader {
 	byte maplen[4];  // length of colormap in bytes
 };
 
-/* following the header is the colormap (unless maplen is zero) then
- * the image.  each row of the image is rounded to 2 bytes.
- */
+// following the header is the colormap (unless maplen is zero) then
+// the image.  each row of the image is rounded to 2 bytes.
 
 #define RMAGICNUMBER 0x59a66a95 // sunraster files magic number
 
-/* these are the possible file formats
- */
+// these are the possible file formats
 
 #define ROLD       0 // old format, see /usr/include/rasterfile.h
 #define RSTANDARD  1 // standard format
@@ -37,10 +33,9 @@ struct rheader {
 #define RTIFF      4 // TIFF <-> rasterfile
 #define RIFF       5 // IFF (TAAC) <-> rasterfile
 
-/* these are the possible colormap types.  if it's in RGB format,
- * the map is made up of three byte arrays (red, green, then blue)
- * that are each 1/3 of the colormap length.
- */
+// these are the possible colormap types.  if it's in RGB format,
+// the map is made up of three byte arrays (red, green, then blue)
+// that are each 1/3 of the colormap length.
 
 #define RNOMAP  0 // no colormap follows the header
 #define RRGBMAP 1 // rgb colormap

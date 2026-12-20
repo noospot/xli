@@ -489,9 +489,9 @@ int g3Ident( strbyte* fullname, strbyte* name )
 		return( 0 );
 	}
 
-	/*
-	 * Init hash table
-	 */
+	// 
+	// Init hash table
+	// 
 	if ( firstTime ) {
 		firstTime = 0;
 

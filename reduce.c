@@ -761,7 +761,8 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 	bval = ( ( bval & ~NNmaxc ) << 1 ) + NNmaxc;
 
 #define SQUARE(aa) ((aa) * ( aa))
-#define QERR(r1,g1,b1,r2,g2,b2) /* sum of squares distance (in 2 * scale) */ \
+// sum of squares distance (in 2 * scale) 
+#define QERR(r1,g1,b1,r2,g2,b2) \
 	(SQUARE(r1 - (r2 >>7)) +  \
 	 SQUARE(g1 - (g2 >>7)) +  \
 	 SQUARE(b1 - (b2 >>7)))

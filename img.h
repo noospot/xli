@@ -1,26 +1,22 @@
-//
-// img.h - GEM Raster Image structures/definitions
-//
-//	Tim Northrup <tim@BRS.Com>
-//
-//	Version 0.1 --  4/25/91 -- Initial cut
-//
-//  Copyright (C) 1991 Tim Northrup
-//	(see file "tgncpyrght.h" for complete copyright information)
+// img.h
+// 
+// GEM Raster Image structures/definitions
 //
 //
-//  20261201 support color images
+//
+// 19910425 Initial cut Copyright (C) 1991 Tim Northrup <tim@BRS.Com> see file "tgncpyrght.h"
+// 20261201 support color images
 //
 //
 #ifndef GEM_H
 #define GEM_H
 
-/*
-**  Standard IMG Header Structure (8 words long)
-**
-**  May be followed by implementation-dependent information, so the
-**	value of hlen should be checked on input.
-*/
+//
+//  Standard IMG Header Structure (8 words long)
+//
+//  May be followed by implementation-dependent information, so the
+//	value of hlen should be checked on input.
+//
 
 typedef struct {
 	unsigned short	vers,		// image version number
@@ -67,9 +63,9 @@ typedef struct {
 	unsigned short reserved_pad;
 } IMG_Info;
 
-/*
-**	Header record values used when creating an IMG file
-*/
+//
+//	Header record values used when creating an IMG file
+//
 #define ZERO_VERSION    0	        // Standard monochrome GEM IMG, Version 0 quirk
 #define DEF_VERSION	1		// default version number (on output)
 #define XIMG_VERSION	2		// XIMG header version
@@ -84,9 +80,9 @@ typedef struct {
 #define HYPERPAINT_SIG	0x0080U
 #define VDI_MAX_SCALE	1000U
 
-/*
-**	Program limits and other constants
-*/
+//
+//	Program limits and other constants
+//
 
 #define MAX_VERSION	5
 #define MAX_SCANLINE	2048		// max bytes for 1 scanline

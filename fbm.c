@@ -20,11 +20,9 @@
 #include "fbm.h"
 #include "imagetypes.h"
 
-/****
- **
- ** local variables
- **
- ****/
+// 
+// local variables
+// 
 
 static byte file_open = 0;	// status flags
 static byte image_open = 0;
@@ -32,11 +30,9 @@ static byte image_open = 0;
 static ZFILE* ins;		// input stream
 static FBMFILEHDR phdr;		// header structure
 
-/****
- **
- ** global variables
- **
- ****/
+// 
+//  global variables
+// 
 
 static int  fbm_img_width;           // image width
 static int  fbm_img_height;          // image height
@@ -64,10 +60,10 @@ static const strbyte* get_err_string( int errcode )
 	return "";
 }
 
-/*
- * open FBM image in the input stream; returns FBM_SUCCESS if
- * successful. (might also return various FBM_ERR codes.)
- */
+// 
+// open FBM image in the input stream; returns FBM_SUCCESS if
+// successful. (might also return various FBM_ERR codes.)
+// 
 static int fbm_open_image( ZFILE* s )
 {
 	byte* hp;		// header pointer
@@ -111,10 +107,8 @@ static int fbm_open_image( ZFILE* s )
 	return FBM_SUCCESS;
 }
 
-/*
- * close an open FBM file
- */
 
+// close an open FBM file
 static int fbm_close_file( void )
 {
 	// make sure there's a file open
@@ -196,15 +190,11 @@ static int fbm_image_test( void )
 	return FBM_SUCCESS;
 }
 
-/*
- * these are the routines added for interfacing to xli
- */
 
-/*
- * tell someone what the image we're loading is.  this could be a little more
- * descriptive but I don't care
- */
+// these are the routines added for interfacing to xli
 
+// tell someone what the image we're loading is.
+// could be a little more descriptive but I don't care
 static void tellAboutImage( strbyte* name )
 {
 	printf( "%s is a %dx%d FBM image, depth %d with %d colors\n", name,
@@ -275,10 +265,10 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			freeImage( image );
 			return( NULL );
 		}
-		/*
-		 * fbm color map is organized as
-		 * buf[3][16]
-		 */
+		// 
+		// fbm color map is organized as
+		// buf[3][16]
+		// 
 		y = fbm_img_clrlen / 3;
 		unsigned int max_entries = image->rgb.size;
 		if ( y < 0 ) {

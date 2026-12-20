@@ -190,41 +190,42 @@ long atol( const strbyte* );
 double atof( const strbyte* );
 strbyte* getenv( const strbyte* );
 
+//
 // function declarations
+//
 
-/*
- * Note on image processing functions :-
- *
- * The assumption is always that an image processing function that returns
- * an image may return a new image or one of the input images, and that
- * input images are preserved.
- *
- * This means that within an image processing function the following
- * technique of managing intermediate images is recommended:
- *
- * Image *func(isrc)
- * Image *isrc;
- *   {
- *   Image *src = isrc, *dst, *tmp;
- *   .
- *   .
- *   tmp = other_func(src);
- *   if (src != tmp && src != isrc)
- *     freeImage(src);
- *   src = tmp;
- *   .
- *   .
- *   dst = process(src);
- *   .
- *   .
- *   if (src != isrc)
- *     freeImage(src);
- *   return (dst);
- *
- * This may seem redundant in places, but allows changes to be made
- * without looking at the overall image structure usage.
- *
- */
+//  Note on image processing functions :
+//  
+//  The assumption is always that an image processing function that returns
+//  an image may return a new image or one of the input images, and that
+//  input images are preserved.
+//  
+//  This means that within an image processing function the following
+//  technique of managing intermediate images is recommended:
+//  
+//  Image *func(isrc)
+//  Image *isrc;
+//    {
+//    Image *src = isrc, *dst, *tmp;
+//    .
+//    .
+//    tmp = other_func(src);
+//    if (src != tmp && src != isrc)
+//      freeImage(src);
+//    src = tmp;
+//    .
+//    .
+//    dst = process(src);
+//    .
+//    .
+//    if (src != isrc)
+//      freeImage(src);
+//    return (dst);
+//  
+//  This may seem redundant in places, but allows changes to be made
+//  without looking at the overall image structure usage.
+//  
+//  
 
 // imagetypes.c
 void supportedImageTypes( void );

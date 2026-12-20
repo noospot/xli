@@ -1,21 +1,20 @@
-/* xwd.h:
- *
- * portable-ized xwd file information.  they could have made this easier.
- *
- * jim frost 07.24.90
- *
- * Copyright 1989 Jim Frost.  See included file "copyright.h" for complete
- * copyright information.
- */
+// xwd.h:
+// 
+// portable-ized xwd file information.  they could have made this easier.
+// 
+// 
+// 
+// 19900724 Copyright 1989 Jim Frost.  See file "copyright.h".
+// 
 
 #define XWD_VERSION 7 // XWD version we support
 
 #define sizeofGenericXWDHeader 100
 typedef struct {
 	byte header_size[4];      // Size of the entire file header (bytes).
-	byte file_version[4];	    // XWD_FILE_VERSION
+	byte file_version[4];	  // XWD_FILE_VERSION
 	byte pixmap_format[4];    // Pixmap format
-	byte pixmap_depth[4];	    // Pixmap depth
+	byte pixmap_depth[4];	  // Pixmap depth
 	byte pixmap_width[4];     // Pixmap width
 	byte pixmap_height[4];    // Pixmap height
 	byte xoffset[4];          // Bitmap x offset
@@ -57,14 +56,14 @@ typedef struct {
 	unsigned int red_mask;         // Z red mask
 	unsigned int green_mask;       // Z green mask
 	unsigned int blue_mask;        // Z blue mask
-	// unsigned int bits_per_rgb;*/   /* Log2 of distinct color values
+	// unsigned int bits_per_rgb;  // Log2 of distinct color values
 	unsigned int colormap_entries; // Number of entries in colormap
 	unsigned int ncolors;          // Number of Color structures
-	// unsigned int window_width;*/   /* Window width
-	// unsigned int window_height;*/  /* Window height
-	// unsigned int window_x;*/       /* Window upper left X coordinate
-	// unsigned int window_y;*/       /* Window upper left Y coordinate
-	// unsigned int window_bdrwidth;*//* Window border width
+	// unsigned int window_width;  // Window width
+	// unsigned int window_height  // Window height
+	// unsigned int window_x;      // Window upper left X coordinate
+	// unsigned int window_y;      // Window upper left Y coordinate
+	// unsigned int window_bdrwidth;  // Window border width
 } XWDHeader;
 
 #define sizeofXWDColor 12

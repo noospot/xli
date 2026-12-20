@@ -1,5 +1,7 @@
-/* g3.h - header file for group 3 FAX compression filters
-*/
+// g3.h 
+// 
+// -header file for group 3 FAX compression filters
+//
 
 #define MAXCOLS 2550	// Maximum image size is 8.5"x11" @ 300dpi
 #define MAXROWS 3300

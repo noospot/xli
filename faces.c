@@ -1,21 +1,18 @@
-/* faces.c:
- *
- * faces format image loader
- *
- * jim frost 07.06.89
- *
- * Copyright 1989 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
-
+// faces.c:
+// 
+// faces format image loader
+// 
+//
+// 
+// 19890706 Copyright 1989 Jim Frost. See file "copyright.h".
+// 
+//
 
 #include "xli.h"
 #include "imagetypes.h"
 #include <string.h>
 
-/* read a hex value and return its value
- */
-
+// read a hex value and return its value
 static int nextInt( ZFILE* zf, unsigned int len )
 {
 	int c;
@@ -45,8 +42,7 @@ static int nextInt( ZFILE* zf, unsigned int len )
 	return( value );
 }
 
-static bool
-isFaces( ZFILE* zf, strbyte* name, strbyte* fname, strbyte* lname, unsigned int* wp, unsigned int* hp, unsigned int* dp )
+static bool isFaces( ZFILE* zf, strbyte* name, strbyte* fname, strbyte* lname, unsigned int* wp, unsigned int* hp, unsigned int* dp )
 {
 	strbyte          buf[BUFSIZ];
 	unsigned int  w;
@@ -150,17 +146,14 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image->title = dupString( fname );
 	}
 
-	/* image is greyscale; build RGB map accordingly
-	 */
-
+	// image is greyscale; build RGB map accordingly
 	for ( x= 0; x < image->rgb.size; x++ ) {
 		*( image->rgb.red + x )= *( image->rgb.green + x )= *( image->rgb.blue + x )=
 		                               ( 65536 / image->rgb.size ) * x;
 	}
 	image->rgb.used= image->rgb.size;
 
-	/* read in image data
-	 */
+	// read in image data
 
 	linelen= w * image->pixlen;
 	lineptr= image->data + ( h * linelen );

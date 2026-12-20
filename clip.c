@@ -1,12 +1,11 @@
-/* clip.c:
- *
- * return a new image which is a clipped subsection of the old image
- *
- * jim frost 10.04.89
- *
- * Copyright 1989, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
+// clip.c
+// 
+// return a new image which is a clipped subsection of the old image
+// 
+//
+// 
+// 19891004 Copyright 1989, 1991 Jim Frost. See file "copyright.h".
+// 
 
 
 #include "xli.h"
@@ -44,8 +43,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 		fflush( stdout );
 	}
 
-	/* sane-ify clip area with respect to dimage
-	 */
+	// sane-ify clip area with respect to dimage
 
 	dclipx = 0;
 	dclipy = 0;
@@ -103,13 +101,13 @@ Image* clip( Image* iimage, int clipx, int clipy,
 		fflush( stdout );
 	}
 
-	/* If the background is going to show after clipping
-	 * (ie. we are clipping the image to to make it larger
-	 * rather than smaller), then look up a suitable pixel
-	 * value to use as the background value. If we can't find
-	 * a close match, allocate a new color, or as a last
-	 * resort, convert the image to a true color image
-	 */
+	// If the background is going to show after clipping
+	// (ie. we are clipping the image to to make it larger
+	// rather than smaller), then look up a suitable pixel
+	// value to use as the background value. If we can't find
+	// a close match, allocate a new color, or as a last
+	// resort, convert the image to a true color image
+
 	if ( border_shows ) {
 		Intensity red;
 		Intensity green;
@@ -183,8 +181,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 	switch ( simage->type ) {
 		case IBITMAP:
 
-			/* this could be sped up; i don't care
-			 */
+			// this could be sped up; i don't care
 
 			dimage= newBitImage( clipw, cliph );
 			for ( x= 0; x < simage->rgb.used; x++ ) {
