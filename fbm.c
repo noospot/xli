@@ -1,25 +1,24 @@
-/*
- * fbm.c:
- *
- * adapted from code by Michael Mauldin, (mlm) at Carnegie-Mellon
- * University, (fbm tools) and Kirk L. Johnson, (tuna@athena.mit.edu),
- * (gif.c).
- *
- * fbmin.c
- * Mark Majhor
- * August 1990
- *
- * routines for reading FBM files
- *
- * Copyright 1990 Mark Majhor (see the included file
- * "mrmcpyrght.h" for complete copyright information)
- */
-# include "xli.h"
-# include <ctype.h>
-# include <string.h>
+// fbm.c:
+//
+// adapted from code by Michael Mauldin, (mlm) at Carnegie-Mellon
+// University, (fbm tools) and Kirk L. Johnson, (tuna@athena.mit.edu),
+// (gif.c).
+//
+// fbmin.c
+// Mark Majhor
+// August 1990
+//
+// routines for reading FBM files
+//
+// Copyright 1990 Mark Majhor see file "mrmcpyrght.h"
+//
+//
+#include "xli.h"
+#include <ctype.h>
+#include <string.h>
 #define FBM_C
-# include "fbm.h"
-# include "imagetypes.h"
+#include "fbm.h"
+#include "imagetypes.h"
 
 /****
  **
@@ -296,7 +295,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			image->rgb.blue[x]  = ( Intensity )( ( unsigned int ) *b << 8 );
 		}
 		image->rgb.used = y;
-		lfree( cm ); 
+		lfree( cm );
 		cm = NULL;
 		// else if has a colormap
 	} else if ( fbm_img_depth == 1 && fbm_img_bits > 1 ) {

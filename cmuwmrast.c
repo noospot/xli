@@ -1,14 +1,13 @@
-/*
- * handle CMU Window Manager (ITC) raster image type
- *
- * dan lovinger (dl2n+@andrew.cmu.edu) 07.11.90
- *
- * the format is essentially a byte-reversed sun raster w/o encoding
- *
- * Copyright 1989 Jim Frost.  See included file "copyright.h" for complete
- * copyright information.
- */
-
+//
+// handle CMU Window Manager (ITC) raster image type
+//
+// 19900711 dan lovinger (dl2n+@andrew.cmu.edu)
+//
+// the format is essentially a byte-reversed sun raster w/o encoding
+//
+// Copyright 1989 Jim Frost.  See file "copyright.h"
+//
+//
 
 #include "xli.h"
 #include "cmuwmrast.h"
@@ -106,8 +105,8 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	raw_width = memToVal( header.width, sizeof( header.width ) );
 	raw_height = memToVal( header.height, sizeof( header.height ) );
 	if ( raw_width == 0 || raw_height == 0 ||
-	     raw_width > ( unsigned long )XLI_MAX_WIDTH ||
-	     raw_height > ( unsigned long )XLI_MAX_HEIGHT ) {
+	      raw_width > ( unsigned long )XLI_MAX_WIDTH ||
+	      raw_height > ( unsigned long )XLI_MAX_HEIGHT ) {
 		fprintf( stderr,
 		         "cmuwmLoad: %s - invalid raster dimensions %lux%lu\n",
 		         name, raw_width, raw_height );
@@ -116,7 +115,7 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 	width = ( int )raw_width;
 	height = ( int )raw_height;
-	
+
 	image = newBitImage( ( unsigned int )width, ( unsigned int )height );
 
 	image->title = dupString( name );

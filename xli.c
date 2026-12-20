@@ -641,7 +641,7 @@ int main( int argc, strbyte* argv[] )
 		}
 		i = next_i;
 
-		skip_image_iter:
+skip_image_iter:
 		;
 	}
 
@@ -657,7 +657,7 @@ int main( int argc, strbyte* argv[] )
 	( void )Copyright;
 	return 0;
 
-	skip_cli_arg:
+skip_cli_arg:
 	i = i + 1;
 	return 0;
 }

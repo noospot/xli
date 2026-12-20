@@ -1,8 +1,8 @@
 // mac.c
-// 
+//
 // xli macpaint loader
 //
-// 
+//
 //
 // 20250119 avoid false positive with a stricter check on filetype
 // 19910415  2 nazgul  Check for end of file instead of using -1 as a runlength!
@@ -53,7 +53,7 @@ static int mac_open_image( ZFILE* s )
 	// header.  The following code tries to figure out what
 	// type the image is and read the right amount of file
 	// header (512 or 640 bytes).
-	// 
+	//
 	// read in the mac file header
 	hp = ( byte* ) mhdr;
 	if ( zread( ins, hp, ADD_HDR_LEN ) != ADD_HDR_LEN ) {
@@ -164,7 +164,7 @@ static int mac_close_file( void )
 
 //
 // these are the routines added for interfacing to xli
-// 
+//
 
 
 // describe the image.

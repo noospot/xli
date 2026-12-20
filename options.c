@@ -1,11 +1,11 @@
 // options.c:
-// 
+//
 // finds which option in an array an argument matches
-// 
+//
 //
 // 2026 xli developers
 // 19891003 Copyright 1989 Jim Frost. See file "copyright.h".
-// 
+//
 
 
 #include "xli.h"
@@ -626,7 +626,7 @@ void help( void )
 	i = 0;
 	while ( Options[i].name ) {
 		if ( Options[i].option_id > GENERAL_OPTIONS_START
-		&& Options[i].option_id < GENERAL_OPTIONS_END ) {
+		      && Options[i].option_id < GENERAL_OPTIONS_END ) {
 			printHelpEntry( &Options[i] );
 		}
 		i = i + 1;
@@ -636,7 +636,7 @@ void help( void )
 	i = 0;
 	while ( Options[i].name ) {
 		if ( Options[i].option_id > LOCAL_OPTIONS_START
-		&& Options[i].option_id < LOCAL_OPTIONS_END ) {
+		      && Options[i].option_id < LOCAL_OPTIONS_END ) {
 			printHelpEntry( &Options[i] );
 		}
 		i = i + 1;
@@ -648,9 +648,9 @@ void help( void )
 }
 
 
-// 
+//
 // Code to process options and set up options structures.
-// 
+//
 
 // Do general options and return no of argv's advanced
 int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
@@ -1017,7 +1017,7 @@ int doLocalOption( OptionId opid, strbyte** argv, bool setpersist,
 				break;
 			}
 			image_ops->rotate = atoi( argv[a] );
-			if ( (( image_ops->rotate % 90 ) != 0 ) || image_ops->rotate == 0) {
+			if ( ( ( image_ops->rotate % 90 ) != 0 ) || image_ops->rotate == 0 ) {
 				fprintf( stderr, "Argument to -rotate must be 90, 180 or 270, ignored.\n" );
 				image_ops->rotate = 0;
 			} else {

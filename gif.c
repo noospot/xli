@@ -1,11 +1,11 @@
 // gif.c
-// 
-// xli GIF files loader 
+//
+// xli GIF files loader
 //
 //
 // 19891231 adapted from gifin.c.  most of the code unchanged. -- jim frost
 // 198911 gifin.h, gifin.c Copyright 1989 Kirk L. Johnson, see file "kljcpyrght.h"
-// 
+//
 //
 
 #define GIF_C
@@ -56,9 +56,9 @@ static byte pstk[PIXEL_STACK_SIZE];    // pixel stack
 static int  pstk_idx;           // pixel stack pointer
 
 
-// 
+//
 //  global variables
-// 
+//
 static int  gif_rast_width;          // raster width
 static int  gif_rast_height;         // raster height
 static byte gif_g_cmap_flag;         // global colormap flag
@@ -147,7 +147,7 @@ static inline const strbyte* get_err_string( int errno )
 
 
 // load a colormap from the input stream
-// 
+//
 static inline int gif_load_cmap( byte ( *cmap )[256], int ncolors )
 {
 	int i;
@@ -441,7 +441,7 @@ static int gif_open_image( void )
 // add a new string to the string table, if table gets full, return
 static inline int gif_add_string( int p, int e )
 {
-	// NOTIMPLEMENTED maybe there could be a -strict option 
+	// NOTIMPLEMENTED maybe there could be a -strict option
 	// if ( table_size >= STRING_TABLE_SIZE ) {
 	// 	fprintf( stderr, "gif_add_string: %s, %i\n", get_err_string( GIF_ERR_TAO ), table_size );
 	// 	return GIF_ERR_TAO;
@@ -672,7 +672,7 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	// interlaced image -- futz with the vertical trace.  i wish i knew what
 	// kind of drugs the GIF people were on when they decided that they
 	// needed to support interlacing.
-	// 
+	//
 	if ( gif_interlace_flag ) {
 		scanlen= image->height * image->pixlen;
 
@@ -723,7 +723,7 @@ skip_interlace_row:
 					pixptr = pixptr + ( 1 );
 					x = x + 1;
 				}
-				skip_seq_row1:
+skip_seq_row1:
 				y = y + 1;
 			}
 		} else {	// less usual case
@@ -741,7 +741,7 @@ skip_interlace_row:
 					pixptr = pixptr + ( image->pixlen );
 					x = x + 1;
 				}
-				skip_seq_row2:
+skip_seq_row2:
 				y = y + 1;
 			}
 		}

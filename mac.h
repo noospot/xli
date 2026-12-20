@@ -9,7 +9,7 @@
 // 1987 original code macin.h by Patrick Naughton, naughton@sun.soe.clarkson.edu
 //
 
-# define MAC_MAGIC	0x0
+#define MAC_MAGIC	0x0
 
 //  macin return codes
 #define MAC_SUCCESS       0   // success
@@ -25,7 +25,7 @@
 
 typedef struct {
 	int err_no;
-	int reserved0; // reserved	
+	int reserved0; // reserved
 	const strbyte* name;
 } mac_err_string;
 
