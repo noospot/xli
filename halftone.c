@@ -286,7 +286,7 @@ Image* halftone( Image* cimage, unsigned int verbose )
 		lfree( ( byte* ) index );
 	}
 	if ( verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 	return ( image );
 }

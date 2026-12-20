@@ -233,7 +233,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 
 	lfree( ( byte* ) cmap );
 	if ( verbose ) {
-		printf( "done\n" );
+		printf( "ok\n" );
 	}
 	return ( new_image );
 }
