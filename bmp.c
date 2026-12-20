@@ -16,7 +16,7 @@
 //   - cleanup and optimise
 //   - support OS/2 files with magics BA CI CP IC PT
 //   - support bmp v4 v5 and OS/2 extra fields, load gamma value
-//
+//   - dpi / non-square pixels
 //
 
 #include <sys/stat.h>
