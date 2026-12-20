@@ -1,11 +1,11 @@
 // misc.c
-// 
-// miscellaneous funcs
-// 
 //
-// 
+// miscellaneous funcs
+//
+//
+//
 // 19891005 Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
-// 
+//
 
 #include <signal.h>
 #include <string.h>

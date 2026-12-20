@@ -828,8 +828,8 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 						} else {
 							if ( dogamma ) {
 								p = CMAP_TO_TRUE( ( unsigned int )gammamap[TRUE_RED( p )] << 8,
-								                 ( unsigned int )gammamap[TRUE_GREEN( p )] << 8,
-								                 ( unsigned int )gammamap[TRUE_BLUE( p )] << 8 );
+								                  ( unsigned int )gammamap[TRUE_GREEN( p )] << 8,
+								                  ( unsigned int )gammamap[TRUE_BLUE( p )] << 8 );
 							}
 							p = redvalue[TRUE_RED( p )] | greenvalue[TRUE_GREEN( p )] |
 							    bluevalue[TRUE_BLUE( p )];
@@ -860,8 +860,8 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 						} else {
 							if ( dogamma ) {
 								p = CMAP_TO_TRUE( ( unsigned int )gammamap[TRUE_RED( p )] << 8,
-								                 ( unsigned int )gammamap[TRUE_GREEN( p )] << 8,
-								                 ( unsigned int )gammamap[TRUE_BLUE( p )] << 8 );
+								                  ( unsigned int )gammamap[TRUE_GREEN( p )] << 8,
+								                  ( unsigned int )gammamap[TRUE_BLUE( p )] << 8 );
 							}
 							p = redvalue[TRUE_RED( p )] | greenvalue[TRUE_GREEN( p )] |
 							    bluevalue[TRUE_BLUE( p )];

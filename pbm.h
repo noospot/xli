@@ -1,9 +1,9 @@
 // pbm.h
-// 
+//
 // PBM header file
-// 
+//
 // 19891015 jim frost
-// 
+//
 
 typedef struct {
 	byte width[2];

@@ -4,7 +4,7 @@
 //
 //  Based on example.c from libpng by Guy Eric Schalnat, Andreas Dilger,
 //  Glenn Randers-Pehrson et al. -- smar@reptiles.org
-// 
+//
 //
 
 #include "xli.h"
@@ -248,7 +248,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	//  of png_info.
 	if ( PNG_COLOR_TYPE_GRAY == color_type && 1 == bit_depth ) {
 		image = newBinaryImage( png_get_image_width( png, info ),
-		                     png_get_image_height( png, info ) );
+		                        png_get_image_height( png, info ) );
 		png_set_invert_mono( png );
 	} else if ( PNG_COLOR_TYPE_PALETTE == color_type ) {
 		int i;

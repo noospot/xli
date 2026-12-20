@@ -1,11 +1,11 @@
 // path.c:
-// 
-// functions that deal with the image path
-// 
 //
-// 
+// functions that deal with the image path
+//
+//
+//
 // 19891003 Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
-// 
+//
 //
 
 #define  _POSIX_C_SOURCE  200809L

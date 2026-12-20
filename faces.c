@@ -1,11 +1,11 @@
 // faces.c:
-// 
-// faces format image loader
-// 
 //
-// 
+// faces format image loader
+//
+//
+//
 // 19890706 Copyright 1989 Jim Frost. See file "copyright.h".
-// 
+//
 //
 
 #include "xli.h"
