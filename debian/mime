@@ -4,6 +4,7 @@ image/x-cmu-raster; /usr/bin/xli -quiet %s; test=test -n "$DISPLAY"; description
 image/g3fax; /usr/bin/xli -quiet %s; test=test -n "$DISPLAY"; description=G3-FAX Image; nametemplate=%s.g3; priority=3
 image/gif; /usr/bin/xli -quiet %s; test=test -n "$DISPLAY"; description=GIF Image; nametemplate=%s.gif; priority=3
 image/jpeg; /usr/bin/xli -quiet %s; test=test -n "$DISPLAY"; description=JPEG Image; nametemplate=%s.jpg; priority=3
+image/jxl; /usr/bin/xli -quiet %s; test=test -n "$DISPLAY"; description=JPEG-XL Image; nametemplate=%s.jxl; priority=3
 image/targa; /usr/bin/xli -quiet %s; test=test -n "$DISPLAY"; description=TARGA Image; nametemplate=%s.tga; priority=3
 image/x-portable-bitmap; /usr/bin/xli -quiet %s; test=test -n "$DISPLAY"; description=PBM Image; nametemplate=%s.pbm; priority=3
 image/x-portable-graymap; /usr/bin/xli -quiet %s; test=test -n "$DISPLAY"; description=PGM Image; nametemplate=%s.pgm; priority=3
