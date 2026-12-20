@@ -198,7 +198,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	depth= memToVal( header.depth, 4 );
 	switch( depth ) {
 		case 1:
-			image= newBitImage( memToVal( header.width, 4 ),
+			image= newBinaryImage( memToVal( header.width, 4 ),
 			                    memToVal( header.height, 4 ) );
 			break;
 		case 8:

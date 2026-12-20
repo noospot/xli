@@ -345,7 +345,7 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 	byte* dptr;
 	byte* iptr;	// image data pointers
 
-	image = newBitImage( header.pixmap_width, header.pixmap_height );
+	image = newBinaryImage( header.pixmap_width, header.pixmap_height );
 	ilinelen = ( header.pixmap_width / 8 ) + ( header.pixmap_width % 8 ? 1 : 0 );
 	// supposed to be 8, 16, or 32 but appears
 	// to often be the byte count.  this will
@@ -431,7 +431,7 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 
 // decode XYPixmap scanlines bitplane-by-bitplane into CMAP pixel indices
 // this is a lot like the above function but OR's planes together to
-// build the destination.  1-bit images are handled by XYBitmap.
+// build the destination.  binary images are handled by XYBitmap.
 static Image* loadXYPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type )
 {
 	Image* image;
@@ -571,7 +571,7 @@ static Image* loadXYPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 // loads a ZPixmap format image.  note that this only supports depths
 // of 4, 8, 16, 24, or 32 bits as does Xlib.
 // got a 6-bit image, got a problem.
-// 1-bit images are handled by XYBitmap.
+// binary images are handled by XYBitmap.
 
 static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type )
 {

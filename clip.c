@@ -183,7 +183,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 
 			// this could be sped up; i don't care
 
-			dimage= newBitImage( clipw, cliph );
+			dimage= newBinaryImage( clipw, cliph );
 			for ( x= 0; x < simage->rgb.used; x++ ) {
 				*( dimage->rgb.red + x )= *( simage->rgb.red + x );
 				*( dimage->rgb.green + x )= *( simage->rgb.green + x );
@@ -227,7 +227,7 @@ Image* clip( Image* iimage, int clipx, int clipy,
 
 		case ICMAP:
 		case ITRUE:
-			if ( CMAPP( simage ) ) {
+			if ( IS_CMAPP( simage ) ) {
 				dimage= newCMapImage( clipw, cliph, simage->depth );
 				for ( x= 0; x < simage->rgb.used; x++ ) {
 					*( dimage->rgb.red + x )= *( simage->rgb.red + x );
