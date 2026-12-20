@@ -130,7 +130,7 @@ struct XtndRsetup {
 
 static int sv_bg_color[3] = { 0, 0, 0 };
 
-struct sv_globals sv_globals = {
+struct rle_decoder sv_globals = {
 	RUN_DISPATCH,		// dispatch value
 	3,			// 3 colors
 	sv_bg_color,		// background color
@@ -265,7 +265,7 @@ struct sv_globals sv_globals = {
  *	later.
  */
 rle_pixel**
-buildmap( struct sv_globals* globals, int minmap, double gamma )
+buildmap( struct rle_decoder* globals, int minmap, double gamma )
 {
 	rle_pixel** cmap;
 	rle_pixel* gammap;
@@ -461,7 +461,7 @@ match( register strbyte* n, register strbyte* v )
  *	[None]
  */
 strbyte*
-rle_getcom( strbyte* name, struct sv_globals* globals )
+rle_getcom( strbyte* name, struct rle_decoder* globals )
 {
 	strbyte** cp;
 	strbyte* v;
@@ -530,7 +530,7 @@ static int	   debug_f;		// if non-zero, print debug info
  * Algorithm:
  * 	Read in the setup info and fill in sv_globals.
  */
-int rle_get_setup( struct sv_globals* globals )
+int rle_get_setup( struct rle_decoder* globals )
 {
 	struct XtndRsetup setup;
 	short magic;			// assume 16 bits
@@ -692,7 +692,7 @@ int rle_get_setup( struct sv_globals* globals )
  * Algorithm:
  *      Assumes non-zero values mean there is something to free.
  */
-void rle_free_setup( struct sv_globals* globals )
+void rle_free_setup( struct rle_decoder* globals )
 {
 	if( globals->sv_bg_color != NULL ) {
 		lfree( ( byte* )globals->sv_bg_color );
@@ -756,7 +756,7 @@ rle_debug( int on_off )
  *	decoding the instructions into scanline data.
  */
 
-int rle_getrow( struct sv_globals* globals, rle_pixel** scanline )
+int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 {
 	register rle_pixel* scanc;
 	register int nc;
