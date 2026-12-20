@@ -1,9 +1,10 @@
-/*
- * General Device dependent code for xli.
- *
- * Author; Graeme W. Gill
- */
-
+// ddxli.c
+//
+// General Device dependent code for xli.
+// 
+// Author; Graeme W. Gill
+// 
+//
 #include "xli.h"
 
 #include <ctype.h>
@@ -52,10 +53,8 @@ void xliCloseDisplay( DisplayInfo* dinfo )
 	XCloseDisplay( dinfo->disp );
 }
 
-/*
-simple X11 error handler.  this provides us with some kind of error recovery.
-*/
 
+// simple X11 error handler.  this provides us with some kind of error recovery.
 int errorHandler( Display* disp, XErrorEvent* error )
 {
 	strbyte errortext[BUFSIZ];
@@ -193,10 +192,9 @@ static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 					break;
 			}
 		} else {
-			/*
-			else its a color name.  Do a linear search for it
-			(binary search would be better)
-			*/
+
+			// else it's a color name.  Do a linear search for it
+			// (binary search would be better)
 			for ( n = 0, tp = &xliXColorTable[0]; tp->name[0]; tp++ ) {
 				if ( strcmp( spec, tp->name ) == 0 ) {
 					xcolor->red = tp->red * 0x101;

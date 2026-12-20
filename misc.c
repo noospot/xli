@@ -1,12 +1,11 @@
-/* misc.c:
- *
- * miscellaneous funcs
- *
- * jim frost 10.05.89
- *
- * Copyright 1989, 1990, 1991 Jim Frost.
- * See included file "copyright.h" for complete copyright information.
- */
+// misc.c
+// 
+// miscellaneous funcs
+// 
+//
+// 
+// 19891005 Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
+// 
 
 #include <signal.h>
 #include <string.h>
@@ -350,9 +349,7 @@ static bool LEHexTableInitialized = FALSE;
 #define b1110 14
 #define b1111 15
 
-/* build a hex digit value table.
- */
-
+// build a hex digit value table.
 void initBEHexTable( void )
 {
 	int a;

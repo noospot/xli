@@ -1,21 +1,17 @@
-/* pbm.c:
- *
- * portable anymap (pnm) format images: pbm, pgm, ppm
- *
- * jim frost 09.27.89
- *
- * patched by W. David Higgins (wdh@mkt.csd.harris.com) to support
- * raw-format PBM files.
- *
- * patched by Ian MacPhedran (macphed@dvinci.usask.ca) to support
- * PGM and PPM files (03-July-1990)
- *
- *
- * 20261105 align terminology with netpbm manual pages
- *
- *
- *
- */
+// pbm.c
+// 
+// portable anymap (pnm) format images: pbm, pgm, ppm
+// 
+//
+//
+// 19890927 jim frost
+// patched by W. David Higgins (wdh@mkt.csd.harris.com) to support
+// raw-format PBM files.
+// 19900703 patched by Ian MacPhedran (macphed@dvinci.usask.ca) to support
+// PGM and PPM files 
+// 20261105 align terminology with netpbm manual pages
+// 
+// 
 
 #include "xli.h"
 #include "imagetypes.h"
@@ -499,9 +495,8 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			break;
 
 		case PPMRAW:
-			/* this is nice because the bit format is exactly what we want
-			 * except for scaling.
-			 */
+			// this is nice because the bit format is exactly what we want
+			// except for scaling.
 
 			image = newTrueImage( width, height );
 			image->title = dupString( name );
