@@ -1,3 +1,6 @@
+20261221
+release version 1.18.2
+
 20261218
 JXL load/decode jpeg-xl images files
 tried improving handling of xorg options SaveUnder and BackingStore, also with SHM.
@@ -13,7 +16,7 @@ zoom.c fit image entirely within window if image fits, while zooming.
 20261210
 new SGI Silicon Graphics Images decoder/loader sgi.c
 XWD fix XYPixmap with MSB,LSB
-XWD fix cmap handling on some XWDD
+XWD fix cmap handling on some XWD
 
 
 20261209
