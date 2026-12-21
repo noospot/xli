@@ -41,12 +41,14 @@ static Image* clipBinaryImage( const Image* simage, int clipx, int clipy,
 	byte* dp;
 	byte* dline;
 
-	// this could be sped up; i don't care
+	// FIXME optimise
 	dimage = newBinaryImage( clipw, cliph );
-	for ( x = 0; x < simage->rgb.used; x++ ) {
+	x = 0;
+	while ( x < simage->rgb.used ) {
 		*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
 		*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
 		*( dimage->rgb.blue + x ) = *( simage->rgb.blue + x );
+		x = x + 1;
 	}
 	if ( border_shows ) {
 		fill( dimage, 0, 0, clipw, cliph, border_pv );
@@ -59,12 +61,14 @@ static Image* clipBinaryImage( const Image* simage, int clipx, int clipy,
 	dstart = ( unsigned int )dclipx / 8;
 	dstartmask = ( byte )( 0x80 >> ( ( unsigned int )dclipx % 8 ) );
 	dline = dimage->data + ( dlinelen * ( unsigned int )dclipy );
-	for ( y = 0; y < dcliph; y++ ) {
+	y = 0;
+	while ( y < dcliph ) {
 		sp = sline + start;
 		dp = dline + dstart;
 		smask = startmask;
 		dmask = dstartmask;
-		for ( x = 0; x < dclipw; x++ ) {
+		x = 0;
+		while ( x < dclipw ) {
 			if ( *sp & smask ) {
 				*dp = ( byte )( *dp | dmask );
 			} else {
@@ -78,9 +82,11 @@ static Image* clipBinaryImage( const Image* simage, int clipx, int clipy,
 				dmask = 0x80;
 				dp = dp + 1;
 			}
+			x = x + 1;
 		}
 		sline = sline + slinelen;
 		dline = dline + dlinelen;
+		y = y + 1;
 	}
 	return( dimage );
 }
@@ -105,10 +111,12 @@ static Image* clipCMapImage( const Image* simage, int clipx, int clipy,
 	byte* dline;
 
 	dimage = newCMapImage( clipw, cliph, simage->depth );
-	for ( x = 0; x < simage->rgb.used; x++ ) {
+	x = 0;
+	while ( x < simage->rgb.used ) {
 		*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
 		*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
 		*( dimage->rgb.blue + x ) = *( simage->rgb.blue + x );
+		x = x + 1;
 	}
 	dimage->rgb.used = simage->rgb.used;
 	if ( border_shows ) {
@@ -120,12 +128,14 @@ static Image* clipCMapImage( const Image* simage, int clipx, int clipy,
 	dlinelen = simage->pixlen * clipw;
 	dstart = ( unsigned int )dclipx * simage->pixlen;
 	dline = dimage->data + ( ( unsigned int )dclipy * dlinelen );
-	for ( y = 0; y < dcliph; y++ ) {
+	y = 0;
+	while ( y < dcliph ) {
 		sp = sline + start;
 		dp = dline + dstart;
 		memcpy( dp, sp, ( size_t )simage->pixlen * ( size_t )dclipw );
 		sline = sline + slinelen;
 		dline = dline + dlinelen;
+		y = y + 1;
 	}
 	return( dimage );
 }
@@ -158,21 +168,23 @@ static Image* clipTrueImage( const Image* simage, int clipx, int clipy,
 	dlinelen = simage->pixlen * clipw;
 	dstart = ( unsigned int )dclipx * simage->pixlen;
 	dline = dimage->data + ( ( unsigned int )dclipy * dlinelen );
-	for ( y = 0; y < dcliph; y++ ) {
+	y = 0;
+	while ( y < dcliph ) {
 		sp = sline + start;
 		dp = dline + dstart;
 		memcpy( dp, sp, ( size_t )simage->pixlen * ( size_t )dclipw );
 		sline = sline + slinelen;
 		dline = dline + dlinelen;
+		y = y + 1;
 	}
 	return( dimage );
 }
 
-// d: resolve border pixel value for clipped images, expanding simage if needed
-//   simage     - current working image (may be replaced if promoted)
-//   iimage     - original caller image (never freed by this helper)
+// d: resolve clipped images border pixel value, expanding simage if needed
+//   simage     - ork image (may change if promoted)
+//   iimage     - original caller image
 //   imgopp     - clip options including optional border color
-//   border_pv  - output pixel value for border fills
+//   border_pv  - result border pixel value
 static Image* resolveClipBorderPixel( Image* simage, Image* iimage,
                                       const ImageOptions* imgopp, Pixel* border_pv )
 {
@@ -199,12 +211,14 @@ static Image* resolveClipBorderPixel( Image* simage, Image* iimage,
 		case MB_CMAP: {
 			unsigned int idx;
 
-			for ( idx = 0; idx < simage->rgb.used; idx++ ) {
+			idx = 0;
+			while ( idx < simage->rgb.used ) {
 				if ( *( simage->rgb.red + idx ) == red
 				      && *( simage->rgb.green + idx ) == green
 				      && *( simage->rgb.blue + idx ) == blue ) {
 					break;
 				}
+				idx = idx + 1;
 			}
 			pv = idx;
 
