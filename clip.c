@@ -10,7 +10,7 @@
 
 #include "xli.h"
 
-#define ABS(x)   ((x) < 0 ? -(x) : (x))
+
 
 Image* clip( Image* iimage, int clipx, int clipy,
              unsigned int clipw, unsigned int cliph, ImageOptions* imgopp )
