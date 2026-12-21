@@ -5,15 +5,13 @@
 // compiling require adding -ljxl
 //
 
-#include "xli.h"
-#include "imagetypes.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include <jxl/codestream_header.h>
 #include <jxl/decode.h>
 #include <jxl/resizable_parallel_runner.h>
 #include <jxl/types.h>
+
+#include "xli.h"
+#include "imagetypes.h"
 
 // d: apply alpha to a single register R, G or B
 static inline byte colorreg_applyalpha( byte colorreg, byte alpha )

@@ -8,12 +8,10 @@
 //
 //
 
-#define GIF_C
-
-#include <string.h>
-
 #include "xli.h"
 #include "imagetypes.h"
+
+#define GIF_C
 #include "gif.h"
 
 //
@@ -130,12 +128,12 @@ static inline int gif_push_string( int code, int* pstk_idx, byte* pstk, int* pre
 
 // Look up the ascii message coresponding to
 // the error number.
-static inline const strbyte* get_err_string( int errno )
+static inline const strbyte* get_err_string( int gif_errno )
 {
 	int i;
 	i = 0;
 	while ( gif_err_strings[i].err_no != 0 ) {
-		if ( gif_err_strings[i].err_no == errno ) {
+		if ( gif_err_strings[i].err_no == gif_errno ) {
 			return gif_err_strings[i].name;
 		}
 		i = i + 1;

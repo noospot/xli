@@ -4,9 +4,11 @@
 //
 //
 //
-#include "xli.h"
 
 #include <libexif/exif-data.h>
+
+#include "xli.h"
+
 
 
 Image* exif_rotation( Image* image, const strbyte* file )

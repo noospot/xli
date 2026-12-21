@@ -8,9 +8,6 @@
 // Contributed 1991 by Tom Tatlow (tatlow@dash.enet.dec.com)
 //
 
-
-#include <string.h>
-
 #include "xli.h"
 
 // d: convert source binary image byte and bit offset into rotated destination coordinates

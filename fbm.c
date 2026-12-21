@@ -13,12 +13,12 @@
 // Copyright 1990 Mark Majhor see file "mrmcpyrght.h"
 //
 //
+
 #include "xli.h"
-#include <ctype.h>
-#include <string.h>
+#include "imagetypes.h"
 #define FBM_C
 #include "fbm.h"
-#include "imagetypes.h"
+
 
 //
 // local variables

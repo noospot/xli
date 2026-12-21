@@ -20,7 +20,6 @@
 #include <sys/shm.h>
 #include <X11/extensions/XShm.h>
 
-#include <string.h>
 
 
 // xli specific data types

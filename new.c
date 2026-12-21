@@ -8,9 +8,6 @@
 //
 //
 
-#include <string.h>
-#include <limits.h>
-
 #include "xli.h"
 
 // this table is useful for quick conversions between depth and ncolors

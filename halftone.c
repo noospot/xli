@@ -13,7 +13,6 @@
 //
 
 #include "xli.h"
-#include <string.h>
 
 // RGB intensity tables.  red is (val * 0.30), green is (val * 0.59), blue
 // is (val * .11), where val is intensity >> 8.  these are used by the

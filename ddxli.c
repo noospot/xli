@@ -2,13 +2,14 @@
 //
 // General Device dependent code for xli.
 //
+//
+//
 // Author; Graeme W. Gill
 //
 //
+
 #include "xli.h"
 
-#include <ctype.h>
-#include <string.h>
 
 static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor );
 

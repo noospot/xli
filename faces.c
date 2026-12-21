@@ -10,7 +10,7 @@
 
 #include "xli.h"
 #include "imagetypes.h"
-#include <string.h>
+
 
 // read a hex value and return its value
 static int nextInt( ZFILE* zf, unsigned int len )

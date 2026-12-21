@@ -7,9 +7,6 @@
 //
 //
 
-
-#include <string.h>
-
 #include "xli.h"
 #include "imagetypes.h"
 

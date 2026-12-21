@@ -7,11 +7,8 @@
 // 19891003 Copyright 1989 Jim Frost. See file "copyright.h".
 //
 
-
 #include "xli.h"
-#include <string.h>
-#include <stdlib.h>
-#include <ctype.h>
+
 
 #define HELP_OPT_COL_WIDTH 26
 #define HELP_DESC_WIDTH 57

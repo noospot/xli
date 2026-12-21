@@ -8,7 +8,6 @@
 //
 //
 
-#include <math.h>
 #include "xli.h"
 
 
@@ -292,7 +291,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 	}
 
 	// negative offsets require extra clipping
-	
+
 	if ( atx < 0 || aty < 0 ) {
 		int clipx;
 		int clipy;

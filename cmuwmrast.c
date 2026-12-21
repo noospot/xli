@@ -10,8 +10,8 @@
 //
 
 #include "xli.h"
-#include "cmuwmrast.h"
 #include "imagetypes.h"
+#include "cmuwmrast.h"
 
 
 static void babble( strbyte* name, struct cmuwm_header* headerp )

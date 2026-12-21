@@ -11,8 +11,6 @@
 // 19900724 Copyright 1990 Jim Frost.  See file "copyright.h"
 //
 
-#include <limits.h>
-
 #include "xli.h"
 #include "imagetypes.h"
 #include "xwd.h"

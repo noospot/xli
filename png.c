@@ -7,13 +7,28 @@
 //
 //
 
+#include <png.h>
+
 #include "xli.h"
 #include "imagetypes.h"
-#include "pbm.h"
-#include <png.h>
-#include <string.h>
+
 
 #define TITLE_KEYWORD "Title"
+
+
+// d: scale sample value 'val, maxval' into [0, max_out] with rounding
+static inline Intensity scaleSample( unsigned int val, unsigned int maxval,
+                                     Intensity max_out )
+{
+	uint64_t num;
+
+	if ( maxval == 0 ) {
+		return( 0 );
+	}
+	num = ( uint64_t )val * ( uint64_t )max_out + ( uint64_t )( maxval / 2 );
+	return( ( Intensity )( num / ( uint64_t )maxval ) );
+}
+
 
 // check to see if a file is a png file using png_check_sig()
 static int check_png( strbyte* file_name )
@@ -274,10 +289,12 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 
 		image = newCMapImage( png_get_image_width( png, info ),
 		                      png_get_image_height( png, info ), depth );
-		for ( i = 0; i <= maxval; i++ ) {
-			image->rgb.red[i] = PM_SCALE( i, maxval, 0xffff );
-			image->rgb.green[i] = PM_SCALE( i, maxval, 0xffff );
-			image->rgb.blue[i] = PM_SCALE( i, maxval, 0xffff );
+		i = 0;
+		while ( i <= maxval ) {
+			image->rgb.red[i] = scaleSample( i, maxval, 0xffff );
+			image->rgb.green[i] = scaleSample( i, maxval, 0xffff );
+			image->rgb.blue[i] = scaleSample( i, maxval, 0xffff );
+			i = i + 1 ;
 		}
 		image->rgb.used = maxval + 1;
 	} else {

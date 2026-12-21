@@ -7,15 +7,9 @@
 // 19890310 Copyright 1989, 1990, 1991 Jim Frost, see file "copyright.h"
 //
 
-
 #include "xli.h"
 #include "xli_wm_symbol.h"
-#include <ctype.h>
-#include <string.h>
-#include <signal.h>
-#include <errno.h>
-#include <sys/types.h>
-#include <sys/select.h>
+
 
 
 static Window ImageWindow = 0;

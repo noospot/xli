@@ -3,6 +3,10 @@
 // -header file for group 3 FAX compression filters
 //
 
+
+#ifndef _G3_H_
+#define _G3_H_
+
 #define MAXCOLS 2550	// Maximum image size is 8.5"x11" @ 300dpi
 #define MAXROWS 3300
 
@@ -18,9 +22,6 @@
 #define BHASHA 293
 #define BHASHB 2695
 #define HASHSIZE 1021
-
-#ifndef _G3_H_
-#define _G3_H_
 
 typedef byte bit;
 

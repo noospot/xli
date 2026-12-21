@@ -8,16 +8,22 @@
 #ifndef XLI_H
 #define XLI_H
 
-
 #include <unistd.h>
-
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <math.h>
 #include <string.h>
+#include <ctype.h>
+#include <signal.h>
+#include <limits.h>
+#include <errno.h>
+
+#include <sys/types.h>
+#include <sys/select.h>
+#include <sys/stat.h>
+#include <sys/file.h>
 
 #include "patchlevel.h"
 

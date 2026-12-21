@@ -16,10 +16,9 @@
 // Modified 16/10/92 by GWG to add version 2C and 3 support.
 //
 
-
 #include "xli.h"
 #include "imagetypes.h"
-#include <string.h>
+
 
 // color table
 static void freeCtable( strbyte** ctable, int ncolors )
