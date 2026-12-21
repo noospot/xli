@@ -22,16 +22,23 @@
 #define MAXERRORLEN 100
 static int GotError;
 
+// d: trap X errors during pixmap creation and gate devel messages on -debug
 static int pixmapErrorTrap( Display* disp, XErrorEvent* pErrorEvent )
 {
-	strbyte buf[MAXERRORLEN + 1];
+	strbyte str[MAXERRORLEN + 1];
+	bool is_devel_error;
+
 	GotError = 1;
-	XGetErrorText( disp, pErrorEvent->error_code, buf, MAXERRORLEN );
-	buf[MAXERRORLEN] = '\0';
-	fprintf( stderr, "serial #%ld (request code %d) Got Error %s\n",
-	         pErrorEvent->serial,
-	         pErrorEvent->request_code,
-	         buf );
+	is_devel_error = ( pErrorEvent->error_code == BadAccess ) ||
+	                 ( pErrorEvent->error_code == BadRequest );
+	if ( !is_devel_error || globals._Xdebug ) {
+		XGetErrorText( disp, pErrorEvent->error_code, str, MAXERRORLEN );
+		str[MAXERRORLEN] = '\0';
+		fprintf( stderr, "serial #%ld (request code %d) Got Error %s\n",
+		         pErrorEvent->serial,
+		         pErrorEvent->request_code,
+		         str );
+	}
 	return( 0 );
 }
 
@@ -98,48 +105,100 @@ static int shmErrorTrap( Display* d, XErrorEvent* ev )
 }
 
 
-static void createImage( XImageInfo* xii, Image* image, Visual* visual,
-                         int depth, int format )
+
+// d: allocate XImage using MIT-SHM when available, falling back to XCreateImage
+static void createImage( XImageInfo* xii, Image* image, Visual* visual, int depth, int format )
 {
 	unsigned long total_bytes;
 	byte* memblock;
 
+	// initialize SHM descriptor to invalid state
+	xii->shm.shmid = -1;
 	if ( XShmQueryExtension( xii->disp ) ) {
+		XErrorHandler old_handler;
+		int ret;
+		size_t shm_bytes;
+
+		// install SHM error trap
+		GotError = 0;
+		old_handler = XSetErrorHandler( shmErrorTrap );
+
+		// create shared XImage and flush server error
 		xii->ximage = XShmCreateImage( xii->disp, visual, depth, format,
 		                               NULL, &xii->shm, image->width, image->height );
-		xii->shm.shmid = shmget( IPC_PRIVATE,
-		                         xii->ximage->bytes_per_line * image->height,
-		                         IPC_CREAT | 0600 );
-		if ( xii->shm.shmid >= 0 ) {
-			int ret;
-			XErrorHandler old_handler;
-
-			xii->ximage->data = xii->shm.shmaddr =
-			                          shmat( xii->shm.shmid, 0, 0 );
-			xii->shm.readOnly = False;
-			XSync( xii->disp, False );
-
-			GotError = 0;
-			old_handler = XSetErrorHandler( shmErrorTrap );
-			ret = XShmAttach( xii->disp, &xii->shm );
-			XSync( xii->disp, False );
-
+		XSync( xii->disp, False );
+		if ( ( xii->ximage == NULL ) || GotError ) {
+			// restore handler and discard image on error
 			( void )XSetErrorHandler( old_handler );
-
-			if ( ret && !GotError ) {
-				shmctl( xii->shm.shmid, IPC_RMID, 0 );
-				if ( globals._Xdebug ) {
-					fprintf( stderr, "createImage: MIT-SHM attached (shmid=%d)\n", xii->shm.shmid );
-				}
-				return;
+			if ( globals._Xdebug ) {
+				fprintf( stderr, "createImage: XShmCreateImage() error\n" );
 			}
-			shmdt( xii->shm.shmaddr );
-			shmctl( xii->shm.shmid, IPC_RMID, 0 );
-			xii->shm.shmid = -1;
+			if ( xii->ximage != NULL ) {
+				XDestroyImage( xii->ximage );
+				xii->ximage = NULL;
+			}
+			goto fallback_ximage;
 		}
+
+		// guard against dimension or byte-count overflow before shmget
+		if ( ( xii->ximage->bytes_per_line <= 0 ) || ( image->height == 0 ) ||
+		     ( ( size_t )xii->ximage->bytes_per_line > ( ( size_t )-1 ) / ( size_t )image->height ) ) {
+			( void )XSetErrorHandler( old_handler );
+			goto shm_noimg;
+		}
+		shm_bytes = ( size_t )xii->ximage->bytes_per_line * ( size_t )image->height;
+
+		// allocate SysV shared memory segment
+		xii->shm.shmid = shmget( IPC_PRIVATE, shm_bytes, IPC_CREAT | 0600 );
+		if ( xii->shm.shmid < 0 ) {
+			( void )XSetErrorHandler( old_handler );
+			goto shm_noimg;
+		}
+
+		// attach shared segment and verify address
+		xii->ximage->data = xii->shm.shmaddr = shmat( xii->shm.shmid, NULL, 0 );
+		xii->shm.readOnly = False;
+		if ( xii->shm.shmaddr == ( strbyte* ) -1 ) {
+			// remove segment and restore handler on attach failure
+			( void )XSetErrorHandler( old_handler );
+			shmctl( xii->shm.shmid, IPC_RMID, NULL );
+			xii->shm.shmid = -1;
+			if ( globals._Xdebug ) {
+				fprintf( stderr, "createImage: shmat error\n" );
+			}
+			goto shm_noimg;
+		}
+
+		// attach segment to X server and restore handler
+		ret = XShmAttach( xii->disp, &xii->shm );
+		XSync( xii->disp, False );
+		( void )XSetErrorHandler( old_handler );
+
+		if ( ret && !GotError ) {
+			// mark segment: auto-removal next detach
+			shmctl( xii->shm.shmid, IPC_RMID, NULL );
+			if ( globals._Xdebug ) {
+				fprintf( stderr, "createImage: MIT-SHM attached (shmid=%d)\n", xii->shm.shmid );
+			}
+			return;
+		}
+
+		// detach and clean up failed SHM state
+		shmdt( xii->shm.shmaddr );
+		shmctl( xii->shm.shmid, IPC_RMID, NULL );
+		xii->shm.shmid = -1;
+
+shm_noimg:
+		// destroy shared XImage before fallback
 		XDestroyImage( xii->ximage );
+		xii->ximage = NULL;
+	} else if ( globals._Xdebug ) {
+		// log when MIT-SHM extension is absent
+		fprintf( stderr, "createImage: skipping MIT-SHM for display\n" );
 	}
 
+fallback_ximage:
+	// allocate standard client-side XImage
 	xii->ximage = XCreateImage( xii->disp, visual, depth, format, 0, NULL, image->width, image->height, 8, 0 );
 	if ( xii->ximage == NULL ) {
 		fprintf( stderr, "create image: XCreateImage returned NULL\n" );
@@ -149,7 +208,7 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual,
 		fprintf( stderr, "createImage: fallback XCreateImage (MIT-SHM unavailable or failed)\n" );
 	}
 
-
+	// validate dimensions before backing allocation
 	if ( xii->ximage->bytes_per_line <= 0 || image->height == 0 ) {
 		fprintf( stderr, "create image: invalid image dimensions\n" );
 		memoryExhausted();
