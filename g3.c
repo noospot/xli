@@ -24,10 +24,9 @@
 //
 
 #include "xli.h"
-#include <sys/types.h>
-#include <sys/file.h>
-#include "g3.h"
 #include "imagetypes.h"
+#include "g3.h"
+
 
 
 //

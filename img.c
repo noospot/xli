@@ -19,8 +19,6 @@
 #include "imagetypes.h"
 #include "img.h"
 
-#include <sys/stat.h>
-
 
 static byte* BitRow;			// working scanline buffer
 static int RowRepeat;			// number of scanline repetitions

@@ -9,9 +9,6 @@
 //  TODO FIXME   redo zoom entirely
 //
 
-#include <string.h>
-#include <limits.h>
-
 #include "xli.h"
 
 // d: build scaled coordinate lookup table for zoom axis

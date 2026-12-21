@@ -11,9 +11,8 @@
 //
 
 #include "xli.h"
-#include <ctype.h>
 #include "rle.h"
-#include <string.h>
+
 
 #undef  DEBUG
 

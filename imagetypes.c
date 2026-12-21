@@ -10,9 +10,6 @@
 
 #include "xli.h"
 #include "imagetypes.h"
-#include <errno.h>
-#include <string.h>
-
 
 
 // some of these are order-dependent

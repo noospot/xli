@@ -17,12 +17,6 @@
 //
 //
 
-
-#include <ctype.h>
-#include <string.h>
-#include <stddef.h>
-#include <limits.h>
-
 #include "xli.h"
 
 

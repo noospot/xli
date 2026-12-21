@@ -32,8 +32,6 @@
 //
 //
 
-#include <limits.h>
-
 #include "xli.h"
 #include "imagetypes.h"
 

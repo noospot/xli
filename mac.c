@@ -10,7 +10,6 @@
 // 1987 original code macin.c by Patrick Naughton, naughton@sun.soe.clarkson.edu
 //
 //
-#include <ctype.h>
 
 #include "xli.h"
 #include "imagetypes.h"

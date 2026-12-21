@@ -6,15 +6,13 @@
 // rno 20250101
 //
 //
-#include "xli.h"
-#include "imagetypes.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <fcntl.h>
-#include <sys/stat.h>
+
 #include <webp/decode.h>
 #include <webp/demux.h>
+
+#include "xli.h"
+#include "imagetypes.h"
+
 
 #define NOTALLOC NULL
 

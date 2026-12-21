@@ -7,9 +7,8 @@
 // 19900920 Copyright 1990, 1991 Jim Frost. See file "copyright.h".
 //
 
-
 #include "xli.h"
-#include <string.h>
+
 
 static Image* doSmooth( Image* isrc )
 {

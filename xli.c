@@ -10,11 +10,6 @@
 //  19890927 Originally xloadimage Copyright 1989, 1990, 1991 Jim Frost, see included file "copyright.h"
 //
 
-
-#include <signal.h>
-#include <string.h>
-
-
 #include "xli.h"
 #include "copyright.h"
 

@@ -6,14 +6,13 @@
 // rno 20250112
 //
 //
-#include "xli.h"
-#include "imagetypes.h"
-#include <stdlib.h>
-#include <stdio.h>
-#include <stdint.h>
-#include <string.h>
+
 #include <tiff.h>
 #include <tiffio.h>
+
+#include "xli.h"
+#include "imagetypes.h"
+
 
 
 // d: map libtiff photometric tag value to a readable label

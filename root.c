@@ -10,9 +10,8 @@
 // 19891003  Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
 //
 
-
 #include "xli.h"
-#include <string.h>
+
 
 #define RETAIN_PROP_NAME	"_XSETROOT_ID"
 

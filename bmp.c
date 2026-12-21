@@ -19,9 +19,6 @@
 //   - dpi / non-square pixels
 //
 
-#include <sys/stat.h>
-#include <math.h>
-
 #include "xli.h"
 #include "imagetypes.h"
 #include "bmp.h"

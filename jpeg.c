@@ -6,14 +6,15 @@
 //
 //
 
-#include "xli.h"
-#include "imagetypes.h"
+#include <assert.h>
+#include <setjmp.h>
+#include <stdio.h>
+
 #include <jpeglib.h>
 #include <jerror.h>
-#include <setjmp.h>
-#include <assert.h>
-#include <ctype.h>
-#include <limits.h>
+
+#include "xli.h"
+#include "imagetypes.h"
 
 // JFIF defines the gamma of pictures to be 1.0.  Unfortunately no-one
 // takes any notice (sigh), and the majority of images are like gifs -
