@@ -3,7 +3,7 @@
 //
 // display an image in a window
 //
-//
+// 19901008 mfc
 // 19890310 Copyright 1989, 1990, 1991 Jim Frost, see file "copyright.h"
 //
 
@@ -67,7 +67,7 @@ static int getNextEventWithTimeout( Display* disp, XEvent* event )
 					goto alarm_next_iter;
 				}
 		}
-alarm_next_iter:
+		alarm_next_iter:
 		;
 	}			// end while ! AlarmWentOff
 	return ( 0 );
