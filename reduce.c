@@ -23,6 +23,7 @@
 
 #include "xli.h"
 
+
 #define MAXCOLORS	32768
 #define INPUTQUANT	5
 
@@ -33,10 +34,6 @@
 #define REDUCE_GAMMA 2.2
 
 
-// Ansi uses HUGE_VAL.
-#ifndef HUGE
-	#define HUGE HUGE_VAL
-#endif
 
 typedef struct {
 	float weightedvar;             // weighted variance(set to 0 if un-cuttable)
@@ -57,12 +54,39 @@ static int GreatestVariance( Box* boxes, int n );
 static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 );
 static void CopyToNewImage( Image* inimage, Image* outimage, unsigned short* cmap,
                             int ditherf, int colors, float gamma,  int verbose );
-
-
+static inline long squareLong( long v );
+static inline long quantErrorScaled( int r1, int g1, int b1, 
+	                         Intensity r2, Intensity g2, Intensity b2 );
+static inline long quantErrorBucket( int r1, int g1, int b1,
+                                   byte r2, byte g2, byte b2 );
 
 // Value corresponding to full intensity in colormap.  The values placed
 // in the colormap are scaled to be between zero and this number.
-// #define MAX(x,y)	((x) > (y) ? (x) : (y))
+
+
+// square a signed integer distance without macro double-evaluation
+static inline long squareLong( long v )
+{
+	return( v * v );
+}
+
+// squared RGB distance between scaled bucket center and 16-bit colormap entry
+static inline long quantErrorScaled( int r1, int g1, int b1,
+                                     Intensity r2, Intensity g2, Intensity b2 )
+{
+	return( squareLong( ( long )r1 - ( long )( r2 >> 7 ) ) +
+	        squareLong( ( long )g1 - ( long )( g2 >> 7 ) ) +
+	        squareLong( ( long )b1 - ( long )( b2 >> 7 ) ) );
+}
+
+// squared RGB distance between quantized bucket center and 8-bit neighbor entry
+static inline long quantErrorBucket( int r1, int g1, int b1,
+                                   byte r2, byte g2, byte b2 )
+{
+	return( squareLong( ( long )r1 - ( long )r2 ) +
+	        squareLong( ( long )g1 - ( long )g2 ) +
+	        squareLong( ( long )b1 - ( long )b2 ) );
+}
 
 
 // pack indexed rgb_cmap_t entry at pixel index into 15-bit RGB value
@@ -502,7 +526,7 @@ static bool CutBox( Box* box, Box* newbox )
 			totalvar[i] = newboxes[i][0].weightedvar +
 			              newboxes[i][1].weightedvar;
 		} else {
-			totalvar[i] = HUGE;      // Not cuttable on that axis
+			totalvar[i] = HUGE_VAL;      // Not cuttable on that axis
 		}
 		i = i + 1;
 	}
@@ -511,19 +535,19 @@ static bool CutBox( Box* box, Box* newbox )
 	// Find which of the three cuts minimized the total variance
 	// and make that the 'real' cut.
 	//
-	if ( totalvar[REDI] < HUGE &&
+	if ( totalvar[REDI] < HUGE_VAL &&
 	      totalvar[REDI] <= totalvar[GREENI] &&
 	      totalvar[REDI] <= totalvar[BLUEI] ) {
 		*box = newboxes[REDI][0];
 		*newbox = newboxes[REDI][1];
 		return TRUE;
-	} else if ( totalvar[GREENI] < HUGE &&
+	} else if ( totalvar[GREENI] < HUGE_VAL &&
 	            totalvar[GREENI] <= totalvar[REDI] &&
 	            totalvar[GREENI] <= totalvar[BLUEI] ) {
 		*box = newboxes[GREENI][0];
 		*newbox = newboxes[GREENI][1];
 		return TRUE;
-	} else if ( totalvar[BLUEI] < HUGE ) {
+	} else if ( totalvar[BLUEI] < HUGE_VAL ) {
 		*box = newboxes[BLUEI][0];
 		*newbox = newboxes[BLUEI][1];
 		return TRUE;
@@ -738,7 +762,7 @@ typedef struct {
 #define NNmaxcI (1 << NNcBits)	// 2 ^ (8 - Bits)
 #define NNmaxc (NNmaxcI - 1)	// quantized bits lost
 
-// Initialise the appropriate nn cell
+// Initialise the appropriate nn bucket
 static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimage )
 {
 	long bdist;
@@ -755,37 +779,32 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 	int length = 0;
 	double tdouble;
 
-	rval = ( ( rval & ~NNmaxc ) << 1 ) + NNmaxc;	// closest color to center of cell
+	rval = ( ( rval & ~NNmaxc ) << 1 ) + NNmaxc;	// closest color to center of bucket
 	gval = ( ( gval & ~NNmaxc ) << 1 ) + NNmaxc;	// (2 * scaled values)
 	bval = ( ( bval & ~NNmaxc ) << 1 ) + NNmaxc;
 
-#define SQUARE(aa) ((aa) * ( aa))
-// sum of squares distance (in 2 * scale)
-#define QERR(r1,g1,b1,r2,g2,b2) \
-	(SQUARE(r1 - (r2 >>7)) +  \
-	 SQUARE(g1 - (g2 >>7)) +  \
-	 SQUARE(b1 - (b2 >>7)))
+
 
 	// Calculate the distances of all the colors in the colormap
-	// from the center of this nn cell.
+	// from the center of this nn bucket.
 	// (unroll this loop 4 times)
 	for ( ds = dists, de = ds + outimage->rgb.used; ds < ( de - 3 ); ) {
-		*ds = QERR( rval, gval, bval, *red, *green, *blue );
+		*ds = quantErrorScaled( rval, gval, bval, *red, *green, *blue );
 		ds = ds + 1;
 		red = red + 1;
 		green = green + 1;
 		blue = blue + 1;
-		*ds = QERR( rval, gval, bval, *red, *green, *blue );
+		*ds = quantErrorScaled( rval, gval, bval, *red, *green, *blue );
 		ds = ds + 1;
 		red = red + 1;
 		green = green + 1;
 		blue = blue + 1;
-		*ds = QERR( rval, gval, bval, *red, *green, *blue );
+		*ds = quantErrorScaled( rval, gval, bval, *red, *green, *blue );
 		ds = ds + 1;
 		red = red + 1;
 		green = green + 1;
 		blue = blue + 1;
-		*ds = QERR( rval, gval, bval, *red, *green, *blue );
+		*ds = quantErrorScaled( rval, gval, bval, *red, *green, *blue );
 		ds = ds + 1;
 		red = red + 1;
 		green = green + 1;
@@ -793,7 +812,7 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 	}
 	// finish off remaining
 	while ( ds < de ) {
-		*ds = QERR( rval, gval, bval, *red, *green, *blue );
+		*ds = quantErrorScaled( rval, gval, bval, *red, *green, *blue );
 		ds = ds + 1;
 		red = red + 1;
 		green = green + 1;
@@ -923,8 +942,6 @@ skip_nn_neighbor:
 		nnp->pixel[i] = *is;
 	}
 
-#undef SQUARE
-#undef QERR
 }
 
 
@@ -958,65 +975,59 @@ static unsigned short find_nearest( int rval, int gval, int bval, NN* nna, Image
 	gval = ( gval & ~Colormaxc ) + ( ColormaxcI >> 1 );
 	bval = ( bval & ~Colormaxc ) + ( ColormaxcI >> 1 );
 
-#define SQUARE(aa) ((aa) * ( aa))
-#define QERR(r1,g1,b1,r2,g2,b2) \
-	(SQUARE(r1 - r2) +  \
-	 SQUARE(g1 - g2) +  \
-	 SQUARE(b1 - b2))
-
 	// now find the the nearest colour
 	// (try and unroll this loop 8 times)
 	for ( bdist = 0x7fffffff, i = lastc; i >= 7; i--, red--, green--, blue-- ) {
-		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
+		if ( ( ndist = quantErrorBucket( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
 		i = i - 1;
 		red = red - 1;
 		green = green - 1;
 		blue = blue - 1;
-		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
+		if ( ( ndist = quantErrorBucket( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
 		i = i - 1;
 		red = red - 1;
 		green = green - 1;
 		blue = blue - 1;
-		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
+		if ( ( ndist = quantErrorBucket( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
 		i = i - 1;
 		red = red - 1;
 		green = green - 1;
 		blue = blue - 1;
-		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
+		if ( ( ndist = quantErrorBucket( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
 		i = i - 1;
 		red = red - 1;
 		green = green - 1;
 		blue = blue - 1;
-		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
+		if ( ( ndist = quantErrorBucket( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
 		i = i - 1;
 		red = red - 1;
 		green = green - 1;
 		blue = blue - 1;
-		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
+		if ( ( ndist = quantErrorBucket( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
 		i = i - 1;
 		red = red - 1;
 		green = green - 1;
 		blue = blue - 1;
-		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
+		if ( ( ndist = quantErrorBucket( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			goto found_small;
 		}
 		i = i - 1;
 		red = red - 1;
 		green = green - 1;
 		blue = blue - 1;
-		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) >= bdist ) {
+		if ( ( ndist = quantErrorBucket( rval, gval, bval, *red, *green, *blue ) ) >= bdist ) {
 			goto skip_nearest_small;
 		}
 found_small:
@@ -1027,14 +1038,13 @@ skip_nearest_small:
 	}
 	// finish off remaining
 	for ( ; i >= 0; i--, red--, green--, blue-- ) {
-		if ( ( ndist = QERR( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
+		if ( ( ndist = quantErrorBucket( rval, gval, bval, *red, *green, *blue ) ) < bdist ) {
 			bdist = ndist;
 			bindex = i;
 		}
 	}
 	return nnp->pixel[bindex];
-#undef SQUARE
-#undef QERR
+
 }
 
 
