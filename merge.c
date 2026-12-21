@@ -3,16 +3,18 @@
 // merge two images
 //
 //
-//
+// 2026 xli developers
 // 19890927 Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
 //
 //
 
+#include <math.h>
 #include "xli.h"
 
-// if merging binary images they don't have to be converted to
-// 24-bit.  this saves a lot of space.
-static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned int aty, unsigned int clipw, unsigned int cliph )
+
+// if merging MB_BINARY images they can keep their type.
+// saves a lot of space.
+static Image* binaryToBinary( Image* src, Image* dst, unsigned int atx, unsigned int aty, unsigned int clipw, unsigned int cliph )
 {
 	unsigned int  dstlinelen;
 	unsigned int  srclinelen;
@@ -41,12 +43,14 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 	} else {
 		flip= 0;
 	}
-	for ( y= 0; y < cliph; y++ ) {
+	y = 0;
+	while ( y < cliph ) {
 		dstpixel= dstline + dststart;
 		srcpixel= srcline;
 		dstmask= dststartmask;
 		srcmask= 0x80;
-		for ( x= 0; x < clipw; x++ ) {
+		x = 0;
+		while ( x < clipw ) {
 			if ( flip ) {
 				if ( *srcpixel & srcmask ) {
 					( *dstpixel ) = ( *dstpixel ) & ( ~dstmask );
@@ -68,19 +72,17 @@ static Image* bitmapToBitmap( Image* src, Image* dst, unsigned int atx, unsigned
 				srcmask= 0x80;
 				srcpixel = srcpixel + 1;
 			}
+			x = x + 1;
 		}
 		dstline = dstline + ( dstlinelen );
 		srcline = srcline + ( srclinelen );
+		y = y + 1;
 	}
 	if ( globals.verbose ) {
 		printf( "ok\n" );
 	}
 	return( dst );
 }
-
-#ifndef FABS
-	#define FABS(x) ((x) < 0.0 ? -(x) : (x))
-#endif
 
 // merge any to true
 static Image* anyToTrue( Image* src, Image* dst,
@@ -104,7 +106,8 @@ static Image* anyToTrue( Image* src, Image* dst,
 	// The gamma of our two images just need to be equal.
 	// Move towards our output gamma to minimize gamma changes
 	if ( GAMMA_NOT_EQUAL( src->gamma, dst->gamma ) ) {
-		if ( FABS( src->gamma-globals.display_gamma ) > FABS( dst->gamma-globals.display_gamma ) ) {
+		if ( fabs( ( double )src->gamma - ( double )globals.display_gamma ) >
+		     fabs( ( double )dst->gamma - ( double )globals.display_gamma ) ) {
 			gammacorrect( src, dst->gamma, globals.verbose );
 		} else {
 			gammacorrect( dst, src->gamma, globals.verbose );
@@ -120,12 +123,14 @@ static Image* anyToTrue( Image* src, Image* dst,
 			dstline= dst->data + (  ( size_t )aty *  ( size_t )dstlinelen );
 			srcline= src->data;
 			dststart= atx * dst->pixlen;
-			for ( y= 0; y < cliph; y++ ) {
+			y = 0;
+			while ( y < cliph ) {
 				dstpixel= dstline + dststart;
 				srcpixel= srcline;
 				srcmask= 0x80;
 				if( dst->pixlen == 3 ) {	// the usual case
-					for ( x= 0; x < clipw; x++ ) {
+					x = 0;
+					while ( x < clipw ) {
 						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, 3 );
 						dstpixel = dstpixel + ( 3 );
 						srcmask = srcmask >> ( 1 );
@@ -133,9 +138,11 @@ static Image* anyToTrue( Image* src, Image* dst,
 							srcpixel = srcpixel + 1;
 							srcmask= 0x80;
 						}
+						x = x + 1;
 					}
 				} else {	// less usual case
-					for ( x= 0; x < clipw; x++ ) {
+					x = 0;
+					while ( x < clipw ) {
 						valToMem( ( *srcpixel & srcmask ? fg : bg ), dstpixel, dst->pixlen );
 						dstpixel = dstpixel + ( dst->pixlen );
 						srcmask = srcmask >> ( 1 );
@@ -143,10 +150,12 @@ static Image* anyToTrue( Image* src, Image* dst,
 							srcpixel = srcpixel + 1;
 							srcmask= 0x80;
 						}
+						x = x + 1;
 					}
 				}
 				dstline = dstline + ( dstlinelen );
 				srcline = srcline + ( srclinelen );
+				y = y + 1;
 			}
 			break;
 
@@ -158,10 +167,12 @@ static Image* anyToTrue( Image* src, Image* dst,
 			srcline= src->data;
 
 			if( src->pixlen == 1 ) {	// the usual case
-				for ( y= 0; y < cliph; y++ ) {
+				y = 0;
+				while ( y < cliph ) {
 					dstpixel= dstline + dststart;
 					srcpixel= srcline;
-					for ( x= 0; x < clipw; x++ ) {
+					x = 0;
+					while ( x < clipw ) {
 						pixval= memToVal( srcpixel, 1 );
 						if ( pixval < src->rgb.used ) {
 							*( dstpixel++ )= src->rgb.red[pixval] >> 8;
@@ -173,15 +184,19 @@ static Image* anyToTrue( Image* src, Image* dst,
 							*( dstpixel++ )= 0;
 						}
 						srcpixel = srcpixel + ( 1 );
+						x = x + 1;
 					}
 					dstline = dstline + ( dstlinelen );
 					srcline = srcline + ( srclinelen );
+					y = y + 1;
 				}
 			} else {	// the less usual
-				for ( y= 0; y < cliph; y++ ) {
+				y = 0;
+				while ( y < cliph ) {
 					dstpixel= dstline + dststart;
 					srcpixel= srcline;
-					for ( x= 0; x < clipw; x++ ) {
+					x = 0;
+					while ( x < clipw ) {
 						pixval= memToVal( srcpixel, src->pixlen );
 						if ( pixval < src->rgb.used ) {
 							*( dstpixel++ )= src->rgb.red[pixval] >> 8;
@@ -193,9 +208,11 @@ static Image* anyToTrue( Image* src, Image* dst,
 							*( dstpixel++ )= 0;
 						}
 						srcpixel = srcpixel + ( src->pixlen );
+						x = x + 1;
 					}
 					dstline = dstline + ( dstlinelen );
 					srcline = srcline + ( srclinelen );
+					y = y + 1;
 				}
 			}
 			break;
@@ -207,16 +224,20 @@ static Image* anyToTrue( Image* src, Image* dst,
 			dstline= dst->data + (  ( size_t )aty *  ( size_t )dstlinelen );
 			srcline= src->data;
 
-			for ( y= 0; y < cliph; y++ ) {
+			y = 0;
+			while ( y < cliph ) {
 				dstpixel= dstline + dststart;
 				srcpixel= srcline;
-				for ( x= 0; x < clipw; x++ ) {
+				x = 0;
+				while ( x < clipw ) {
 					*( dstpixel++ )= *( srcpixel++ );
 					*( dstpixel++ )= *( srcpixel++ );
 					*( dstpixel++ )= *( srcpixel++ );
+					x = x + 1;
 				}
 				dstline = dstline + ( dstlinelen );
 				srcline = srcline + ( srclinelen );
+				y = y + 1;
 			}
 			break;
 	}
@@ -270,8 +291,8 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 		cliph = ( unsigned int )( dst_h - y_pos );
 	}
 
-	// extra clipping required for negative offsets
-
+	// negative offsets require extra clipping
+	
 	if ( atx < 0 || aty < 0 ) {
 		int clipx;
 		int clipy;
@@ -304,7 +325,7 @@ Image* merge( Image* idst, Image* isrc, int atx, int aty, ImageOptions* imgopp )
 	}
 
 	if ( IS_BINARYP( dst ) && IS_BINARYP( src ) ) {
-		outimage = bitmapToBitmap( src, dst, ( unsigned int )atx, ( unsigned int )aty, clipw, cliph );
+		outimage = binaryToBinary( src, dst, ( unsigned int )atx, ( unsigned int )aty, clipw, cliph );
 	} else {
 		if ( !IS_TRUEP( dst ) ) {
 			Image* tmp;
