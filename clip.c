@@ -7,36 +7,266 @@
 // 19891004 Copyright 1989, 1991 Jim Frost. See file "copyright.h".
 //
 
-
 #include "xli.h"
 
+// Common arguments for the per-type clip helpers:
+//   simage       - source image to clip
+//   clipx, clipy - top-left origin in source image coordinates (clamped >= 0)
+//   clipw, cliph - requested destination image dimensions
+//   dclipx, dclipy - top-left offset in destination image where clipped source lands
+//   dclipw, dcliph - width and height of the overlapping region copied from simage
+//   border_shows - TRUE if any part of the destination falls outside simage
+//   border_pv    - pixel value used to fill the destination border when border_shows is TRUE
 
+// d: clip a 1-bit binary image into a new destination Image
+static Image* clipBinaryImage( const Image* simage, int clipx, int clipy,
+                               unsigned int clipw, unsigned int cliph,
+                               int dclipx, int dclipy,
+                               unsigned int dclipw, unsigned int dcliph,
+                               bool border_shows, Pixel border_pv )
+{
+	Image* dimage;
+	unsigned int x;
+	unsigned int y;
+	unsigned int slinelen;
+	unsigned int dlinelen;
+	unsigned int start;
+	unsigned int dstart;
+	byte startmask;
+	byte smask;
+	byte dstartmask;
+	byte dmask;
+	byte* sp;
+	byte* sline;
+	byte* dp;
+	byte* dline;
+
+	// this could be sped up; i don't care
+	dimage = newBinaryImage( clipw, cliph );
+	for ( x = 0; x < simage->rgb.used; x++ ) {
+		*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
+		*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
+		*( dimage->rgb.blue + x ) = *( simage->rgb.blue + x );
+	}
+	if ( border_shows ) {
+		fill( dimage, 0, 0, clipw, cliph, border_pv );
+	}
+	slinelen = ( simage->width / 8 ) + ( simage->width % 8 ? 1 : 0 );
+	start = ( unsigned int )clipx / 8;
+	startmask = ( byte )( 0x80 >> ( ( unsigned int )clipx % 8 ) );
+	sline = simage->data + ( slinelen * ( unsigned int )clipy );
+	dlinelen = ( clipw / 8 ) + ( clipw % 8 ? 1 : 0 );
+	dstart = ( unsigned int )dclipx / 8;
+	dstartmask = ( byte )( 0x80 >> ( ( unsigned int )dclipx % 8 ) );
+	dline = dimage->data + ( dlinelen * ( unsigned int )dclipy );
+	for ( y = 0; y < dcliph; y++ ) {
+		sp = sline + start;
+		dp = dline + dstart;
+		smask = startmask;
+		dmask = dstartmask;
+		for ( x = 0; x < dclipw; x++ ) {
+			if ( *sp & smask ) {
+				*dp = ( byte )( *dp | dmask );
+			} else {
+				*dp = ( byte )( *dp & ( byte )( ~dmask ) );
+			}
+			if ( !( smask >>= 1 ) ) {
+				smask = 0x80;
+				sp = sp + 1;
+			}
+			if ( !( dmask >>= 1 ) ) {
+				dmask = 0x80;
+				dp = dp + 1;
+			}
+		}
+		sline = sline + slinelen;
+		dline = dline + dlinelen;
+	}
+	return( dimage );
+}
+
+// d: clip a colormap image into a new destination Image
+static Image* clipCMapImage( const Image* simage, int clipx, int clipy,
+                             unsigned int clipw, unsigned int cliph,
+                             int dclipx, int dclipy,
+                             unsigned int dclipw, unsigned int dcliph,
+                             bool border_shows, Pixel border_pv )
+{
+	Image* dimage;
+	unsigned int x;
+	unsigned int y;
+	unsigned int slinelen;
+	unsigned int dlinelen;
+	unsigned int start;
+	unsigned int dstart;
+	byte* sp;
+	byte* sline;
+	byte* dp;
+	byte* dline;
+
+	dimage = newCMapImage( clipw, cliph, simage->depth );
+	for ( x = 0; x < simage->rgb.used; x++ ) {
+		*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
+		*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
+		*( dimage->rgb.blue + x ) = *( simage->rgb.blue + x );
+	}
+	dimage->rgb.used = simage->rgb.used;
+	if ( border_shows ) {
+		fill( dimage, 0, 0, clipw, cliph, border_pv );
+	}
+	slinelen = simage->width * simage->pixlen;
+	start = ( unsigned int )clipx * simage->pixlen;
+	sline = simage->data + ( ( unsigned int )clipy * slinelen );
+	dlinelen = simage->pixlen * clipw;
+	dstart = ( unsigned int )dclipx * simage->pixlen;
+	dline = dimage->data + ( ( unsigned int )dclipy * dlinelen );
+	for ( y = 0; y < dcliph; y++ ) {
+		sp = sline + start;
+		dp = dline + dstart;
+		memcpy( dp, sp, ( size_t )simage->pixlen * ( size_t )dclipw );
+		sline = sline + slinelen;
+		dline = dline + dlinelen;
+	}
+	return( dimage );
+}
+
+// d: clip a true-color image into a new destination Image
+static Image* clipTrueImage( const Image* simage, int clipx, int clipy,
+                             unsigned int clipw, unsigned int cliph,
+                             int dclipx, int dclipy,
+                             unsigned int dclipw, unsigned int dcliph,
+                             bool border_shows, Pixel border_pv )
+{
+	Image* dimage;
+	unsigned int y;
+	unsigned int slinelen;
+	unsigned int dlinelen;
+	unsigned int start;
+	unsigned int dstart;
+	byte* sp;
+	byte* sline;
+	byte* dp;
+	byte* dline;
+
+	dimage = newTrueImage( clipw, cliph );
+	if ( border_shows ) {
+		fill( dimage, 0, 0, clipw, cliph, border_pv );
+	}
+	slinelen = simage->width * simage->pixlen;
+	start = ( unsigned int )clipx * simage->pixlen;
+	sline = simage->data + ( ( unsigned int )clipy * slinelen );
+	dlinelen = simage->pixlen * clipw;
+	dstart = ( unsigned int )dclipx * simage->pixlen;
+	dline = dimage->data + ( ( unsigned int )dclipy * dlinelen );
+	for ( y = 0; y < dcliph; y++ ) {
+		sp = sline + start;
+		dp = dline + dstart;
+		memcpy( dp, sp, ( size_t )simage->pixlen * ( size_t )dclipw );
+		sline = sline + slinelen;
+		dline = dline + dlinelen;
+	}
+	return( dimage );
+}
+
+// d: resolve border pixel value for clipped images, expanding simage if needed
+//   simage     - current working image (may be replaced if promoted)
+//   iimage     - original caller image (never freed by this helper)
+//   imgopp     - clip options including optional border color
+//   border_pv  - output pixel value for border fills
+static Image* resolveClipBorderPixel( Image* simage, Image* iimage,
+                                      const ImageOptions* imgopp, Pixel* border_pv )
+{
+	Intensity red;
+	Intensity green;
+	Intensity blue;
+	Pixel pv = 0;
+
+	if ( imgopp->border ) {
+		red = imgopp->bordercol.red;
+		green = imgopp->bordercol.green;
+		blue = imgopp->bordercol.blue;
+	} else {
+		red = green = blue = 0; // default is black
+	}
+
+	// Gamma correct the background colour to suit image
+	red = ( int )( 0.5 + 65535 * pow( ( double )red / 65535.0, 1.0 / simage->gamma ) );
+	green = ( int )( 0.5 + 65535 * pow( ( double )green / 65535.0, 1.0 / simage->gamma ) );
+	blue = ( int )( 0.5 + 65535 * pow( ( double )blue / 65535.0, 1.0 / simage->gamma ) );
+
+	switch ( simage->type ) {
+		case MB_BINARY:
+		case MB_CMAP: {
+			unsigned int idx;
+
+			for ( idx = 0; idx < simage->rgb.used; idx++ ) {
+				if ( *( simage->rgb.red + idx ) == red
+				      && *( simage->rgb.green + idx ) == green
+				      && *( simage->rgb.blue + idx ) == blue ) {
+					break;
+				}
+			}
+			pv = idx;
+
+			if ( pv >= simage->rgb.used ) {
+				// Failed to find exact color
+				pv = simage->rgb.used;
+				if ( pv >= simage->rgb.size ) { // can't fit another
+					compact_cmap( simage, FALSE ); // try compressing image
+					pv = simage->rgb.used;
+				}
+				if ( pv < simage->rgb.size ) { // can fit another
+					*( simage->rgb.red + pv ) = red;
+					*( simage->rgb.green + pv ) = green;
+					*( simage->rgb.blue + pv ) = blue;
+					simage->rgb.used = simage->rgb.used + 1;
+				} else { // else need more color space
+					Image* tmp;
+
+					if ( simage->depth >= 16 ) { // don't create MB_CMAP with depth > 16
+						tmp = expandtotrue( simage );
+						pv = CMAP_TO_TRUE( red, green, blue );
+					} else { // add more depth (copes with bitmap)
+						tmp = expandMB_CMAPdepth( simage, simage->depth + 1 );
+						*( tmp->rgb.red + pv ) = red;
+						*( tmp->rgb.green + pv ) = green;
+						*( tmp->rgb.blue + pv ) = blue;
+						tmp->rgb.used = tmp->rgb.used + 1;
+					}
+					// free intermediate image, keep source
+					if ( simage != tmp && simage != iimage ) {
+						freeImage( simage );
+					}
+					simage = tmp;
+				}
+			}
+			break;
+		}
+
+		case MB_TRUE:
+			pv = CMAP_TO_TRUE( red, green, blue );
+			break;
+
+		default:
+			printf( "clip: Unsupported image type\n" );
+			exit( 1 );
+	}
+
+	*border_pv = pv;
+	return( simage );
+}
 
 Image* clip( Image* iimage, int clipx, int clipy,
              unsigned int clipw, unsigned int cliph, ImageOptions* imgopp )
 {
 	Image* simage = iimage;
 	Image* dimage;
-	int  dclipx;
-	int  dclipy;
-	unsigned int  dclipw;
-	unsigned int  dcliph;
-	unsigned int  x;
-	unsigned int  y;
-	unsigned int  slinelen;
-	unsigned int  dlinelen;
-	unsigned int  start;
-	unsigned int  dstart;
-	byte          startmask;
-	byte          smask;
-	byte          dstartmask;
-	byte          dmask;
-	byte*          sp;
-	byte* sline;
-	byte* dp;
-	byte* dline;
-	bool       border_shows = FALSE;
-	Pixel         border_pv = 0;
+	int dclipx;
+	int dclipy;
+	unsigned int dclipw;
+	unsigned int dcliph;
+	bool border_shows = FALSE;
+	Pixel border_pv = 0;
 
 	if ( globals.verbose ) {
 		printf( "  Clipping image..." );
@@ -44,7 +274,6 @@ Image* clip( Image* iimage, int clipx, int clipy,
 	}
 
 	// sane-ify clip area with respect to dimage
-
 	dclipx = 0;
 	dclipy = 0;
 	dclipw = clipw;
@@ -102,166 +331,42 @@ Image* clip( Image* iimage, int clipx, int clipy,
 	}
 
 	// If the background is going to show after clipping
-	// (ie. we are clipping the image to to make it larger
+	// (ie. we are clipping the image to make it larger
 	// rather than smaller), then look up a suitable pixel
 	// value to use as the background value. If we can't find
 	// a close match, allocate a new color, or as a last
 	// resort, convert the image to a true color image
-
 	if ( border_shows ) {
-		Intensity red;
-		Intensity green;
-		Intensity blue;
-		if ( imgopp->border ) {
-			red = imgopp->bordercol.red;
-			green = imgopp->bordercol.green;
-			blue = imgopp->bordercol.blue;
-		} else {
-			red = green = blue = 0;	// default is black
-		}
-
-		// Gamma correct the background colour to suit image
-		red = ( int )( 0.5 + 65535 * pow( ( double )red / 65535.0, 1.0/simage->gamma ) );
-		green = ( int )( 0.5 + 65535 * pow( ( double )green / 65535.0, 1.0/simage->gamma ) );
-		blue = ( int )( 0.5 + 65535 * pow( ( double )blue / 65535.0, 1.0/simage->gamma ) );
-
-		switch ( simage->type ) {
-			case MB_BINARY:
-			case MB_CMAP:
-
-				for ( border_pv= 0; border_pv < simage->rgb.used; border_pv++ ) {
-					if ( *( simage->rgb.red + border_pv ) == red
-					      && *( simage->rgb.green + border_pv ) == green
-					      && *( simage->rgb.blue + border_pv ) == blue ) {
-						break;
-					}
-				}
-
-				if ( border_pv >= simage->rgb.used ) {
-					// Failed to find exact color
-					border_pv = simage->rgb.used;
-					if ( border_pv >=  simage->rgb.size ) {	// can't fit another
-						compact_cmap( simage, FALSE );		// try compressing image
-						border_pv = simage->rgb.used;
-					}
-					if ( border_pv <  simage->rgb.size ) {	// can fit another
-						*( simage->rgb.red + border_pv ) = red;
-						*( simage->rgb.green + border_pv ) = green;
-						*( simage->rgb.blue + border_pv ) = blue;
-						simage->rgb.used = simage->rgb.used + 1;
-					} else {	// else need more color space
-						Image* tmp;
-						if ( simage->depth >= 16 ) {	// don't create MB_CMAP with depth > 16
-							tmp = expandtotrue( simage );
-							border_pv =  CMAP_TO_TRUE( red,green,blue );
-						} else {	// add more depth (copes with bitmap)
-							tmp = expandMB_CMAPdepth( simage,simage->depth+1 );
-							*( tmp->rgb.red + border_pv ) = red;
-							*( tmp->rgb.green + border_pv ) = green;
-							*( tmp->rgb.blue + border_pv ) = blue;
-							tmp->rgb.used = tmp->rgb.used + 1;
-						}
-						// free intermediate image, keep source
-						if ( simage != tmp && simage != iimage ) {
-							freeImage( simage );
-						}
-						simage = tmp;
-					}
-				}
-				break;
-			case MB_TRUE:
-				border_pv =  CMAP_TO_TRUE( red,green,blue );
-				break;
-			default:
-				printf( "clip: Unsupported image type\n" );
-				exit( 1 );
-		}
+		simage = resolveClipBorderPixel( simage, iimage, imgopp, &border_pv );
 	}
 
 	switch ( simage->type ) {
 		case MB_BINARY:
-
-			// this could be sped up; i don't care
-
-			dimage= newBinaryImage( clipw, cliph );
-			for ( x= 0; x < simage->rgb.used; x++ ) {
-				*( dimage->rgb.red + x )= *( simage->rgb.red + x );
-				*( dimage->rgb.green + x )= *( simage->rgb.green + x );
-				*( dimage->rgb.blue + x )= *( simage->rgb.blue + x );
-			}
-			if ( border_shows ) {
-				fill( dimage, 0, 0, clipw, cliph, border_pv );
-			}
-			slinelen= ( simage->width / 8 ) + ( simage->width % 8 ? 1 : 0 );
-			start= clipx / 8;
-			startmask= 0x80 >> ( clipx % 8 );
-			sline= simage->data + ( slinelen * clipy );
-			dlinelen= ( clipw / 8 ) + ( clipw % 8 ? 1 : 0 );
-			dstart= dclipx / 8;
-			dstartmask= 0x80 >> ( dclipx % 8 );
-			dline= dimage->data + ( dlinelen * dclipy );
-			for ( y= 0; y < dcliph; y++ ) {
-				sp= sline + start;
-				dp= dline + dstart;
-				smask= startmask;
-				dmask= dstartmask;
-				for ( x= 0; x < dclipw; x++ ) {
-					if ( *sp & smask ) {
-						( *dp ) = ( *dp ) | ( dmask );
-					} else {
-						( *dp ) = ( *dp ) & ( ~dmask );
-					}
-					if ( ! ( smask >>= 1 ) ) {
-						smask= 0x80;
-						sp = sp + 1;
-					}
-					if ( ! ( dmask >>= 1 ) ) {
-						dmask= 0x80;
-						dp = dp + 1;
-					}
-				}
-				sline = sline + ( slinelen );
-				dline = dline + ( dlinelen );
-			}
+			dimage = clipBinaryImage( simage, clipx, clipy, clipw, cliph,
+			                          dclipx, dclipy, dclipw, dcliph,
+			                          border_shows, border_pv );
 			break;
 
 		case MB_CMAP:
-		case MB_TRUE:
-			if ( IS_CMAPP( simage ) ) {
-				dimage= newCMapImage( clipw, cliph, simage->depth );
-				for ( x= 0; x < simage->rgb.used; x++ ) {
-					*( dimage->rgb.red + x )= *( simage->rgb.red + x );
-					*( dimage->rgb.green + x )= *( simage->rgb.green + x );
-					*( dimage->rgb.blue + x )= *( simage->rgb.blue + x );
-				}
-				dimage->rgb.used= simage->rgb.used;
-			} else {
-				dimage= newTrueImage( clipw, cliph );
-			}
-			if ( border_shows ) {
-				fill( dimage, 0, 0, clipw, cliph, border_pv );
-			}
-			slinelen= simage->width * simage->pixlen;
-			start= clipx * simage->pixlen;
-			sline= simage->data + ( clipy * slinelen );
-			dlinelen = simage->pixlen * clipw;
-			dstart= dclipx * simage->pixlen;
-			dline= dimage->data + ( dclipy * dlinelen );
-			for ( y= 0; y < dcliph; y++ ) {
-				sp= sline + start;
-				dp= dline + dstart;
-				memcpy( dp, sp, ( size_t )simage->pixlen * ( size_t )dclipw );
-				sline = sline + ( slinelen );
-				dline = dline + ( dlinelen );
-			}
+			dimage = clipCMapImage( simage, clipx, clipy, clipw, cliph,
+			                        dclipx, dclipy, dclipw, dcliph,
+			                        border_shows, border_pv );
 			break;
+
+		case MB_TRUE:
+			dimage = clipTrueImage( simage, clipx, clipy, clipw, cliph,
+			                        dclipx, dclipy, dclipw, dcliph,
+			                        border_shows, border_pv );
+			break;
+
 		default:
 			printf( "clip: Unsupported image type\n" );
 			exit( 1 );
 	}
-	dimage->title= dupString( simage->title );
-	dimage->gamma= simage->gamma;
-	if ( simage != iimage ) {	// free intermediate image, keep source
+
+	dimage->title = dupString( simage->title );
+	dimage->gamma = simage->gamma;
+	if ( simage != iimage ) { // free intermediate image, keep source
 		freeImage( simage );
 	}
 	if ( globals.verbose ) {
