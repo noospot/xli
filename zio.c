@@ -459,7 +459,7 @@ bool _zopen( ZFILE* zf )
 	return ( TRUE );
 }
 
-// The function zgetc, rather than the macro
+// The function zgetc
 int _zgetc( ZFILE* zf )
 {
 	byte c;

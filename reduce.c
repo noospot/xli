@@ -64,7 +64,7 @@ static inline long quantErrorBucket( int r1, int g1, int b1,
 // in the colormap are scaled to be between zero and this number.
 
 
-// square a signed integer distance without macro double-evaluation
+// square a signed integer distance
 static inline long squareLong( long v )
 {
 	return( v * v );
