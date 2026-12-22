@@ -30,6 +30,31 @@ static inline Intensity scaleSample( unsigned int val, unsigned int maxval,
 }
 
 
+// d: read palette tRNS alpha table if present; returns entry count or 0
+static int get_palette_trns( png_struct* png, png_info* info,
+                             png_byte** trans_alpha, int* num_trans )
+{
+	png_color_16* trans_color = NULL;
+
+	*trans_alpha = NULL;
+	*num_trans = 0;
+
+	if ( PNG_COLOR_TYPE_PALETTE != png_get_color_type( png, info ) ) {
+		return( 0 );
+	}
+	if ( !png_get_valid( png, info, PNG_INFO_tRNS ) ) {
+		return( 0 );
+	}
+	if ( png_get_tRNS( png, info, trans_alpha, num_trans, &trans_color ) == 0 ) {
+		return( 0 );
+	}
+	if ( *trans_alpha == NULL || *num_trans <= 0 ) {
+		return( 0 );
+	}
+	return( *num_trans );
+}
+
+
 // check to see if a file is a png file using png_check_sig()
 static int check_png( strbyte* file_name )
 {
@@ -74,7 +99,25 @@ static void describe_png( strbyte* name, png_struct* png, png_info* info )
 		printf( "with an alpha channel, " );
 	}
 	if ( png_get_valid( png, info, PNG_INFO_tRNS ) ) {
-		printf( "with transparency " );
+		png_byte* trns_alpha = NULL;
+		int num_trns = 0;
+
+		if ( get_palette_trns( png, info, &trns_alpha, &num_trns ) > 0 ) {
+			int i = 0;
+			bool partial = FALSE;
+
+			while ( i < num_trns ) {
+				if ( trns_alpha[i] > 0 && trns_alpha[i] < 255 ) {
+					partial = TRUE;
+					break;
+				}
+				i = i + 1;
+			}
+			printf( "with %s palette alpha, %d entries, ",
+			        partial ? "" : "binary", num_trns );
+		} else {
+			printf( "with tRNS chunk, " );
+		}
 	}
 	if ( png_get_valid( png, info, PNG_INFO_bKGD ) ) {
 		png_color_16* bg;
@@ -82,7 +125,7 @@ static void describe_png( strbyte* name, png_struct* png, png_info* info )
 
 		png_get_bKGD( png, info, &bg );
 		d = ( bd + 3 ) / 4;
-		printf( "background = " );
+		printf( "background " );
 		if ( !( ct & PNG_COLOR_MASK_COLOR ) ) {
 			printf( "#%0*x", d, bg->gray );
 		} else if ( PNG_COLOR_TYPE_PALETTE == ct ) {
@@ -94,8 +137,7 @@ static void describe_png( strbyte* name, png_struct* png, png_info* info )
 			printf( "index %d: #%02x%02x%02x", bg->index,
 			        bp->red, bp->green, bp->blue );
 		} else {
-			printf( "#%0*x%0*x%0*x", d, bg->red, d, bg->green,
-			        d, bg->blue );
+			printf( "#%0*x%0*x%0*x", d, bg->red, d, bg->green, d, bg->blue );
 		}
 		printf( " " );
 	}
@@ -139,6 +181,9 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	jmp_buf jmpbuf;
 	int bit_depth;
 	int color_type;
+	png_byte* trns_alpha = NULL;
+	int num_trns = 0;
+	bool has_palette_trns = FALSE;
 
 	// open the file
 	if ( !check_png( fullname ) ) {
@@ -196,15 +241,19 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 
 	bit_depth = png_get_bit_depth( png, info );
 	color_type = png_get_color_type( png, info );
+	has_palette_trns = ( get_palette_trns( png, info, &trns_alpha, &num_trns ) > 0 );
+
 	if ( bit_depth < 8 && ( PNG_COLOR_TYPE_RGB == color_type ||
 	                        PNG_COLOR_TYPE_RGB_ALPHA == color_type ) ) {
 		png_set_expand( png );
 	}
 
 	// Set the background color to draw transparent and alpha images over
-	if ( ( color_type & PNG_COLOR_MASK_ALPHA ) ||
-	      ( png_get_valid( png, info, PNG_INFO_tRNS ) && ( opt->bg ||
-	                  png_get_valid( png, info, PNG_INFO_bKGD ) ) ) ) {
+	if ( ( color_type & PNG_COLOR_MASK_ALPHA )
+	     || has_palette_trns
+	     || ( png_get_valid( png, info, PNG_INFO_tRNS )
+	          && ( opt->bg
+	               || png_get_valid( png, info, PNG_INFO_bKGD ) ) ) ) {
 		png_color_16 bg;
 		int expand = 0;
 		int gflag = PNG_BACKGROUND_GAMMA_SCREEN;
@@ -238,8 +287,8 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		png_set_background( png, &bg, gflag, expand, gval );
 		png_set_strip_alpha( png );
 	}
-	if ( bit_depth < 8 && ( bit_depth > 1 ||
-	                        PNG_COLOR_TYPE_GRAY != color_type ) ) {
+	if ( bit_depth < 8
+	     && ( bit_depth > 1 || PNG_COLOR_TYPE_GRAY != color_type ) ) {
 		if ( PNG_COLOR_TYPE_GRAY == color_type ) {
 			orig_depth = bit_depth;
 		}
@@ -273,10 +322,12 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		image = newCMapImage( png_get_image_width( png, info ),
 		                      png_get_image_height( png, info ), bit_depth );
 		png_get_PLTE( png, info, &pp, &np );
-		for ( i = 0; i < np; ++i ) {
+		i = 0;
+		while ( i < np ) {
 			image->rgb.red[i] = pp[i].red * 0x101;
 			image->rgb.green[i] = pp[i].green * 0x101;
 			image->rgb.blue[i] = pp[i].blue * 0x101;
+			i = i + 1;
 		}
 		image->rgb.used = np;
 	} else if ( PNG_COLOR_TYPE_GRAY == color_type ) {
@@ -294,7 +345,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 			image->rgb.red[i] = scaleSample( i, maxval, 0xffff );
 			image->rgb.green[i] = scaleSample( i, maxval, 0xffff );
 			image->rgb.blue[i] = scaleSample( i, maxval, 0xffff );
-			i = i + 1 ;
+			i = i + 1;
 		}
 		image->rgb.used = maxval + 1;
 	} else {
@@ -302,11 +353,15 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		                      png_get_image_height( png, info ) );
 	}
 	{
-		double g;
+		double g = 1.0;
+		bool have_gama = FALSE;
+
 		if ( png_get_valid( png, info, PNG_INFO_gAMA ) && image->type != MB_BINARY ) {
-			png_get_gAMA( png, info, &g );
+			if ( png_get_gAMA( png, info, &g ) && g > 0.0 ) {
+				have_gama = TRUE;
+			}
 		}
-		if ( FILE_GAMMA ) {
+		if ( FILE_GAMMA && have_gama ) {
 			image->gamma = 1.0 / g;
 		} else {
 			image->gamma = opt->gamma;
@@ -336,8 +391,10 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		unsigned int i;
 
 		row = ( byte** ) lcalloc( image->height * sizeof( byte* ) );
-		for ( i = 0; i < image->height; ++i ) {
+		i = 0;
+		while ( i < image->height ) {
 			row[i] = image->data + i * png_get_rowbytes( png, info );
+			i = i + 1;
 		}
 	}
 
@@ -363,13 +420,15 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 
 		title = opt->name;
 		num_text = png_get_text( png, info, &text, ( int* ) 0 );
-		for ( i = 0; i < num_text; ++i ) {
+		i = 0;
+		while ( i < num_text ) {
 			if ( verbose ) {
 				printf( "%s: %s\n", text[i].key, text[i].text );
 			}
 			if ( !strcmp( text[i].key, TITLE_KEYWORD ) ) {
 				title = text[i].text;
 			}
+			i = i + 1;
 		}
 		image->title = dupString( title );
 	}
