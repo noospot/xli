@@ -130,7 +130,7 @@ File input resources:
        /∗ Read some data into a buffer ∗/ 
        int zread( ZFILE ∗zf,byte ∗ buf, int len)
 
-       /∗ Macro that returns a byte from the file. ∗/ 
+       /∗ Returns a byte from the file. ∗/ 
        byte ∗zgetc(ZFILE ∗zf)
 
        /∗ Function that reads a string into a buffer ∗/ 
@@ -176,16 +176,16 @@ File input resources:
 	void zreset(strbyte ∗filename)
 
 
-       Some macros are provided to facilitate  reading	and  writing  elements
+       Some functions are provided to facilitate  reading	and  writing  elements
        larger than a byte from/to a data buffer according to the desired endianness:
 
        Big endian: 
-       #define memToVal(PTR,LEN)
-       #define valToMem(VAL,PTR,LEN)
+       unsigned long memToVal(PTR,LEN)
+       void valToMem(VAL,PTR,LEN)
 
        Little Endian:
-       #define memToValLSB(PTR,LEN)
-       #define valToMemLSB(VAL,PTR,LEN)
+       unsigned long memToValLSB(PTR,LEN)
+       void valToMemLSB(VAL,PTR,LEN)
 
 
 Memory allocation:
