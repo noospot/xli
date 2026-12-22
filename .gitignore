@@ -9,3 +9,4 @@ xli
 debian/files
 debian/xli.debhelper.log
 debian/xli.substvars
+debian/debhelper-build-stamp
