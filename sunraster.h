@@ -8,6 +8,10 @@
 //
 
 
+
+#ifndef XLI_SUNRASTER_H
+#define XLI_SUNRASTER_H
+
 struct rheader {
 	byte magic[4];   // magic number
 	byte width[4];   // width of image in pixels
@@ -44,3 +48,5 @@ struct rheader {
 #define RESC 128 // run-length encoding escape
 
 #define SUN_MAX_MAP_BYTES 768 // colormap max bytesize
+
+#endif /* XLI_SUNRASTER_H */

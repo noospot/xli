@@ -8,6 +8,10 @@
 //
 //
 
+
+#ifndef XLI_IMAGETYPES_H
+#define XLI_IMAGETYPES_H
+
 Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
 Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose );
@@ -77,3 +81,5 @@ int tgaIdent( strbyte* fullname, strbyte* name );
 	int tiffIdent( strbyte* filename_with_path, strbyte* name );
 #endif
 int sgiIdent( strbyte* fullname, strbyte* name );
+
+#endif /* XLI_IMAGETYPES_H */

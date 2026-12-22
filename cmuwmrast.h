@@ -6,6 +6,10 @@
 
 
 
+
+#ifndef XLI_CMUWMRAST_H
+#define XLI_CMUWMRAST_H
+
 struct cmuwm_header {
 	byte magic[4];
 	byte width[4];
@@ -14,3 +18,5 @@ struct cmuwm_header {
 };
 
 #define CMUWM_MAGIC 0xf10040bb
+
+#endif /* XLI_CMUWMRAST_H */

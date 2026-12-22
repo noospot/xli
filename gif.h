@@ -10,6 +10,10 @@
 
 
 // gif return codes
+
+#ifndef XLI_GIF_H
+#define XLI_GIF_H
+
 #define GIF_OK            0   // ok
 #define GIF_END          1   // no more images
 // gif errors codes
@@ -100,3 +104,5 @@ strbyte* gif_version_name[] = {
 #define GIF_MIN_CODESIZE 2
 #define GIF_MAX_CODESIZE 12
 #define GIF_MAX_BLOCKSIZE 255
+
+#endif /* XLI_GIF_H */

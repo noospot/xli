@@ -9,8 +9,6 @@
 //
 //
 
-#define MIN(a,b) ( (a)<(b) ? (a) : (b))
-
 #include "xli.h"
 #include "imagetypes.h"
 #include "rle.h"

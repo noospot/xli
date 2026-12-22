@@ -1,8 +1,8 @@
 // xli.h
 //
 //
-//
-// 19890621 Copyright 1989 Jim Frost.  See included file "copyright.h"
+// 1989-2027 xli developers
+// 19890621 Copyright 1989 Jim Frost.  See file "copyright.h"
 //
 
 #ifndef XLI_H
@@ -28,14 +28,7 @@
 #include "patchlevel.h"
 
 
-typedef uint8_t byte;	// unsigned byte type
-typedef int8_t sbyte;
-typedef char strbyte;
-
-#ifndef FALSE
-	#define FALSE 0
-	#define TRUE (!FALSE)
-#endif
+// xli limits
 
 // pixel max depth
 // some TIFF could have depth 256
@@ -43,15 +36,24 @@ typedef char strbyte;
 // default, since image filetypes are having specific other limits
 #define XLI_MAX_WIDTH       32768
 #define XLI_MAX_HEIGHT      32768
+#ifndef XLI_INIT_MAXIMAGES
+	#define XLI_INIT_MAXIMAGES 1024
+#endif
 
+// xli types
+typedef uint8_t byte;	// unsigned byte
+typedef int8_t sbyte;   // signed byte
+typedef char strbyte;   // sign depend on c implmentation
+
+#ifndef FALSE
+	#define FALSE 0
+	#define TRUE (!FALSE)
+#endif
 
 #include "ddxli.h"
 #include "image.h"
 #include "options.h"
 
-#ifndef INIT_MAXIMAGES
-	#define INIT_MAXIMAGES 1024
-#endif
 
 // image name and option structure used when processing arguments
 typedef struct {
@@ -135,7 +137,7 @@ typedef struct {
 // Global declarations
 extern GlobalsRec globals;
 
-#define CURRFUNC(aa) (globals.lastfunc = (aa))
+#define CURRFUNC(aa) ( globals.lastfunc = (aa) )
 
 // Gamma correction stuff
 

@@ -5,6 +5,10 @@
 
 
 // image bfType
+
+#ifndef XLI_BMP_H
+#define XLI_BMP_H
+
 #define C_WIN		1
 #define C_OS2		2
 #define C_OS2_V2	3
@@ -155,3 +159,5 @@ static inline const strbyte* bmp_comp_label( const bmpHeader* hp )
 	}
 
 }
+
+#endif /* XLI_BMP_H */

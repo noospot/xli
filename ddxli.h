@@ -21,7 +21,6 @@
 #include <X11/extensions/XShm.h>
 
 
-
 // xli specific data types
 typedef unsigned long Pixel;	    // what X thinks a pixel is
 typedef unsigned short Intensity;   // what X thinks an RGB intensity is

@@ -1,4 +1,8 @@
 // byte order: ARGB
+
+#ifndef XLI_XLI_WM_SYMBOL_H
+#define XLI_XLI_WM_SYMBOL_H
+
 static const uint32_t  xli_wm_symbol[2306] = {
 	48,48,
 	0x00323232,0x00323232,0x00323232,0x00323232,0x00323232,0x00323232,0x00323232,0x1f002129,
@@ -290,3 +294,5 @@ static const uint32_t  xli_wm_symbol[2306] = {
 	0xdd001e2c,0xcc001e2c,0xbf001d2c,0xb1001e2d,0xa4001e2c,0x96001f2c,0x76001e2b,0x4f001d2d,
 	0x1c001b2e,0x00323232,0x00323232,0x00323232,0x00323232,0x00323232,0x00323232,0x00323232
 };
+
+#endif /* XLI_XLI_WM_SYMBOL_H */

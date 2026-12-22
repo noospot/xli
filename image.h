@@ -1,4 +1,4 @@
-// image.h:
+// image.h
 // portable image type declarations
 //
 //
@@ -7,8 +7,6 @@
 
 #ifndef XLI_IMAGE_H
 #define XLI_IMAGE_H
-
-#include "xli.h"
 
 typedef struct rgbcmap {
 	unsigned int size;	// size of RGB cmap
