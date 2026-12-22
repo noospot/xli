@@ -80,7 +80,7 @@ int main( int argc, strbyte* argv[] )
 
 	CURRFUNC( "main" );
 
-	maximages = INIT_MAXIMAGES;
+	maximages = XLI_INIT_MAXIMAGES;
 	images = ( ImageOptions* ) lcalloc( maximages * sizeof( ImageOptions ) );
 
 	persist_ops.border = ( strbyte* ) 0;

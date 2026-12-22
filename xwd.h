@@ -7,6 +7,10 @@
 // 19900724 Copyright 1989 Jim Frost.  See file "copyright.h".
 //
 
+
+#ifndef XLI_XWD_H
+#define XLI_XWD_H
+
 #define XWD_VERSION 7 // XWD version we support
 
 #define sizeofGenericXWDHeader 100
@@ -79,3 +83,5 @@ typedef struct {
 #define NOT_XWD 0 // definitely not an XWD file
 #define XWD_MSB 1 // looks like XWD file created on MSBFirst machine
 #define XWD_LSB 2 // looks like XWD file created on LSBFirst machine
+
+#endif /* XLI_XWD_H */

@@ -4,6 +4,10 @@
 //
 //
 
+
+#ifndef XLI_TGA_H
+#define XLI_TGA_H
+
 #define TGA_HEADER_LEN 18
 
 // Header structure definition.
@@ -67,3 +71,5 @@ typedef struct {
 
 
 
+
+#endif /* XLI_TGA_H */

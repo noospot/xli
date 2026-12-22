@@ -7,6 +7,8 @@
 // 19891003 Copyright 1989 Jim Frost.  See file "copyright.h"
 //
 
+#ifndef XLI_OPTIONS_H 
+#define XLI_OPTIONS_H
 
 // enum with the options in it.
 // If adding an option here, adding its information to Options[] in options.c is
@@ -114,3 +116,9 @@ OptionId optionNumber( strbyte* arg );	// options.c
 #define isLocalOption(opno) ((((int)(opno) > (int)LOCAL_OPTIONS_START) && \
 			    ((int)(opno) < (int)LOCAL_OPTIONS_END))       \
 			    ? TRUE : FALSE)
+
+
+
+
+		
+#endif

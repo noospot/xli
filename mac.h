@@ -9,6 +9,10 @@
 // 1987 original code macin.h by Patrick Naughton, naughton@sun.soe.clarkson.edu
 //
 
+
+#ifndef XLI_MAC_H
+#define XLI_MAC_H
+
 #define MAC_MAGIC	0x0
 
 //  macin return codes
@@ -47,3 +51,5 @@ static const mac_err_string mac_err_strings[] = {
 #define ADD_HDR_LEN	128
 #define	MAX_LINES	720
 #define	BYTES_LINE	72
+
+#endif /* XLI_MAC_H */

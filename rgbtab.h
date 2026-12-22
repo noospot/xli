@@ -2,6 +2,10 @@
 // to allow X11 colors to be found when not running
 // in an X11 environment.
 
+
+#ifndef XLI_RGBTAB_H
+#define XLI_RGBTAB_H
+
 typedef struct {
 	strbyte* name;
 	byte red;
@@ -752,3 +756,5 @@ xliXColorTableEntry xliXColorTable[] = {
 	{ "grey100", 255, 255, 255, 255, 0},
 	{ "", 0, 0, 0, 255,0 }
 };
+
+#endif /* XLI_RGBTAB_H */

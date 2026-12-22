@@ -16,6 +16,10 @@
 //
 //
 
+
+#ifndef XLI_FBM_H
+#define XLI_FBM_H
+
 #define FBM_MAX_TITLE		80		// For title and credits
 
 #define BIG			1		// msb first byte order
@@ -69,3 +73,5 @@ typedef struct fbm_filehdr_struct {
 	strbyte	title[FBM_MAX_TITLE];	// Null terminated title
 	strbyte	credits[FBM_MAX_TITLE];	// Null terminated credits
 } FBMFILEHDR;
+
+#endif /* XLI_FBM_H */

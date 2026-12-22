@@ -26,6 +26,10 @@
 //
 //
 
+
+#ifndef XLI_RLE_H
+#define XLI_RLE_H
+
 enum sv_dispatch {
 	RUN_DISPATCH
 };
@@ -143,3 +147,5 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline );
 extern int dith_levels;	// target effective number of levels, default = 128
 extern int dith_np2;	// set non-zero to use non-power_of_2 matrix size
 extern int dith_size;	// effective size of the dither matrix chosen
+
+#endif /* XLI_RLE_H */
