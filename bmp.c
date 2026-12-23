@@ -25,7 +25,7 @@
 
 
 // d: extract unsigned 4-byte little-endian integer into unsigned long
-static inline unsigned long GULONG4( const uint8_t* bp )
+static inline unsigned long GULONG4( const byte* bp )
 {
 	unsigned long value = ( unsigned long )bp[0]
 	                      | ( ( unsigned long )bp[1] << 8 )
@@ -35,7 +35,7 @@ static inline unsigned long GULONG4( const uint8_t* bp )
 }
 
 // d: extract unsigned 2-byte little-endian integer into unsigned long
-static inline unsigned long GULONG2( const uint8_t* bp )
+static inline unsigned long GULONG2( const byte* bp )
 {
 	unsigned long value = ( unsigned long )bp[0]
 	                      | ( ( unsigned long )bp[1] << 8 );
@@ -43,7 +43,7 @@ static inline unsigned long GULONG2( const uint8_t* bp )
 }
 
 // d: extract unsigned 2-byte little-endian integer into unsigned int
-static inline unsigned int GUINT2( const uint8_t* bp )
+static inline unsigned int GUINT2( const byte* bp )
 {
 	unsigned int value = ( unsigned int )bp[0]
 	                     | ( ( unsigned int )bp[1] << 8 );
@@ -51,7 +51,7 @@ static inline unsigned int GUINT2( const uint8_t* bp )
 }
 
 // d: extract signed 4-byte little-endian integer into int32_t
-static inline int32_t GSINT4( const uint8_t* bp )
+static inline int32_t GSINT4( const byte* bp )
 {
 	uint32_t value = ( uint32_t )bp[0]
 	                 | ( ( uint32_t )bp[1] << 8 )
@@ -61,7 +61,7 @@ static inline int32_t GSINT4( const uint8_t* bp )
 }
 
 // d: extract signed 2-byte LE integer into int32_t
-static inline int32_t GSINT2( const uint8_t* bp )
+static inline int32_t GSINT2( const byte* bp )
 {
 	uint16_t value = ( uint16_t )bp[0]
 	                 | ( ( uint16_t )bp[1] << 8 );

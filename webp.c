@@ -354,7 +354,7 @@ static int webp_decode_initial_image( const byte* file_data, size_t file_size,
 	WebPData wdata;
 	WebPDemuxer* demux;
 	WebPIterator iter;
-	uint8_t* decoded;
+	byte* decoded;
 
 	if ( file_data == NULL
 	      || rgba_out == NULL
