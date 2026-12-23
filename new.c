@@ -1,4 +1,4 @@
-// new.c:
+// new.c
 //
 // functions to allocate and deallocate structures and structure data
 //

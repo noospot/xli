@@ -1,6 +1,6 @@
 // img.h
 //
-// GEM Raster Image structures/definitions
+// xli GEM Raster Image structures/definitions
 //
 //
 //
@@ -8,8 +8,8 @@
 // 20261201 support color images
 //
 //
-#ifndef GEM_H
-#define GEM_H
+#ifndef XLI_GEM_H
+#define XLI_GEM_H
 
 //
 //  Standard IMG Header Structure (8 words long)
@@ -114,4 +114,4 @@ typedef struct {
 #define RUN_COLOR(X)	((((X) & IMG_RUN_BLACK) == IMG_RUN_BLACK)? IMG_PIXEL_BLACK:IMG_PIXEL_WHITE)
 #define PIXEL_COLOR(X)	((((X) & 0x01) == 1)? IMG_PIXEL_BLACK:IMG_PIXEL_WHITE )
 
-#endif // GEM_H
+#endif // XLI_GEM_H

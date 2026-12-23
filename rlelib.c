@@ -1,12 +1,13 @@
+// rlelib.c
 //
-//	Utah RLE Toolkit library routines.
+// xli Utah RLE Toolkit library routines.
 //
-//	Read image support only.
 //
-//	Cobbled from Utah RLE include and library source files.
 //
-//	By Graeme Gill
-//	30/5/90
+//
+//
+// 19900530 By Graeme Gill, Cobbled from Utah RLE include and library source files.
+//
 //
 //
 

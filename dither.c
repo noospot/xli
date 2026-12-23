@@ -1,4 +1,3 @@
-//
 // dither.c
 //
 // xli error-diffusion floyd-steinberg dithering module.

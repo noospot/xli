@@ -1,4 +1,4 @@
-# Makefile for xli
+# xli Makefile
 # 
 
 

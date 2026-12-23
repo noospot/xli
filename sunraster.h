@@ -6,8 +6,7 @@
 //
 // Copyright 1989 Jim Frost.  See file "copyright.h".
 //
-
-
+//
 
 #ifndef XLI_SUNRASTER_H
 #define XLI_SUNRASTER_H

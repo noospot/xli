@@ -1,4 +1,4 @@
-// path.c:
+// path.c
 //
 // functions that deal with the image path
 //

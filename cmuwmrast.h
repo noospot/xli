@@ -1,7 +1,7 @@
 // cmuwmrast.h
 // 
-// header for ITC (CMU WM) raster files. It is
-// essentially a byte reversed Sun raster, 1 plane, no encoding.
+// header for ITC (CMU WM) raster files.
+// ITC is essentially a byte reversed Sun raster, 1 plane, no encoding.
 // 
 
 

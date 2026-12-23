@@ -1,6 +1,6 @@
 // ddxli.c
 //
-// General Device dependent code for xli.
+// xli General Device dependent code
 //
 //
 //

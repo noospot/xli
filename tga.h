@@ -1,6 +1,6 @@
 // tga.h
 //
-//  Targa files
+// xli Targa files
 //
 //
 

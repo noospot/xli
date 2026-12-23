@@ -1,11 +1,11 @@
 // send.c
 //
-// send an Image to an X pixmap
+// xli, send an Image to an X pixmap
 //
 //
 //
 //
-// original file:  Copyright 1989, 1990, 1991  jim frost 10.02.89 See included file "copyright.h"
+// 19891002  Copyright 1989, 1990, 1991  Jim Frost  See included file "copyright.h"
 //
 //
 

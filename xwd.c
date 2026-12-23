@@ -1,11 +1,12 @@
+// xwd.c
 //
-// xwd.c:
-//
-// XWD file reader.  unfortunately this filetype doesn't
-// define anything at all that we can use as an identifier or even to tell
-// what kind of machine dumped the format.  so xwd.c read the
-// header and look at several fields to decide if this *might* be an XWD
-// file and if it is what byte order machine wrote it.
+// xli XWD file loader.  
+// 
+// unfortunately this filetype doesn't define anything at all that we 
+// can use as an identifier or even to tell what kind of machine
+// dumped the format.  so xwd.c read the header and look at several 
+// fields to decide if this *might* be an XWD file and if it is what
+// byte order machine wrote it.
 //
 //
 // 19900724 Copyright 1990 Jim Frost.  See file "copyright.h"

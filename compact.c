@@ -1,4 +1,4 @@
-// compact.c:
+// compact.c
 //
 // compact an index colormap by removing unused or duplicate RGB
 // colors. This implementation uses two passes through the image, 1 to
@@ -6,7 +6,8 @@
 // pixel values to the new map.
 //
 // 19930714 Graeme Gill
-
+//
+//
 #include "xli.h"
 
 void compact_cmap( Image* image, unsigned int verbose )

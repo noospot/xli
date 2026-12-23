@@ -1,21 +1,18 @@
-//
-// img.c - load a GEM Raster Image
-//
-//	Tim Northrup <tim@BRS.Com>
-//
-//	Version 0.1 --  4/25/91 -- Initial cut
-//
-//  Copyright (C) 1991 Tim Northrup
-//	(see file "tgncpyrght.h" for complete copyright information)
+// img.c 
+// 
+// xli GEM Raster Image loader
 //
 //
-//   20261201 support color images
+//
+//
+// 19910425 Initial cut Copyright (C) 1991 Tim Northrup <tim@BRS.Com> see file "tgncpyrght.h".
+// 20261201 xli developers          support color images
 //   made with "UNDERSTANDING COLOR IMGS"  A text by 'Dr. Bob' 27 September 1992
 //
 //
-//
-#ifndef GEM_C
-#define GEM_C
+
+#ifndef XLI_GEM_C
+#define XLI_GEM_C
 
 #include <sys/stat.h>
 
@@ -1222,4 +1219,4 @@ static void IMG_WriteByte( byte c, int cols, unsigned int row_stride )
 	}
 }
 
-#endif // GEM_C
+#endif // XLI_GEM_C

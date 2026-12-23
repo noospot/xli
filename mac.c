@@ -10,6 +10,8 @@
 // 1987 original code macin.c by Patrick Naughton, naughton@sun.soe.clarkson.edu
 //
 //
+#ifndef XLI_MAC_C
+#define XLI_MAC_C
 
 #include "xli.h"
 #include "imagetypes.h"
@@ -278,3 +280,4 @@ int macIdent( strbyte* fullname, strbyte* name )
 	return( ret );
 }
 
+#endif // XLI_MAC_C

@@ -1,6 +1,6 @@
 //  sunraster.c
 //
-//  sun rasterfile image type
+//  xli sun rasterfile image loader
 //
 //
 //

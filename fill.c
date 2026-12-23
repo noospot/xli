@@ -1,4 +1,4 @@
-//  fill.c:
+//  fill.c
 //
 //  fill an image area with a particular pixel value
 //

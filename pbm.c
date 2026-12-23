@@ -1,6 +1,6 @@
 // pbm.c
 //
-// portable anymap (pnm) format images: pbm, pgm, ppm
+// xli portable anymap, pnm, images: pbm, pgm, ppm loader
 //
 //
 //

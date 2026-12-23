@@ -1,3 +1,4 @@
+// exif.c
 //
 // libexif rotation function
 //
