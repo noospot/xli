@@ -9,8 +9,6 @@
 //
 //
 
-#include <assert.h>
-
 #include "xli.h"
 
 
@@ -215,9 +213,9 @@ fallback_ximage:
 	}
 	total_bytes = ( unsigned long )image->height * ( unsigned long )xii->ximage->bytes_per_line;
 	if ( total_bytes > 0 ) {
-		memblock = ( byte* )calloc( 1, total_bytes );
+		memblock = ( byte* )lcalloc( total_bytes );
 	} else {
-		memblock = ( byte* )calloc( 1, 1 );
+		memblock = ( byte* )lcalloc( 1 );
 	}
 	if ( memblock == NULL ) {
 		memoryExhausted();
@@ -726,14 +724,15 @@ retry: // retrying because we couldn't get a fit
 }
 
 
-static void packBitmapToXImage( Display* disp, int scrn, Visual* visual,
+static void packBINARYToXImage( Display* disp, int scrn, Visual* visual,
                                 unsigned int ddepth, Image* image, XImageInfo* xii,
                                 unsigned int c, Pixel* redvalue,
                                 Pixel* greenvalue, Pixel* bluevalue )
 {
 	byte* dst;
 	byte* src;
-	int rowbytes;
+	int src_rowbytes;
+	int copy_bytes;
 	unsigned int y;
 	unsigned int dbits;
 	unsigned int dpixlen;
@@ -741,17 +740,32 @@ static void packBitmapToXImage( Display* disp, int scrn, Visual* visual,
 	createImage( xii, image, visual, 1, XYBitmap );
 	dst = ( byte* )xii->ximage->data;
 	src = image->data;
-	rowbytes = ( image->width + 7 ) / 8;
-	assert( rowbytes <= xii->ximage->bytes_per_line );
-	y = image->height;
-	while ( y > 0 ) {
-		memcpy( dst, src, rowbytes );
-		if ( LSBFirst == xii->ximage->bitmap_bit_order ) {
-			reverse8( dst, rowbytes );
+	src_rowbytes = ( int )( ( image->width + 7 ) / 8 );
+	copy_bytes = src_rowbytes;
+
+	if ( xii->ximage->bytes_per_line <= 0 ) {
+		fprintf( stderr,
+		         "packBINARYToXImage: invalid bytes_per_line %d for width %u; skipping pixel copy\n",
+		         xii->ximage->bytes_per_line, image->width );
+		copy_bytes = 0;
+	} else if ( copy_bytes > xii->ximage->bytes_per_line ) {
+		fprintf( stderr,
+		         "packBINARYToXImage: rowbytes %d exceeds bytes_per_line %d; truncating rows to fit\n",
+		         copy_bytes, xii->ximage->bytes_per_line );
+		copy_bytes = xii->ximage->bytes_per_line;
+	}
+
+	if ( copy_bytes > 0 && dst != NULL && src != NULL ) {
+		y = image->height;
+		while ( y > 0 ) {
+			memcpy( dst, src, ( size_t )copy_bytes );
+			if ( LSBFirst == xii->ximage->bitmap_bit_order ) {
+				reverse8( dst, copy_bytes );
+			}
+			dst = dst + xii->ximage->bytes_per_line;
+			src = src + src_rowbytes;
+			y = y - 1;
 		}
-		dst = dst + xii->ximage->bytes_per_line;
-		src = src + rowbytes;
-		y = y - 1;
 	}
 
 	xii->depth = ddepth;
@@ -1074,7 +1088,7 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 	// create an XImage and related colormap based on the image type we have.
 	switch ( image->type ) {
 		case MB_BINARY:
-			packBitmapToXImage( disp, scrn, visual, ddepth, image, xii,
+			packBINARYToXImage( disp, scrn, visual, ddepth, image, xii,
 			                    c, redvalue, greenvalue, bluevalue );
 			break;
 
@@ -1142,7 +1156,11 @@ void freeXImage( Image* image, XImageInfo* xii )
 		if ( xii->no > 0 && !xii->rootimage ) {	// don't free root colors
 			XFreeColors( xii->disp, xii->cmap, xii->index, xii->no, 0 );
 		}
-		lfree( ( byte* )xii->index );
+		if ( xii->index != NULL ) {
+			lfree( ( byte* )xii->index );
+		} else {
+			fprintf( stderr, "send xii->index NOTALLOC error\n" );
+		}
 	}
 	if ( xii->gc ) {
 		XFreeGC( xii->disp, xii->gc );
@@ -1152,10 +1170,14 @@ void freeXImage( Image* image, XImageInfo* xii )
 		shmdt( xii->shm.shmaddr );
 		shmctl( xii->shm.shmid, IPC_RMID, 0 );
 	} else {
-		lfree( ( byte* )xii->ximage->data );
+		if ( xii->ximage->data != NULL ) {
+			lfree( ( byte* )xii->ximage->data );
+		} else {
+			fprintf( stderr, "send xii->ximage->data NOTALLOC error\n" );
+		}
 	}
 	xii->ximage->data = NULL;
 	XDestroyImage( xii->ximage );
 	lfree( ( byte* )xii );
-	// should we free private color map too ???
+	// should we release private color map too ???
 }
