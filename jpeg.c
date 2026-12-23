@@ -8,7 +8,6 @@
 //
 //
 
-#include <assert.h>
 #include <setjmp.h>
 #include <stdio.h>
 
@@ -503,8 +502,20 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image->gamma = DEFAULT_DISPLAY_GAMMA;
 	}
 
-	rowbytes =  ( size_t ) cinfo.output_width *  ( size_t )  cinfo.out_color_components;
-	assert(  ( size_t ) image->pixlen * ( size_t )  image->width == rowbytes );
+	rowbytes = ( size_t ) cinfo.output_width * ( size_t ) cinfo.out_color_components;
+	if ( ( cinfo.out_color_components < 0 ) ||
+	      ( ( unsigned int ) cinfo.out_color_components > image->pixlen ) ||
+	      ( ( size_t ) image->pixlen * ( size_t ) image->width != rowbytes ) ) {
+		fprintf( stderr,
+		         "jpegLoad: %s component/stride mismatch (image pixlen=%u width=%u vs jpeg comps=%d width=%u rowbytes=%zu); aborting\n",
+		         fullname, image->pixlen, image->width,
+		         cinfo.out_color_components, cinfo.output_width, rowbytes );
+		jpeg_abort_decompress( &cinfo );
+		jpeg_destroy_decompress( &cinfo );
+		zclose( zfp );
+		freeImage( image );
+		return NULL;
+	}
 
 	rows = ( byte** ) lcalloc( ( unsigned int ) rows_bytes );
 
