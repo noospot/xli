@@ -85,7 +85,7 @@ bool tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
 		return 0;
 	}
 	int ch;
-	uint8_t magic[4];
+	byte magic[4];
 	byte i = 0;
 	while ( i < 4 ) {
 		ch = fgetc( fp );
@@ -93,7 +93,7 @@ bool tiff_info( strbyte* filename_with_path, strbyte* name, bool verbose )
 			fclose( fp );
 			return 0;
 		}
-		magic[i] = ( uint8_t ) ch;
+		magic[i] = ( byte ) ch;
 		i = i + 1;
 	}
 	fclose( fp );
