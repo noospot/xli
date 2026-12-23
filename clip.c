@@ -241,7 +241,7 @@ static Image* resolveClipBorderPixel( Image* simage, Image* iimage,
 						tmp = expandtotrue( simage );
 						pv = CMAP_TO_TRUE( red, green, blue );
 					} else { // add more depth (copes with bitmap)
-						tmp = expandMB_CMAPdepth( simage, simage->depth + 1 );
+						tmp = expandCMAPdepth( simage, simage->depth + 1 );
 						*( tmp->rgb.red + pv ) = red;
 						*( tmp->rgb.green + pv ) = green;
 						*( tmp->rgb.blue + pv ) = blue;

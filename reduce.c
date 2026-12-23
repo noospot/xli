@@ -1591,7 +1591,7 @@ Image* expandtotrue( Image* image )
 
 
 // expand a binary image image into an indexed CMAP pixmap
-Image* expandBINARYtoMB_CMAP( Image* image, unsigned int depth )
+Image* expandBINARYtoCMAP( Image* image, unsigned int depth )
 {
 	Image* new_image;
 	unsigned int x;
@@ -1602,7 +1602,7 @@ Image* expandBINARYtoMB_CMAP( Image* image, unsigned int depth )
 	unsigned int linelen;
 	byte mask;
 
-	CURRFUNC( "expandBINARYtoMB_CMAP" );
+	CURRFUNC( "expandBINARYtoCMAP" );
 	if ( !IS_BINARYP( image ) ) {
 		return ( image );
 	}
@@ -1652,7 +1652,7 @@ Image* expandBINARYtoMB_CMAP( Image* image, unsigned int depth )
 
 
 // expand an indexed CMAP pixmaps depth
-Image* expandMB_CMAPdepth( Image* image, unsigned int depth )
+Image* expandCMAPdepth( Image* image, unsigned int depth )
 {
 	Image* new_image;
 	unsigned int i;
@@ -1666,7 +1666,7 @@ Image* expandMB_CMAPdepth( Image* image, unsigned int depth )
 		return ( image );
 	}
 	if ( IS_BINARYP( image ) ) {
-		return expandBINARYtoMB_CMAP( image, depth );
+		return expandBINARYtoCMAP( image, depth );
 	}
 
 	if (  ( ( depth + 7 ) / 8 ) == image->pixlen ) {	// no change in storage

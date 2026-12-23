@@ -347,8 +347,8 @@ void make_gamma( double gamma, int* gammamap );
 // reduce.c
 Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verbose );
 Image* expandtotrue( Image* image );
-Image* expandBINARYtoMB_CMAP( Image* image, unsigned int depth );
-Image* expandMB_CMAPdepth( Image* image, unsigned int depth );
+Image* expandBINARYtoCMAP( Image* image, unsigned int depth );
+Image* expandCMAPdepth( Image* image, unsigned int depth );
 
 // rotate.c
 Image* rotate( Image* iimage, int rotate, int verbose );
