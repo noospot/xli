@@ -117,7 +117,8 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual, int dept
 		int ret;
 		size_t shm_bytes;
 
-		// install SHM error trap
+		// it would matter finding a way to find if server is on the network.
+		// in the meantime, install SHM error handler around XShmCreateImage(). 
 		GotError = 0;
 		old_handler = XSetErrorHandler( shmErrorTrap );
 
