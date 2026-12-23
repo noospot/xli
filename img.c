@@ -14,6 +14,10 @@
 //
 //
 //
+#ifndef GEM_C
+#define GEM_C
+
+#include <sys/stat.h>
 
 #include "xli.h"
 #include "imagetypes.h"
@@ -129,24 +133,24 @@ static int img_apply_vdi_palette( Image* image, const byte* pal_memblock, unsign
 		g_vdi = ( unsigned int ) img_read_be16( pal_memblock + ( i * 6 ) + 2 );
 		b_vdi = ( unsigned int ) img_read_be16( pal_memblock + ( i * 6 ) + 4 );
 		if ( globals._Xdebug
-		      && ( r_vdi > VDI_MAX_SCALE
-		           || g_vdi > VDI_MAX_SCALE
-		           || b_vdi > VDI_MAX_SCALE ) ) {
+		      && ( r_vdi > IMG_VDI_MAX_SCALE
+		           || g_vdi > IMG_VDI_MAX_SCALE
+		           || b_vdi > IMG_VDI_MAX_SCALE ) ) {
 			fprintf( stderr, "img_dbg: clamping VDI (max=%u) at i=%u: r=%u g=%u b=%u\n",
-			         ( unsigned int ) VDI_MAX_SCALE, i, r_vdi, g_vdi, b_vdi );
+			         ( unsigned int ) IMG_VDI_MAX_SCALE, i, r_vdi, g_vdi, b_vdi );
 		}
-		if ( r_vdi > VDI_MAX_SCALE ) {
-			r_vdi = VDI_MAX_SCALE;
+		if ( r_vdi > IMG_VDI_MAX_SCALE ) {
+			r_vdi = IMG_VDI_MAX_SCALE;
 		}
-		if ( g_vdi > VDI_MAX_SCALE ) {
-			g_vdi = VDI_MAX_SCALE;
+		if ( g_vdi > IMG_VDI_MAX_SCALE ) {
+			g_vdi = IMG_VDI_MAX_SCALE;
 		}
-		if ( b_vdi > VDI_MAX_SCALE ) {
-			b_vdi = VDI_MAX_SCALE;
+		if ( b_vdi > IMG_VDI_MAX_SCALE ) {
+			b_vdi = IMG_VDI_MAX_SCALE;
 		}
-		image->rgb.red[i] = ( Intensity ) ( ( r_vdi * 65535 ) / VDI_MAX_SCALE );
-		image->rgb.green[i] = ( Intensity ) ( ( g_vdi * 65535 ) / VDI_MAX_SCALE );
-		image->rgb.blue[i] = ( Intensity ) ( ( b_vdi * 65535 ) / VDI_MAX_SCALE );
+		image->rgb.red[i] = ( Intensity ) ( ( r_vdi * 65535 ) / IMG_VDI_MAX_SCALE );
+		image->rgb.green[i] = ( Intensity ) ( ( g_vdi * 65535 ) / IMG_VDI_MAX_SCALE );
+		image->rgb.blue[i] = ( Intensity ) ( ( b_vdi * 65535 ) / IMG_VDI_MAX_SCALE );
 		i = i + 1;
 	}
 	image->rgb.used = ncolors;
@@ -233,7 +237,7 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 	info->num_colors = ( unsigned short ) ( ( ncolors > 256 ) ? 256 : ncolors );
 	info->palette_words = info->num_colors;
 	info->xerox_flag = 0;
-	info->extra_words = ( unsigned int ) h->hlen - DEF_HLEN;
+	info->extra_words = ( unsigned int ) h->hlen - IMG_DEF_HLEN;
 	info->has_vdi_palette = FALSE;
 	info->has_xbios_palette = FALSE;
 	info->has_xerox_palette = FALSE;
@@ -242,7 +246,7 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 	info->swap_tc_bgr = FALSE;
 
 	if ( h->vers == 1
-	      && h->hlen == XEROX_HLEN
+	      && h->hlen == IMG_XEROX_HLEN
 	      && h->colors == 1
 	      && h->patlen == 3
 	      && ext_bytes >= 2 ) {
@@ -263,10 +267,10 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 	}
 
 	if ( h->colors == 1 ) {
-		if ( h->vers > MAX_VERSION ) {
+		if ( h->vers > IMG_MAX_VERSION ) {
 			return 2;
 		}
-		if ( h->hlen == XEROX_HLEN ) {
+		if ( h->hlen == IMG_XEROX_HLEN ) {
 			info->dialect = IMG_DIALECT_XEROX;
 			info->layout = IMG_LAYOUT_MONO;
 			info->has_xerox_flag = TRUE;
@@ -281,7 +285,7 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 	}
 
 	if ( h->colors == 15 ) {
-		if ( h->vers > MAX_VERSION ) {
+		if ( h->vers > IMG_MAX_VERSION ) {
 			return 2;
 		}
 		info->dialect = IMG_DIALECT_TCIMG;
@@ -294,7 +298,7 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 	}
 
 	if ( h->colors == 16 || h->colors == 24 || h->colors == 32 ) {
-		if ( h->vers > MAX_VERSION ) {
+		if ( h->vers > IMG_MAX_VERSION ) {
 			return 2;
 		}
 		info->dialect = IMG_DIALECT_TCIMG;
@@ -308,7 +312,7 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 	      && ext_memblock[1] == 'I'
 	      && ext_memblock[2] == 'M'
 	      && ext_memblock[3] == 'G' ) {
-		if ( h->vers > MAX_VERSION ) {
+		if ( h->vers > IMG_MAX_VERSION ) {
 			return 2;
 		}
 		exp_words = 3 + ( ncolors * 3 );
@@ -326,7 +330,7 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 	      && ext_memblock[1] == 'I'
 	      && ext_memblock[2] == 'M'
 	      && ext_memblock[3] == 'G' ) {
-		if ( h->vers > MAX_VERSION ) {
+		if ( h->vers > IMG_MAX_VERSION ) {
 			return 2;
 		}
 		info->dialect = IMG_DIALECT_TCIMG;
@@ -342,7 +346,7 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 	      && ext_memblock[3] == 'T' ) {
 		unsigned short pal_count;
 
-		if ( h->vers > MAX_VERSION ) {
+		if ( h->vers > IMG_MAX_VERSION ) {
 			return 2;
 		}
 		pal_count = img_read_be16( ext_memblock + 4 );
@@ -360,14 +364,14 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 		return 0;
 	}
 
-	if ( h->hlen == DEF_HLEN || h->hlen == XEROX_HLEN ) {
-		if ( h->vers > MAX_VERSION ) {
+	if ( h->hlen == IMG_DEF_HLEN || h->hlen == IMG_XEROX_HLEN ) {
+		if ( h->vers > IMG_MAX_VERSION ) {
 			return 2;
 		}
 		info->dialect = IMG_DIALECT_XEROX;
 		info->layout = IMG_LAYOUT_PLANAR_INTERLEAVED;
 		info->has_xerox_palette = TRUE;
-		if ( h->hlen == XEROX_HLEN ) {
+		if ( h->hlen == IMG_XEROX_HLEN ) {
 			info->has_xerox_flag = TRUE;
 			if ( ext_bytes >= 2 ) {
 				info->xerox_flag = img_read_be16( ext_memblock );
@@ -376,8 +380,8 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 		return 0;
 	}
 
-	if ( ext_bytes >= 2 && img_read_be16( ext_memblock ) == HYPERPAINT_SIG ) {
-		if ( h->vers > MAX_VERSION ) {
+	if ( ext_bytes >= 2 && img_read_be16( ext_memblock ) == IMG_HYPERPAINT_SIG ) {
+		if ( h->vers > IMG_MAX_VERSION ) {
 			return 2;
 		}
 		exp_words = 1 + ncolors;
@@ -391,7 +395,7 @@ static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, un
 		return 0;
 	}
 
-	if ( h->vers > MAX_VERSION ) {
+	if ( h->vers > IMG_MAX_VERSION ) {
 		return 2;
 	}
 	exp_words = ncolors;
@@ -718,17 +722,17 @@ static void img_decode_plane_stream( ZFILE* zf, const IMG_Header* h, const IMG_I
 			return;
 		}
 
-		if ( token_byte == BYTE_FLAG ) {
+		if ( token_byte == IMG_BYTE_FLAG ) {
 			i = zgetc( zf );
 			if ( i == EOF ) {
 				return;
 			}
-			if ( i == BYTE_SLREPEAT ) {
+			if ( i == IMG_BYTE_SLREPEAT ) {
 				int b2 = zgetc( zf );
 				if ( b2 == EOF ) {
 					return;
 				}
-				if ( b2 == BYTE_SLFLAG ) {
+				if ( b2 == IMG_BYTE_SLFLAG ) {
 					if ( ColCount != 0 && globals._Xdebug ) {
 						fprintf( stderr, "img_dbg: VRC mid-scanline at y=%u col=%u/%u\n",
 						         RowCount, ColCount, row_stride );
@@ -754,7 +758,7 @@ static void img_decode_plane_stream( ZFILE* zf, const IMG_Header* h, const IMG_I
 					}
 					k = 0;
 					while ( k < copy_len && RowCount < total_scanlines && ColCount < row_stride ) {
-						byte above_byte = ( RowCount > 0 ) ? *( BitRow + ColCount - row_stride ) : BYTE_WHITE;
+						byte above_byte = ( RowCount > 0 ) ? *( BitRow + ColCount - row_stride ) : IMG_RGB_WHITE;
 						IMG_WriteByte( above_byte, ( int ) h->llen, row_stride );
 						k = k + 1;
 					}
@@ -779,7 +783,7 @@ static void img_decode_plane_stream( ZFILE* zf, const IMG_Header* h, const IMG_I
 					}
 				}
 			}
-		} else if ( token_byte == BYTE_LITERAL ) {
+		} else if ( token_byte == IMG_BYTE_LITERAL ) {
 			i = zgetc( zf );
 			if ( i == EOF ) {
 				return;
@@ -797,7 +801,7 @@ static void img_decode_plane_stream( ZFILE* zf, const IMG_Header* h, const IMG_I
 			}
 		} else {
 			byte_repeat = ( unsigned int ) RUN_LENGTH( token_byte ) * unit_bytes;
-			ichr = ( RUN_COLOR( token_byte ) == 1 ) ? BYTE_BLACK : BYTE_WHITE;
+			ichr = ( RUN_COLOR( token_byte ) == 1 ) ? IMG_RGB_BLACK : IMG_RGB_WHITE;
 			run_idx = 0;
 			while ( run_idx < byte_repeat && RowCount < total_scanlines ) {
 				IMG_WriteByte( ichr, ( int ) h->llen, row_stride );
@@ -945,7 +949,7 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	width = ( unsigned int ) header.llen;
-	if ( width == 0 || width > ( ( unsigned int ) MAX_SCANLINE * 8 ) || header.lines == 0 || header.lines > 8192 ) {
+	if ( width == 0 || width > ( ( unsigned int ) IMG_MAX_SCANLINE * 8 ) || header.lines == 0 || header.lines > 8192 ) {
 		zclose( zf );
 		fprintf( stderr, "imgLoad: %s - image dimensions out of bounds\n", name );
 		return( ( Image* )NULL );
@@ -1077,8 +1081,8 @@ static int IMG_ReadHeader ( ZFILE* zf, IMG_Header* h, byte* ext_memblock, unsign
 	byte junk[IMG_MAX_EXT_BYTES];
 
 	// standard GEM IMG base header
-	tlen = zread( zf,junk,( DEF_HLEN * 2 ) );
-	if ( tlen != ( DEF_HLEN * 2 ) ) {
+	tlen = zread( zf,junk,( IMG_DEF_HLEN * 2 ) );
+	if ( tlen != ( IMG_DEF_HLEN * 2 ) ) {
 		return( 1 );
 	}
 
@@ -1093,12 +1097,12 @@ static int IMG_ReadHeader ( ZFILE* zf, IMG_Header* h, byte* ext_memblock, unsign
 	h->lines  = junk[15] + ( 256 * junk[14] );
 
 	// values limits
-	if ( ( h->vers > MAX_VERSION  )               // version
-	      || ( h->hlen < DEF_HLEN )               // header length
+	if ( ( h->vers > IMG_MAX_VERSION  )               // version
+	      || ( h->hlen < IMG_DEF_HLEN )               // header length
 	      || ( h->colors > 256 )                  //
-	      || ( h->patlen > MAX_LITERAL )          // pattern
+	      || ( h->patlen > IMG_MAX_LITERAL )          // pattern
 	      || ( h->llen < 1 )
-	      || ( h->llen > ( MAX_SCANLINE * 8 ) )
+	      || ( h->llen > ( IMG_MAX_SCANLINE * 8 ) )
 	      || ( h->lines < 1 )
 	      || ( h->lines > 8192 ) ) {
 		return( 2 );
@@ -1109,10 +1113,10 @@ static int IMG_ReadHeader ( ZFILE* zf, IMG_Header* h, byte* ext_memblock, unsign
 		return( 3 );
 	}
 
-	if ( h->llen > ( MAX_SCANLINE * 8 ) ) {
+	if ( h->llen > ( IMG_MAX_SCANLINE * 8 ) ) {
 		return( 4 );
 	}
-	if ( h->patlen > MAX_LITERAL ) {
+	if ( h->patlen > IMG_MAX_LITERAL ) {
 		return( 5 );
 	}
 
@@ -1132,8 +1136,8 @@ static int IMG_ReadHeader ( ZFILE* zf, IMG_Header* h, byte* ext_memblock, unsign
 	}
 
 	// get extra header extension bytes and copy up to ext_cap into ext_memblock
-	if ( h->hlen > DEF_HLEN ) {
-		tlen = ( int )( ( ( unsigned int )h->hlen - ( unsigned int )DEF_HLEN ) * 2 );
+	if ( h->hlen > IMG_DEF_HLEN ) {
+		tlen = ( int )( ( ( unsigned int )h->hlen - ( unsigned int )IMG_DEF_HLEN ) * 2 );
 		if ( tlen < 0 || ( unsigned int )tlen > IMG_MAX_EXT_BYTES ) {
 			fprintf( stderr, "imgLoad: header extension length %d out of range\n", tlen );
 			return( 2 );
@@ -1217,3 +1221,5 @@ static void IMG_WriteByte( byte c, int cols, unsigned int row_stride )
 		RowRepeat = 1;
 	}
 }
+
+#endif // GEM_C

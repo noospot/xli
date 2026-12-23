@@ -15,7 +15,7 @@
 #include "imagetypes.h"
 
 
-#define MAX_SIZE 255
+#define XBM_MAX_SIZE 255
 
 // read a hex value and return its value
 
@@ -56,8 +56,8 @@ static int nextInt( ZFILE* zf )
 // Return TRUE if the given file is an xbm file
 static bool isXbm( ZFILE* zf, unsigned int* w, unsigned int* h, int* v10p, strbyte** title )
 {
-	strbyte          line[MAX_SIZE];
-	strbyte          name_and_type[MAX_SIZE];
+	strbyte          line[XBM_MAX_SIZE];
+	strbyte          name_and_type[XBM_MAX_SIZE];
 	strbyte*         type;
 	int           value;
 	int           maxlines=8;	// 8 lines to find #define etc.
@@ -69,9 +69,9 @@ static bool isXbm( ZFILE* zf, unsigned int* w, unsigned int* h, int* v10p, strby
 	name_and_type[0] = '\0';
 
 	// get width/height values
-	while ( zgets( ( strbyte* )line, MAX_SIZE, zf ) && maxlines-- > 0 ) {
+	while ( zgets( ( strbyte* )line, XBM_MAX_SIZE, zf ) && maxlines-- > 0 ) {
 
-		if ( strlen( line ) >= MAX_SIZE - 1 ) {
+		if ( strlen( line ) >= XBM_MAX_SIZE - 1 ) {
 			return FALSE;
 		}
 

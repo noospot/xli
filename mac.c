@@ -56,7 +56,7 @@ static int mac_open_image( ZFILE* s )
 	//
 	// read in the mac file header
 	hp = ( byte* ) mhdr;
-	if ( zread( ins, hp, ADD_HDR_LEN ) != ADD_HDR_LEN ) {
+	if ( zread( ins, hp, MAC_ADD_HDR_LEN ) != MAC_ADD_HDR_LEN ) {
 		return MAC_ERR_EOF;
 	}
 
@@ -88,7 +88,7 @@ static int mac_open_image( ZFILE* s )
 	}  else {
 
 		// has no macbin2header, so get remainder of regular header
-		if ( zread( ins, hp+ADD_HDR_LEN, MAC_HDR_LEN - ADD_HDR_LEN ) != MAC_HDR_LEN - ADD_HDR_LEN ) {
+		if ( zread( ins, hp+MAC_ADD_HDR_LEN, MAC_HDR_LEN - MAC_ADD_HDR_LEN ) != MAC_HDR_LEN - MAC_ADD_HDR_LEN ) {
 			return MAC_ERR_EOF;
 		}
 
@@ -136,11 +136,11 @@ static int mac_open_image( ZFILE* s )
 	}
 
 	// Now set relevant values
-	mac_img_width  = BYTES_LINE * 8;
-	mac_img_height = MAX_LINES;
+	mac_img_width  = MAC_BYTES_LINE * 8;
+	mac_img_height = MAC_MAX_LINES;
 	mac_img_depth  = 1;		// always monochrome
 	mac_img_planes = 1;		// always 1
-	mac_img_BPL    = BYTES_LINE;
+	mac_img_BPL    = MAC_BYTES_LINE;
 
 	return MAC_OK;
 }
@@ -222,7 +222,7 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					}
 					*pixptr++ = ( byte ) eof;
 					k = k + 1;
-					if ( !( k %= BYTES_LINE ) ) {
+					if ( !( k %= MAC_BYTES_LINE ) ) {
 						scanLine = scanLine + 1;
 					}
 				}
@@ -236,7 +236,7 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				if ( scanLine < mac_img_height ) {
 					*pixptr++ = ( byte ) ch;
 					k = k + 1;
-					if ( !( k %= BYTES_LINE ) ) {
+					if ( !( k %= MAC_BYTES_LINE ) ) {
 						scanLine = scanLine + 1;
 					}
 				}
