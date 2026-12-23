@@ -1651,7 +1651,7 @@ Image* expandBINARYtoCMAP( Image* image, unsigned int depth )
 }
 
 
-// expand an indexed CMAP pixmaps depth
+// expand an indexed CMAP image depth
 Image* expandCMAPdepth( Image* image, unsigned int depth )
 {
 	Image* new_image;
@@ -1661,7 +1661,7 @@ Image* expandCMAPdepth( Image* image, unsigned int depth )
 	byte* spixel;
 	byte* dpixel;
 
-	CURRFUNC( "expandMB_CMAP" );
+	CURRFUNC( "expandCMAPdepth" );
 	if ( IS_TRUEP( image ) ) {
 		return ( image );
 	}
