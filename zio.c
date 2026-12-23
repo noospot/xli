@@ -13,7 +13,7 @@
 //
 //
 
-
+#include <strings.h>
 #include "xli.h"
 
 

@@ -128,12 +128,12 @@ static inline int gif_push_string( int code, int* pstk_idx, byte* pstk, int* pre
 
 // Look up the ascii message coresponding to
 // the error number.
-static inline const strbyte* get_err_string( int gif_errno )
+static inline const strbyte* get_err_string( int gif_gif_err )
 {
 	int i;
 	i = 0;
 	while ( gif_err_strings[i].err_no != 0 ) {
-		if ( gif_err_strings[i].err_no == gif_errno ) {
+		if ( gif_err_strings[i].err_no == gif_gif_err ) {
 			return gif_err_strings[i].name;
 		}
 		i = i + 1;
@@ -181,7 +181,7 @@ static inline int verify_boundaries( int rwidth, int rheight )
 // open a GIF file, using s as the input stream
 static int gif_open_file( ZFILE* s, bool verbose )
 {
-	int errno;
+	int gif_err;
 	// make sure there isn't already a file open
 	if ( file_open ) {
 		fprintf( stderr, "gif_open_file: %s\n", get_err_string( GIF_ERR_FAO ) );
@@ -218,9 +218,9 @@ static int gif_open_file( ZFILE* s, bool verbose )
 	gif_rast_width   = ( buf[1] << 8 ) + buf[0];
 	gif_rast_height  = ( buf[3] << 8 ) + buf[2];
 
-	if ( ( errno = verify_boundaries( gif_rast_width, gif_rast_height ) ) != GIF_OK ) {
-		fprintf( stderr, "gif_open_file: %s\n", get_err_string( errno ) );
-		return errno;
+	if ( ( gif_err = verify_boundaries( gif_rast_width, gif_rast_height ) ) != GIF_OK ) {
+		fprintf( stderr, "gif_open_file: %s\n", get_err_string( gif_err ) );
+		return gif_err;
 	}
 
 	if ( ( buf[4] & 0x80 ) ) {
@@ -255,9 +255,9 @@ static int gif_open_file( ZFILE* s, bool verbose )
 			return GIF_ERR_BAD_NCL;
 		}
 
-		if ( ( errno = gif_load_cmap( gif_g_cmap, gif_g_ncolors ) ) != GIF_OK ) {
-			fprintf( stderr, "gif_open_file: %s\n", get_err_string( errno ) );
-			return errno;
+		if ( ( gif_err = gif_load_cmap( gif_g_cmap, gif_g_ncolors ) ) != GIF_OK ) {
+			fprintf( stderr, "gif_open_file: %s\n", get_err_string( gif_err ) );
+			return gif_err;
 		}
 	} else {
 		gif_g_ncolors = 0;
@@ -294,15 +294,15 @@ static int gif_read_data_block( void )
 // skip an extension block in the input stream
 static inline int gif_skip_extension( void )
 {
-	int errno;
+	int gif_err;
 
 	// get the extension function byte
 	zgetc( ins );
 
 	// skip any remaining raster data
 	do {
-		if ( ( errno = gif_read_data_block() ) != GIF_OK ) {
-			return errno;
+		if ( ( gif_err = gif_read_data_block() ) != GIF_OK ) {
+			return gif_err;
 		}
 	} while ( buf_cnt > 0 );
 
@@ -318,7 +318,7 @@ static int gif_open_image( void )
 {
 	int i;
 	int separator;
-	int errno;
+	int gif_err;
 
 	// make sure there's a file open
 	if ( !file_open ) {
@@ -339,8 +339,8 @@ static int gif_open_image( void )
 	do {
 		separator = zgetc( ins );
 		if ( separator == GIF_EXTENSION ) {
-			if ( ( errno = gif_skip_extension() ) != GIF_OK ) {
-				return errno;
+			if ( ( gif_err = gif_skip_extension() ) != GIF_OK ) {
+				return gif_err;
 			}
 		}
 	} while ( separator == GIF_EXTENSION );
@@ -368,9 +368,9 @@ static int gif_open_image( void )
 	gif_img_width      = ( buf[5] << 8 ) + buf[4];
 	gif_img_height     = ( buf[7] << 8 ) + buf[6];
 
-	if ( ( errno = verify_boundaries( gif_img_width, gif_img_height ) ) != GIF_OK ) {
-		fprintf( stderr, "gif_open_image: %s\n", get_err_string( errno ) );
-		return errno;
+	if ( ( gif_err = verify_boundaries( gif_img_width, gif_img_height ) ) != GIF_OK ) {
+		fprintf( stderr, "gif_open_image: %s\n", get_err_string( gif_err ) );
+		return gif_err;
 	}
 
 	if ( ( buf[8] & 0x80 ) ) {
@@ -394,9 +394,9 @@ static int gif_open_image( void )
 			return GIF_ERR_BAD_NCL;
 		}
 
-		if ( ( errno = gif_load_cmap( gif_l_cmap, gif_l_ncolors ) ) != GIF_OK ) {
-			fprintf( stderr, "gif_open_image: %s\n", get_err_string( errno ) );
-			return errno;
+		if ( ( gif_err = gif_load_cmap( gif_l_cmap, gif_l_ncolors ) ) != GIF_OK ) {
+			fprintf( stderr, "gif_open_image: %s\n", get_err_string( gif_err ) );
+			return gif_err;
 		}
 	} else {
 		gif_l_ncolors = 0;
@@ -461,11 +461,11 @@ static inline int gif_add_string( int p, int e )
 // try to read next pixel from the raster, return result in *pel
 static int gif_get_pixel( int* pel )
 {
-	int  code;
-	int  first;
-	int  place;
-	int  errno;
-	int  push_res;
+	int code;
+	int first;
+	int place;
+	int gif_err;
+	int push_res;
 
 	// decode until there are some pixels on the pixel stack
 	while ( pstk_idx == 0 ) {
@@ -473,8 +473,8 @@ static int gif_get_pixel( int* pel )
 		while ( work_bits < code_size ) {
 			if ( buf_idx == buf_cnt ) {
 				// read a new data block
-				if ( ( errno = gif_read_data_block() ) != GIF_OK ) {
-					return errno;
+				if ( ( gif_err = gif_read_data_block() ) != GIF_OK ) {
+					return gif_err;
 				}
 
 				if ( buf_cnt == 0 ) {
@@ -547,8 +547,8 @@ static int gif_get_pixel( int* pel )
 				pstk[place] = ( byte )first;
 			}
 
-			if( ( errno = gif_add_string( prev_code, first ) ) != GIF_OK ) {
-				return errno;
+			if( ( gif_err = gif_add_string( prev_code, first ) ) != GIF_OK ) {
+				return gif_err;
 			}
 			prev_code = code;
 		}
@@ -612,7 +612,7 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	int    scanlen;
 	byte*   pixptr;
 	byte* pixline;
-	int errno;
+	int gif_err;
 	int open_img_status;
 
 	if ( ! ( zf= zopen( fullname ) ) ) {
@@ -684,8 +684,8 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				pixptr= pixline;
 				x= 0;
 				while ( x < gif_img_width ) {
-					if ( ( errno = gif_get_pixel( &pixel ) ) != GIF_OK ) {
-						fprintf( stderr, "gifLoad: %s - Short read within image data, '%s'\n", name, get_err_string( errno ) );
+					if ( ( gif_err = gif_get_pixel( &pixel ) ) != GIF_OK ) {
+						fprintf( stderr, "gifLoad: %s - Short read within image data, '%s'\n", name, get_err_string( gif_err ) );
 						y = gif_img_height;
 						pass = 4;
 						goto skip_interlace_row;
@@ -708,8 +708,8 @@ skip_interlace_row:
 			while ( y < gif_img_height ) {
 				x = 0;
 				while ( x < gif_img_width ) {
-					if ( ( errno = gif_get_pixel( &pixel ) ) != GIF_OK ) {
-						fprintf( stderr, "gifLoad: %s - Short read within image data, '%s'\n", name, get_err_string( errno ) );
+					if ( ( gif_err = gif_get_pixel( &pixel ) ) != GIF_OK ) {
+						fprintf( stderr, "gifLoad: %s - Short read within image data, '%s'\n", name, get_err_string( gif_err ) );
 						y = gif_img_height;
 						goto skip_seq_row1;
 					}
@@ -726,8 +726,8 @@ skip_seq_row1:
 			while ( y < gif_img_height ) {
 				x = 0;
 				while ( x < gif_img_width ) {
-					if ( ( errno = gif_get_pixel( &pixel ) ) != GIF_OK ) {
-						fprintf( stderr, "gifLoad: %s - Short read within image data, '%s'\n", name, get_err_string( errno ) );
+					if ( ( gif_err = gif_get_pixel( &pixel ) ) != GIF_OK ) {
+						fprintf( stderr, "gifLoad: %s - Short read within image data, '%s'\n", name, get_err_string( gif_err ) );
 						y = gif_img_height;
 						goto skip_seq_row2;
 					}
