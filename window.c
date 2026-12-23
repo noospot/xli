@@ -892,6 +892,10 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	// asked for (i.e., do the flushing of output outside of the loop).
 	XSync( disp, FALSE );
 
+	// Caches the MIT-SHM completion event type once 
+	// to be matched inside the window loop.
+	int shm_completion_type = xliShmCompletionEventType( disp );
+
 	setCursor( disp, ViewportWin, image->width, image->height,
 	           winwidth, winheight, &( swa_view.cursor ) );
 	lastx = lasty = -1;
@@ -901,7 +905,11 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		signal( SIGALRM, delayAlarmHandler );
 		alarm( delay );
 	}
-	for ( ;; ) {
+
+	//
+	//   ImageInWindow loop
+	//
+	while ( 1 ) {
 		if ( delay > 0 ) {
 			if ( !getNextEventWithTimeout( disp, &event.event ) ) {
 
@@ -926,7 +934,20 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		} else {
 			XNextEvent( disp, &event.event );
 		}
+		// Clears shm_in_flight on matching ShmCompletion 
+		// and skips normal event handling.
+		if ( shm_completion_type >= 0 && event.any.type == shm_completion_type ) {
+			XShmCompletionEvent* sev = ( XShmCompletionEvent* )&event.event;
 
+			if ( xii != NULL && sev->drawable == xii->drawable ) {
+				xii->shm_in_flight = false;
+				if ( globals._Xdebug ) {
+					fprintf( stderr, "imageInWindow: ShmCompletion on drawable %lu\n",
+					         ( unsigned long )sev->drawable );
+				}
+			}
+			goto next_event;
+		}
 		switch ( event.any.type ) {
 			case ButtonPress:
 				if ( event.button.button == 1 ) {
@@ -1122,5 +1143,6 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 				}
 				break;
 		}
+		next_event:;
 	}
 }
