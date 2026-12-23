@@ -35,7 +35,6 @@
 
 #define BITS_TO_BYTES(bits)	(((bits)+7)/8)	// Bytes to contain bits
 #define TABSIZE(tab) (sizeof(tab)/sizeof(struct tableentry))
-#define MAX_ERRORS	20
 
 //
 //  Local variables

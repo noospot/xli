@@ -9,7 +9,6 @@
 // 1987 original code macin.h by Patrick Naughton, naughton@sun.soe.clarkson.edu
 //
 
-
 #ifndef XLI_MAC_H
 #define XLI_MAC_H
 
@@ -48,8 +47,8 @@ static const mac_err_string mac_err_strings[] = {
 #endif
 
 #define	MAC_HDR_LEN	512
-#define ADD_HDR_LEN	128
-#define	MAX_LINES	720
-#define	BYTES_LINE	72
+#define MAC_ADD_HDR_LEN	128
+#define	MAC_MAX_LINES	720
+#define	MAC_BYTES_LINE	72
 
 #endif /* XLI_MAC_H */

@@ -23,9 +23,9 @@
 // DEFAULT_DISPLAY_GAMMA
 //
 
-//#define INPUT_BUF_SIZE 32768
-#define INPUT_BUF_SIZE 65536
-#define MAX_JPEG_SCALE_DENOM 8U
+
+#define JPEG_BUF_SIZE 65536
+#define JPEG_SCALE_DENOM 8U
 
 #ifdef JPEG_MAX_DIMENSION
 	#define JPEG_MAX_WIDTH  ( ( unsigned int ) JPEG_MAX_DIMENSION )
@@ -44,7 +44,7 @@ typedef struct {
 typedef struct {
 	struct jpeg_source_mgr pub;
 	ZFILE* zfp;
-	JOCTET buf[INPUT_BUF_SIZE];
+	JOCTET buf[JPEG_BUF_SIZE];
 } xli_jpg_src;
 
 
@@ -68,7 +68,7 @@ static int xli_jpg_fill_buf( j_decompress_ptr cinfo )
 	xli_jpg_src* src = ( xli_jpg_src* ) cinfo->src;
 	int n;
 
-	n = zread( src->zfp, src->buf, INPUT_BUF_SIZE );
+	n = zread( src->zfp, src->buf, JPEG_BUF_SIZE );
 
 	if ( n <= 0 ) {
 		WARNMS( cinfo, JWRN_JPEG_EOF );
@@ -248,8 +248,8 @@ static unsigned int select_jpeg_scale_denom( const ImageOptions* image_ops )
 		shift = 3;
 	}
 	denom = 1U << ( unsigned int ) shift;
-	if ( denom > MAX_JPEG_SCALE_DENOM ) {
-		denom = MAX_JPEG_SCALE_DENOM;
+	if ( denom > JPEG_SCALE_DENOM ) {
+		denom = JPEG_SCALE_DENOM;
 	}
 	return denom;
 }
