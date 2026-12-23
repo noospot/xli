@@ -20,6 +20,69 @@
 #define MAXERRORLEN 100
 static int GotError;
 
+
+// Returns the Display-specific ShmCompletion event type, or -1 if MIT-SHM is unavailable.
+int xliShmCompletionEventType( Display* disp )
+{
+	int base;
+
+	if ( disp == NULL || !XShmQueryExtension( disp ) ) {
+		return( -1 );
+	}
+	base = XShmGetEventBase( disp );
+	if ( base < 0 ) {
+		return( -1 );
+	}
+	return( base + ShmCompletion );
+}
+
+
+// Marks SHM in flight and flushes when awaiting ShmCompletion; 
+// otherwise syncs immediately.
+void sendXImageAsync( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_y,
+                      unsigned int w, unsigned int h, bool request_completion )
+{
+	XGCValues gcv;
+	Bool send_ev;
+
+	if ( xii == NULL || xii->ximage == NULL || xii->drawable == None ) {
+		return;
+	}
+	if ( !xii->gc ) {
+		gcv.function = GXcopy;
+		if ( xii->ximage->depth == 1 ) {
+			gcv.foreground = xii->foreground;
+			gcv.background = xii->background;
+			xii->gc = XCreateGC( xii->disp, xii->drawable,
+			                     GCFunction | GCForeground | GCBackground, &gcv );
+		} else {
+			xii->gc = XCreateGC( xii->disp, xii->drawable, GCFunction, &gcv );
+		}
+	}
+	if ( src_x < 0 || src_y < 0 ||
+	      src_x + ( long int )w > xii->ximage->width ||
+	      src_y + ( long int )h > xii->ximage->height ) {
+		return;
+	}
+
+	if ( xii->shm.shmid >= 0 && xii->shm_attached ) {
+		send_ev = request_completion ? True : False;
+		XShmPutImage( xii->disp, xii->drawable, xii->gc,
+		              xii->ximage, src_x, src_y, dst_x, dst_y, w, h, send_ev );
+		if ( send_ev ) {
+			xii->shm_in_flight = true;
+			XFlush( xii->disp );
+		} else {
+			XSync( xii->disp, False );
+			xii->shm_in_flight = false;
+		}
+	} else {
+		XPutImage( xii->disp, xii->drawable, xii->gc,
+		           xii->ximage, src_x, src_y, dst_x, dst_y, w, h );
+	}
+}
+
+
 // d: trap X errors during pixmap creation and gate devel messages on -debug
 static int pixmapErrorTrap( Display* disp, XErrorEvent* pErrorEvent )
 {
@@ -110,6 +173,7 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual, int dept
 	unsigned long total_bytes;
 	byte* memblock;
 
+	
 	// initialize SHM descriptor to invalid state
 	xii->shm.shmid = -1;
 	if ( XShmQueryExtension( xii->disp ) ) {
@@ -172,14 +236,16 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual, int dept
 		ret = XShmAttach( xii->disp, &xii->shm );
 		XSync( xii->disp, False );
 		( void )XSetErrorHandler( old_handler );
-
 		if ( ret && !GotError ) {
 			// mark segment: auto-removal next detach
 			shmctl( xii->shm.shmid, IPC_RMID, NULL );
 			if ( globals._Xdebug ) {
 				fprintf( stderr, "createImage: MIT-SHM attached (shmid=%d)\n", xii->shm.shmid );
 			}
+			xii->shm_attached = true ;
 			return;
+		} else {
+			xii->shm_attached = false;
 		}
 
 		// detach and clean up failed SHM state
@@ -1166,8 +1232,18 @@ void freeXImage( Image* image, XImageInfo* xii )
 	if ( xii->gc ) {
 		XFreeGC( xii->disp, xii->gc );
 	}
+	
+	// Drains any in-flight ShmCompletion transfer 
+	// before detaching and releasing  SHM segment.
 	if ( xii->shm.shmid >= 0 ) {
-		XShmDetach( xii->disp, &xii->shm );
+		if ( xii->shm_attached && xii->shm_in_flight ) {
+			/* Drain pending server reads before detaching SHM */
+			XSync( xii->disp, False );
+			xii->shm_in_flight = false;
+		}
+		if ( xii->shm_attached ) {
+			XShmDetach( xii->disp, &xii->shm );
+		}
 		shmdt( xii->shm.shmaddr );
 		shmctl( xii->shm.shmid, IPC_RMID, 0 );
 	} else {

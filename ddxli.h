@@ -51,8 +51,8 @@ typedef struct {
 	XImage* ximage;		// ximage structure
 	XShmSegmentInfo shm;	// valid if shm.shmid >= 0
 	bool rootimage;	        // True if is a root image - eg, retain colors
-	byte reserved1;         // reserved
-	byte reserved2;         // reserved
+	bool shm_attached;	/* True if XShmAttach succeeded */
+	bool shm_in_flight;	/* True between XShmPutImage(..., True) and ShmCompletion */
 	byte reserved3;         // reserved
 	unsigned int reserved4; // reserved
 } XImageInfo;
@@ -63,5 +63,14 @@ int xliParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xlicolor );
 int xliDefaultVisual( void );
 void xliGammaCorrectXColor( XColor* xlicolor, double gamma );
 
+// send.c
+// Resolves the MIT-SHM completion event opcode and dispatches async SHM image transfers.
+
+// Returns the Display-specific ShmCompletion event type, or -1 if MIT-SHM is unavailable.
+int xliShmCompletionEventType( Display* disp );
+// Marks SHM in flight and flushes when awaiting ShmCompletion; 
+// otherwise syncs immediately.
+void sendXImageAsync( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_y,
+                      unsigned int w, unsigned int h, bool request_completion );
 
 #endif  // ddxli.h
