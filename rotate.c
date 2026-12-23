@@ -1,11 +1,10 @@
-//
 // rotate.c
 //
 // rotate an image
 //
 //
 // 20251224 2colors and cmap versions of mirror_horizontal() and mirror_vertical()
-// Contributed 1991 by Tom Tatlow (tatlow@dash.enet.dec.com)
+// 1991 Contributed by Tom Tatlow (tatlow@dash.enet.dec.com)
 //
 
 #include "xli.h"

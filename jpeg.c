@@ -1,6 +1,8 @@
 // jpeg.c
 //
-// JPEG code for libjpeg v6
+// xli JPEG loader,  libjpeg v6 code
+//
+//
 //
 // derived from xli 1.16 jpeg.c and IJG code -- smar@reptiles.org
 //
@@ -22,7 +24,6 @@
 // viewer/windowing system.  We give in to the inevitable here and use 2.2
 // DEFAULT_DISPLAY_GAMMA
 //
-
 
 #define JPEG_BUF_SIZE 65536
 #define JPEG_SCALE_DENOM 8U

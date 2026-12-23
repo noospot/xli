@@ -1,5 +1,5 @@
-//
-// General Device dependent code for xli.
+// ddxli.h
+// xli General Device dependent code
 //
 // Author; Graeme W. Gill
 //

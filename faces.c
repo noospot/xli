@@ -1,4 +1,4 @@
-// faces.c:
+// faces.c
 //
 // faces format image loader
 //

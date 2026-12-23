@@ -1,4 +1,4 @@
-// halftone.c:
+// halftone.c
 //
 // ordered halftoning, dithering a color image to monochrome based on color
 // intensity.

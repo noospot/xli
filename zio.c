@@ -1,4 +1,3 @@
-//
 // zio.c
 //
 // opens and reads from an image file, compressed or otherwise.
@@ -9,13 +8,11 @@
 //
 // 19911204 Re-worked by Graeme W. Gill to add zrewind, zunread and
 // better performance of per character reads.
-//
 // 19900912 hacked to cache reads and to use stdin.
-//
 // 19891003 jim frost Copyright 1989, 1990 Jim Frost. See file "copyright.h".
 //
 //
-//
+
 
 #include "xli.h"
 

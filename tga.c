@@ -1,6 +1,6 @@
 // tga.c
 //
-// xli TrueVision Targa file.
+// xli TrueVision Targa file loader
 //
 //
 //

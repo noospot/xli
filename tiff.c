@@ -1,9 +1,11 @@
-//
 // tiff.c
+//
+//
+//
 //
 // compiling require adding    -ltiff
 //
-// rno 20250112
+// 20250112 rno
 //
 //
 

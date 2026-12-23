@@ -1,4 +1,4 @@
-// options.c:
+// options.c
 //
 // finds which option in an array an argument matches
 //

@@ -1,9 +1,10 @@
-//
 // webp.c
+//
+//
 //
 // compiling require adding    -lwebp -lwebpdemux
 //
-// rno 20250101
+// 20250101 rno 
 //
 //
 

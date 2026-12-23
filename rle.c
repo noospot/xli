@@ -1,7 +1,6 @@
-//
 // rle.c
 //
-// Utah RLE Toolkit type image.
+// xli Utah RLE Toolkit type image loader .
 //
 // 19900530 rle.c Graeme Gill
 // 19910524 Modified to return 24 bit images if they are found rather

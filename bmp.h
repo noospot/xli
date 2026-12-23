@@ -1,6 +1,6 @@
 // bmp.h
 //
-// bmp images files
+// xli bmp images files
 //
 
 

@@ -1,10 +1,9 @@
+// cmuwmrast.c
+// xli CMU Window Manager (ITC) raster image loader
 //
-// handle CMU Window Manager (ITC) raster image type
 //
 // 19900711 dan lovinger (dl2n+@andrew.cmu.edu)
-//
-// the format is essentially a byte-reversed sun raster w/o encoding
-//
+// itc is essentially a byte-reversed sun raster w/o encoding
 // Copyright 1989 Jim Frost.  See file "copyright.h"
 //
 //

@@ -1,7 +1,6 @@
-//
 // pcx.c
 //
-// load ZSoft PC Paintbrush (PCX) files
+// xli ZSoft PC Paintbrush (PCX) files loader
 //
 //
 // made next work by:

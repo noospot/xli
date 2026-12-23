@@ -1,4 +1,4 @@
-// sgi.c:
+// sgi.c
 //
 // xli Silicon Graphics (SGI) RGB image loader
 //

@@ -1,13 +1,12 @@
 // bmp.c
 //
-// Microsoft/IBM BMP file.
+// xli Microsoft/IBM BMP file loader
+//
+//
 //
 // Created for xli by Graeme Gill,
-//
 // Based on tga.c, and guided by the Microsoft file format
 // description, and bmptoppm.c by David W. Sanderson.
-//
-//
 // 20261019-20261125 rno/noospot
 //
 //  TODO

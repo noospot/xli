@@ -1,9 +1,11 @@
 // jxl.c
 //
-// JPEG-XL (libjxl) image loader xli
+// xli JPEG-XL (libjxl) image loader
 //
 // compiling require adding -ljxl
 //
+// 
+
 
 #include <jxl/codestream_header.h>
 #include <jxl/decode.h>

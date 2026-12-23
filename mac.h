@@ -1,4 +1,3 @@
-
 // mac.h
 //
 // xli macpaint loader

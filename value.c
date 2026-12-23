@@ -1,9 +1,10 @@
-// value.c:
+// value.c
 //
-// jim frost 10.02.89
 //
-// Copyright 1989 Jim Frost.
-// See included file "copyright.h" for complete copyright information.
+//
+// 19891002 Copyright 1989 Jim Frost. See file "copyright.h".
+//
+//
 
 #include "xli.h"
 

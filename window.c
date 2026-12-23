@@ -1,7 +1,6 @@
+// window.c
 //
-// window.c:
-//
-// display an image in a window
+// xli, display an image in a window
 //
 // 19901008 mfc
 // 19890310 Copyright 1989, 1990, 1991 Jim Frost, see file "copyright.h"

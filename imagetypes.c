@@ -1,4 +1,4 @@
-// imagetypes.c:
+// imagetypes.c
 //
 // ImageTypes array
 //

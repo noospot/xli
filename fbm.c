@@ -1,16 +1,13 @@
-// fbm.c:
+// fbm.c
+//
+// xli fbm loader
+//
+//
 //
 // adapted from code by Michael Mauldin, (mlm) at Carnegie-Mellon
 // University, (fbm tools) and Kirk L. Johnson, (tuna@athena.mit.edu),
 // (gif.c).
-//
-// fbmin.c
-// Mark Majhor
-// August 1990
-//
-// routines for reading FBM files
-//
-// Copyright 1990 Mark Majhor see file "mrmcpyrght.h"
+// 199008 fbmin.c Copyright 1990 Mark Majhor see file "mrmcpyrght.h"
 //
 //
 

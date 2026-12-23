@@ -1,6 +1,7 @@
 // g3.h
 //
-// -header file for group 3 FAX compression filters
+// group 3 FAX compression filters
+// header file
 //
 
 

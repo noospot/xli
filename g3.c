@@ -1,6 +1,6 @@
 // g3.c
 //
-// read a Group 3 FAX file and product a binary image
+// xli Group 3 FAX file loader
 //
 //
 //

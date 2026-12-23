@@ -1,4 +1,4 @@
-// options.h:
+// options.h
 //
 // optionNumber() definitions
 //
