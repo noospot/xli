@@ -178,9 +178,7 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 				break;
 
 			case MB_TRUE:
-				if ( IS_TRUEP( simage ) ) {
-					dimage = newTrueImage( simage->height, simage->width );
-				}
+				dimage = newTrueImage( simage->height, simage->width );
 
 				// build array of y axis ptrs into destination image
 
