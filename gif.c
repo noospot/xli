@@ -665,9 +665,7 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 
-	// interlaced image -- futz with the vertical trace.  i wish i knew what
-	// kind of drugs the GIF people were on when they decided that they
-	// needed to support interlacing.
+	// interlaced image -- futz with the vertical trace.
 	//
 	if ( gif_interlace_flag ) {
 		scanlen= image->height * image->pixlen;
@@ -686,21 +684,20 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				while ( x < gif_img_width ) {
 					if ( ( gif_err = gif_get_pixel( &pixel ) ) != GIF_OK ) {
 						fprintf( stderr, "gifLoad: %s - Short read within image data, '%s'\n", name, get_err_string( gif_err ) );
-						y = gif_img_height;
-						pass = 4;
-						goto skip_interlace_row;
+						goto skip_interlace;
 					}
 					valToMem( pixel, pixptr, image->pixlen );
 					pixptr = pixptr + ( image->pixlen );
 					x = x + 1;
 				}
-skip_interlace_row:
 				y = y + ( interlace_rate[pass] );
 				pixline = pixline + ( scanlen );
 			}
 			pass = pass + 1;
 		}
-		// not an interlaced image, just read in sequentially
+		skip_interlace:;
+
+	// not an interlaced image, just read in sequentially
 	} else {
 		if( image->pixlen == 1 ) {	// the usual case
 			pixptr= image->data;
@@ -743,6 +740,7 @@ skip_seq_row2:
 	gif_close_file();
 
 	zclose( zf );
+	
 	if ( gif_aspect != 1.0 ) {	// correct for GIF89a pixel aspect ratio
 		Image* timage;
 		printf( "  Correcting for GIF89a pixel aspect ratio of %2.4f...",gif_aspect );
