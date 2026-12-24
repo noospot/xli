@@ -269,7 +269,8 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				break;
 			case 32:	// 8 bits of RGB
 				n = 4;
-				for( i = hdr.Index; i < ( hdr.Index + hdr.Length ); i++ ) {
+				i = hdr.Index;
+				while (  i < ( hdr.Index + hdr.Length ) ) {
 					if( zread( zf, buf, n ) != ( long int )n ) {
 						fprintf( stderr, "tgaLoad: %s - Short read within Colormap\n",hdr.name );
 						freeImage( image );
@@ -277,11 +278,12 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						return NULL;
 					}
 					// apply alpha channel
-					image->rgb.red[i] = buf[2] * buf[3] / 255;
-					image->rgb.green[i] = buf[1] * buf[3] / 255;
-					image->rgb.blue[i] = buf[0] * buf[3] / 255;
+					image->rgb.red[i]  = (buf[2] * buf[3] / 255) <<8;
+					image->rgb.green[i]= (buf[1] * buf[3] / 255) <<8;
+					image->rgb.blue[i] = (buf[0] * buf[3] / 255) <<8;
 					//printf("rgba: %02X%02X%02X%02X -> ",buf[0],buf[1],buf[2],buf[3]);
 					//printf("image rgb: %02X%02X%02X\n",image->rgb.red[i],image->rgb.green[i],image->rgb.blue[i]);
+					i = i + 1;
 				}
 
 				break;
@@ -291,8 +293,8 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			      image->rgb.green[i]=
 			            image->rgb.blue[i]= 0;
 		}
-		// Don't know how many colors are actually used.
-		// (the header could cause a fault)
+		// Don't know how many colors are actually used,
+		// the header could cause a fault,
 		// compress() will figure it out.
 		image->rgb.used= used;		// so use max possible
 		//printf("image has cmap, image depth %i\n ",image->depth);
@@ -419,16 +421,16 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					break;
 				case 3:					// True color
 					if ( hdr.AttBits == 8 && hdr.PixelSize == 32 ) {
-						// apply alpha channel
-						buf[4] = buf[4] * buf[5] / 255; // R
-						buf[3] = buf[3] * buf[5] / 255;  // G
-						buf[2] = buf[2] * buf[5] / 255;  // B
+						// keep color, it's an rle run
+						unsigned int a = ( unsigned int )buf[5];
+						*data++ = ( byte )( ( ( unsigned int )buf[4] * a ) / 255 );	// R
+						*data++ = ( byte )( ( ( unsigned int )buf[3] * a ) / 255 );	// G
+						*data++ = ( byte )( ( ( unsigned int )buf[2] * a ) / 255 );	// B
+					} else {
+						*data++ = buf[4];	// R
+						*data++ = buf[3];	// G
+						*data++ = buf[2];	// B
 					}
-
-					*data++ = buf[4];	// R
-					*data++ = buf[3];	// G
-					*data++ = buf[2];	// B
-
 					break;
 			}
 			wr_count = wr_count - 1;

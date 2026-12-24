@@ -1,3 +1,11 @@
+xli (1.18.3~draft) unstable; urgency=medium
+
+  * draft
+  * many other changes see file CHANGES 
+  
+ -- rno <rno@notmail.not>  Mon, 18 Jan 2027 00:00:00 +0100
+
+
 xli (1.18.2) unstable; urgency=medium
 
   * new SGI Silicon Graphics Images decoder/loader
