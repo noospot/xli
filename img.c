@@ -995,11 +995,12 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		                      ext_memblock[1] == 'I' &&
 		                      ext_memblock[2] == 'M' &&
 		                      ext_memblock[3] == 'G' );
-		if ( bpp == 0 || bpp > 4 ) {
-			zclose( zf );
-			fprintf( stderr, "imgLoad: %s - invalid truecolor bytes per pixel\n", name );
-			return( ( Image* )NULL );
-		}
+		// with way total_planes bpp are found, bbp is only >0 bpp <4	      	
+		// if ( bpp == 0 || bpp > 4 ) {
+		// 	zclose( zf );
+		// 	fprintf( stderr, "imgLoad: %s - invalid truecolor bytes per pixel\n", name );
+		// 	return( ( Image* )NULL );
+		// }
 		unsigned int src_row_stride = img_tc_src_row_stride( width, bpp, ximg_aligned );
 		unsigned long buf_bytes = 0;
 		if ( !img_calc_alloc_bytes( src_row_stride, ( unsigned int ) header.lines, IMG_MAX_TC_ALLOC_BYTES, &buf_bytes ) ) {
