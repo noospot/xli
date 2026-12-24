@@ -936,10 +936,12 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		}
 		// Clears shm_in_flight on matching ShmCompletion 
 		// and skips normal event handling.
-		if ( shm_completion_type >= 0 && event.any.type == shm_completion_type ) {
+		if ( shm_completion_type >= 0 
+		&& event.any.type == shm_completion_type ) {
 			XShmCompletionEvent* sev = ( XShmCompletionEvent* )&event.event;
 
-			if ( xii != NULL && sev->drawable == xii->drawable ) {
+			if ( xii != NULL && xii->drawable != None 
+			&& sev->drawable == xii->drawable ) {
 				xii->shm_in_flight = false;
 				if ( globals._Xdebug ) {
 					fprintf( stderr, "imageInWindow: ShmCompletion on drawable %lu\n",
