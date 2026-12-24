@@ -90,7 +90,7 @@ ifeq ($(NO_UNCOMPRESS),1)
 endif
 
 GCCFLAGS= -fstrength-reduce -finline-functions
-CFLAGS += -std=c99 -D_POSIX_C_SOURCE=200809L 
+# CFLAGS += -std=c99 -D_POSIX_C_SOURCE=200809L 
 CFLAGS += -Wall -Wextra  -DSYSPATHFILE=\"$(SYSPATHFILE)\" $(OPTIONALFLAGS) $(EXTRAFLAGS) $(GCCFLAGS) $(MISC_DEFINES)
 
 MISC= Makefile.std README ABOUTGAMMA CHANGES TODO INSTALL xli.1 xliguide.txt 
