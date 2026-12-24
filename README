@@ -20,7 +20,7 @@ with also local changes:
 
 xli will display several types of images under X11, or load images onto
 an X11 root window.
-xli displays images also with pseudo-colors x11 servers display,
+xli displays images also with pseudo-colors X11 servers display,
 or even monochrome servers displays.
 
 image types:
@@ -36,7 +36,7 @@ image types:
   X Pixmap XPM
   X Bitmap XBM
   X Window Dump XWD
-  Tag Image File Format TIFF, via libtiff, optional
+  TIFF, via libtiff, optional
   Sun Rasterfile RAS
   CMU WM Raster ITC
   Facesaver Project FS
@@ -70,7 +70,7 @@ esc, q   quit
 SUGGESTIONS AND BUG REPORTS
 
 xli has been developed in a fairly limited hardware environment, and
-not all combinations of displays and/or image formats and options have
+not all combinations of displays and/or image types and options have
 been tested. 
 
 github issues tracker https://github.com/noospot/xli/issues
