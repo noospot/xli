@@ -66,6 +66,10 @@ void sendXImageAsync( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_
 	}
 
 	if ( xii->shm.shmid >= 0 && xii->shm_attached ) {
+		if ( xii->shm_in_flight ) {
+			XSync( xii->disp, False );
+			xii->shm_in_flight = false;
+		}
 		send_ev = request_completion ? True : False;
 		XShmPutImage( xii->disp, xii->drawable, xii->gc,
 		              xii->ximage, src_x, src_y, dst_x, dst_y, w, h, send_ev );
@@ -76,9 +80,6 @@ void sendXImageAsync( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_
 			XSync( xii->disp, False );
 			xii->shm_in_flight = false;
 		}
-	} else {
-		XPutImage( xii->disp, xii->drawable, xii->gc,
-		           xii->ximage, src_x, src_y, dst_x, dst_y, w, h );
 	}
 }
 
@@ -1124,6 +1125,8 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 	xii->gc = NULL;
 	xii->ximage = NULL;
 	xii->shm.shmid = -1;
+	xii->shm_attached = false;
+	xii->shm_in_flight = false;
 
 	// process image based on type of visual we're sending to
 	image = adaptImageForVisual( image, orig_image, visual, options,
@@ -1205,7 +1208,7 @@ void sendXImage( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_y,
 		return;
 	}
 
-	if ( xii->shm.shmid >= 0 ) {
+	if ( xii->shm.shmid >= 0 && xii->shm_attached ) {
 		XShmPutImage( xii->disp, xii->drawable, xii->gc,
 		              xii->ximage, src_x, src_y, dst_x, dst_y, w, h, False );
 		XSync( xii->disp, False );
