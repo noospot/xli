@@ -123,7 +123,7 @@ static void placeImage( Display* disp, int width, int height, int winwidth, int 
 }
 
 // blit an image
-static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int height, int x, int y, int w, int h )
+static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int height, int x, int y, int w, int h, bool use_async)
 {
 	if ( w > ( long int )width ) {
 		w = width;
@@ -151,7 +151,13 @@ static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int 
 		            x, y + height, w, y + h - height, FALSE );
 		h = h - ( y + h - height );
 	}
-	sendXImage( ximageinfo, x, y, x, y, w, h );
+	//sendXImage( ximageinfo, x, y, x, y, w, h );
+	if ( use_async && ximageinfo->shm.shmid >= 0 && ximageinfo->shm_attached ) {
+		sendXImageAsync( ximageinfo, x, y, x, y, ( unsigned int )w, ( unsigned int )h, true );
+	} else {
+		sendXImage( ximageinfo, x, y, x, y, w, h );
+	}
+
 }
 
 // clean up static window if we're through with it
@@ -1119,7 +1125,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 				// }
 				blitImage( xii, image->width, image->height,
 				           event.expose.x, event.expose.y,
-				           event.expose.width, event.expose.height );
+				           event.expose.width, event.expose.height,
+					(( pixmap == None ) && ( shm_completion_type >= 0 )) );
 				break;
 
 			case EnterNotify:

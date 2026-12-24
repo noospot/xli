@@ -80,6 +80,9 @@ void sendXImageAsync( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_
 			XSync( xii->disp, False );
 			xii->shm_in_flight = false;
 		}
+	} else {
+		XPutImage( xii->disp, xii->drawable, xii->gc,
+		           xii->ximage, src_x, src_y, dst_x, dst_y, w, h );
 	}
 }
 
