@@ -151,6 +151,14 @@ static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int 
 		            x, y + height, w, y + h - height, FALSE );
 		h = h - ( y + h - height );
 	}
+
+	if ( globals._Xdebug ) {
+	fprintf( stderr,
+	         "blitImage: async=%d src=(%d,%d) dst=(%d,%d) size=%dx%d ximg=%dx%d\n",
+	         ( int )use_async, x, y, x, y, w, h,
+	         ximageinfo->ximage->width, ximageinfo->ximage->height );
+	}
+
 	//sendXImage( ximageinfo, x, y, x, y, w, h );
 	if ( use_async && ximageinfo->shm.shmid >= 0 && ximageinfo->shm_attached ) {
 		sendXImageAsync( ximageinfo, x, y, x, y, ( unsigned int )w, ( unsigned int )h, true );
@@ -634,6 +642,17 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	if ( can_save_under ) {
 		wa_mask_img |= CWSaveUnder;
 	}
+
+if ( globals._Xdebug ) {
+	fprintf( stderr,
+	         "imageInWindow: img=%ux%u win=%dx%d depth=%u bpp=%d bpl=%d shm_bytes=%zu\n",
+	         image->width, image->height, winwidth, winheight,
+	         xii->depth, xii->ximage->bits_per_pixel,
+	         xii->ximage->bytes_per_line,
+	         ( size_t )xii->ximage->bytes_per_line * ( size_t )image->height );
+}
+
+
 	ImageWindow = XCreateWindow( disp, ViewportWin, winx, winy,
 	                             image->width, image->height, 0, xii->depth, InputOutput, visual,
 	                             wa_mask_img, &swa_img );

@@ -34,8 +34,10 @@
 // some TIFF could have depth 256
 #define XLI_MAX_DEPTH  256
 // default, since image filetypes are having specific other limits
-#define XLI_MAX_WIDTH       32768
-#define XLI_MAX_HEIGHT      32768
+//#define XLI_MAX_WIDTH       32768
+//#define XLI_MAX_HEIGHT      32768
+#define XLI_MAX_WIDTH       65500
+#define XLI_MAX_HEIGHT      65500
 #ifndef XLI_INIT_MAXIMAGES
 	#define XLI_INIT_MAXIMAGES 1024
 #endif
