@@ -406,13 +406,16 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	//
 
 	// Selects the algorithm used for the DCT step.
-	//  JDCT_ISLOW  or  JDCT_IFAST  or  JDCT_FLOAT
+	// JDCT_ISLOW  or  JDCT_IFAST  or  JDCT_FLOAT
 	// JDCT_DEFAULT JDCT_FASTEST  are macros configurable by each libjpeg installation.
+	// .do_fancy_upsampling can be: 
+	// 0 nearest-neighbor  
+	// 1 triangle    smoother, slower
 	if ( image_ops != NULL && image_ops->smooth ) {
 		cinfo.dct_method = JDCT_ISLOW;
 		cinfo.do_fancy_upsampling = TRUE;
 	} else {
-		cinfo.dct_method = JDCT_FASTEST;
+		cinfo.dct_method = JDCT_DEFAULT;
 		cinfo.do_fancy_upsampling = FALSE;
 	}
 
