@@ -16,6 +16,9 @@
 //
 //
 
+#ifndef XLI_PBM_C
+#define XLI_PBM_C
+
 #include "xli.h"
 #include "imagetypes.h"
 #include "pbm.h"
@@ -29,11 +32,11 @@ static void initializeTable( void )
 	unsigned int a;
 
 	for ( a = 0; a < 256; a++ ) {
-		IntTable[a] = NOTINT;
+		IntTable[a] = PBM_NOTINT;
 	}
-	IntTable['#'] = COMMENT;
-	IntTable['\n'] = NEWLINE;
-	IntTable['\r'] = IntTable['\t'] = IntTable[' '] = SPACE;
+	IntTable['#'] = PBM_COMMENT;
+	IntTable['\n'] = PBM_NEWLINE;
+	IntTable['\r'] = IntTable['\t'] = IntTable[' '] = PBM_SPACE;
 	IntTable['0'] = 0;
 	IntTable['1'] = 1;
 	IntTable['2'] = 2;
@@ -55,13 +58,13 @@ static int pbmReadStrByte( ZFILE* zf )
 		zclose( zf );
 		return ( -1 );
 	}
-	if ( IntTable[c] == COMMENT ) {
+	if ( IntTable[c] == PBM_COMMENT ) {
 		do {
 			if ( ( c = zgetc( zf ) ) == EOF ) {
 				zclose( zf );
 				return ( -1 );
 			}
-		} while ( IntTable[c] != NEWLINE );
+		} while ( IntTable[c] != PBM_NEWLINE );
 	}
 	return ( c );
 }
@@ -122,13 +125,13 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( zread( zf, buf, 2 ) != 2 ) {
-		return ( NOTPBM );
+		return ( PBM_NOTPBM );
 	}
 
 	if ( memToVal( ( byte* ) buf, 2 ) == memToVal( ( byte* ) "P1", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 
 		*maxval = 1;
@@ -136,13 +139,13 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 			printf( "%s is a %dx%d plain PBM image, ascii\n",
 			        name, *width, *height );
 		}
-		return ( PBMPLAIN );
+		return ( PBM_PBMPLAIN );
 	}
 
 	if ( memToVal( ( byte* ) buf, 2 ) == memToVal( ( byte* ) "P4", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 
 		*maxval = 1;
@@ -150,12 +153,12 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 			printf( "%s is a %dx%d raw PBM image, binary\n",
 			        name, *width, *height );
 		}
-		return ( PBMRAW     );
+		return ( PBM_PBMRAW     );
 	}
 
 	if ( memToVal( buf, 2 ) == 0x2a17 ) {
 		if ( zread( zf, buf, 4 ) != 4 ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 
 		*width = memToVal( ( byte* ) buf, 2 );
@@ -165,71 +168,71 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 			printf( "%s is a %dx%d compact PBM image, ascii\n",
 			        name, *width, *height );
 		}
-		return ( PBMCOMPACT );
+		return ( PBM_PBMCOMPACT );
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P2", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( verbose ) {
 			printf( "%s is a %dx%d plain PGM image, ascii, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
 		}
-		return ( PGMPLAIN );
+		return ( PBM_PGMPLAIN );
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P5", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( verbose ) {
 			printf( "%s is a %dx%d raw PGM image, binary, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
 		}
-		return ( PGMRAW );
+		return ( PBM_PGMRAW );
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P3", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( verbose ) {
 			printf( "%s is a %dx%d plain PPM image, ascii, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
 		}
-		return ( PPMPLAIN );
+		return ( PBM_PPMPLAIN );
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P6", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( verbose ) {
 			printf( "%s is a %dx%d raw PPM image, binary, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
 		}
-		return ( PPMRAW );
+		return ( PBM_PPMRAW );
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PA", 2 ) 
@@ -237,16 +240,16 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( verbose ) {
 			printf( "%s is a %dx%d raw RGBA PPM image, ascii, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
 		}
-		return ( PPMRGBAPLAIN );
+		return ( PBM_PPMRGBAPLAIN );
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PB", 2 ) 
@@ -255,20 +258,20 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
-			return ( NOTPBM );
+			return ( PBM_NOTPBM );
 		}
 		if ( verbose ) {
 			printf( "%s is a %dx%d raw RGBA PPM image, binary, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
 		}
-		return ( PPMRGBARAW );
+		return ( PBM_PPMRGBARAW );
 	}
 
 
-	return ( NOTPBM );
+	return ( PBM_NOTPBM );
 }
 
 int pbmIdent( strbyte* fullname, strbyte* name )
@@ -286,7 +289,7 @@ int pbmIdent( strbyte* fullname, strbyte* name )
 	ret = isPBM( zf, name, &width, &height, &maxval, ( unsigned int ) 1 );
 	zclose( zf );
 
-	return ( ret != NOTPBM );
+	return ( ret != PBM_NOTPBM );
 }
 
 
@@ -319,7 +322,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	pbm_type = isPBM( zf, name, &width, &height, &maxval, verbose );
-	if ( pbm_type == NOTPBM ) {
+	if ( pbm_type == PBM_NOTPBM ) {
 		zclose( zf );
 		return ( NULL );
 	}
@@ -333,7 +336,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	znocache( zf );
 
 	switch ( pbm_type ) {
-		case PBMPLAIN:
+		case PBM_PBMPLAIN:
 			image = newBinaryImage( width, height );
 			image->title = dupString( name );
 			linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
@@ -348,7 +351,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 							zclose( zf );
 							return ( image );
 						}
-						if ( IntTable[src] == NOTINT ) {
+						if ( IntTable[src] == PBM_NOTINT ) {
 							fprintf( stderr, "pbmLoad: %s - Bad image data\n", name );
 							zclose( zf );
 							return ( image );
@@ -379,7 +382,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			break;
 
-		case PBMRAW    :
+		case PBM_PBMRAW    :
 			image = newBinaryImage( width, height );
 			image->title = dupString( name );
 			destline = image->data;
@@ -421,7 +424,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			break;
 
-		case PBMCOMPACT:
+		case PBM_PBMCOMPACT:
 			image = newBinaryImage( width, height );
 			image->title = dupString( name );
 			destline = image->data;
@@ -461,7 +464,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			break;
 
-		case PGMRAW:
+		case PBM_PGMRAW:
 			fmaxval = maxval;
 			if ( maxval > 0xff ) {
 				maxval = 0xff;
@@ -501,7 +504,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			break;
 
-		case PGMPLAIN:
+		case PBM_PGMPLAIN:
 			fmaxval = maxval;
 			if ( maxval > 0xff ) {
 				maxval = 0xff;
@@ -529,7 +532,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			break;
 
-		case PPMRAW:
+		case PBM_PPMRAW:
 			// this is nice because the bit format is exactly what we want
 			// except for scaling.
 
@@ -563,7 +566,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				}
 			}
 			break;
-		case PPMPLAIN:
+		case PBM_PPMPLAIN:
 			image = newTrueImage( width, height );
 			image->title = dupString( name );
 			size = height * width * 3;
@@ -578,7 +581,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				*( destptr++ ) = PM_SCALE( src, maxval, 0xff );
 			}
 			break;
-		case PPMRGBAPLAIN: {
+		case PBM_PPMRGBAPLAIN: {
 			unsigned int total_pixels;
 			unsigned int i;
 			int r_val;
@@ -622,7 +625,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			break;
 		}
-		case PPMRGBARAW: {
+		case PBM_PPMRGBARAW: {
 			unsigned int total_pixels;
 			unsigned int idx;
 			int fdepth_rgba;
@@ -703,3 +706,5 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	zclose( zf );
 	return ( image );
 }
+
+#endif // XLI_PBM_C

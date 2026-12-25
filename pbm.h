@@ -2,7 +2,7 @@
 //
 // PBM header file
 //
-// 19891015 jim frost
+//
 //
 
 #ifndef XLI_PBM_H
@@ -13,22 +13,22 @@ typedef struct {
 	byte height[2];
 } PBMCompact;
 
-#define NOTINT  -1
-#define COMMENT -2
-#define SPACE   -3
-#define NEWLINE -4
+#define PBM_NOTINT  -1
+#define PBM_COMMENT -2
+#define PBM_SPACE   -3
+#define PBM_NEWLINE -4
 
-#define BADREAD       0		// read error
-#define NOTPBM        1		// not a pbm file
-#define PBMPLAIN      2		// pbm plain type file
-#define PBMCOMPACT    3		// pbm compact type file
-#define PBMRAW        4		// pbm raw type file
-#define PGMPLAIN      5		// pgm plain type file
-#define PGMRAW        6		// pgm raw type file
-#define PPMPLAIN      7		// ppm plain type file
-#define PPMRAW        8		// ppm raw bytes type file
-#define PPMRGBAPLAIN  9		// ppm plain RGBA type file
-#define PPMRGBARAW   10		// ppm raw RGBA type file
+#define PBM_BADREAD       0		// read error
+#define PBM_NOTPBM        1		// not a pbm file
+#define PBM_PBMPLAIN      2		// pbm plain type file
+#define PBM_PBMCOMPACT    3		// pbm compact type file
+#define PBM_PBMRAW        4		// pbm raw type file
+#define PBM_PGMPLAIN      5		// pgm plain type file
+#define PBM_PGMRAW        6		// pgm raw type file
+#define PBM_PPMPLAIN      7		// ppm plain type file
+#define PBM_PPMRAW        8		// ppm raw bytes type file
+#define PBM_PPMRGBAPLAIN  9		// ppm plain RGBA type file
+#define PBM_PPMRGBARAW   10		// ppm raw RGBA type file
 
 // scale sample value range [0..b] into [0..c]
 static inline long PM_SCALE( long a, long b, long c )
@@ -61,4 +61,4 @@ static inline byte colorreg_applyalpha( byte colorreg, byte alpha )
 
 
 
-#endif /* XLI_PBM_H */
+#endif // XLI_PBM_H
