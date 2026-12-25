@@ -4,12 +4,15 @@
 //
 //
 //
-// 19890927 jim frost
-// patched by W. David Higgins (wdh@mkt.csd.harris.com) to support
-// raw-format PBM files.
+// 20261226 isPBM() limit maxmval 0 < Maxval < 65536
+// 20261226 accept ppm with alpha magic raw: P9, PC, PB  ascii: P8, PA 
+// 20261105 align terminology with netpbm manual pages
+// 20061110 fix crashes on PGM/PPM images with maxval > 255
 // 19900703 patched by Ian MacPhedran (macphed@dvinci.usask.ca) to support
 // PGM and PPM files
-// 20261105 align terminology with netpbm manual pages
+// patched by W. David Higgins (wdh@mkt.csd.harris.com) to support
+// raw-format PBM files.
+// 19890927 jim frost
 //
 //
 
@@ -20,20 +23,6 @@
 static int IntTable[256];
 static unsigned int Initialized = 0;
 
-#define NOTINT  -1
-#define COMMENT -2
-#define SPACE   -3
-#define NEWLINE -4
-
-#define BADREAD    0		// read error
-#define NOTPBM     1		// not a pbm file
-#define PBMPLAIN   2		// pbm plain type file
-#define PBMCOMPACT 3		// pbm compact type file
-#define PBMRAW     4		// pbm raw type file
-#define PGMPLAIN   5		// pgm plain type file
-#define PGMRAW     6		// pgm raw type file
-#define PPMPLAIN   7		// ppm plain type file
-#define PPMRAW     8		// ppm raw bytes type file
 
 static void initializeTable( void )
 {
@@ -69,6 +58,7 @@ static int pbmReadStrByte( ZFILE* zf )
 	if ( IntTable[c] == COMMENT ) {
 		do {
 			if ( ( c = zgetc( zf ) ) == EOF ) {
+				zclose( zf );
 				return ( -1 );
 			}
 		} while ( IntTable[c] != NEWLINE );
@@ -184,7 +174,9 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( NOTPBM );
 		}
-
+		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
+			return ( NOTPBM );
+		}
 		if ( verbose ) {
 			printf( "%s is a %dx%d plain PGM image, ascii, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
@@ -198,7 +190,9 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( NOTPBM );
 		}
-
+		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
+			return ( NOTPBM );
+		}
 		if ( verbose ) {
 			printf( "%s is a %dx%d raw PGM image, binary, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
@@ -212,7 +206,9 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( NOTPBM );
 		}
-
+		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
+			return ( NOTPBM );
+		}
 		if ( verbose ) {
 			printf( "%s is a %dx%d plain PPM image, ascii, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
@@ -226,13 +222,52 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( NOTPBM );
 		}
-
+		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
+			return ( NOTPBM );
+		}
 		if ( verbose ) {
 			printf( "%s is a %dx%d raw PPM image, binary, with %d levels\n",
 			        name, *width, *height, ( *maxval + 1 ) );
 		}
 		return ( PPMRAW );
 	}
+
+	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PA", 2 ) 
+	||   memToVal( buf, 2 ) == memToVal( ( byte* ) "P8", 2 ) ) {
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
+			return ( NOTPBM );
+		}
+		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
+			return ( NOTPBM );
+		}
+		if ( verbose ) {
+			printf( "%s is a %dx%d raw RGBA PPM image, ascii, with %d levels\n",
+			        name, *width, *height, ( *maxval + 1 ) );
+		}
+		return ( PPMRGBAPLAIN );
+	}
+
+	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PB", 2 ) 
+	||   memToVal( buf, 2 ) == memToVal( ( byte* ) "P9", 2 )
+	||   memToVal( buf, 2 ) == memToVal( ( byte* ) "PC", 2 ) ) {
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
+			return ( NOTPBM );
+		}
+		if ( ( *maxval <= 0 ) || ( *maxval >= 65536 ) ) {
+			return ( NOTPBM );
+		}
+		if ( verbose ) {
+			printf( "%s is a %dx%d raw RGBA PPM image, binary, with %d levels\n",
+			        name, *width, *height, ( *maxval + 1 ) );
+		}
+		return ( PPMRGBARAW );
+	}
+
+
 	return ( NOTPBM );
 }
 
@@ -543,6 +578,126 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				*( destptr++ ) = PM_SCALE( src, maxval, 0xff );
 			}
 			break;
+		case PPMRGBAPLAIN: {
+			unsigned int total_pixels;
+			unsigned int i;
+			int r_val;
+			int g_val;
+			int b_val;
+			int a_val;
+			byte r_byte;
+			byte g_byte;
+			byte b_byte;
+			byte alpha_byte;
+
+			image = newTrueImage( width, height );
+			image->title = dupString( name );
+			total_pixels = ( unsigned int )width * ( unsigned int )height;
+			destptr = image->data;
+			i = 0;
+
+			while ( i < total_pixels ) {
+				r_val = pbmReadStrInt( zf );
+				g_val = pbmReadStrInt( zf );
+				b_val = pbmReadStrInt( zf );
+				a_val = pbmReadStrInt( zf );
+				if ( ( r_val < 0 ) || ( g_val < 0 ) || ( b_val < 0 ) || ( a_val < 0 ) ) {
+					fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+					zclose( zf );
+					return ( image );
+				}
+
+				r_byte = ( byte )PM_SCALE( ( long )r_val, ( long )maxval, 255 );
+				g_byte = ( byte )PM_SCALE( ( long )g_val, ( long )maxval, 255 );
+				b_byte = ( byte )PM_SCALE( ( long )b_val, ( long )maxval, 255 );
+				alpha_byte = ( byte )PM_SCALE( ( long )a_val, ( long )maxval, 255 );
+
+				// TODO: blend alpha over non-black background or caller-supplied backdrop
+				destptr[0] = colorreg_applyalpha( r_byte, alpha_byte );
+				destptr[1] = colorreg_applyalpha( g_byte, alpha_byte );
+				destptr[2] = colorreg_applyalpha( b_byte, alpha_byte );
+
+				destptr = destptr + 3;
+				i = i + 1;
+			}
+			break;
+		}
+		case PPMRGBARAW: {
+			unsigned int total_pixels;
+			unsigned int idx;
+			int fdepth_rgba;
+			int r;
+			int g;
+			int b;
+			int a_val;
+			byte r_byte;
+			byte g_byte;
+			byte b_byte;
+			byte alpha_byte;
+
+			image = newTrueImage( width, height );
+			image->title = dupString( name );
+			total_pixels = ( unsigned int )width * ( unsigned int )height;
+			destptr = image->data;
+			idx = 0;
+
+			if ( maxval <= 0xff ) {
+				while ( idx < total_pixels ) {
+					byte rgba[4];
+
+					if ( zread( zf, rgba, 4 ) != 4 ) {
+						fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+						zclose( zf );
+						return ( image );
+					}
+					r = rgba[0];
+					g = rgba[1];
+					b = rgba[2];
+					a_val = rgba[3];
+					if ( ( maxval != 0xff ) && ( maxval > 0 ) ) {
+						r = PM_SCALE( ( long )r, ( long )maxval, 255 );
+						g = PM_SCALE( ( long )g, ( long )maxval, 255 );
+						b = PM_SCALE( ( long )b, ( long )maxval, 255 );
+						a_val = PM_SCALE( ( long )a_val, ( long )maxval, 255 );
+					}
+					r_byte = ( byte )r;
+					g_byte = ( byte )g;
+					b_byte = ( byte )b;
+					alpha_byte = ( byte )a_val;
+					// TODO: blend alpha over non-black background or caller-supplied backdrop
+					destptr[0] = colorreg_applyalpha( r_byte, alpha_byte );
+					destptr[1] = colorreg_applyalpha( g_byte, alpha_byte );
+					destptr[2] = colorreg_applyalpha( b_byte, alpha_byte );
+					destptr = destptr + 3;
+					idx = idx + 1;
+				}
+			} else {
+				fdepth_rgba = colorsToDepth( ( unsigned long )( maxval + 1 ) );
+				while ( idx < total_pixels ) {
+					r = pbmReadRawInt( zf, fdepth_rgba );
+					g = pbmReadRawInt( zf, fdepth_rgba );
+					b = pbmReadRawInt( zf, fdepth_rgba );
+					a_val = pbmReadRawInt( zf, fdepth_rgba );
+					if ( r == EOF || g == EOF || b == EOF || a_val == EOF ) {
+						fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+						zclose( zf );
+						return ( image );
+					}
+					r_byte = ( byte )PM_SCALE( ( long )r, ( long )maxval, 255 );
+					g_byte = ( byte )PM_SCALE( ( long )g, ( long )maxval, 255 );
+					b_byte = ( byte )PM_SCALE( ( long )b, ( long )maxval, 255 );
+					alpha_byte = ( byte )PM_SCALE( ( long )a_val, ( long )maxval, 255 );
+					// TODO: blend alpha over non-black background or caller-supplied backdrop
+					destptr[0] = colorreg_applyalpha( r_byte, alpha_byte );
+					destptr[1] = colorreg_applyalpha( g_byte, alpha_byte );
+					destptr[2] = colorreg_applyalpha( b_byte, alpha_byte );
+					destptr = destptr + 3;
+					idx = idx + 1;
+				}
+			}
+			break;
+		}
+
 	}
 
 	zclose( zf );
