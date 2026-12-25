@@ -5,13 +5,11 @@
 //
 //
 // 20261226 isPBM() limit maxmval 0 < Maxval < 65536
-// 20261226 accept ppm with alpha magic raw: P9, PC, PB  ascii: P8, PA 
+// 20261226 accept ppm with alpha magic raw: P9, PC, PB  ascii: P8, PA
 // 20261105 align terminology with netpbm manual pages
 // 20061110 fix crashes on PGM/PPM images with maxval > 255
-// 19900703 patched by Ian MacPhedran (macphed@dvinci.usask.ca) to support
-// PGM and PPM files
-// patched by W. David Higgins (wdh@mkt.csd.harris.com) to support
-// raw-format PBM files.
+// 19900703 Ian MacPhedran (macphed@dvinci.usask.ca) support PGM and PPM files
+// ........ W. David Higgins (wdh@mkt.csd.harris.com) support raw PBM files.
 // 19890927 jim frost
 //
 //
@@ -26,7 +24,7 @@
 static int IntTable[256];
 static unsigned int Initialized = 0;
 
-
+// d: initialize ASCII token lookup table for PBM/PGM/PPM parsing
 static void initializeTable( void )
 {
 	unsigned int a;
@@ -50,17 +48,20 @@ static void initializeTable( void )
 	Initialized = 1;
 }
 
+// d: read one byte from ZFILE while skipping '#' comment lines
 static int pbmReadStrByte( ZFILE* zf )
 {
 	int c;
 
-	if ( ( c = zgetc( zf ) ) == EOF ) {
+	c = zgetc( zf );
+	if ( c == EOF ) {
 		zclose( zf );
 		return ( -1 );
 	}
 	if ( IntTable[c] == PBM_COMMENT ) {
 		do {
-			if ( ( c = zgetc( zf ) ) == EOF ) {
+			c = zgetc( zf );
+			if ( c == EOF ) {
 				zclose( zf );
 				return ( -1 );
 			}
@@ -69,12 +70,13 @@ static int pbmReadStrByte( ZFILE* zf )
 	return ( c );
 }
 
+// d: parse next base-10 integer token from ZFILE
 static int pbmReadStrInt( ZFILE* zf )
 {
 	int c;
 	int value;
 
-	for ( ;; ) {
+	while ( 1 ) {
 		c = pbmReadStrByte( zf );
 		if ( c < 0 ) {
 			return ( -1 );
@@ -82,10 +84,10 @@ static int pbmReadStrInt( ZFILE* zf )
 		if ( IntTable[c] >= 0 ) {
 			break;
 		}
-	};
+	}
 
 	value = IntTable[c];
-	for ( ;; ) {
+	while ( 1 ) {
 		c = pbmReadStrByte( zf );
 		if ( c < 0 ) {
 			return ( -1 );
@@ -97,6 +99,7 @@ static int pbmReadStrInt( ZFILE* zf )
 	}
 }
 
+// d: read big-endian multi-byte sample of bit width depth
 static int pbmReadRawInt( ZFILE* zf, int depth )
 {
 	int i;
@@ -106,16 +109,18 @@ static int pbmReadRawInt( ZFILE* zf, int depth )
 	src = 0;
 	i = 0;
 	while ( i < depth ) {
-		if ( ( src2 = zgetc( zf ) ) == EOF ) {
+		src2 = zgetc( zf );
+		if ( src2 == EOF ) {
 			return EOF;
 		}
 		src = ( src << 8 ) | src2;
-		i=i+8;
+		i = i + 8;
 	}
 
 	return src;
 }
 
+// d: identify portable anymap variant and parse header dimensions/maxval
 static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval, unsigned int verbose )
 {
 	byte buf[4];
@@ -153,7 +158,7 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 			printf( "%s is a %dx%d raw PBM image, binary\n",
 			        name, *width, *height );
 		}
-		return ( PBM_PBMRAW     );
+		return ( PBM_PBMRAW );
 	}
 
 	if ( memToVal( buf, 2 ) == 0x2a17 ) {
@@ -235,7 +240,7 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		return ( PBM_PPMRAW );
 	}
 
-	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PA", 2 ) 
+	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PA", 2 )
 	||   memToVal( buf, 2 ) == memToVal( ( byte* ) "P8", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
@@ -252,7 +257,7 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		return ( PBM_PPMRGBAPLAIN );
 	}
 
-	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PB", 2 ) 
+	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PB", 2 )
 	||   memToVal( buf, 2 ) == memToVal( ( byte* ) "P9", 2 )
 	||   memToVal( buf, 2 ) == memToVal( ( byte* ) "PC", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
@@ -270,10 +275,10 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 		return ( PBM_PPMRGBARAW );
 	}
 
-
 	return ( PBM_NOTPBM );
 }
 
+// d: identify image file for xli format probe
 int pbmIdent( strbyte* fullname, strbyte* name )
 {
 	ZFILE* zf;
@@ -282,7 +287,8 @@ int pbmIdent( strbyte* fullname, strbyte* name )
 	int maxval;
 	int ret;
 
-	if ( !( zf = zopen( fullname ) ) ) {
+	zf = zopen( fullname );
+	if ( !zf ) {
 		return ( 0 );
 	}
 
@@ -292,32 +298,517 @@ int pbmIdent( strbyte* fullname, strbyte* name )
 	return ( ret != PBM_NOTPBM );
 }
 
+// d: load plain ASCII PBM (P1) binary image
+static Image* pbmLoadPlain( ZFILE* zf, strbyte* name, int width, int height )
+{
+	Image* image;
+	unsigned int linelen;
+	int x;
+	int y;
+	int src;
+	byte destmask;
+	byte* destptr;
+	byte* destline;
 
+	image = newBinaryImage( width, height );
+	image->title = dupString( name );
+	linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
+	destline = image->data;
+	y = 0;
+	while ( y < height ) {
+		destptr = destline;
+		destmask = 0x80;
+		x = 0;
+		while ( x < width ) {
+			while ( 1 ) {
+				src = pbmReadStrByte( zf );
+				if ( src < 0 ) {
+					fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+					zclose( zf );
+					return ( image );
+				}
+				if ( IntTable[src] == PBM_NOTINT ) {
+					fprintf( stderr, "pbmLoad: %s - Bad image data\n", name );
+					zclose( zf );
+					return ( image );
+				}
+				if ( IntTable[src] >= 0 ) {
+					break;
+				}
+			}
+
+			switch ( IntTable[src] ) {
+				case 0:
+					destmask >>= 1;
+					if ( !destmask ) {
+						destmask = 0x80;
+						destptr = destptr + 1;
+					}
+					break;
+				case 1:
+					( *destptr ) = ( *destptr ) | ( destmask );
+					destmask >>= 1;
+					if ( !destmask ) {
+						destmask = 0x80;
+						destptr = destptr + 1;
+					}
+					break;
+				default:
+					fprintf( stderr, "pbmLoad: %s - Bad image data\n", name );
+					zclose( zf );
+					return ( image );
+			}
+			x = x + 1;
+		}
+		destline = destline + ( linelen );
+		y = y + 1;
+	}
+	return ( image );
+}
+
+// d: load raw binary PBM (P4) image
+static Image* pbmLoadRaw( ZFILE* zf, strbyte* name, int width, int height )
+{
+	Image* image;
+	unsigned int linelen;
+	unsigned int numbytes;
+	unsigned int numread;
+	int x;
+	int y;
+	int src;
+	byte srcmask;
+	byte destmask;
+	byte* destptr;
+	byte* destline;
+
+	image = newBinaryImage( width, height );
+	image->title = dupString( name );
+	destline = image->data;
+	linelen = ( width + 7 ) / 8;
+	numbytes = linelen * height;
+	src = -1;
+	srcmask = 0;
+	numread = 0;
+	y = 0;
+	while ( y < height ) {
+		destptr = destline;
+		destmask = 0x80;
+		if ( srcmask != 0x80 ) {
+			srcmask = 0x80;
+			src = zgetc( zf );
+			if ( ( numread < numbytes ) && ( src == EOF ) ) {
+				fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+				zclose( zf );
+				return ( image );
+			}
+			numread = numread + 1;
+		}
+		x = 0;
+		while ( x < width ) {
+			if ( src & srcmask ) {
+				( *destptr ) = ( *destptr ) | ( destmask );
+			}
+			destmask >>= 1;
+			if ( !destmask ) {
+				destmask = 0x80;
+				destptr = destptr + 1;
+			}
+			srcmask >>= 1;
+			if ( !srcmask ) {
+				srcmask = 0x80;
+				src = zgetc( zf );
+				if ( ( numread < numbytes ) && ( src == EOF ) ) {
+					fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+					zclose( zf );
+					return ( image );
+				}
+				numread = numread + 1;
+			}
+			x = x + 1;
+		}
+		destline = destline + ( linelen );
+		y = y + 1;
+	}
+	return ( image );
+}
+
+// d: load compact PBM (0x2a17) binary image
+static Image* pbmLoadCompact( ZFILE* zf, strbyte* name, int width, int height )
+{
+	Image* image;
+	unsigned int linelen;
+	unsigned int numbytes;
+	unsigned int numread;
+	int x;
+	int y;
+	int src;
+	byte srcmask;
+	byte destmask;
+	byte* destptr;
+	byte* destline;
+
+	image = newBinaryImage( width, height );
+	image->title = dupString( name );
+	destline = image->data;
+	linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
+	srcmask = 0x80;
+	destmask = 0x80;
+	src = zgetc( zf );
+	if ( src == EOF ) {
+		fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+		zclose( zf );
+		return ( image );
+	}
+	numread = 1;
+	numbytes = width * height;
+	numbytes = ( numbytes / 8 ) + ( numbytes % 8 ? 1 : 0 );
+	y = 0;
+	while ( y < height ) {
+		destptr = destline;
+		destmask = 0x80;
+		x = 0;
+		while ( x < width ) {
+			if ( src & srcmask ) {
+				( *destptr ) = ( *destptr ) | ( destmask );
+			}
+			destmask >>= 1;
+			if ( !destmask ) {
+				destmask = 0x80;
+				destptr = destptr + 1;
+			}
+			srcmask >>= 1;
+			if ( !srcmask ) {
+				srcmask = 0x80;
+				src = zgetc( zf );
+				if ( ( numread < numbytes ) && ( src == EOF ) ) {
+					fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+					zclose( zf );
+					return ( image );
+				}
+				numread = numread + 1;
+			}
+			x = x + 1;
+		}
+		destline = destline + ( linelen );
+		y = y + 1;
+	}
+	return ( image );
+}
+
+// d: load raw binary PGM (P5) grayscale image
+static Image* pgmLoadRaw( ZFILE* zf, strbyte* name, ImageOptions* image_ops, int width, int height, int maxval )
+{
+	Image* image;
+	int fmaxval;
+	int y;
+	int size;
+	int src;
+	unsigned int depth;
+	unsigned int fdepth;
+	byte* destptr;
+
+	fmaxval = maxval;
+	if ( maxval > 0xff ) {
+		maxval = 0xff;
+	}
+	depth = colorsToDepth( maxval + 1 );
+	image = newCMapImage( width, height, depth );
+	y = 0;
+	while ( y <= maxval ) {
+		*( image->rgb.red + y ) = PM_SCALE( y, maxval, 0xffff );
+		*( image->rgb.green + y ) = PM_SCALE( y, maxval, 0xffff );
+		*( image->rgb.blue + y ) = PM_SCALE( y, maxval, 0xffff );
+		y = y + 1;
+	}
+	image->rgb.used = maxval + 1;
+	image->gamma = image_ops->gamma;
+	image->title = dupString( name );
+	size = height * width;
+
+	if ( fmaxval <= 0xff ) {
+		if ( zread( zf, image->data, size ) != size ) {
+			fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+			zclose( zf );
+			return ( image );
+		}
+	} else {
+		destptr = image->data;
+		fdepth = colorsToDepth( fmaxval + 1 );
+		y = 0;
+		while ( y < size ) {
+			src = pbmReadRawInt( zf, fdepth );
+			if ( src == EOF ) {
+				fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+				zclose( zf );
+				return ( image );
+			}
+			*( destptr++ ) = PM_SCALE( src, fmaxval, 0xff );
+			y = y + 1;
+		}
+	}
+	return ( image );
+}
+
+// d: load plain ASCII PGM (P2) grayscale image
+static Image* pgmLoadPlain( ZFILE* zf, strbyte* name, int width, int height, int maxval )
+{
+	Image* image;
+	int fmaxval;
+	int y;
+	int size;
+	int src;
+	unsigned int depth;
+	byte* destptr;
+
+	fmaxval = maxval;
+	if ( maxval > 0xff ) {
+		maxval = 0xff;
+	}
+	depth = colorsToDepth( maxval + 1 );
+	image = newCMapImage( width, height, depth );
+	y = 0;
+	while ( y <= maxval ) {
+		*( image->rgb.red + y ) = PM_SCALE( y, maxval, 0xffff );
+		*( image->rgb.green + y ) = PM_SCALE( y, maxval, 0xffff );
+		*( image->rgb.blue + y ) = PM_SCALE( y, maxval, 0xffff );
+		y = y + 1;
+	}
+	image->rgb.used = maxval + 1;
+	image->gamma = 1.0;
+	image->title = dupString( name );
+	destptr = image->data;
+	size = height * width;
+	y = 0;
+	while ( y < size ) {
+		src = pbmReadStrInt( zf );
+		if ( src < 0 ) {
+			fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+			zclose( zf );
+			return ( image );
+		}
+		*( destptr++ ) = PM_SCALE( src, fmaxval, 0xff );
+		y = y + 1;
+	}
+	return ( image );
+}
+
+// d: load raw binary PPM (P6) true-color image
+static Image* ppmLoadRaw( ZFILE* zf, strbyte* name, int width, int height, int maxval )
+{
+	Image* image;
+	int y;
+	int size;
+	int src;
+	unsigned int fdepth;
+	byte* destptr;
+
+	image = newTrueImage( width, height );
+	image->title = dupString( name );
+	size = height * width * 3;
+	if ( maxval <= 0xff ) {
+		if ( zread( zf, image->data, size ) != size ) {
+			fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+			zclose( zf );
+			return ( image );
+		}
+		if ( maxval != 0xff ) {
+			destptr = image->data;
+			y = 0;
+			while ( y < size ) {
+				*destptr = PM_SCALE( *destptr, maxval, 0xff );
+				destptr = destptr + 1;
+				y = y + 1;
+			}
+		}
+	} else {
+		destptr = image->data;
+		fdepth = colorsToDepth( maxval + 1 );
+		y = 0;
+		while ( y < size ) {
+			src = pbmReadRawInt( zf, fdepth );
+			if ( src == EOF ) {
+				fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+				zclose( zf );
+				return ( image );
+			}
+			*( destptr++ ) = PM_SCALE( src, maxval, 0xff );
+			y = y + 1;
+		}
+	}
+	return ( image );
+}
+
+// d: load plain ASCII PPM (P3) true-color image
+static Image* ppmLoadPlain( ZFILE* zf, strbyte* name, int width, int height, int maxval )
+{
+	Image* image;
+	int y;
+	int size;
+	int src;
+	byte* destptr;
+
+	image = newTrueImage( width, height );
+	image->title = dupString( name );
+	size = height * width * 3;
+	destptr = image->data;
+	y = 0;
+	while ( y < size ) {
+		src = pbmReadStrInt( zf );
+		if ( src == EOF ) {
+			fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+			zclose( zf );
+			return ( image );
+		}
+		*( destptr++ ) = PM_SCALE( src, maxval, 0xff );
+		y = y + 1;
+	}
+	return ( image );
+}
+
+// d: load plain ASCII RGBA PPM (PA, P8) blended onto black
+static Image* ppmLoadRGBAPlain( ZFILE* zf, strbyte* name, int width, int height, int maxval )
+{
+	Image* image;
+	unsigned int total_pixels;
+	unsigned int i;
+	int r_val;
+	int g_val;
+	int b_val;
+	int a_val;
+	byte r_byte;
+	byte g_byte;
+	byte b_byte;
+	byte alpha_byte;
+	byte* destptr;
+
+	image = newTrueImage( width, height );
+	image->title = dupString( name );
+	total_pixels = ( unsigned int )width * ( unsigned int )height;
+	destptr = image->data;
+	i = 0;
+
+	while ( i < total_pixels ) {
+		r_val = pbmReadStrInt( zf );
+		g_val = pbmReadStrInt( zf );
+		b_val = pbmReadStrInt( zf );
+		a_val = pbmReadStrInt( zf );
+		if ( ( r_val < 0 ) || ( g_val < 0 ) || ( b_val < 0 ) || ( a_val < 0 ) ) {
+			fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+			zclose( zf );
+			return ( image );
+		}
+
+		r_byte = ( byte )PM_SCALE( ( long )r_val, ( long )maxval, 255 );
+		g_byte = ( byte )PM_SCALE( ( long )g_val, ( long )maxval, 255 );
+		b_byte = ( byte )PM_SCALE( ( long )b_val, ( long )maxval, 255 );
+		alpha_byte = ( byte )PM_SCALE( ( long )a_val, ( long )maxval, 255 );
+
+		// TODO: blend alpha over non-black background or caller-supplied backdrop
+		destptr[0] = colorreg_applyalpha( r_byte, alpha_byte );
+		destptr[1] = colorreg_applyalpha( g_byte, alpha_byte );
+		destptr[2] = colorreg_applyalpha( b_byte, alpha_byte );
+
+		destptr = destptr + 3;
+		i = i + 1;
+	}
+	return ( image );
+}
+
+// d: load raw binary RGBA PPM (PB, P9, PC) blended onto black
+static Image* ppmLoadRGBARaw( ZFILE* zf, strbyte* name, int width, int height, int maxval )
+{
+	Image* image;
+	unsigned int total_pixels;
+	unsigned int idx;
+	int fdepth_rgba;
+	int r;
+	int g;
+	int b;
+	int a_val;
+	byte r_byte;
+	byte g_byte;
+	byte b_byte;
+	byte alpha_byte;
+	byte* destptr;
+
+	image = newTrueImage( width, height );
+	image->title = dupString( name );
+	total_pixels = ( unsigned int )width * ( unsigned int )height;
+	destptr = image->data;
+	idx = 0;
+
+	if ( maxval <= 0xff ) {
+		while ( idx < total_pixels ) {
+			byte rgba[4];
+
+			if ( zread( zf, rgba, 4 ) != 4 ) {
+				fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+				zclose( zf );
+				return ( image );
+			}
+			r = rgba[0];
+			g = rgba[1];
+			b = rgba[2];
+			a_val = rgba[3];
+			if ( ( maxval != 0xff ) && ( maxval > 0 ) ) {
+				r = PM_SCALE( ( long )r, ( long )maxval, 255 );
+				g = PM_SCALE( ( long )g, ( long )maxval, 255 );
+				b = PM_SCALE( ( long )b, ( long )maxval, 255 );
+				a_val = PM_SCALE( ( long )a_val, ( long )maxval, 255 );
+			}
+			r_byte = ( byte )r;
+			g_byte = ( byte )g;
+			b_byte = ( byte )b;
+			alpha_byte = ( byte )a_val;
+			// TODO: blend alpha over non-black background or caller-supplied backdrop
+			destptr[0] = colorreg_applyalpha( r_byte, alpha_byte );
+			destptr[1] = colorreg_applyalpha( g_byte, alpha_byte );
+			destptr[2] = colorreg_applyalpha( b_byte, alpha_byte );
+			destptr = destptr + 3;
+			idx = idx + 1;
+		}
+	} else {
+		fdepth_rgba = colorsToDepth( ( unsigned long )( maxval + 1 ) );
+		while ( idx < total_pixels ) {
+			r = pbmReadRawInt( zf, fdepth_rgba );
+			g = pbmReadRawInt( zf, fdepth_rgba );
+			b = pbmReadRawInt( zf, fdepth_rgba );
+			a_val = pbmReadRawInt( zf, fdepth_rgba );
+			if ( r == EOF || g == EOF || b == EOF || a_val == EOF ) {
+				fprintf( stderr, "pbmLoad: %s - Short image\n", name );
+				zclose( zf );
+				return ( image );
+			}
+			r_byte = ( byte )PM_SCALE( ( long )r, ( long )maxval, 255 );
+			g_byte = ( byte )PM_SCALE( ( long )g, ( long )maxval, 255 );
+			b_byte = ( byte )PM_SCALE( ( long )b, ( long )maxval, 255 );
+			alpha_byte = ( byte )PM_SCALE( ( long )a_val, ( long )maxval, 255 );
+			// TODO: blend alpha over non-black background or caller-supplied backdrop
+			destptr[0] = colorreg_applyalpha( r_byte, alpha_byte );
+			destptr[1] = colorreg_applyalpha( g_byte, alpha_byte );
+			destptr[2] = colorreg_applyalpha( b_byte, alpha_byte );
+			destptr = destptr + 3;
+			idx = idx + 1;
+		}
+	}
+	return ( image );
+}
+
+// d: load PBM/PGM/PPM image by dispatching to format-specific loader
 Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 {
 	ZFILE* zf;
-	strbyte* name = image_ops->name;
-	Image* image = 0;
+	strbyte* name;
+	Image* image;
 	int pbm_type;
-	int x;
-	int y;
 	int width;
 	int height;
 	int maxval;
-	int fmaxval;
-	unsigned int depth;
-	unsigned int fdepth;
-	unsigned int linelen;
-	byte srcmask;
-	byte destmask;
-	byte* destptr = 0;
-	byte* destline;
-	int src = -1;
-	int size;
-	unsigned int numbytes;
-	unsigned int numread;
 
-	if ( !( zf = zopen( fullname ) ) ) {
+	name = image_ops->name;
+	image = NULL;
+	zf = zopen( fullname );
+	if ( !zf ) {
 		return ( NULL );
 	}
 
@@ -328,7 +819,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	if ( width > XLI_MAX_WIDTH || height > XLI_MAX_HEIGHT ) {
-		fprintf( stderr, "pbmLoad: %s -image too big\n", name );
+		fprintf( stderr, "pbmLoad: %s - image too big\n", name );
 		zclose( zf );
 		return ( NULL );
 	}
@@ -337,370 +828,36 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	switch ( pbm_type ) {
 		case PBM_PBMPLAIN:
-			image = newBinaryImage( width, height );
-			image->title = dupString( name );
-			linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
-			destline = image->data;
-			for ( y = 0; y < height; y++ ) {
-				destptr = destline;
-				destmask = 0x80;
-				for ( x = 0; x < width; x++ ) {
-					do {
-						if ( ( src = pbmReadStrByte( zf ) ) < 0 ) {
-							fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-							zclose( zf );
-							return ( image );
-						}
-						if ( IntTable[src] == PBM_NOTINT ) {
-							fprintf( stderr, "pbmLoad: %s - Bad image data\n", name );
-							zclose( zf );
-							return ( image );
-						}
-					} while ( IntTable[src] < 0 );
-
-					switch ( IntTable[src] ) {
-						case 0:
-							if ( !( destmask >>= 1 ) ) {
-								destmask = 0x80;
-								destptr = destptr + 1;
-							}
-							break;
-						case 1:
-							( *destptr ) = ( *destptr ) | ( destmask );
-							if ( !( destmask >>= 1 ) ) {
-								destmask = 0x80;
-								destptr = destptr + 1;
-							}
-							break;
-						default:
-							fprintf( stderr, "pbmLoad: %s - Bad image data\n", name );
-							zclose( zf );
-							return ( image );
-					}
-				}
-				destline = destline + ( linelen );
-			}
+			image = pbmLoadPlain( zf, name, width, height );
 			break;
-
-		case PBM_PBMRAW    :
-			image = newBinaryImage( width, height );
-			image->title = dupString( name );
-			destline = image->data;
-			linelen = ( width + 7 ) / 8;
-			numbytes = linelen * height;
-			srcmask = 0;	// force initial read
-			numread = 0;
-			for ( y = 0; y < height; y++ ) {
-				destptr = destline;
-				destmask = 0x80;
-				if ( srcmask != 0x80 ) {
-					srcmask = 0x80;
-					if ( ( numread < numbytes ) && ( ( src = zgetc( zf ) ) == EOF ) ) {
-						fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-						zclose( zf );
-						return ( image );
-					}
-					numread = numread + 1;
-				}
-				for ( x = 0; x < width; x++ ) {
-					if ( src & srcmask ) {
-						( *destptr ) = ( *destptr ) | ( destmask );
-					}
-					if ( !( destmask >>= 1 ) ) {
-						destmask = 0x80;
-						destptr = destptr + 1;
-					}
-					if ( !( srcmask >>= 1 ) ) {
-						srcmask = 0x80;
-						if ( ( numread < numbytes ) && ( ( src = zgetc( zf ) ) == EOF ) ) {
-							fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-							zclose( zf );
-							return ( image );
-						}
-						numread = numread + 1;
-					}
-				}
-				destline = destline + ( linelen );
-			}
+		case PBM_PBMRAW:
+			image = pbmLoadRaw( zf, name, width, height );
 			break;
-
 		case PBM_PBMCOMPACT:
-			image = newBinaryImage( width, height );
-			image->title = dupString( name );
-			destline = image->data;
-			linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
-			srcmask = 0x80;
-			destmask = 0x80;
-			if ( ( src = zgetc( zf ) ) == EOF ) {
-				fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-				zclose( zf );
-				return ( image );
-			}
-			numread = 1;
-			numbytes = width * height;
-			numbytes = ( numbytes / 8 ) + ( numbytes % 8 ? 1 : 0 );
-			for ( y = 0; y < height; y++ ) {
-				destptr = destline;
-				destmask = 0x80;
-				for ( x = 0; x < width; x++ ) {
-					if ( src & srcmask ) {
-						( *destptr ) = ( *destptr ) | ( destmask );
-					}
-					if ( !( destmask >>= 1 ) ) {
-						destmask = 0x80;
-						destptr = destptr + 1;
-					}
-					if ( !( srcmask >>= 1 ) ) {
-						srcmask = 0x80;
-						if ( ( numread < numbytes ) && ( ( src = zgetc( zf ) ) == EOF ) ) {
-							fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-							zclose( zf );
-							return ( image );
-						}
-						numread = numread + 1;
-					}
-				}
-				destline = destline + ( linelen );
-			}
+			image = pbmLoadCompact( zf, name, width, height );
 			break;
-
 		case PBM_PGMRAW:
-			fmaxval = maxval;
-			if ( maxval > 0xff ) {
-				maxval = 0xff;
-			}
-			depth = colorsToDepth( maxval + 1 );
-			image = newCMapImage( width, height, depth );
-			// use simple ramp for grey scale
-			for ( y = 0; y <= maxval; y++ ) {
-				*( image->rgb.red + y ) = PM_SCALE( y, maxval, 0xffff );
-				*( image->rgb.green + y ) = PM_SCALE( y, maxval, 0xffff );
-				*( image->rgb.blue + y ) = PM_SCALE( y, maxval, 0xffff );
-			}
-			image->rgb.used = maxval + 1;
-			//image->gamma = DEFAULT_DISPLAY_GAMMA;	// xli default
-			image->gamma = image_ops->gamma;
-			image->title = dupString( name );
-			size = height * width;
-
-			if ( fmaxval <= 0xff ) {
-				// read in the image in a chunk
-				if ( zread( zf, image->data, size ) != size ) {
-					fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-					zclose( zf );
-					return ( image );
-				}
-			} else {
-				destptr = image->data;
-				fdepth = colorsToDepth( fmaxval + 1 );
-				for ( y = 0; y < size; y++ ) {
-					if ( ( src = pbmReadRawInt( zf, fdepth ) ) == EOF ) {
-						fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-						zclose( zf );
-						return ( image );
-					}
-					*( destptr++ ) = PM_SCALE( src, fmaxval, 0xff );
-				}
-			}
+			image = pgmLoadRaw( zf, name, image_ops, width, height, maxval );
 			break;
-
 		case PBM_PGMPLAIN:
-			fmaxval = maxval;
-			if ( maxval > 0xff ) {
-				maxval = 0xff;
-			}
-			depth = colorsToDepth( maxval + 1 );
-			image = newCMapImage( width, height, depth );
-			for ( y = 0; y <= maxval; y++ ) {
-				// As in sunraster.c, use simple ramp for grey scale
-				*( image->rgb.red + y ) = PM_SCALE( y, maxval, 0xffff );
-				*( image->rgb.green + y ) = PM_SCALE( y, maxval, 0xffff );
-				*( image->rgb.blue + y ) = PM_SCALE( y, maxval, 0xffff );
-			}
-			image->rgb.used = maxval + 1;
-			image->gamma = 1.0;	// override xli MB_CMAP guess
-			image->title = dupString( name );
-			destptr = image->data;
-			size = height * width;
-			for ( y = 0; y < size; y++ ) {
-				if ( ( src = pbmReadStrInt( zf ) ) < 0 ) {
-					fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-					zclose( zf );
-					return ( image );
-				}
-				*( destptr++ ) = PM_SCALE( src, fmaxval, 0xff );
-			}
+			image = pgmLoadPlain( zf, name, width, height, maxval );
 			break;
-
 		case PBM_PPMRAW:
-			// this is nice because the bit format is exactly what we want
-			// except for scaling.
-
-			image = newTrueImage( width, height );
-			image->title = dupString( name );
-			size = height * width * 3;
-			if ( maxval <= 0xff ) {
-				if ( zread( zf, image->data, size ) != size ) {
-					fprintf( stderr, "pbmLoad: %s - Short image\n",
-					         name );
-					zclose( zf );
-					return ( image );
-				}
-				if ( maxval != 0xff ) {
-					destptr = image->data;
-					for ( y = 0; y < size; y++ ) {
-						*destptr = PM_SCALE( *destptr, maxval, 0xff );
-						destptr = destptr + 1;
-					}
-				}
-			} else {
-				destptr = image->data;
-				fdepth = colorsToDepth( maxval + 1 );
-				for ( y = 0; y < size; y++ ) {
-					if ( ( src = pbmReadRawInt( zf, fdepth ) ) == EOF ) {
-						fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-						zclose( zf );
-						return ( image );
-					}
-					*( destptr++ ) = PM_SCALE( src, maxval, 0xff );
-				}
-			}
+			image = ppmLoadRaw( zf, name, width, height, maxval );
 			break;
 		case PBM_PPMPLAIN:
-			image = newTrueImage( width, height );
-			image->title = dupString( name );
-			size = height * width * 3;
-			destptr = image->data;
-			for ( y = 0; y < size; y++ ) {
-				if ( ( src = pbmReadStrInt( zf ) ) == EOF ) {
-					fprintf( stderr, "pbmLoad: %s - Short image\n",
-					         name );
-					zclose( zf );
-					return ( image );
-				}
-				*( destptr++ ) = PM_SCALE( src, maxval, 0xff );
-			}
+			image = ppmLoadPlain( zf, name, width, height, maxval );
 			break;
-		case PBM_PPMRGBAPLAIN: {
-			unsigned int total_pixels;
-			unsigned int i;
-			int r_val;
-			int g_val;
-			int b_val;
-			int a_val;
-			byte r_byte;
-			byte g_byte;
-			byte b_byte;
-			byte alpha_byte;
-
-			image = newTrueImage( width, height );
-			image->title = dupString( name );
-			total_pixels = ( unsigned int )width * ( unsigned int )height;
-			destptr = image->data;
-			i = 0;
-
-			while ( i < total_pixels ) {
-				r_val = pbmReadStrInt( zf );
-				g_val = pbmReadStrInt( zf );
-				b_val = pbmReadStrInt( zf );
-				a_val = pbmReadStrInt( zf );
-				if ( ( r_val < 0 ) || ( g_val < 0 ) || ( b_val < 0 ) || ( a_val < 0 ) ) {
-					fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-					zclose( zf );
-					return ( image );
-				}
-
-				r_byte = ( byte )PM_SCALE( ( long )r_val, ( long )maxval, 255 );
-				g_byte = ( byte )PM_SCALE( ( long )g_val, ( long )maxval, 255 );
-				b_byte = ( byte )PM_SCALE( ( long )b_val, ( long )maxval, 255 );
-				alpha_byte = ( byte )PM_SCALE( ( long )a_val, ( long )maxval, 255 );
-
-				// TODO: blend alpha over non-black background or caller-supplied backdrop
-				destptr[0] = colorreg_applyalpha( r_byte, alpha_byte );
-				destptr[1] = colorreg_applyalpha( g_byte, alpha_byte );
-				destptr[2] = colorreg_applyalpha( b_byte, alpha_byte );
-
-				destptr = destptr + 3;
-				i = i + 1;
-			}
+		case PBM_PPMRGBAPLAIN:
+			image = ppmLoadRGBAPlain( zf, name, width, height, maxval );
 			break;
-		}
-		case PBM_PPMRGBARAW: {
-			unsigned int total_pixels;
-			unsigned int idx;
-			int fdepth_rgba;
-			int r;
-			int g;
-			int b;
-			int a_val;
-			byte r_byte;
-			byte g_byte;
-			byte b_byte;
-			byte alpha_byte;
-
-			image = newTrueImage( width, height );
-			image->title = dupString( name );
-			total_pixels = ( unsigned int )width * ( unsigned int )height;
-			destptr = image->data;
-			idx = 0;
-
-			if ( maxval <= 0xff ) {
-				while ( idx < total_pixels ) {
-					byte rgba[4];
-
-					if ( zread( zf, rgba, 4 ) != 4 ) {
-						fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-						zclose( zf );
-						return ( image );
-					}
-					r = rgba[0];
-					g = rgba[1];
-					b = rgba[2];
-					a_val = rgba[3];
-					if ( ( maxval != 0xff ) && ( maxval > 0 ) ) {
-						r = PM_SCALE( ( long )r, ( long )maxval, 255 );
-						g = PM_SCALE( ( long )g, ( long )maxval, 255 );
-						b = PM_SCALE( ( long )b, ( long )maxval, 255 );
-						a_val = PM_SCALE( ( long )a_val, ( long )maxval, 255 );
-					}
-					r_byte = ( byte )r;
-					g_byte = ( byte )g;
-					b_byte = ( byte )b;
-					alpha_byte = ( byte )a_val;
-					// TODO: blend alpha over non-black background or caller-supplied backdrop
-					destptr[0] = colorreg_applyalpha( r_byte, alpha_byte );
-					destptr[1] = colorreg_applyalpha( g_byte, alpha_byte );
-					destptr[2] = colorreg_applyalpha( b_byte, alpha_byte );
-					destptr = destptr + 3;
-					idx = idx + 1;
-				}
-			} else {
-				fdepth_rgba = colorsToDepth( ( unsigned long )( maxval + 1 ) );
-				while ( idx < total_pixels ) {
-					r = pbmReadRawInt( zf, fdepth_rgba );
-					g = pbmReadRawInt( zf, fdepth_rgba );
-					b = pbmReadRawInt( zf, fdepth_rgba );
-					a_val = pbmReadRawInt( zf, fdepth_rgba );
-					if ( r == EOF || g == EOF || b == EOF || a_val == EOF ) {
-						fprintf( stderr, "pbmLoad: %s - Short image\n", name );
-						zclose( zf );
-						return ( image );
-					}
-					r_byte = ( byte )PM_SCALE( ( long )r, ( long )maxval, 255 );
-					g_byte = ( byte )PM_SCALE( ( long )g, ( long )maxval, 255 );
-					b_byte = ( byte )PM_SCALE( ( long )b, ( long )maxval, 255 );
-					alpha_byte = ( byte )PM_SCALE( ( long )a_val, ( long )maxval, 255 );
-					// TODO: blend alpha over non-black background or caller-supplied backdrop
-					destptr[0] = colorreg_applyalpha( r_byte, alpha_byte );
-					destptr[1] = colorreg_applyalpha( g_byte, alpha_byte );
-					destptr[2] = colorreg_applyalpha( b_byte, alpha_byte );
-					destptr = destptr + 3;
-					idx = idx + 1;
-				}
-			}
+		case PBM_PPMRGBARAW:
+			image = ppmLoadRGBARaw( zf, name, width, height, maxval );
 			break;
-		}
-
+		default: // should not happen
+			fprintf( stderr, "pbmLoad: %s - pbm type error type:%d\n", name, pbm_type );
+			zclose( zf );
+			return ( NULL );
 	}
 
 	zclose( zf );
