@@ -113,11 +113,13 @@ void identifyImage( strbyte* name )
 		}
 		return;
 	}
-	for ( a = 0; ImageTypes[a].identifier; a++ ) {
+	a = 0;
+	while ( ImageTypes[a].identifier ) {
 		if ( ImageTypes[a].identifier( fullname, name ) ) {
 			zreset( NULL );
 			return;
 		}
+		a = a + 1;
 	}
 	zreset( NULL );
 	printf( "%s: unknown or unsupported image type\n", fullname );
@@ -129,7 +131,9 @@ void supportedImageTypes( void )
 	int a;
 
 	printf( "Image types supported:\n" );
-	for ( a = 0; ImageTypes[a].name; a++ ) {
+	a = 0;
+	while ( ImageTypes[a].name) {
 		printf( "  %s\n", ImageTypes[a].name );
+		a = a + 1;
 	}
 }

@@ -415,8 +415,10 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		firstTime = 0;
 
 		// Initialize and load the hash tables
-		for ( i = 0; i < HASHSIZE; ++i ) {
+		i = 0;
+		while ( i < HASHSIZE ) {
 			whash[i] = bhash[i] = ( tableentry* ) 0;
+			i = i + 1;
 		}
 		g3_addtohash( whash, twtable, TABSIZE( twtable ), WHASHA, WHASHB );
 		g3_addtohash( whash, mwtable, TABSIZE( mwtable ), WHASHA, WHASHB );
@@ -494,8 +496,10 @@ int g3Ident( strbyte* fullname, strbyte* name )
 		firstTime = 0;
 
 		// Initialize and load the hash tables
-		for ( i = 0; i < HASHSIZE; ++i ) {
+		i = 0;
+		while ( i < HASHSIZE ) {
 			whash[i] = bhash[i] = ( tableentry* ) 0;
+			i = i + 1;
 		}
 		g3_addtohash( whash, twtable, TABSIZE( twtable ), WHASHA, WHASHB );
 		g3_addtohash( whash, mwtable, TABSIZE( mwtable ), WHASHA, WHASHB );

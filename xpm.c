@@ -397,7 +397,8 @@ skip_xpm_header_scan:
 		ctable = ( strbyte** ) lcalloc( sizeof( strbyte* ) * ncolors );
 
 		xcolor.flags = DoRed | DoGreen | DoBlue;
-		for ( a = 0; a < ncolors; a++ ) {
+		a = 0;
+		while ( a < ncolors ) {
 
 			// read pixel value
 			*( ctable + a ) = ( strbyte* ) lcalloc( cpp + 1 );
@@ -526,6 +527,7 @@ skip_xpm_header_scan:
 			*( image->rgb.red + a ) = xcolor.red;
 			*( image->rgb.green + a ) = xcolor.green;
 			*( image->rgb.blue + a ) = xcolor.blue;
+			a = a + 1;
 		}
 	}
 
@@ -534,7 +536,8 @@ skip_xpm_header_scan:
 
 	cmin = 1 << ( sizeof( int ) * 8 - 2 );	// Hmm. should use INT_MAX
 	cmax = 0;
-	for ( a = 0; a < ncolors; a++ ) {
+	a = 0;
+	while( a < ncolors ) {
 		int val;
 		for ( b = 0, val = 0; b < cpp; b++ ) {
 			val = val * 96 + ctable[a][b] - 32;
@@ -545,6 +548,7 @@ skip_xpm_header_scan:
 		if ( val > cmax ) {
 			cmax = val;
 		}
+		a = a + 1;
 	}
 	cmax = cmax + 1;			// point one past cmax
 	if( cmin>cmax ) {
@@ -552,13 +556,14 @@ skip_xpm_header_scan:
 		cmax=1;
 	}
 	clookup = ( int* ) lcalloc( sizeof( int ) * ( cmax - cmin ) );
-
-	for ( a = 0; a < ncolors; a++ ) {
+	a = 0;
+	while ( a < ncolors ) {
 		int val;
 		for ( b = 0, val = 0; b < cpp; b++ ) {
 			val = val * 96 + ctable[a][b] - 32;
 		}
 		clookup[val - cmin] = a;
+		a = a + 1;
 	}
 	freeCtable( ctable, ncolors );
 

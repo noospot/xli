@@ -137,7 +137,7 @@ void defaultgamma( Image* image )
 	if ( IS_BINARYP( image ) ) { // We can't change the gamma of a binary image
 		image->gamma = globals.display_gamma;
 		if ( globals.verbose ) {
-			printf( "  Default gamma is arbitrary for binary image\n" );
+			printf( "  Default binary image gamma is arbitrary\n" );
 			fflush( stdout );
 		}
 		return;
@@ -150,7 +150,7 @@ void defaultgamma( Image* image )
 	}
 }
 
-// this initializes a lookup table for doing normalization
+// initialize a lookup table to do normalization
 
 // d: populate lookup table mapping min..max intensity range to 0..255
 static void setupNormalizationArray( unsigned int min, unsigned int max, byte* array, unsigned int verbose )

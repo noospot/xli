@@ -119,7 +119,8 @@ static Window getWmRootWindow( Display* dpy, Window root )
 	}
 	if ( XQueryTree( dpy, root, &root, &parent, &nthwindows, &nwindows ) ) {
 		unsigned int i;
-		for ( i = 0; i < nwindows; i++ ) {
+		i = 0;
+		while ( i < nwindows ) {
 			if ( !XGetWindowAttributes( dpy, nthwindows[i], &nthwindowsatt ) ) {
 				XFree(  nthwindows );
 				fprintf( stderr, "XGetWindowAttributes on nthwindows failed.\n" );
@@ -129,6 +130,7 @@ static Window getWmRootWindow( Display* dpy, Window root )
 			      ( rootatt.height == nthwindowsatt.height ) ) {
 				retv = nthwindows[i];
 			}
+			i = i + 1;
 		}
 		XFree( nthwindows );
 		return retv;
@@ -169,11 +171,13 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 		// look for DECWindows servers because they do strange stuff with the
 		// root window.
 		// (Later DEC OSF/1 releases don't need this stuff)
-		for ( s = ServerVendor( disp ); *s; s++ ) {
+		s = ServerVendor( disp );
+		while ( *s ) {
 			if ( !strncmp( s, "DECWINDOWS", 10 ) &&
 			      !strstr( s, "OSF/1" ) ) {
 				root = getDECRootWindow( disp, root );
 			}
+			s = s + 1;
 		}
 
 		// Added for window managers like swm and tvtwm that follow
@@ -181,7 +185,8 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 		__SWM_VROOT = XInternAtom( disp, "__SWM_VROOT", FALSE );
 		XQueryTree( disp, root, &rootReturn, &parentReturn, &nthwindowsren,
 		            &numnthwindowsren );
-		for ( i = 0; i < numnthwindowsren; i++ ) {
+		i = 0;	    
+		while ( i < numnthwindowsren ) {
 			Atom actual_type;
 			int actual_format;
 			unsigned long nitems;
@@ -196,6 +201,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 				root = *( ( Window* ) newRoot );
 				break;
 			}
+			i = i + 1;
 		}
 		XFree( nthwindowsren );
 	}

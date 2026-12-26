@@ -204,10 +204,12 @@ void zreset( strbyte* filename )
 	// if NULL filename, reset the entire table
 
 	if ( !filename ) {
-		for ( a = 0; a < MAX_ZFILES; a++ ) {
+		a = 0;
+		while ( a < MAX_ZFILES) {
 			if ( ZFileTable[a].filename ) {
 				zreset( ZFileTable[a].filename );
 			}
+			a = a + 1;
 		}
 		return;
 	}

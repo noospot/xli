@@ -217,7 +217,8 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		ch = ( byte ) eof;	// Count byte
 		i = ( unsigned int ) ch;
 		if ( ch < 0x80 ) {	// Unpack next (I+1) bytes as is
-			for ( j = 0; j <= i; j++ ) {
+			j = 0;
+			while ( j <= i ) {
 				if ( scanLine < mac_img_height ) {
 					if ( ( eof = zgetc( zf ) ) == -1 ) {
 						break;
@@ -228,13 +229,15 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						scanLine = scanLine + 1;
 					}
 				}
+				j = j + 1;
 			}
 		} else {	// Repeat next byte (2's comp I) times
 			if ( ( eof = zgetc( zf ) ) == -1 ) {
 				break;
 			}
 			ch = ( byte ) eof;
-			for ( j = 0; j <= 256 - i; j++ ) {
+			j = 0;
+			while (  j <= 256 - i ) {
 				if ( scanLine < mac_img_height ) {
 					*pixptr++ = ( byte ) ch;
 					k = k + 1;
@@ -242,6 +245,7 @@ Image* macLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						scanLine = scanLine + 1;
 					}
 				}
+				j = j + 1;
 			}
 		}
 	}

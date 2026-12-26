@@ -4,8 +4,8 @@
 //
 //
 //
-// Created for xli by Graeme Gill,
-// Based on tga.c, and guided by the Microsoft file format
+// Created by Graeme Gill,
+// Based on tga.c, and guided by the Microsoft file type
 // description, and bmptoppm.c by David W. Sanderson.
 // 20261019-20261125 rno/noospot
 //
@@ -174,11 +174,11 @@ static bool load_bmp_masks( ZFILE* zf, bmpHeader* hp, const byte* infobuf )
 			if ( hp->biInfoHeaderSize >= BMP_V3INFOHEADER_LEN ) {
 				hp->alphaMask = GULONG4( &infobuf[52] );
 			} else if ( hp->biCompression == BI_ALPHAFIELDS ) {
-				// Reject malformed 52-byte header claiming 4 masks
+				// Reject 52-byte header claiming 4 masks
 				return FALSE;
 			}
 		} else {
-			// Reject malformed header < 52 bytes (other than 40) using fields
+			// Reject header < 52 bytes (other than 40) using fields
 			return FALSE;
 		}
 	}
@@ -486,18 +486,18 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 				            && ( ( palette_len / 4 ) <= pal_limit ) ) {
 					color_entry_len = 4;
 				} else {
-					color_entry_len = 3; // Standard fallback for native OS/2 streams
+					color_entry_len = 3; // native OS/2 streams standard fallback
 				}
 			} else {
 				color_entry_len = 3;
 			}
 		} else {
-			color_entry_len = 4; // Windows formats always use 4-byte RGBQUAD entries
+			color_entry_len = 4; // Windows variants always use 4-byte RGBQUAD entries
 		}
 
 		unsigned long effective_clr_used = 0;
 
-		// Determine number of colors used for indexed color modes
+		// indexed color modes: Determine number of colors used.
 		if ( hp->biPixelSize <= BMP_PAL_MAX_DEPTH ) {
 			unsigned long max_colors = ( unsigned long )1 << hp->biPixelSize;
 			effective_clr_used = hp->biClrUsed;
@@ -525,7 +525,7 @@ static bool read_bmpHeader( ZFILE* zf, bmpHeader* hp, strbyte* name )
 			effective_clr_used = 0; // TrueColor/HighColor streams do not utilize a required palette
 		}
 
-		// Determine real file size via fstat for standard file streams
+		//standard file streams: Determine real file size via fstat
 		hp->real_file_size = 0;
 		if ( zf->type == ZSTANDARD && zf->stream != NULL ) {
 			struct stat st;
@@ -714,7 +714,7 @@ static void tell_about_bmp( bmpHeader* hp )
 	        hp->biWidth, hp->abs_height, hp->biPixelSize, topbot, complabel, layout_str, colormode, typelabel );
 }
 
-// d: print detailed developer header information including decoded labels and flags
+// d: print detailed developer header infos including decoded labels and flags
 static void print_bmp_hdr( bmpHeader* hp )
 {
 	const strbyte* typelabel = bmp_type_label( hp );

@@ -1124,8 +1124,8 @@ int visualClassFromName( strbyte* name )
 	strbyte* s1;
 	strbyte* s2;
 	int class = -1;
-
-	for ( a = 0; VisualClassName[a].name; a++ ) {
+	a = 0;
+	while (  VisualClassName[a].name) {
 		for ( s1 = VisualClassName[a].name, s2 = name; *s1 && *s2; s1++, s2++ ) {
 			if ( ( isupper( *s1 ) ? tolower( *s1 ) : *s1 ) !=
 			      ( isupper( *s2 ) ? tolower( *s2 ) : *s2 ) ) {
@@ -1143,6 +1143,7 @@ int visualClassFromName( strbyte* name )
 			}
 			class = VisualClassName[a].class;
 		}
+		a = a + 1;
 	}
 	if ( class == -1 ) {
 		fprintf( stderr, "%s is not a visual class, ignored.\n", name );
@@ -1154,11 +1155,12 @@ int visualClassFromName( strbyte* name )
 strbyte* nameOfVisualClass( int class )
 {
 	int a;
-
-	for ( a = 0; VisualClassName[a].name; a++ ) {
+	a = 0;
+	while (  VisualClassName[a].name ) {
 		if ( VisualClassName[a].class == class ) {
 			return ( VisualClassName[a].name );
 		}
+		a = a + 1;
 	}
 	return ( "[Unknown Visual Class]" );
 }

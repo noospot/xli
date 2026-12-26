@@ -28,9 +28,10 @@ static unsigned int Initialized = 0;
 static void initializeTable( void )
 {
 	unsigned int a;
-
-	for ( a = 0; a < 256; a++ ) {
+	a = 0;
+	while ( a < 256 ) {
 		IntTable[a] = PBM_NOTINT;
+		a = a + 1;
 	}
 	IntTable['#'] = PBM_COMMENT;
 	IntTable['\n'] = PBM_NEWLINE;

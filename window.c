@@ -296,7 +296,8 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 
 	depth = 0;
 	screen = ScreenOfDisplay( disp, scrn );
-	for ( a = 0; a < screen->ndepths; a++ ) {
+	a = 0;
+	while (  a < screen->ndepths ) {
 		if ( screen->depths[a].nvisuals &&
 		      ( ( !depth
 		          || ( ( depth < ( long int )image->depth ) && ( screen->depths[a].depth > depth ) )
@@ -304,6 +305,7 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 		               && ( screen->depths[a].depth < depth ) ) ) ) ) {
 			depth = screen->depths[a].depth;
 		}
+		a = a + 1;
 	}
 	if ( !depth ) {		// this shouldn't happen
 		printf( "bestVisual: didn't find any depths?!?\n" );
@@ -419,8 +421,10 @@ static void bestVisualOfClass( Display* disp, int scrn, Image* image, int visual
 	screen = ScreenOfDisplay( disp, scrn );
 	visual = ( Visual* ) 0;
 	depth = 0;
-	for ( a = 0; a < screen->ndepths; a++ ) {
-		for ( b = 0; b < screen->depths[a].nvisuals; b++ ) {
+	a = 0;
+	while ( a < screen->ndepths ) {
+		b = 0;
+		while ( b < screen->depths[a].nvisuals ) {
 			if ( ( screen->depths[a].visuals[b].class == visual_class ) &&
 			      ( !depth ||
 			        ( ( depth < ( long int )image->depth ) && ( screen->depths[a].depth > depth ) ) ||
@@ -429,7 +433,9 @@ static void bestVisualOfClass( Display* disp, int scrn, Image* image, int visual
 				depth = screen->depths[a].depth;
 				visual = &( screen->depths[a].visuals[b] );
 			}
+			b = b + 1;
 		}
+		a = a + 1;
 	}
 	*rvisual = visual;
 	*rdepth = depth;
@@ -891,8 +897,10 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		// source: libGLFW source code  https://www.glfw.org/
 		n_elements = 2 + xli_wm_symbol[0] * xli_wm_symbol[1];
 		icon_data = ( unsigned long* ) lcalloc( n_elements * sizeof( unsigned long ) );
-		for ( i = 0; i < n_elements; i++ ) {
+		i = 0;
+		while ( i < n_elements ) {
 			icon_data[i] = ( unsigned long ) xli_wm_symbol[i];
+			i = i + 1;
 		}
 
 		XChangeProperty( disp, ViewportWin, NET_WM_ICON, XA_CARDINAL, 32, PropModeReplace,
@@ -913,8 +921,8 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	old_width = winwidth;
 	old_height = winheight;
 
-	// flush output. this is so that -delay will be close to what was
-	// asked for (i.e., do the flushing of output outside of the loop).
+	// flush output, so -delay will be close to what was asked .
+	// i.e., do the flushing of output outside of the loop.
 	XSync( disp, FALSE );
 
 	// Caches the MIT-SHM completion event type once

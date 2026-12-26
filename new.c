@@ -52,10 +52,11 @@ unsigned long DepthToColorsTable[] = {
 unsigned long colorsToDepth( long unsigned int ncolors )
 {
 	unsigned long a;
-
-	for ( a = 0; ( a < 32 ) && ( DepthToColorsTable[a] < ncolors ); a++ ) {
+	a = 0;
+	while ( ( a < 32 ) && ( DepthToColorsTable[a] < ncolors ) ) {
 		// EMPTY
 		;
+		a = a + 1;
 	}
 	return ( a );
 }

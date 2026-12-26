@@ -354,8 +354,10 @@ void initBEHexTable( void )
 		return;
 	}
 
-	for ( a = 0; a < 256; a++ ) {
+	a = 0;
+	while ( a < 256 ) {
 		BEHexTable[a] = HEXBAD;
+		a = a + 1;
 	}
 
 	BEHexTable['0'] = b0000;
@@ -399,9 +401,10 @@ void initLEHexTable( void )
 	if ( LEHexTableInitialized ) {
 		return;
 	}
-
-	for ( a = 0; a < 256; a++ ) {
+	a = 0;
+	while ( a < 256 ) {
 		LEHexTable[a] = HEXBAD;
+		a = a + 1;
 	}
 
 	LEHexTable['0'] = 0x0;

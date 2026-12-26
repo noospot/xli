@@ -92,12 +92,14 @@ void tellAboutDisplay( DisplayInfo* dinfo )
 		screen = ScreenOfDisplay( dinfo->disp, dinfo->scrn );
 		printf( "Server: %s Version %d\n", ServerVendor( dinfo->disp ), VendorRelease( dinfo->disp ) );
 		printf( "Depths and visuals supported:\n" );
-		for ( a = 0; a < screen->ndepths; a++ ) {
+		a = 0;
+		while ( a < screen->ndepths ) {
 			printf( "%2d:", screen->depths[a].depth );
 			for ( b = 0; b < screen->depths[a].nvisuals; b++ ) {
 				printf( " %s", nameOfVisualClass( screen->depths[a].visuals[b].class ) );
 			}
 			printf( "\n" );
+			a = a + 1;
 		}
 	} else {
 		printf( "[No information on server; error occurred before connection]\n" );
@@ -135,11 +137,13 @@ static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 	xcolor->green = 0;
 	xcolor->blue = 0;
 	n = strlen( spec );
-	if ( n > 0 ) {
-		for ( i = 0; i < n; i++ ) {
+	if ( n > 0 ) { 
+		i = 0; 
+		while ( i < n ) {
 			if ( isupper( spec[i] ) ) {
 				spec[i] = tolower( spec[i] );
 			}
+			i = i + 1;
 		}
 		if ( spec[0] == '#' ) {
 			switch ( n - 1 ) {
