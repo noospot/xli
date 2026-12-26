@@ -48,4 +48,4 @@ struct rheader {
 
 #define SUN_MAX_MAP_BYTES 768 // colormap max bytesize
 
-#endif /* XLI_SUNRASTER_H */
+#endif // XLI_SUNRASTER_H

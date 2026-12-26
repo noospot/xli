@@ -1243,7 +1243,7 @@ void freeXImage( Image* image, XImageInfo* xii )
 	// before detaching and releasing  SHM segment.
 	if ( xii->shm.shmid >= 0 ) {
 		if ( xii->shm_attached && xii->shm_in_flight ) {
-			/* Drain pending server reads before detaching SHM */
+			// Drain pending server reads before detaching SHM
 			XSync( xii->disp, False );
 			xii->shm_in_flight = false;
 		}

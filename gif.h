@@ -105,4 +105,4 @@ strbyte* gif_version_name[] = {
 #define GIF_MAX_CODESIZE 12
 #define GIF_MAX_BLOCKSIZE 255
 
-#endif /* XLI_GIF_H */
+#endif // XLI_GIF_H

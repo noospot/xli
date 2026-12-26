@@ -39,6 +39,7 @@ maybe another way
 - explore moving xli toward a streaming image viewer:
   - support incremental / multi-pass updates
   progressive JPEGs, scanline bands, and animated like GIF, WebP, JXL, AVIF
+  
   - switch delay timing to subsecond precision
 
 

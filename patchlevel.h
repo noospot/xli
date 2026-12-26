@@ -13,4 +13,4 @@
 #define REVISION   	"3draft"
 #define AUTHOR_EMAIL 	""
 
-#endif /* XLI_PATCHLEVEL_H */
+#endif // XLI_PATCHLEVEL_H

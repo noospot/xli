@@ -757,4 +757,4 @@ xliXColorTableEntry xliXColorTable[] = {
 	{ "", 0, 0, 0, 255,0 }
 };
 
-#endif /* XLI_RGBTAB_H */
+#endif // XLI_RGBTAB_H

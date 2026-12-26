@@ -51,8 +51,8 @@ typedef struct {
 	XImage* ximage;		// ximage structure
 	XShmSegmentInfo shm;	// valid if shm.shmid >= 0
 	bool rootimage;	        // True if is a root image - eg, retain colors
-	bool shm_attached;	/* True if XShmAttach succeeded */
-	bool shm_in_flight;	/* True between XShmPutImage(..., True) and ShmCompletion */
+	bool shm_attached;	// True if XShmAttach succeeded
+	bool shm_in_flight;	// True between XShmPutImage(..., True) and ShmCompletion
 	byte reserved3;         // reserved
 	unsigned int reserved4; // reserved
 } XImageInfo;

@@ -10,8 +10,8 @@ Guide to writing image loaders for xli
 
 Include files
 
-       The include file xli.h is generally sufficient to make all the xli  re‐
-       sources available: ie:
+       The include file xli.h is generally sufficient to make all the xli  
+       resources available: ie:
 
 	    #include "xli.h"
 
@@ -85,35 +85,35 @@ Loading the image
 
 Useful info in image_ops:
 
-	      strbyte ∗name;   /∗ Short name of image ∗/
+	      strbyte ∗name;   // Short name of image
 
 
 Useful things to set in the image structure:
 
-	    strbyte ∗title;	  /∗ name of image ∗/
-		rgb_cmap_t rgb; /* planar RGB colormap of image if MB_CMAP type ∗/
-		byte ∗data;	  /∗ data, rounded to full byte for each row ∗/
-	       float gamma;	  /∗ gamma of display the image is adjusted ∗/
-				  /∗ for, if known. ∗/
+	    strbyte ∗title;	  // name of image
+		rgb_cmap_t rgb; // planar RGB colormap of image if MB_CMAP type
+		byte ∗data;	  // data, rounded to full byte for each row
+	       float gamma;	  // gamma of display the image is adjusted
+				  // for, if known.
 
 
 Creating and destroying Image structures:
 
        The image structure is created by a call to one of three routines:
        
-       /∗ new monochrome binary image ∗/
+       // new monochrome binary image
        Image ∗newBinaryImage( unsigned int width, unsigned int  height)
 
-       /∗ new colormap image with a color map ∗/
+       // new colormap image with a color map
        Image ∗newCMapImage(unsigned int width, unsigned int height, unsigned int depth)
 
-       /∗ new true color image ∗/
+       // new true color image
        Image ∗newTrueImage(unsigned int width, unsigned int height)
 
 
        And the image can be freed with: void freeImageData(Image ∗image)
 
-       Examine another image loader (ie. gif.c) to see how to set up  a	 color
+       Examine another image loader (ie. gif.c) to see how to set up a color
        map.
 
 
@@ -124,59 +124,51 @@ File input resources:
        speed  up  the detection of the image type. The following functions are
        available: 
        
-       /∗ Open a file by name and return a pointer to a file descriptor. ∗/ 
+       // Open a file by name and return a pointer to a file descriptor.
        ZFILE ∗zopen(strbyte ∗name)
 
-       /∗ Read some data into a buffer ∗/ 
+       // Read some data into a buffer
        int zread( ZFILE ∗zf,byte ∗ buf, int len)
 
-       /∗ Returns a byte from the file. ∗/ 
+       // Returns a byte from the file.
        byte ∗zgetc(ZFILE ∗zf)
 
-       /∗ Function that reads a string into a buffer ∗/ 
+       // Function that reads a string into a buffer
        strbyte ∗zgets(strbyte  ∗buf, unsigned int  size,ZFILE ∗ zf)
 
-       /∗ Return the files EOF status ∗/ 
+       // Return the files EOF status
        int zeof(ZFILE ∗zf)
 
-       /∗ Clear any errors (ie. EOF) ∗/ 
+       // Clear any errors (ie. EOF)
        void zclearerr( ZFILE ∗zf )
 
-       /∗
-	 Turn off caching when an image has been identified
-	 and there is no need to re-open it. The cached part
-	 of the file is still kept, but any reads past this
-	 point are not cached.
-	∗/ 
+ 	// Turn off caching when an image has been identified
+	// and there is no need to re-open it. The cached part
+	// of the file is still kept, but any reads past this
+	// point are not cached.
 	void znocache(ZFILE ∗zf)
 
-       /∗
-	 Rewind the cached file. This won't work if the file
-	 is stdin and we have read past the cached part of
-	 the file. Returns true if moved back to the start.
-	∗/ 
+	// Rewind the cached file. This won't work if the file
+	// is stdin and we have read past the cached part of
+	// the file. Returns true if moved back to the start.
 	boolean zrewind(ZFILE ∗zf)
 
-       /∗
-	 Return a block of data back to the input stream.
-	 Useful for a load routine that does its own buffering
-	 and wants to return what is left after it has read
-	 an image. Can also be used instead of ungetc().
-	∗/ 
+  	// Return a block of data back to the input stream.
+	// Useful for a load routine that does its own buffering
+	// and wants to return what is left after it has read
+	// an image. Can also be used instead of ungetc().
 	void zunread( ZFILE ∗zf, byte ∗buf,	int len)
 
-       /∗
-	 Close a file.
-	 The file is not actually closed until zreset is called,
-	 in case another loader wants to re-open it.
-	∗/ 
+	// Close a file.
+	// The file is not actually closed until zreset is called,
+	// in case another loader wants to re-open it.
 	void zclose( ZFILE ∗zf)
 
-       /∗ Really close a file. Not used by imageLoad functions.	∗/ 
+       // Really close a file. Not used by imageLoad functions.
 	void zreset(strbyte ∗filename)
 
 
-       Some functions are provided to facilitate  reading	and  writing  elements
+       Some functions are provided to facilitate reading and  writing  elements
        larger than a byte from/to a data buffer according to the desired endianness:
 
        Big endian: 
@@ -201,18 +193,18 @@ Memory allocation:
 
 Other facilities:
 
-       /∗ Duplicate a string. Good for making up the image title etc. ∗/
+       // Duplicate a string. Good for making up the image title etc.
        strbyte ∗dupString(strbyte ∗s)
 
 Memory manipulation:
 
-       /∗ Copy a block of memory ∗/ 
+       // Copy a block of memory
        memcpy( D, S, N )
 
-       /∗ Zero a block of memory ∗/ 
+       // Zero a block of memory
        memset( P, 0, N )
 
-       /∗ Fill a block of memory with a one byte value ∗/ 
+       // Fill a block of memory with a one byte value
        memset( P, V, N )
 
 

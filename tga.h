@@ -72,4 +72,4 @@ typedef struct {
 
 
 
-#endif /* XLI_TGA_H */
+#endif // XLI_TGA_H

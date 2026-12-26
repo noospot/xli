@@ -160,4 +160,4 @@ static inline const strbyte* bmp_comp_label( const bmpHeader* hp )
 
 }
 
-#endif /* XLI_BMP_H */
+#endif // XLI_BMP_H

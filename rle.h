@@ -148,4 +148,4 @@ extern int dith_levels;	// target effective number of levels, default = 128
 extern int dith_np2;	// set non-zero to use non-power_of_2 matrix size
 extern int dith_size;	// effective size of the dither matrix chosen
 
-#endif /* XLI_RLE_H */
+#endif // XLI_RLE_H

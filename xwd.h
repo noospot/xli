@@ -84,4 +84,4 @@ typedef struct {
 #define XWD_MSB 1 // looks like XWD file created on MSBFirst machine
 #define XWD_LSB 2 // looks like XWD file created on LSBFirst machine
 
-#endif /* XLI_XWD_H */
+#endif // XLI_XWD_H
