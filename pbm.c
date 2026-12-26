@@ -134,8 +134,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( memToVal( ( byte* ) buf, 2 ) == memToVal( ( byte* ) "P1", 2 ) ) {
-		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 ) ) {
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < PBM_MIN_WIDTH )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < PBM_MIN_HEIGHT ) ) {
 			return ( PBM_NOTPBM );
 		}
 
@@ -148,8 +148,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( memToVal( ( byte* ) buf, 2 ) == memToVal( ( byte* ) "P4", 2 ) ) {
-		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 ) ) {
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < PBM_MIN_WIDTH )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < PBM_MIN_HEIGHT ) ) {
 			return ( PBM_NOTPBM );
 		}
 
@@ -177,8 +177,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P2", 2 ) ) {
-		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < PBM_MIN_WIDTH )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < PBM_MIN_HEIGHT )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( PBM_NOTPBM );
 		}
@@ -193,8 +193,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P5", 2 ) ) {
-		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < PBM_MIN_WIDTH )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < PBM_MIN_HEIGHT )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( PBM_NOTPBM );
 		}
@@ -209,8 +209,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P3", 2 ) ) {
-		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < PBM_MIN_WIDTH )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < PBM_MIN_HEIGHT )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( PBM_NOTPBM );
 		}
@@ -225,8 +225,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "P6", 2 ) ) {
-		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < PBM_MIN_WIDTH )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < PBM_MIN_HEIGHT )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( PBM_NOTPBM );
 		}
@@ -242,8 +242,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PA", 2 )
 	      ||   memToVal( buf, 2 ) == memToVal( ( byte* ) "P8", 2 ) ) {
-		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < PBM_MIN_WIDTH )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < PBM_MIN_HEIGHT )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( PBM_NOTPBM );
 		}
@@ -260,8 +260,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PB", 2 )
 	      ||   memToVal( buf, 2 ) == memToVal( ( byte* ) "P9", 2 )
 	      ||   memToVal( buf, 2 ) == memToVal( ( byte* ) "PC", 2 ) ) {
-		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
-		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
+		if ( ( ( *width = pbmReadStrInt( zf ) ) < PBM_MIN_WIDTH )
+		      ||   ( ( *height = pbmReadStrInt( zf ) ) < PBM_MIN_HEIGHT )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
 			return ( PBM_NOTPBM );
 		}
@@ -818,7 +818,7 @@ Image* pbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		return ( NULL );
 	}
 
-	if ( width > XLI_MAX_WIDTH || height > XLI_MAX_HEIGHT ) {
+	if ( width > PBM_MAX_WIDTH || height > PBM_MAX_HEIGHT ) {
 		fprintf( stderr, "pbmLoad: %s - image too big\n", name );
 		zclose( zf );
 		return ( NULL );

@@ -30,6 +30,16 @@ typedef struct {
 #define PBM_PPMRGBAPLAIN  9		// ppm plain RGBA type file
 #define PBM_PPMRGBARAW   10		// ppm raw RGBA type file
 
+// limits
+#define PBM_MIN_WIDTH     1
+#define PBM_MIN_HEIGHT    1
+// anymap is without upper limits on width and height
+// yet xli is limited by its types and design
+// TODO accept bigger anymap images
+#define PBM_MAX_WIDTH     XLI_MAX_WIDTH 
+#define PBM_MAX_HEIGHT    XLI_MAX_HEIGHT
+
+
 // scale sample value range [0..b] into [0..c]
 static inline long PM_SCALE( long a, long b, long c )
 {
@@ -38,6 +48,5 @@ static inline long PM_SCALE( long a, long b, long c )
 	}
 	return ( a * c ) / b;
 }
-
 
 #endif // XLI_PBM_H
