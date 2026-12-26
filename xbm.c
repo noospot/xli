@@ -3,7 +3,7 @@
 // xli XBM loader
 //
 //
-// 
+//
 // at one time named XRdBitF.c Copyright, 1987, Massachusetts Institute of Technology
 // 19890610 Copyright 1989 Jim Frost.  See file "copyright.h"
 //

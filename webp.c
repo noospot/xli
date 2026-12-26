@@ -4,7 +4,7 @@
 //
 // compiling require adding    -lwebp -lwebpdemux
 //
-// 20250101 rno 
+// 20250101 rno
 //
 //
 

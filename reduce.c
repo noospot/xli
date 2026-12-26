@@ -55,10 +55,10 @@ static bool FindCutpoint( Box* box, int color, Box* newbox1, Box* newbox2 );
 static void CopyToNewImage( Image* inimage, Image* outimage, unsigned short* cmap,
                             int ditherf, int colors, float gamma,  int verbose );
 static inline long squareLong( long v );
-static inline long quantErrorScaled( int r1, int g1, int b1, 
-	                         Intensity r2, Intensity g2, Intensity b2 );
+static inline long quantErrorScaled( int r1, int g1, int b1,
+                                     Intensity r2, Intensity g2, Intensity b2 );
 static inline long quantErrorBucket( int r1, int g1, int b1,
-                                   byte r2, byte g2, byte b2 );
+                                     byte r2, byte g2, byte b2 );
 
 // Value corresponding to full intensity in colormap.  The values placed
 // in the colormap are scaled to be between zero and this number.
@@ -81,7 +81,7 @@ static inline long quantErrorScaled( int r1, int g1, int b1,
 
 // squared RGB distance between quantized bucket center and 8-bit neighbor entry
 static inline long quantErrorBucket( int r1, int g1, int b1,
-                                   byte r2, byte g2, byte b2 )
+                                     byte r2, byte g2, byte b2 )
 {
 	return( squareLong( ( long )r1 - ( long )r2 ) +
 	        squareLong( ( long )g1 - ( long )g2 ) +

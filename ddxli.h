@@ -68,7 +68,7 @@ void xliGammaCorrectXColor( XColor* xlicolor, double gamma );
 
 // Returns the Display-specific ShmCompletion event type, or -1 if MIT-SHM is unavailable.
 int xliShmCompletionEventType( Display* disp );
-// Marks SHM in flight and flushes when awaiting ShmCompletion; 
+// Marks SHM in flight and flushes when awaiting ShmCompletion;
 // otherwise syncs immediately.
 void sendXImageAsync( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_y,
                       unsigned int w, unsigned int h, bool request_completion );

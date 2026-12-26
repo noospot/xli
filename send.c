@@ -37,7 +37,7 @@ int xliShmCompletionEventType( Display* disp )
 }
 
 
-// Marks SHM in flight and flushes when awaiting ShmCompletion; 
+// Marks SHM in flight and flushes when awaiting ShmCompletion;
 // otherwise syncs immediately.
 void sendXImageAsync( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_y,
                       unsigned int w, unsigned int h, bool request_completion )
@@ -177,7 +177,7 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual, int dept
 	unsigned long total_bytes;
 	byte* memblock;
 
-	
+
 	// initialize SHM descriptor to invalid state
 	xii->shm.shmid = -1;
 	if ( XShmQueryExtension( xii->disp ) ) {
@@ -186,7 +186,7 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual, int dept
 		size_t shm_bytes;
 
 		// it would matter finding a way to find if server is on the network.
-		// in the meantime, install SHM error handler around XShmCreateImage(). 
+		// in the meantime, install SHM error handler around XShmCreateImage().
 		GotError = 0;
 		old_handler = XSetErrorHandler( shmErrorTrap );
 
@@ -209,7 +209,7 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual, int dept
 
 		// guard against dimension or byte-count overflow before shmget
 		if ( ( xii->ximage->bytes_per_line <= 0 ) || ( image->height == 0 ) ||
-		     ( ( size_t )xii->ximage->bytes_per_line > ( ( size_t )-1 ) / ( size_t )image->height ) ) {
+		      ( ( size_t )xii->ximage->bytes_per_line > ( ( size_t )-1 ) / ( size_t )image->height ) ) {
 			( void )XSetErrorHandler( old_handler );
 			goto shm_noimg;
 		}
@@ -1238,8 +1238,8 @@ void freeXImage( Image* image, XImageInfo* xii )
 	if ( xii->gc ) {
 		XFreeGC( xii->disp, xii->gc );
 	}
-	
-	// Drains any in-flight ShmCompletion transfer 
+
+	// Drains any in-flight ShmCompletion transfer
 	// before detaching and releasing  SHM segment.
 	if ( xii->shm.shmid >= 0 ) {
 		if ( xii->shm_attached && xii->shm_in_flight ) {

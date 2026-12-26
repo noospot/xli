@@ -106,7 +106,7 @@ static Image* anyToTrue( Image* src, Image* dst,
 	// Move towards our output gamma to minimize gamma changes
 	if ( GAMMA_NOT_EQUAL( src->gamma, dst->gamma ) ) {
 		if ( fabs( ( double )src->gamma - ( double )globals.display_gamma ) >
-		     fabs( ( double )dst->gamma - ( double )globals.display_gamma ) ) {
+		      fabs( ( double )dst->gamma - ( double )globals.display_gamma ) ) {
 			gammacorrect( src, dst->gamma, globals.verbose );
 		} else {
 			gammacorrect( dst, src->gamma, globals.verbose );

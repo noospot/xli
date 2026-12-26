@@ -278,9 +278,9 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						return NULL;
 					}
 					// apply alpha channel
-					image->rgb.red[i]  = (buf[2] * buf[3] / 255) <<8;
-					image->rgb.green[i]= (buf[1] * buf[3] / 255) <<8;
-					image->rgb.blue[i] = (buf[0] * buf[3] / 255) <<8;
+					image->rgb.red[i]  = ( buf[2] * buf[3] / 255 ) <<8;
+					image->rgb.green[i]= ( buf[1] * buf[3] / 255 ) <<8;
+					image->rgb.blue[i] = ( buf[0] * buf[3] / 255 ) <<8;
 					//printf("rgba: %02X%02X%02X%02X -> ",buf[0],buf[1],buf[2],buf[3]);
 					//printf("image rgb: %02X%02X%02X\n",image->rgb.red[i],image->rgb.green[i],image->rgb.blue[i]);
 					i = i + 1;
