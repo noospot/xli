@@ -225,7 +225,7 @@ static void createImage( XImageInfo* xii, Image* image, Visual* visual, int dept
 		// attach shared segment and verify address
 		xii->ximage->data = xii->shm.shmaddr = shmat( xii->shm.shmid, NULL, 0 );
 		xii->shm.readOnly = False;
-		if ( xii->shm.shmaddr == ( strbyte* ) -1 ) {
+		if ( xii->shm.shmaddr == ( void* )( intptr_t )( -1 ) ) {
 			// remove segment and restore handler on attach failure
 			( void )XSetErrorHandler( old_handler );
 			shmctl( xii->shm.shmid, IPC_RMID, NULL );

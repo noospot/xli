@@ -125,6 +125,9 @@ static void placeImage( Display* disp, int width, int height, int winwidth, int 
 // blit an image
 static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int height, int x, int y, int w, int h, bool use_async )
 {
+	if ( w <= 0 || h <= 0 ) {
+		return;
+	}
 	if ( w > ( long int )width ) {
 		w = width;
 	}
@@ -298,8 +301,8 @@ static void bestVisual( Display* disp, int scrn, Image* image, Visual** rvisual,
 	screen = ScreenOfDisplay( disp, scrn );
 	a = 0;
 	while (  a < screen->ndepths ) {
-		if ( screen->depths[a].nvisuals &&
-		      ( ( !depth
+		if ( screen->depths[a].nvisuals 
+		&& ( ( !depth
 		          || ( ( depth < ( long int )image->depth ) && ( screen->depths[a].depth > depth ) )
 		          || ( ( screen->depths[a].depth >= ( long int )image->depth )
 		               && ( screen->depths[a].depth < depth ) ) ) ) ) {

@@ -280,7 +280,10 @@ byte* lrealloc( byte* old, unsigned int size )
 }
 
 void lfree( byte* area )
-{
+{	
+	if ( area == NULL ) {
+		return;
+	}
 	free( area );
-	area=NULL; // **FIXME** find a way to set area as NOTALLOC
+	// area=NOTALLOC; // **FIXME** find a way to set area as NOTALLOC
 }
