@@ -2,7 +2,7 @@
 //
 // Fuzzy Bitmap Definition
 //
-//***************************************************************
+// ***************************************************************
 // based on fbmin.h by Michael Mauldin
 // The original file had the following copyright:
 //
@@ -12,7 +12,7 @@
 // is retained unchanged.  This software is available to all free of
 // charge by anonymous FTP and in the UUNET archives.
 //
-//***************************************************************
+// ***************************************************************
 //
 //
 
@@ -74,4 +74,4 @@ typedef struct fbm_filehdr_struct {
 	strbyte	credits[FBM_MAX_TITLE];	// Null terminated credits
 } FBMFILEHDR;
 
-#endif /* XLI_FBM_H */
+#endif // XLI_FBM_H

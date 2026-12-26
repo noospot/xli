@@ -19,4 +19,4 @@ struct cmuwm_header {
 
 #define CMUWM_MAGIC 0xf10040bb
 
-#endif /* XLI_CMUWMRAST_H */
+#endif // XLI_CMUWMRAST_H

@@ -295,4 +295,4 @@ static const uint32_t  xli_wm_symbol[2306] = {
 	0x1c001b2e,0x00323232,0x00323232,0x00323232,0x00323232,0x00323232,0x00323232,0x00323232
 };
 
-#endif /* XLI_XLI_WM_SYMBOL_H */
+#endif // XLI_XLI_WM_SYMBOL_H

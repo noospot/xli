@@ -76,4 +76,4 @@ int tgaIdent( strbyte* fullname, strbyte* name );
 #endif
 int sgiIdent( strbyte* fullname, strbyte* name );
 
-#endif /* XLI_IMAGETYPES_H */
+#endif // XLI_IMAGETYPES_H

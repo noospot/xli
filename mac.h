@@ -50,4 +50,4 @@ static const mac_err_string mac_err_strings[] = {
 #define	MAC_MAX_LINES	720
 #define	MAC_BYTES_LINE	72
 
-#endif /* XLI_MAC_H */
+#endif // XLI_MAC_H

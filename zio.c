@@ -533,7 +533,7 @@ strbyte* zgets( strbyte* buf, unsigned int size, ZFILE* zf )
 void zunread( ZFILE* zf, byte const* buf, int len )
 {
 	byte* new;
-	// int sizeaxb;		/*  size of aux buffer
+	// int sizeaxb;		//  size of aux buffer
 	int noinaxb;		// number unread in aux buffer
 	int nofraxb;		// number free in aux buffer
 
