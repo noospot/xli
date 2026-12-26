@@ -425,10 +425,6 @@ void tellAboutDisplay( DisplayInfo* dinfo );
 
 
 
-
-
-
-
 // d: apply alpha to a single color register
 static inline byte colorreg_applyalpha( byte colorreg, byte alpha )
 {
