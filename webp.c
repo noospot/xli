@@ -106,6 +106,10 @@ static inline uint32_t fetch_leint32( FILE* fh )
 		fprintf( stderr, "fetch_leint32: unexpected EOF\n" );
 		return 0;
 	}
+	if ( c0 < 0 || c1 < 0 || c2 < 0 || c3 < 0 ) {
+		fprintf( stderr, "fetch_leint32: unexpected error\n" );
+		return 0;
+	}	
 	return ( ( uint32_t )( unsigned int )c0 )
 	       | ( ( uint32_t )( unsigned int )c1 << 8 )
 	       | ( ( uint32_t )( unsigned int )c2 << 16 )
