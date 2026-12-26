@@ -52,6 +52,9 @@ typedef char strbyte;   // sign depend on c implmentation
 	#define TRUE (!FALSE)
 #endif
 
+#define NOTALLOC NULL
+
+
 #include "ddxli.h"
 #include "image.h"
 #include "options.h"
@@ -417,5 +420,32 @@ int xliDefaultDepth( void );
 void tellAboutDisplay( DisplayInfo* dinfo );
 
 
+
+// inline functions
+
+
+
+
+
+
+
+// d: apply alpha to a single color register
+static inline byte colorreg_applyalpha( byte colorreg, byte alpha )
+{
+	if ( alpha == 0x00 ) {
+		return 0x00;
+	}
+	if ( alpha == 0xff ) {
+		return colorreg;
+	}
+	double tmp = ( double )( ( double )colorreg * ( double )alpha ) / 255.0;
+	if ( tmp < 0.0 ) {
+		tmp = 0.0;
+	}
+	if ( tmp > 255.0 ) {
+		tmp = 255.0;
+	}
+	return ( byte )round( tmp );
+}
 
 #endif  // XLI_H xli.h

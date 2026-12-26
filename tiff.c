@@ -186,24 +186,6 @@ int tiffIdent( strbyte* filename_with_path, strbyte* name )
 	return res;
 }
 
-// apply alpha to a single register R, G or B
-static inline byte byte_applyalpha3( byte colorreg, byte alpha )
-{
-	if( alpha==0x00 ) {
-		return 0x00;
-	}
-	if( alpha==0xFF ) {
-		return colorreg;
-	}
-	double tmp= ( double )( ( double )colorreg*( double )alpha )/255.0;
-	if ( tmp<0.0 ) {
-		tmp=0.0;
-	}
-	if ( tmp>255.0 ) {
-		tmp=255.0;
-	}
-	return ( byte )round( tmp );
-}
 
 Image* tiffLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verbose )
 {
@@ -255,9 +237,9 @@ Image* tiffLoad( strbyte* filename_with_path, ImageOptions* image_ops, bool verb
 	while ( i < ( ( size_t )width * ( size_t )height ) ) {
 		if ( bpp % 4==0 ) {
 			a = TIFFGetA( tiff_data[i] );
-			rec->data[i*3 + 0] = byte_applyalpha3( TIFFGetR( tiff_data[i] ), a );
-			rec->data[i*3 + 1] = byte_applyalpha3( TIFFGetG( tiff_data[i] ), a );
-			rec->data[i*3 + 2] = byte_applyalpha3( TIFFGetB( tiff_data[i] ), a );
+			rec->data[i*3 + 0] = colorreg_applyalpha( TIFFGetR( tiff_data[i] ), a );
+			rec->data[i*3 + 1] = colorreg_applyalpha( TIFFGetG( tiff_data[i] ), a );
+			rec->data[i*3 + 2] = colorreg_applyalpha( TIFFGetB( tiff_data[i] ), a );
 		} else {
 			rec->data[i*3 + 0] = TIFFGetR( tiff_data[i] );
 			rec->data[i*3 + 1] = TIFFGetG( tiff_data[i] );
