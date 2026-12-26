@@ -1243,18 +1243,20 @@ void freeXImage( Image* image, XImageInfo* xii )
 	// before detaching and releasing  SHM segment.
 	if ( xii->shm.shmid >= 0 ) {
 		if ( xii->shm_attached && xii->shm_in_flight ) {
-			// Drain pending server reads before detaching SHM
 			XSync( xii->disp, False );
 			xii->shm_in_flight = false;
 		}
 		if ( xii->shm_attached ) {
 			XShmDetach( xii->disp, &xii->shm );
 		}
-		shmdt( xii->shm.shmaddr );
-		shmctl( xii->shm.shmid, IPC_RMID, 0 );
+		if ( xii->shm.shmaddr != NULL && xii->shm.shmaddr != ( strbyte* ) -1 ) {
+			shmdt( xii->shm.shmaddr );
+		}
+		shmctl( xii->shm.shmid, IPC_RMID, NULL );
 	} else {
 		if ( xii->ximage->data != NULL ) {
 			lfree( ( byte* )xii->ximage->data );
+			xii->ximage->data = NULL ;
 		} else {
 			fprintf( stderr, "send xii->ximage->data NOTALLOC error\n" );
 		}

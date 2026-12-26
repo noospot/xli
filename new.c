@@ -212,6 +212,9 @@ Image* newTrueImage( unsigned int width, unsigned int height )
 
 void freeImageData( Image* image )
 {
+	if ( image == NULL ) {
+		return;
+	}
 	if ( image->title ) {
 		lfree( ( byte* ) image->title );
 		image->title = NULL;
@@ -220,10 +223,14 @@ void freeImageData( Image* image )
 		freeCMapData( &( image->rgb ) );
 	}
 	lfree( image->data );
+	image->data = NULL;
 }
 
 void freeImage( Image* image )
 {
+	if ( image == NULL ) {
+		return;
+	}
 	freeImageData( image );
 	lfree( ( byte* ) image );
 }
