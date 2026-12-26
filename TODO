@@ -1,28 +1,46 @@
 xli TODO file
 
 
-- make MIT-SHM and or mmap  conditional for systems that don't have it
-
-- use Xrender x11 extension to send rgba image directly to x11 instead of converting them to rgb
+- change the code toward c99 like fixed length types
 
 
+- use Xrender x11 extension to send rgba image directly to x11 instead of
+ converting them to rgb
+
+
+
+- add ways to trigger the mirror function, keys, cli arg...
 - make fast image scaling a subfeature of -zoom, eliminate -iscale
 - fix crash on interactive zoom with -clip set
 - zooming does really weird things. re-do zooming.
 
 
-- change the code toward c99 like fixed length types
+- alpha checker board window background
+
+- some exit paths use memoryExhaust() while not any are memory related, 
+redo some other quit functions and use them, 
+then remove exit() calls, and sort quit function use.
 
 
-
-- add ways to trigger the mirror function, keys, cli arg...
-
+RGBA 
 - keep requested/window background color while merging alpha
+- send.c and window.c RGBA handling
+
 
 - suites
 
+- load file by chunks
+
+ - tiled access / big images : whether
+load image in memory and send tiles to xorg, stream if panning
+load only chunks required to display the image, dtd stream if panning
+maybe another way
 
 - explore moving xli toward a streaming image viewer:
-  - support incremental / multi-pass updates (progressive JPEGs, scanline bands, and animated formats like GIF, WebP, JXL, AVIF)
+  - support incremental / multi-pass updates
+  progressive JPEGs, scanline bands, and animated like GIF, WebP, JXL, AVIF
   - switch delay timing to subsecond precision
 
+
+
+- make MIT-SHM and or mmap  conditional for systems that don't have it
