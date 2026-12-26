@@ -1,8 +1,8 @@
 // webp.c
 //
-//
-//
-// compiling require adding    -lwebp -lwebpdemux
+// xli webp loader
+// 
+// require libwebp, compiling require adding    -lwebp -lwebpdemux
 //
 // 20250101 rno
 //
@@ -89,7 +89,7 @@ static inline uint32_t fetch_int32( FILE* fh )
 		if ( ch >0xFF ) {
 			ch=0xFF;
 		}
-		fi = ( fi << 8 ) | ( uint32_t )( unsigned  )ch;
+		fi = ( fi << 8 ) | ( uint32_t )( unsigned )ch;
 		i = i + 1;
 	}
 	return fi;
@@ -110,10 +110,10 @@ static inline uint32_t fetch_leint32( FILE* fh )
 		fprintf( stderr, "fetch_leint32: unexpected error\n" );
 		return 0;
 	}	
-	return ( ( uint32_t )( unsigned int )c0 )
-	       | ( ( uint32_t )( unsigned int )c1 << 8 )
-	       | ( ( uint32_t )( unsigned int )c2 << 16 )
-	       | ( ( uint32_t )( unsigned int )c3 << 24 );
+	return (   ( uint32_t )( byte )c0 )
+	       | ( ( uint32_t )( byte )c1 << 8 )
+	       | ( ( uint32_t )( byte )c2 << 16 )
+	       | ( ( uint32_t )( byte )c3 << 24 );
 }
 
 // d: check if a file is likely a WebP image based on its header.
@@ -342,9 +342,9 @@ static int webp_decode_initial_image( const byte* file_data, size_t file_size,
 	byte* decoded;
 
 	if ( file_data == NULL
-	      || rgba_out == NULL
-	      || canvas_w <= 0
-	      || canvas_h <= 0 ) {
+	|| rgba_out == NULL
+	|| canvas_w <= 0
+	|| canvas_h <= 0 ) {
 		return 0;
 	}
 
@@ -361,9 +361,9 @@ static int webp_decode_initial_image( const byte* file_data, size_t file_size,
 	}
 
 	if ( iter.width <= 0
-	      || iter.height <= 0
-	      || iter.x_offset < 0
-	      || iter.y_offset < 0 ) {
+	|| iter.height <= 0
+	|| iter.x_offset < 0
+	|| iter.y_offset < 0 ) {
 		WebPDemuxReleaseIterator( &iter );
 		WebPDemuxDelete( demux );
 		return 0;
