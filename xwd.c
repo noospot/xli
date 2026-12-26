@@ -92,6 +92,7 @@ static int xwd_has_linear_cmap( const byte* cmap, unsigned int ncolors, int type
 	return 1;
 }
 
+
 // d: resolve colormap pixel index, recovering byte-swapped index words seen in legacy dumps
 static unsigned int xwd_resolve_pixelval( const byte* cmapptr, unsigned int rgb_size, int type, unsigned int entry_idx )
 {
@@ -134,7 +135,8 @@ static unsigned int xwd_resolve_pixelval( const byte* cmapptr, unsigned int rgb_
 	}
 }
 
-// this reads the header and does the magic to determine if it is indeed an XWD file.
+
+// read the header and do the magic to determine if it is indeed an XWD file.
 static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 {
 	GenericXWDHeader gh;
@@ -146,7 +148,6 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 	}
 
 	// first try -- see if XWD version number matches in either MSB or LSB order
-
 	if ( memToVal( gh.file_version, 4 ) != XWD_VERSION ) {
 		if ( memToValLSB( gh.file_version, 4 ) != XWD_VERSION ) {
 			return ( 0 );
@@ -158,7 +159,6 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 	}
 
 	// convert fields to fill out header.  things we don't care about are commented out.
-
 	if ( type == XWD_MSB ) {
 		header->header_size = memToVal( gh.header_size, 4 );
 		header->file_version = memToVal( gh.file_version, 4 );
@@ -214,15 +214,17 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 	}
 
 	// if header size isn't either 100 or 104 bytes, this isn't an XWD file
-
 	if ( header->header_size < sizeofGenericXWDHeader ) {
 		return ( 0 );
 	}
 
-	for ( a = header->header_size - sizeofGenericXWDHeader; a; a-- ) {
+	a = header->header_size - sizeofGenericXWDHeader;
+	while ( a ) {
 		zgetc( zf );
+		a = a - 1;
 	}
-	// d: detailed header & layout diagnostics when xli debug flag (-debug) is enabled
+
+	//  detailed header & layout diagnostics when xli debug flag (-debug) is enabled
 	if ( globals._Xdebug ) {
 		unsigned long expected_bpl = ( header->bytes_per_line > 0U )
 		                             ? ( unsigned long ) header->bytes_per_line
@@ -249,7 +251,6 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 
 	// look at a variety of the XImage fields to see if they are sane.
 	// if they are, this passes our tests.
-
 	switch ( header->pixmap_format ) {
 		case XYBitmap:
 		case XYPixmap:
@@ -310,9 +311,9 @@ static int isXWD( strbyte* name, ZFILE* zf, XWDHeader* header, int verbose )
 
 	// if it got this far, we're pretty damned certain we've got the right
 	// file type and know what order it's in.
-
 	return ( type );
 }
+
 
 int xwdIdent( strbyte* fullname, strbyte* name )
 {
@@ -328,6 +329,7 @@ int xwdIdent( strbyte* fullname, strbyte* name )
 	return ( ret );
 }
 
+
 static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type )
 {
 	Image* image;
@@ -339,15 +341,16 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 	int trailer;		// # of bytes in last bitmap unit on a line
 	int shift;		// # of bits to shift last byte set
 	unsigned int x;
-	unsigned int y;	// horizontal and vertical counters
+	unsigned int y;	        // horizontal and vertical counters
 	byte* line;		// input scan line
 	byte* dptr;
-	byte* iptr;	// image data pointers
+	byte* iptr;	        // image data pointers
 
 	image = newBinaryImage( header.pixmap_width, header.pixmap_height );
 	ilinelen = ( header.pixmap_width / 8 ) + ( header.pixmap_width % 8 ? 1 : 0 );
+
 	// supposed to be 8, 16, or 32 but appears
-	// to often be the byte count.  this will
+	// to often be the byte count.
 	// accept either.
 	if ( header.bitmap_unit > 7 ) {
 		unit = ( int ) ( header.bitmap_unit / 8U );
@@ -410,7 +413,6 @@ static Image* loadXYBitmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 		}
 
 		// take care of last unit on this line
-
 		if ( ( header.byte_order == MSBFirst )
 		      ^ ( header.bitmap_bit_order == MSBFirst ) ^ ( type == XWD_MSB ) ) {
 			register unsigned long temp;
@@ -566,12 +568,10 @@ static Image* loadXYPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type
 }
 
 
-
 // loads a ZPixmap format image.  note that this only supports depths
 // of 4, 8, 16, 24, or 32 bits as does Xlib.
 // got a 6-bit image, got a problem.
 // binary images are handled by XYBitmap.
-
 static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type )
 {
 	Image* image;
@@ -589,9 +589,8 @@ static Image* loadZPixmap( strbyte* name, ZFILE* zf, XWDHeader header, int type 
 	image = newCMapImage( header.pixmap_width, header.pixmap_height,
 	                      header.pixmap_depth );
 
-	// for pixmaps that aren't simple depths, we round to a depth of 8.  this
-	// is what Xlib does, be it right nor not.
-
+	// pixmaps that aren't simple depths, we round to a depth of 8.
+	// this is what Xlib does, be it right nor not.
 	if ( ( header.pixmap_depth != 4 ) && ( header.pixmap_depth % 8 ) ) {
 		depth = header.pixmap_depth + 8 - ( header.pixmap_depth % 8 );
 	} else {
@@ -877,7 +876,6 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			// use the TrueColor bitmask decoder when masks exist and either
 			// there is no colormap or the colormap is a 1:1 linear ramp;
 			// otherwise do not silently misdecode a DirectColor visual.
-
 			if ( header.red_mask != 0U &&
 			      header.green_mask != 0U &&
 			      header.blue_mask != 0U &&
@@ -918,15 +916,13 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	// any depth 1 image is basically a XYBitmap so we fake it here
-
-
 	if ( header.pixmap_depth == 1 ) {
 		header.pixmap_format = XYBitmap;
 	}
 
 	// we can't realistically support images of more than depth 16 with the
 	// RGB image format so this nukes them for the time being.
-
+        // FIXME TODO maybe should be accepted
 	if ( header.pixmap_depth > 16 ) {
 		fprintf( stderr,
 		         "%s: Sorry, cannot load images deeper than 16 bits (yet)\n",
@@ -937,8 +933,6 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	// load the image and colormap.
-
-
 	if ( header.pixmap_format == XYBitmap ) {
 		image = loadXYBitmap( name, zf, header, type );
 		if ( image == NULL ) {
