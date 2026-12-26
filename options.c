@@ -1125,7 +1125,7 @@ int visualClassFromName( strbyte* name )
 	strbyte* s2;
 	int class = -1;
 	a = 0;
-	while (  VisualClassName[a].name) {
+	while (  VisualClassName[a].name ) {
 		for ( s1 = VisualClassName[a].name, s2 = name; *s1 && *s2; s1++, s2++ ) {
 			if ( ( isupper( *s1 ) ? tolower( *s1 ) : *s1 ) !=
 			      ( isupper( *s2 ) ? tolower( *s2 ) : *s2 ) ) {

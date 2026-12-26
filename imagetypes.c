@@ -132,7 +132,7 @@ void supportedImageTypes( void )
 
 	printf( "Image types supported:\n" );
 	a = 0;
-	while ( ImageTypes[a].name) {
+	while ( ImageTypes[a].name ) {
 		printf( "  %s\n", ImageTypes[a].name );
 		a = a + 1;
 	}

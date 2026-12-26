@@ -137,8 +137,8 @@ static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 	xcolor->green = 0;
 	xcolor->blue = 0;
 	n = strlen( spec );
-	if ( n > 0 ) { 
-		i = 0; 
+	if ( n > 0 ) {
+		i = 0;
 		while ( i < n ) {
 			if ( isupper( spec[i] ) ) {
 				spec[i] = tolower( spec[i] );

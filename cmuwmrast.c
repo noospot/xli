@@ -121,7 +121,7 @@ Image* cmuwmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
 	lineptr = image->data;
 	znocache( zf );
-	row = 0;	
+	row = 0;
 	while ( row < height ) {
 		r = zread( zf, lineptr, linelen );
 

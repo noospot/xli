@@ -36,7 +36,7 @@ typedef struct {
 // anymap is without upper limits on width and height
 // yet xli is limited by its types and design
 // TODO accept bigger anymap images
-#define PBM_MAX_WIDTH     XLI_MAX_WIDTH 
+#define PBM_MAX_WIDTH     XLI_MAX_WIDTH
 #define PBM_MAX_HEIGHT    XLI_MAX_HEIGHT
 
 

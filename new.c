@@ -287,7 +287,7 @@ byte* lrealloc( byte* old, unsigned int size )
 }
 
 void lfree( byte* area )
-{	
+{
 	if ( area == NULL ) {
 		return;
 	}

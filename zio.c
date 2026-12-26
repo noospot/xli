@@ -205,7 +205,7 @@ void zreset( strbyte* filename )
 
 	if ( !filename ) {
 		a = 0;
-		while ( a < MAX_ZFILES) {
+		while ( a < MAX_ZFILES ) {
 			if ( ZFileTable[a].filename ) {
 				zreset( ZFileTable[a].filename );
 			}
