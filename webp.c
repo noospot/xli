@@ -17,25 +17,6 @@
 
 #define NOTALLOC NULL
 
-// apply alpha to a single register R, G or B
-static inline byte colorreg_applyalpha( byte colorreg, byte alpha )
-{
-	if( alpha==0x00 ) {
-		return 0x00;
-	}
-	if( alpha==0xFF ) {
-		return colorreg;
-	}
-	double tmp= ( double )( ( double )colorreg*( double )alpha )/255.0;
-	if ( tmp<0.0 ) {
-		tmp=0.0;
-	}
-	if ( tmp>255.0 ) {
-		tmp=255.0;
-	}
-	return ( byte )round( tmp );
-}
-
 
 int filesize( const strbyte* file )
 {

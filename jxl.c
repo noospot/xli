@@ -15,24 +15,6 @@
 #include "xli.h"
 #include "imagetypes.h"
 
-// d: apply alpha to a single register R, G or B
-static inline byte colorreg_applyalpha( byte colorreg, byte alpha )
-{
-	if ( alpha == 0x00 ) {
-		return ( 0x00 );
-	}
-	if ( alpha == 0xFF ) {
-		return ( colorreg );
-	}
-	double tmp = ( double )( ( double )colorreg * ( double )alpha ) / 255.0;
-	if ( tmp < 0.0 ) {
-		tmp = 0.0;
-	}
-	if ( tmp > 255.0 ) {
-		tmp = 255.0;
-	}
-	return ( byte )round( tmp );
-}
 
 // d: check if a file is a valid JPEG-XL image and extract basic info incrementally
 int info_about_jxl( const strbyte* filename_with_path, int verbose )
