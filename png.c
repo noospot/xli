@@ -250,10 +250,10 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 
 	// Set the background color to draw transparent and alpha images over
 	if ( ( color_type & PNG_COLOR_MASK_ALPHA )
-	     || has_palette_trns
-	     || ( png_get_valid( png, info, PNG_INFO_tRNS )
-	          && ( opt->bg
-	               || png_get_valid( png, info, PNG_INFO_bKGD ) ) ) ) {
+	      || has_palette_trns
+	      || ( png_get_valid( png, info, PNG_INFO_tRNS )
+	           && ( opt->bg
+	                || png_get_valid( png, info, PNG_INFO_bKGD ) ) ) ) {
 		png_color_16 bg;
 		int expand = 0;
 		int gflag = PNG_BACKGROUND_GAMMA_SCREEN;
@@ -288,7 +288,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		png_set_strip_alpha( png );
 	}
 	if ( bit_depth < 8
-	     && ( bit_depth > 1 || PNG_COLOR_TYPE_GRAY != color_type ) ) {
+	      && ( bit_depth > 1 || PNG_COLOR_TYPE_GRAY != color_type ) ) {
 		if ( PNG_COLOR_TYPE_GRAY == color_type ) {
 			orig_depth = bit_depth;
 		}

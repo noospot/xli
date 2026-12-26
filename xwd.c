@@ -1,10 +1,10 @@
 // xwd.c
 //
-// xli XWD file loader.  
-// 
-// unfortunately this filetype doesn't define anything at all that we 
+// xli XWD file loader.
+//
+// unfortunately this filetype doesn't define anything at all that we
 // can use as an identifier or even to tell what kind of machine
-// dumped the format.  so xwd.c read the header and look at several 
+// dumped the format.  so xwd.c read the header and look at several
 // fields to decide if this *might* be an XWD file and if it is what
 // byte order machine wrote it.
 //
@@ -922,7 +922,7 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	// we can't realistically support images of more than depth 16 with the
 	// RGB image format so this nukes them for the time being.
-        // FIXME TODO maybe should be accepted
+	// FIXME TODO maybe should be accepted
 	if ( header.pixmap_depth > 16 ) {
 		fprintf( stderr,
 		         "%s: Sorry, cannot load images deeper than 16 bits (yet)\n",

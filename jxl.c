@@ -4,7 +4,7 @@
 //
 // compiling require adding -ljxl
 //
-// 
+//
 
 
 #include <jxl/codestream_header.h>

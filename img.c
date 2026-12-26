@@ -1,5 +1,5 @@
-// img.c 
-// 
+// img.c
+//
 // xli GEM Raster Image loader
 //
 //
@@ -995,7 +995,7 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		                      ext_memblock[1] == 'I' &&
 		                      ext_memblock[2] == 'M' &&
 		                      ext_memblock[3] == 'G' );
-		// with way total_planes bpp are found, bbp is only >0 bpp <4	      	
+		// with way total_planes bpp are found, bbp is only >0 bpp <4
 		// if ( bpp == 0 || bpp > 4 ) {
 		// 	zclose( zf );
 		// 	fprintf( stderr, "imgLoad: %s - invalid truecolor bytes per pixel\n", name );

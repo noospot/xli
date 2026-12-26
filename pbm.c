@@ -241,7 +241,7 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PA", 2 )
-	||   memToVal( buf, 2 ) == memToVal( ( byte* ) "P8", 2 ) ) {
+	      ||   memToVal( buf, 2 ) == memToVal( ( byte* ) "P8", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {
@@ -258,8 +258,8 @@ static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval
 	}
 
 	if ( memToVal( buf, 2 ) == memToVal( ( byte* ) "PB", 2 )
-	||   memToVal( buf, 2 ) == memToVal( ( byte* ) "P9", 2 )
-	||   memToVal( buf, 2 ) == memToVal( ( byte* ) "PC", 2 ) ) {
+	      ||   memToVal( buf, 2 ) == memToVal( ( byte* ) "P9", 2 )
+	      ||   memToVal( buf, 2 ) == memToVal( ( byte* ) "PC", 2 ) ) {
 		if ( ( ( *width = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *height = pbmReadStrInt( zf ) ) < 0 )
 		      ||   ( ( *maxval = pbmReadStrInt( zf ) ) < 0 ) ) {

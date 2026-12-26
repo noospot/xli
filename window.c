@@ -60,7 +60,7 @@ static int getNextEventWithTimeout( Display* disp, XEvent* event )
 					goto alarm_next_iter;
 				}
 		}
-		alarm_next_iter:
+alarm_next_iter:
 		;
 	}			// end while ! AlarmWentOff
 	return ( 0 );
@@ -123,7 +123,7 @@ static void placeImage( Display* disp, int width, int height, int winwidth, int 
 }
 
 // blit an image
-static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int height, int x, int y, int w, int h, bool use_async)
+static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int height, int x, int y, int w, int h, bool use_async )
 {
 	if ( w > ( long int )width ) {
 		w = width;
@@ -153,10 +153,10 @@ static void blitImage( XImageInfo* ximageinfo, unsigned int width, unsigned int 
 	}
 
 	if ( globals._Xdebug ) {
-	fprintf( stderr,
-	         "blitImage: async=%d src=(%d,%d) dst=(%d,%d) size=%dx%d ximg=%dx%d\n",
-	         ( int )use_async, x, y, x, y, w, h,
-	         ximageinfo->ximage->width, ximageinfo->ximage->height );
+		fprintf( stderr,
+		         "blitImage: async=%d src=(%d,%d) dst=(%d,%d) size=%dx%d ximg=%dx%d\n",
+		         ( int )use_async, x, y, x, y, w, h,
+		         ximageinfo->ximage->width, ximageinfo->ximage->height );
 	}
 
 	//sendXImage( ximageinfo, x, y, x, y, w, h );
@@ -643,14 +643,14 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		wa_mask_img |= CWSaveUnder;
 	}
 
-if ( globals._Xdebug ) {
-	fprintf( stderr,
-	         "imageInWindow: img=%ux%u win=%dx%d depth=%u bpp=%d bpl=%d shm_bytes=%zu\n",
-	         image->width, image->height, winwidth, winheight,
-	         xii->depth, xii->ximage->bits_per_pixel,
-	         xii->ximage->bytes_per_line,
-	         ( size_t )xii->ximage->bytes_per_line * ( size_t )image->height );
-}
+	if ( globals._Xdebug ) {
+		fprintf( stderr,
+		         "imageInWindow: img=%ux%u win=%dx%d depth=%u bpp=%d bpl=%d shm_bytes=%zu\n",
+		         image->width, image->height, winwidth, winheight,
+		         xii->depth, xii->ximage->bits_per_pixel,
+		         xii->ximage->bytes_per_line,
+		         ( size_t )xii->ximage->bytes_per_line * ( size_t )image->height );
+	}
 
 
 	ImageWindow = XCreateWindow( disp, ViewportWin, winx, winy,
@@ -917,7 +917,7 @@ if ( globals._Xdebug ) {
 	// asked for (i.e., do the flushing of output outside of the loop).
 	XSync( disp, FALSE );
 
-	// Caches the MIT-SHM completion event type once 
+	// Caches the MIT-SHM completion event type once
 	// to be matched inside the window loop.
 	int shm_completion_type = xliShmCompletionEventType( disp );
 
@@ -959,14 +959,14 @@ if ( globals._Xdebug ) {
 		} else {
 			XNextEvent( disp, &event.event );
 		}
-		// Clears shm_in_flight on matching ShmCompletion 
+		// Clears shm_in_flight on matching ShmCompletion
 		// and skips normal event handling.
-		if ( shm_completion_type >= 0 
-		&& event.any.type == shm_completion_type ) {
+		if ( shm_completion_type >= 0
+		      && event.any.type == shm_completion_type ) {
 			XShmCompletionEvent* sev = ( XShmCompletionEvent* )&event.event;
 
-			if ( xii != NULL && xii->drawable != None 
-			&& sev->drawable == xii->drawable ) {
+			if ( xii != NULL && xii->drawable != None
+			      && sev->drawable == xii->drawable ) {
 				xii->shm_in_flight = false;
 				if ( globals._Xdebug ) {
 					fprintf( stderr, "imageInWindow: ShmCompletion on drawable %lu\n",
@@ -1145,7 +1145,7 @@ if ( globals._Xdebug ) {
 				blitImage( xii, image->width, image->height,
 				           event.expose.x, event.expose.y,
 				           event.expose.width, event.expose.height,
-					(( pixmap == None ) && ( shm_completion_type >= 0 )) );
+				           ( ( pixmap == None ) && ( shm_completion_type >= 0 ) ) );
 				break;
 
 			case EnterNotify:
@@ -1171,6 +1171,7 @@ if ( globals._Xdebug ) {
 				}
 				break;
 		}
-		next_event:;
+next_event:
+		;
 	}
 }

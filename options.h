@@ -7,7 +7,7 @@
 // 19891003 Copyright 1989 Jim Frost.  See file "copyright.h"
 //
 
-#ifndef XLI_OPTIONS_H 
+#ifndef XLI_OPTIONS_H
 #define XLI_OPTIONS_H
 
 // enum with the options in it.
@@ -120,5 +120,5 @@ OptionId optionNumber( strbyte* arg );	// options.c
 
 
 
-		
+
 #endif

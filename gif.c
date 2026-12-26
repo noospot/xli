@@ -695,9 +695,10 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			}
 			pass = pass + 1;
 		}
-		skip_interlace:;
+skip_interlace:
+		;
 
-	// not an interlaced image, just read in sequentially
+		// not an interlaced image, just read in sequentially
 	} else {
 		if( image->pixlen == 1 ) {	// the usual case
 			pixptr= image->data;
@@ -740,7 +741,7 @@ skip_seq_row2:
 	gif_close_file();
 
 	zclose( zf );
-	
+
 	if ( gif_aspect != 1.0 ) {	// correct for GIF89a pixel aspect ratio
 		Image* timage;
 		printf( "  Correcting for GIF89a pixel aspect ratio of %2.4f...",gif_aspect );
