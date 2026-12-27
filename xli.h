@@ -38,9 +38,8 @@
 //#define XLI_MAX_HEIGHT      32768
 #define XLI_MAX_WIDTH       65500
 #define XLI_MAX_HEIGHT      65500
-#ifndef XLI_INIT_MAXIMAGES
-	#define XLI_INIT_MAXIMAGES 1024
-#endif
+#define XLI_INIT_MAXIMAGES 1024
+
 
 // xli types
 typedef uint8_t byte;	// unsigned byte
@@ -147,14 +146,13 @@ extern GlobalsRec globals;
 // Gamma correction stuff
 
 // use files gamma values if there are some
-#define  FILE_GAMMA 0
+#define FILE_GAMMA 0
 
-// default target display gamma. Can be overridden on the
+// default display gamma. Can be overridden on the
 // command line or by setting an environment variable.
 #define DEFAULT_DISPLAY_GAMMA 2.2
 
-// the default MB_CMAP image gamma. This can be overridden on cli
-
+// default MB_CMAP image gamma. can be overridden on cli
 #define DEFAULT_MB_CMAP_GAMMA 2.2
 
 // Compare gammas equality
@@ -196,12 +194,6 @@ typedef struct {
 #define ZPIPE     1		// file is a pipe (ie uncompress)
 #define ZSTDIN    2		// file is stdin
 
-
-// C library functions that may not be declared elsewhere
-int atoi( const strbyte* );
-long atol( const strbyte* );
-double atof( const strbyte* );
-strbyte* getenv( const strbyte* );
 
 //
 // function declarations
