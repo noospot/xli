@@ -125,12 +125,12 @@ int main( int argc, strbyte* argv[] )
 	// set up internal error handlers
 
 	// SIGSEGV: invalid memory ref; no key
-	setSignalDisposition( SIGSEGV, internalError, 1 ); 
+	setSignalDisposition( SIGSEGV, internalError, 1 );
 	// SIGBUS: bus/alignment fault; no key
-	setSignalDisposition( SIGBUS,  internalError, 1 ); 
+	setSignalDisposition( SIGBUS,  internalError, 1 );
 	// SIGFPE: arithmetic error; no key
 	setSignalDisposition( SIGFPE,  internalError, 1 );
- 	// SIGILL: illegal instruction; no key
+	// SIGILL: illegal instruction; no key
 	setSignalDisposition( SIGILL,  internalError, 1 );
 #ifdef SIGDANGER
 	// AIX has a signal, SIGDANGER, which the program get
@@ -138,8 +138,8 @@ int main( int argc, strbyte* argv[] )
 	// it's a good idea to catch this one.
 
 	// SIGDANGER: low-memory warning (AIX); no key
-	setSignalDisposition( SIGDANGER, memoryExhausted, 0 ); 
-	#endif
+	setSignalDisposition( SIGDANGER, memoryExhausted, 0 );
+#endif
 
 
 	if ( argc < 2 ) {

@@ -265,7 +265,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	} else if ( depth == 8 ) {
 		mapsize = 256;
 		y= 0;
-		while ( y < mapsize) {
+		while ( y < mapsize ) {
 			*( image->rgb.red + y )= ( y << 8 );
 			*( image->rgb.green + y )= ( y << 8 );
 			*( image->rgb.blue + y )= ( y << 8 );

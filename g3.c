@@ -328,7 +328,7 @@ tryagain:
 
 	// If we have the zeros we're off to a good start, otherwise,
 	// skip some lines
-g3_rawzeros = 0;
+	g3_rawzeros = 0;
 	while ( !g3_eof && !g3_rawgetbit( fd ) && g3_rawzeros < 16 ) {
 		;
 	}

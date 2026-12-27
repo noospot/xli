@@ -62,7 +62,7 @@ void internalError( int sig )
 	if ( handling_error == 0 ) {
 		handling_error = 1;
 		func = globals.lastfunc;
-			writeLiteral( STDERR_FILENO, "A fatal error (" );
+		writeLiteral( STDERR_FILENO, "A fatal error (" );
 		writeLiteral( STDERR_FILENO, signalLiteral( sig ) );
 		writeLiteral( STDERR_FILENO, ") has occurred. Last function was " );
 		if ( func != NULL ) {

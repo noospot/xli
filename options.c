@@ -1133,7 +1133,7 @@ int visualClassFromName( strbyte* name )
 			      ( isupper( *s2 ) ? tolower( *s2 ) : *s2 ) ) {
 				break;
 			}
-			s1=s1+1; 
+			s1=s1+1;
 			s2=s2+1;
 		}
 

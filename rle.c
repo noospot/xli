@@ -352,12 +352,12 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image->rgb.used = ncol;
 	} else if ( ptype == BW_NM || ptype == BW_M ) {
 		ncol = 256;	// don't know whats been used
-i		 = 0;
+		i		 = 0;
 		while ( i < ncol ) {
 			*( image->rgb.red + i ) =
 			      *( image->rgb.green + i ) =
 			            *( image->rgb.blue + i ) = i << 8;
-			i = i + 1;	    
+			i = i + 1;
 		}
 		image->rgb.used = ncol;
 	}

@@ -380,7 +380,7 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						break;
 					}
 				}
-				skip_xpm_header_scan:
+skip_xpm_header_scan:
 				;
 			}
 		}
