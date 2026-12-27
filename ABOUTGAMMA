@@ -151,7 +151,7 @@ Where a viewer supports display gamma configuration, increasing the
 gamma setting lowers an elevated equal-brightness point toward the
 center, while decreasing the value raises a low point. The calibrated
 display gamma typically falls near 2.2. In xli, this parameter is tested
-via the -dispgamma flag and persisted by setting the DISPLAY_GAMMA
+via the -dispgamma flag and kept by setting the DISPLAY_GAMMA
 environment variable in .profile. On modern desktop environments,
 display response is also verified using hardware colorimeters and
 standardized ICC/HDR test patterns.

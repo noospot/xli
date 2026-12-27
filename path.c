@@ -26,7 +26,7 @@ static const strbyte* ExtToken = "extension=";
 #define PATHSECTION 1
 #define EXTSECTION  2
 
-// d: parse path and extension directives from a configuration file
+// d: configuration file path and extension directives
 static void readPathsAndExts( strbyte* name )
 {
 	FILE* f = fopen( name, "r" );

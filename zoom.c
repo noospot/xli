@@ -1,4 +1,4 @@
-// zoom.c:
+// zoom.c
 //
 // zoom an image
 //

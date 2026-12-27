@@ -9,7 +9,7 @@
 
 #include "xli.h"
 
-// per-type clip helpers, common arguments:
+// image type clip help, common arguments:
 //   simage       - source image to clip
 //   clipx, clipy - top-left origin in source image coordinates (clamped >= 0)
 //   clipw, cliph - requested destination image dimensions

@@ -144,7 +144,7 @@ static bool pcxPaletteSame16( const struct PcxRgb8* cmap16, unsigned int max_idx
 	return TRUE;
 }
 
-// d: parse 128-byte PCX header from ZFILE
+// d: load 128-byte PCX header from ZFILE
 static bool pcxLoadHeader( ZFILE* zf, struct PcxHeaderInfo* hdr )
 {
 	byte pcxhd[PCX_HDR_SIZE];

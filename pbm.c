@@ -71,7 +71,7 @@ static int pbmReadStrByte( ZFILE* zf )
 	return ( c );
 }
 
-// d: parse next base-10 integer token from ZFILE
+// d: ZFILE next base-10 integer token
 static int pbmReadStrInt( ZFILE* zf )
 {
 	int c;
@@ -121,7 +121,7 @@ static int pbmReadRawInt( ZFILE* zf, int depth )
 	return src;
 }
 
-// d: identify portable anymap variant and parse header dimensions/maxval
+// d: identify portable anymap variant and get header dimensions/maxval
 static int isPBM( ZFILE* zf, strbyte* name, int* width, int* height, int* maxval, unsigned int verbose )
 {
 	byte buf[4];

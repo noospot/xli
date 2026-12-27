@@ -3,8 +3,8 @@
 //  fill an image area with a particular pixel value
 //
 //
-//  1989-2026 the xli developers
-
+//  1993-2027 the xli developers
+//
 //  Copyright 1989, 1991 Jim Frost 10.02.89   See included file "copyright.h"
 //
 

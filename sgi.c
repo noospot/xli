@@ -117,7 +117,7 @@ static bool sgiHasTitle( const strbyte* title )
 	return ( FALSE );
 }
 
-// d: parse and validate 512-byte SGI header from ZFILE
+// d: load and validate 512-byte SGI header
 static bool sgiReadHeader( ZFILE* zf, SgiHeader* hdr, bool check_only, bool verbose )
 {
 	byte raw[SGI_HDR_SIZE];

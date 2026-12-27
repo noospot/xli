@@ -439,7 +439,7 @@ skip_xpm_header_scan:
 				}
 			}
 
-			// read color definition and parse it
+			// read color definition
 
 			// Locate the start of the next string
 			if ( format == XPM_FORMAT1 ) {
