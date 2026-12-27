@@ -1,5 +1,15 @@
+20261227
+PNM accept rgba ppm images with alpha magic raw: P9, PC, PB ascii: P8, PA
+TGA rgba rle32 with alpha fixed
+send.c handle ShmCompletionEvent
+send.c sendXImageAsync()  function returns directly with shm
+PNG images with palette and tRNS chunk fixed
+PNG avoid div by zero in gamma handling
+
+
 20261221
 release version 1.18.2
+
 
 20261218
 tried improving handling of xorg options SaveUnder and BackingStore, also with SHM.
