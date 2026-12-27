@@ -310,8 +310,10 @@ static bool	g3_ident( ZFILE* fd )
 	tmpline = ( byte* ) lcalloc( maxlinelen );
 
 	// In case this got reset by a previous pass through here
-	for ( i = 0; i < 8; ++i ) {
+	i = 0;
+	while ( i < 8 ) {
 		bmask[7-i] = 1 << i;
+		i = i + 1;
 	}
 
 tryagain:
@@ -326,8 +328,8 @@ tryagain:
 
 	// If we have the zeros we're off to a good start, otherwise,
 	// skip some lines
-
-	for ( g3_rawzeros = 0; !g3_eof && !g3_rawgetbit( fd ) && g3_rawzeros < 16; ) {
+g3_rawzeros = 0;
+	while ( !g3_eof && !g3_rawgetbit( fd ) && g3_rawzeros < 16 ) {
 		;
 	}
 	if ( g3_eof || g3_Xrawzeros < 11 || g3_Xrawzeros > 15 ) {
@@ -377,8 +379,10 @@ tryagain:
 	// the table reversed.
 	//
 	if ( !ret && !reverse ) {
-		for ( i = 0; i < 8; ++i ) {
+		i = 0;
+		while ( i < 8 ) {
 			bmask[i] = 1 << i;
+			i = i + 1;
 		}
 		reverse = 1;
 		goto tryagain;
@@ -445,7 +449,8 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	currline = image->data;
 	cols = 0;
-	for ( rows = 0; rows < MAXROWS; ++rows ) {
+	rows = 0;
+	while ( rows < MAXROWS ) {
 		col = g3_getfaxrow( fd, currline );
 		if ( col < 0 ) {
 			freeImage( image );
@@ -459,6 +464,7 @@ Image*	g3Load( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			cols = col;
 		}
 		currline = currline + ( BITS_TO_BYTES( cols ) );
+		rows = rows + 1;
 	}
 
 	image->title= dupString( name );

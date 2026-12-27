@@ -19,10 +19,11 @@
 #define ROOTC_DUMMY_SIZE	1
 #define ROOTC_DUMMY_DEPTH	1
 
-// Sets the close-down mode of the client to 'RetainPermanent'
-// so all client resources will be preserved after the client
-// exits.  Adds a property on the default root window containing
-// an XID of the client so resources can later be terminated.
+// on the default root window:
+// - Sets the close-down mode of the client to 'RetainPermanent'
+// so all client resources will be preserved after the client exits.
+// - Adds a property containing an XID of the client so resources can
+//  later be terminated.
 
 // d: create dummy retained pixmap and record its XID on root window
 static void preserveResource( Display* dpy, Window w )
@@ -144,62 +145,6 @@ static void freePrevious( Display* dpy, Window w )
 	XFree( prop_return );
 }
 
-#ifdef ROOTC_ENABLE_DECWINDOWS
-// this returns the root window for DECWindows servers.  this is right
-// out of xsetroot with minor formatting changes.
-// (Later DEC OSF/1 releases don't need this stuff)
-static Window getWmRootWindow( Display* dpy, Window root )
-{
-	Window parent;
-	Window retv;
-	Window* nthwindows;
-	unsigned int nwindows;
-	XWindowAttributes rootatt;
-	XWindowAttributes nthwindowsatt;
-
-	retv = None;
-	nthwindows = NULL;
-	nwindows = 0;
-
-	if ( !XGetWindowAttributes( dpy, root, &rootatt ) ) {
-		fprintf( stderr, "XGetWindowAttributes on root failed.\n" );
-		exit( 1 );
-	}
-	if ( XQueryTree( dpy, root, &root, &parent, &nthwindows, &nwindows ) ) {
-		unsigned int i;
-		i = 0;
-		while ( i < nwindows ) {
-			if ( !XGetWindowAttributes( dpy, nthwindows[i], &nthwindowsatt ) ) {
-				if ( nthwindows != NULL ) {
-					XFree( nthwindows );
-				}
-				fprintf( stderr, "XGetWindowAttributes on nthwindows failed.\n" );
-				exit( 1 );
-			}
-			if ( ( rootatt.width == nthwindowsatt.width ) &&
-			      ( rootatt.height == nthwindowsatt.height ) ) {
-				retv = nthwindows[i];
-			}
-			i = i + 1;
-		}
-		if ( nthwindows != NULL ) {
-			XFree( nthwindows );
-		}
-		return retv;
-	} else {
-		fprintf( stderr, "XQueryTree failed (window doesn't exist).\n" );
-		exit( 1 );
-	}
-}
-
-static Window getDECRootWindow( Display* dpy, Window root )
-{
-	Window temporary_rootW;
-
-	temporary_rootW = getWmRootWindow( dpy, root );
-	return ( getWmRootWindow( dpy, temporary_rootW ) );
-}
-#endif // ROOTC_ENABLE_DECWINDOWS
 
 // d: load an Image onto the root or target window with resource cleanup
 void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
@@ -215,9 +160,6 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	Window* nthwindowsren;
 	unsigned int numnthwindowsren;
 	unsigned int i;
-#ifdef ROOTC_ENABLE_DECWINDOWS
-	const strbyte* s;
-#endif // ROOTC_ENABLE_DECWINDOWS
 
 	if ( dinfo == NULL || dinfo->disp == NULL || image == NULL ) {
 		return;
@@ -235,19 +177,6 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 		root = ( Window ) globals.dest_window;
 	} else {
 		root = RootWindow( disp, scrn );
-
-#ifdef ROOTC_ENABLE_DECWINDOWS
-		// look for DECWindows servers because they do strange stuff with the
-		// root window.
-		// (Later DEC OSF/1 releases don't need this stuff)
-		s = ServerVendor( disp );
-		if ( s != NULL ) {
-			if ( ( strstr( s, "DECWINDOWS" ) != NULL ) &&
-			      ( strstr( s, "OSF/1" ) == NULL ) ) {
-				root = getDECRootWindow( disp, root );
-			}
-		}
-#endif // ROOTC_ENABLE_DECWINDOWS
 
 		// Added for window managers like swm and tvtwm that follow
 		// solbourne's virtual root window concept.
