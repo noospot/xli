@@ -271,10 +271,10 @@ static int getCliArgs( int argc, strbyte* argv[], ImageOptions** images_out,
 			initImageOptions( &images[nimages] );
 		} else if ( isGeneralOption( opid ) ) {
 			i = i + doGeneralOption( opid, &argv[i], persist_ops,
-			                      &images[nimages] );
+			                         &images[nimages] );
 		} else if ( isLocalOption( opid ) ) {
 			i = i + doLocalOption( opid, &argv[i], TRUE, persist_ops,
-			                    &images[nimages] );
+			                       &images[nimages] );
 		} else {
 			printf( "%s: Internal error parsing arguments\n",
 			        argv[0] );
@@ -318,12 +318,12 @@ static void applyDefaultRootWeave( int nimages )
 
 
 // d: load, scale, process, and composite a single image entry
-// args: io - active image options, 
-// images - all image options, 
-// nimages - total entries, 
-// first - nonzero on first image, 
-// idisp - composite accumulator, 
-// winwidth/winheight - viewport dimensions, 
+// args: io - active image options,
+// images - all image options,
+// nimages - total entries,
+// first - nonzero on first image,
+// idisp - composite accumulator,
+// winwidth/winheight - viewport dimensions,
 // inew_out - loaded image pointer
 static Image* prepareImageForDisplay( ImageOptions* io, const ImageOptions* images,
                                       int nimages, int first, Image* idisp,
@@ -444,20 +444,20 @@ static Image* prepareImageForDisplay( ImageOptions* io, const ImageOptions* imag
 
 
 // d: apply interactive key action returned by imageInWindow
-// args: switchval - key/event code, 
-// idx - current image index, 
-// nimages - total entries, 
-// images - all entries, 
-// io - active entry, 
-// idisp - display image, 
-// inew - loaded image, 
-// winwidth/winheight - viewport size, 
+// args: switchval - key/event code,
+// idx - current image index,
+// nimages - total entries,
+// images - all entries,
+// io - active entry,
+// idisp - display image,
+// inew - loaded image,
+// winwidth/winheight - viewport size,
 // next_i - updated next index
 static WindowActionResult handleWindowAction( strbyte switchval, int idx, int nimages,
-                                              const ImageOptions* images, ImageOptions* io,
-                                              Image* idisp, Image* inew,
-                                              unsigned int* winwidth, unsigned int* winheight,
-                                              int* next_i )
+            const ImageOptions* images, ImageOptions* io,
+            Image* idisp, Image* inew,
+            unsigned int* winwidth, unsigned int* winheight,
+            int* next_i )
 {
 	if ( switchval == '\0' ) {
 		return ACTION_FATAL;
@@ -707,7 +707,7 @@ int main( int argc, strbyte* argv[] )
 		inew = NULL;
 		first = ( first < 0 );
 		idisp = prepareImageForDisplay( io, images, nimages, first, idisp,
-		                               &winwidth, &winheight, &inew );
+		                                &winwidth, &winheight, &inew );
 		if ( !inew ) {
 			i = next_i;
 			goto skip_image_iter;
@@ -741,7 +741,7 @@ int main( int argc, strbyte* argv[] )
 		}
 		i = next_i;
 
-		skip_image_iter:
+skip_image_iter:
 		;
 	}
 
