@@ -70,7 +70,7 @@ Loading the image
 
        Remember to close the file before returning.
 
-       Remember	 to add any additional info to the image structure - ie. name,
+       Remember to add any additional info to the image structure - ie. name,
        gamma if known etc.
 
        NEVER EVER exit(). There may be other image loaders and other images to
@@ -85,7 +85,9 @@ Loading the image
 
 Useful info in image_ops:
 
-	      strbyte ∗name;   // Short name of image
+	      strbyte ∗name;     // image file name
+             strbyte ∗fullname; // image file name, with path 
+             strbyte ∗title;    // image title
 
 
 Useful things to set in the image structure:
@@ -111,7 +113,8 @@ Creating and destroying Image structures:
        Image ∗newTrueImage(unsigned int width, unsigned int height)
 
 
-       And the image can be freed with: void freeImageData(Image ∗image)
+       // And the image can be freed with: 
+       void freeImage(Image ∗image)
 
        Examine another image loader (ie. gif.c) to see how to set up a color
        map.
@@ -151,7 +154,7 @@ File input resources:
 	// Rewind the cached file. This won't work if the file
 	// is stdin and we have read past the cached part of
 	// the file. Returns true if moved back to the start.
-	boolean zrewind(ZFILE ∗zf)
+	bool zrewind(ZFILE ∗zf)
 
   	// Return a block of data back to the input stream.
 	// Useful for a load routine that does its own buffering
