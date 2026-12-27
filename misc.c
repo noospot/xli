@@ -9,26 +9,6 @@
 
 #include "xli.h"
 
-
-static const strbyte* signalName( int sig )
-{
-	static strbyte buf[32];
-
-	switch ( sig ) {
-		case SIGSEGV:
-			return ( "SEGV" );
-		case SIGBUS:
-			return ( "BUS" );
-		case SIGFPE:
-			return ( "FPE" );
-		case SIGILL:
-			return ( "ILL" );
-		default:
-			snprintf( buf, sizeof( buf ), "Signal %d", sig );
-			return ( buf );
-	}
-}
-
 void memoryExhausted( void )
 {
 	fprintf( stderr,"\nMemory has been exhausted; Last function was %s, operation cannot continue (sorry).\n", globals.lastfunc );
@@ -39,36 +19,82 @@ void memoryExhausted( void )
 	}
 }
 
+static const strbyte* signalLiteral( int sig )
+{
+	switch ( sig ) {
+		case SIGSEGV:
+			return ( "SEGV" );
+		case SIGBUS:
+			return ( "BUS" );
+		case SIGFPE:
+			return ( "FPE" );
+		case SIGILL:
+			return ( "ILL" );
+		default:
+			return ( "UNKNOWN" );
+	}
+}
+
+static void writeLiteral( int fd, const strbyte* s )
+{
+	size_t len;
+
+	if ( s == NULL ) {
+		return;
+	}
+	len = strlen( s );
+	while ( len > 0 ) {
+		ssize_t n = write( fd, s, len );
+		if ( n <= 0 ) {
+			break;
+		}
+		s = s + ( size_t ) n;
+		len = len - ( size_t ) n;
+	}
+}
+
 void internalError( int sig )
 {
-	static int handling_error = 0;
+	static volatile sig_atomic_t handling_error = 0;
+	const strbyte* func;
+	writeLiteral( STDERR_FILENO,"********************************************************************************\n" );
+	writeLiteral( STDERR_FILENO, "xli: " );
+	if ( handling_error == 0 ) {
+		handling_error = 1;
+		func = globals.lastfunc;
+			writeLiteral( STDERR_FILENO, "A fatal error (" );
+		writeLiteral( STDERR_FILENO, signalLiteral( sig ) );
+		writeLiteral( STDERR_FILENO, ") has occurred. Last function was " );
+		if ( func != NULL ) {
+			writeLiteral( STDERR_FILENO, func );
+		} else {
+			writeLiteral( STDERR_FILENO, "<none>" );
+		}
+	} else {
+		writeLiteral( STDERR_FILENO,
+		              "A fatal error has occurred.\n" );
+	}
 
-	switch ( handling_error++ ) {
-		case 0:
-			printf( "\n********************************************************************************\n" );
-			printf( "An internal error (%s) has occurred. Last function was %s.\n", signalName( sig ), globals.lastfunc );
-			printf( "xli version %s.%s.%s \n", VERSION, PATCHLEVEL, REVISION );
-			//tellAboutDisplay(&globals.dinfo);
-			printf( "********************************************************************************\n\n" );
-			break;
-		case 1:
-			fprintf( stderr, "\
-An internal error has occurred within the internal error handler.  No more\n\
-information about the error is available, sorry.\n" );
-			break;
+	if ( globals._Xdebug || globals._DumpCore ) {
+		struct sigaction sa;
+		memset( &sa, 0, sizeof( sa ) );
+		sa.sa_handler = SIG_DFL;
+		sigemptyset( &sa.sa_mask );
+		sigaction( sig, &sa, NULL );
+		raise( sig );
 	}
-	if ( globals._Xdebug ) {	// dump core if -debug is on
-		abort();
-	}
-	printf( "If running xli again with the -dumpcore flag, then it will core dump\n" );
-	printf( "so the problem can be investigated.\n" );
-	exit( 1 );
+	writeLiteral( STDERR_FILENO, "\n" );
+	writeLiteral( STDERR_FILENO, "Hint: run with -dumpcore to allow a core dump.\n" );
+	writeLiteral( STDERR_FILENO,	"********************************************************************************\n" );
+	_exit( 1 );
 }
+
 
 void version( void )
 {
 	printf( "xli version %s.%s.%s  Copyright (c) 1989-2026 xli developers\n", VERSION, PATCHLEVEL, REVISION );
 }
+
 
 void usage( strbyte* name )
 {

@@ -64,6 +64,29 @@ static int scentre( unsigned tspan, unsigned sspan )
 	//return ( ( int ) tspan - ( int ) sspan ) / 2;
 }
 
+
+// d: configure signal disposition via sigaction, fatal and default handlers
+static void setSignalDisposition( int sig, void ( *handler )( int ), int use_altstack )
+{
+	struct sigaction sa;
+
+	memset( &sa, 0, sizeof( sa ) );
+	sa.sa_handler = handler;
+	sigemptyset( &sa.sa_mask );
+	sa.sa_flags = 0;
+#ifdef SA_ONSTACK
+	if ( use_altstack ) {
+		sa.sa_flags = SA_ONSTACK;
+	}
+#else
+	( void )use_altstack;
+#endif
+	if ( sigaction( sig, &sa, NULL ) != 0 ) {
+		perror( "sigaction" );
+	}
+}
+
+
 int main( int argc, strbyte* argv[] )
 {
 	Image* idisp;
@@ -100,17 +123,23 @@ int main( int argc, strbyte* argv[] )
 	persist_ops.iscale_auto = FALSE;
 
 	// set up internal error handlers
-	signal( SIGSEGV, internalError );
-	signal( SIGBUS, internalError );
-	signal( SIGFPE, internalError );
-	signal( SIGILL, internalError );
 
+	// SIGSEGV: invalid memory ref; no key
+	setSignalDisposition( SIGSEGV, internalError, 1 ); 
+	// SIGBUS: bus/alignment fault; no key
+	setSignalDisposition( SIGBUS,  internalError, 1 ); 
+	// SIGFPE: arithmetic error; no key
+	setSignalDisposition( SIGFPE,  internalError, 1 );
+ 	// SIGILL: illegal instruction; no key
+	setSignalDisposition( SIGILL,  internalError, 1 );
 #ifdef SIGDANGER
 	// AIX has a signal, SIGDANGER, which the program get
 	// when memory is exhausted.  since malloc() can overcommit,
 	// it's a good idea to catch this one.
-	signal( SIGDANGER, memoryExhausted );
-#endif
+
+	// SIGDANGER: low-memory warning (AIX); no key
+	setSignalDisposition( SIGDANGER, memoryExhausted, 0 ); 
+	#endif
 
 
 	if ( argc < 2 ) {
@@ -224,10 +253,10 @@ int main( int argc, strbyte* argv[] )
 	}
 
 	if ( globals._DumpCore ) {
-		signal( SIGSEGV, SIG_DFL );
-		signal( SIGBUS, SIG_DFL );
-		signal( SIGFPE, SIG_DFL );
-		signal( SIGILL, SIG_DFL );
+		setSignalDisposition( SIGSEGV, SIG_DFL, 0 );
+		setSignalDisposition( SIGBUS, SIG_DFL, 0 );
+		setSignalDisposition( SIGFPE, SIG_DFL, 0 );
+		setSignalDisposition( SIGILL, SIG_DFL, 0 );
 	}
 
 	if ( globals.fit && ( globals.visual_class != -1 ) ) {
