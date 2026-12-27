@@ -358,7 +358,7 @@ buildmap( struct rle_decoder* globals, int minmap, double gamma )
 					}
 				}
 			}
-			for( i = j, j--; i < nmap; i++ ) {
+			for ( i = j, j--; i < nmap; i++ ) {
 				cmap[i] = cmap[j];
 			}
 			ncmap = globals->sv_ncmap;
@@ -389,7 +389,7 @@ void freemap( rle_pixel** cmap )
 
 	if( cmap != NULL ) {	// be careful
 		j = ( int32_t )( ( uintptr_t )cmap[-1]-1 );	// recover size of cmap
-		for( i=j-1; i>=0; i-- ) {
+		for ( i=j-1; i>=0; i-- ) {
 			if( cmap[i] != NULL && ( i == 0 || cmap[i] != cmap[0] ) ) {
 				lfree( ( byte* )cmap[i] );      // free all its elements
 			}
@@ -805,7 +805,7 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 	} else {
 		scanc = NULL;
 	}
-	for ( ;; ) {
+	while ( 1 ) {
 		BREAD1( inst.opcode );
 		BREAD1( inst.datum );
 		if ( zeof( infile ) ) {
@@ -831,7 +831,7 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 					         globals->sv_private.get.vert_skip );
 				}
 
-				break;			// need to break for() here, too
+				break;			// need to break for () here, too
 
 			case RSetColorOp:
 				channel = DATUM( inst );	// select color channel

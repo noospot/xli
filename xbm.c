@@ -24,7 +24,7 @@ static int nextInt( ZFILE* zf )
 	int value= 0;
 	int shift= 0;
 
-	for ( ;; ) {
+	while ( 1 ) {
 		c= zgetc( zf );
 		if ( c == EOF ) {
 			return( -1 );

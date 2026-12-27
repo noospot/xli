@@ -344,7 +344,7 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 	for ( cmapok = 0; !cmapok; ) {	// until we have read a colormap
 		if ( format == XPM_FORMAT1 ) {
-			for ( ;; ) {	// keep reading lines
+			while ( 1 ) {	// keep reading lines
 				if ( !zgets( ( strbyte* ) buf, BUFSIZ - 1, zf ) ) {
 					fprintf( stderr, "xpmLoad: %s - unable to find a colormap\n", name );
 					freeCtable( ctable, ncolors );
@@ -380,7 +380,7 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						break;
 					}
 				}
-skip_xpm_header_scan:
+				skip_xpm_header_scan:
 				;
 			}
 		}

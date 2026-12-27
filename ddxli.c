@@ -95,11 +95,12 @@ void tellAboutDisplay( DisplayInfo* dinfo )
 		a = 0;
 		while ( a < screen->ndepths ) {
 			printf( "%2d:", screen->depths[a].depth );
-			for ( b = 0; b < screen->depths[a].nvisuals; b++ ) {
+			b = 0;
+			while ( b < screen->depths[a].nvisuals ) {
 				printf( " %s", nameOfVisualClass( screen->depths[a].visuals[b].class ) );
 			}
 			printf( "\n" );
-			a = a + 1;
+			b = b + 1;
 		}
 	} else {
 		printf( "[No information on server; error occurred before connection]\n" );
@@ -200,7 +201,9 @@ static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 
 			// else it's a color name.  Do a linear search for it
 			// (binary search would be better)
-			for ( n = 0, tp = &xliXColorTable[0]; tp->name[0]; tp++ ) {
+			n = 0;
+			tp = &xliXColorTable[0];
+			while (  tp->name[0] ) {
 				if ( strcmp( spec, tp->name ) == 0 ) {
 					xcolor->red = tp->red * 0x101;
 					xcolor->green = tp->green * 0x101;
@@ -208,6 +211,7 @@ static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 
 					return 1;
 				}
+				tp = tp + 1;
 			}
 		}
 	}

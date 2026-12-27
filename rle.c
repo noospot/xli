@@ -248,8 +248,10 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( ptype != SC_M && ptype != BW_NM ) {
 		scan = ( byte** ) lcalloc( sv_globals.sv_ncolors *
 		                           sizeof( byte* ) );
-		for ( i = 0; i < sv_globals.sv_ncolors; i++ ) {
+		i = 0;
+		while ( i < sv_globals.sv_ncolors ) {
 			scan[i] = ( byte* ) lcalloc( x_len );
+			i = i + 1;
 		}
 	}
 	if ( ptype == C_NM || ptype == C_M ) {	// 24 bit color type result
@@ -328,8 +330,10 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 	if ( ptype != SC_M && ptype != BW_NM ) {
 		// Free line buffer
-		for ( i = 0; i < sv_globals.sv_ncolors; i++ ) {
+		i = 0;
+		while ( i < sv_globals.sv_ncolors ) {
 			lfree( scan[i] );
+			i = i + 1;
 		}
 		lfree( ( byte* ) scan );
 	}
@@ -338,18 +342,22 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( ptype == SC_M ) {
 		// use their maps
 		ncol = 1 << sv_globals.sv_cmaplen;	// number of entries
-		for ( i = 0; i < ncol; i++ ) {
+		i = 0;
+		while ( i < ncol ) {
 			*( image->rgb.red + i ) = fmaps[0][i] << 8;
 			*( image->rgb.green + i ) = fmaps[1][i] << 8;
 			*( image->rgb.blue + i ) = fmaps[2][i] << 8;
+			i = i + 1;
 		}
 		image->rgb.used = ncol;
 	} else if ( ptype == BW_NM || ptype == BW_M ) {
 		ncol = 256;	// don't know whats been used
-		for ( i = 0; i < ncol; i++ ) {
+i		 = 0;
+		while ( i < ncol ) {
 			*( image->rgb.red + i ) =
 			      *( image->rgb.green + i ) =
 			            *( image->rgb.blue + i ) = i << 8;
+			i = i + 1;	    
 		}
 		image->rgb.used = ncol;
 	}

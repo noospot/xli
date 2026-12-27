@@ -220,14 +220,14 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		// new cmap dest image
 		image= newCMapImage( hdr.Width, hdr.Height, hdr.PixelSize );
 		image->title= dupString( hdr.name );
-		for( i = 0; i < hdr.Index; i++ ) {	// init bottom of colormap
+		for ( i = 0; i < hdr.Index; i++ ) {	// init bottom of colormap
 			image->rgb.red[i]=
 			      image->rgb.green[i]=
 			            image->rgb.blue[i]= 0;
 		}
 		switch ( hdr.CoSize ) {
 			case 8:		// Gray scale color map
-				for( ; i < ( hdr.Index + hdr.Length ); i++ ) {
+				for ( ; i < ( hdr.Index + hdr.Length ); i++ ) {
 					if( zread( zf, buf, 1 ) != 1 ) {
 						fprintf( stderr, "tgaLoad: %s - Short read within Colormap\n",hdr.name );
 						freeImage( image );
@@ -241,7 +241,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				break;
 			case 15:
 			case 16:	// 5 bits of RGB
-				for( i = hdr.Index; i < ( hdr.Index + hdr.Length ); i++ ) {
+				for ( i = hdr.Index; i < ( hdr.Index + hdr.Length ); i++ ) {
 					if( zread( zf, buf, 2 ) != 2 ) {
 						fprintf( stderr, "tgaLoad: %s - Short read within Colormap\n",hdr.name );
 						freeImage( image );
@@ -255,7 +255,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				break;
 			case 24:
 				n = n + ( 3 );
-				for( i = hdr.Index; i < ( hdr.Index + hdr.Length ); i++ ) {
+				for ( i = hdr.Index; i < ( hdr.Index + hdr.Length ); i++ ) {
 					if( zread( zf, buf, n ) != ( long int )n ) {
 						fprintf( stderr, "tgaLoad: %s - Short read within Colormap\n",hdr.name );
 						freeImage( image );
@@ -288,7 +288,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 				break;
 		}
-		for( ; i < used; i++ ) {	// init rest of colormap
+		for ( ; i < used; i++ ) {	// init rest of colormap
 			image->rgb.red[i]=
 			      image->rgb.green[i]=
 			            image->rgb.blue[i]= 0;
@@ -306,7 +306,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 		image= newCMapImage( hdr.Width, hdr.Height, 8 );
 		image->title= dupString( hdr.name );
-		for( i = 0; i < 256; i++ ) {
+		for ( i = 0; i < 256; i++ ) {
 			image->rgb.red[i]=
 			      image->rgb.green[i]=
 			            image->rgb.blue[i]= i << 8;
@@ -354,7 +354,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( !hdr.RLE ) {	// If not rle, all are literal
 		wr_count = rd_count = nopix;
 	}
-	for( y = hdr.Height; y > 0; y--, data += hretrace ) {
+	for ( y = hdr.Height; y > 0; y--, data += hretrace ) {
 		byte buf[6];	// 0, 1 for pseudo, 2, 3, 4 for BGR, 5 alpha
 
 		if ( data == eoi ) {	// adjust for possible retrace
@@ -363,7 +363,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 
 		// Do another line of pixels
-		for( x = hdr.Width; x > 0; x-- ) {
+		for ( x = hdr.Width; x > 0; x-- ) {
 			if( wr_count == 0 ) {
 				// Deal with run length encoded.
 				if( zread( zf, buf, 1 ) != 1 ) {

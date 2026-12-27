@@ -250,10 +250,12 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			mapred= map;
 			mapgreen= mapred + mapsize;
 			mapblue= mapgreen + mapsize;
-			for ( y= 0; y < mapsize; y++ ) {
+			y= 0;
+			while ( y < mapsize ) {
 				*( image->rgb.red + y )= ( *( mapred++ ) << 8 );
 				*( image->rgb.green + y )= ( *( mapgreen++ ) << 8 );
 				*( image->rgb.blue + y )= ( *( mapblue++ ) << 8 );
+				y = y + 1;
 			}
 			image->rgb.used= mapsize;
 		}
@@ -261,10 +263,13 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 		// Handle 8-bit greyscale via a simple ramp function...
 	} else if ( depth == 8 ) {
-		for ( mapsize = 256, y= 0; y < mapsize; y++ ) {
+		mapsize = 256;
+		y= 0;
+		while ( y < mapsize) {
 			*( image->rgb.red + y )= ( y << 8 );
 			*( image->rgb.green + y )= ( y << 8 );
 			*( image->rgb.blue + y )= ( y << 8 );
+			y = y + 1;
 		}
 		image->rgb.used= mapsize;
 	}
@@ -283,7 +288,8 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		linelen= image->width * ( depth == 24 ? 3 : 4 );
 		fillnum= ( linelen % 2 ? 1 : 0 );
 		buf= lcalloc( linelen );
-		for ( y= 0; y < image->height; y++ ) {
+		y= 0;
+		while ( y < image->height ) {
 			if ( !sunread( zf, buf, linelen, enc, name ) ) {
 				lfree( buf );
 				zclose( zf );
@@ -330,6 +336,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					return( image );
 				}
 			}
+			y = y + 1;
 		}
 		lfree( buf );
 	} else {
@@ -340,7 +347,8 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 
 		fillnum= ( linelen % 2 ? 1 : 0 );
-		for ( y= 0; y < image->height; y++ ) {
+		y= 0;
+		while ( y < image->height ) {
 			if ( !sunread( zf, lineptr, linelen, enc, name ) ) {
 				zclose( zf );
 				return( image );
@@ -352,6 +360,7 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					return( image );
 				}
 			}
+			y = y + 1;
 		}
 	}
 

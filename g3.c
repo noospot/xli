@@ -94,9 +94,10 @@ static int g3_bitson( bit* b, int c, int n )
 	bP = bP + ( ( c/8 ) );
 	i = ( c - ( ( c/8 )*8 ) );
 	while( col <= ( c+n ) ) {
-		for( ; col <= ( c+n ) && i < 8; i++ ) {
+		while ( col <= ( c+n ) && i < 8 ) {
 			( *bP ) = ( *bP ) | ( bitmask[i] );
 			col = col + 1;
+			i = i + 1;
 		}
 		i = 0;
 		bP = bP + 1;

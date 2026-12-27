@@ -235,14 +235,15 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 	buf[BUFSIZ - 1] = '\0';
 	new_image->title = dupString( buf );
 	new_image->gamma = image->gamma;
-
-	for ( i = 0; i < OutColors; i++ ) {
+	i = 0;
+	while ( i < OutColors ) {
 		new_image->rgb.red[i] =
 		      ( ( ( unsigned short ) ( Boxes[i].mean[REDI] + 0.5 ) ) << ( cBits + 8 ) );
 		new_image->rgb.green[i] =
 		      ( ( ( unsigned short ) ( Boxes[i].mean[GREENI] + 0.5 ) ) << ( cBits + 8 ) );
 		new_image->rgb.blue[i] =
 		      ( ( ( unsigned short ) ( Boxes[i].mean[BLUEI] + 0.5 ) ) << ( cBits + 8 ) );
+		i = i + 1;
 	}
 	new_image->rgb.used = OutColors;
 	new_image->rgb.compacted = TRUE;

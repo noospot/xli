@@ -6,6 +6,9 @@
 //
 //
 
+#ifndef XLI_VALUE_C
+#define XLI_VALUE_C
+
 #include "xli.h"
 
 // reverse all the bits in a length len byte array p at byte intervals
@@ -49,3 +52,5 @@ void reverse8( byte* p, unsigned int len )
 		i = i + 1;
 	}
 }
+
+#endif // XLI_VALUE_C
