@@ -14,6 +14,9 @@ REQUIRED BUILD DEPENDENCIES
      
      libx11 with libxext       https://www.x.org/wiki/
      
+     on a debian system, install build deps with:
+     apt install debhelper-compat libx11-dev libxext-dev pkgconf 
+     
      - optional:
      
      libjpeg                   https://libjpeg.sourceforge.net/
@@ -22,6 +25,9 @@ REQUIRED BUILD DEPENDENCIES
      libtiff                   https://gitlab.com/libtiff/libtiff
      libexif                   https://libexif.github.io/
      zlib gz, zip              https://www.zlib.net/
+
+     on a debian system, install optional build deps with:
+     apt install libjpeg-dev libjxl-dev libpng-dev libexif-dev libwebp-dev libtiff-dev zlib1g-dev
 
      verify the command pkgconf or pkg-conf is around.
 
@@ -36,17 +42,21 @@ CONFIGURE
      HAVE_GUNZIP use 'gunzip' rather than 'uncompress'   .gz , .Z
      HAVE_BUNZIP2 also use 'bunzip2'    .bz2
      NO_UNCOMPRESS disable on-the fly decompression.
-     default is to use 'uncompress' with .gz && .Z files, to change, those variables can be commented/unset
+     default is to use 'uncompress' with .gz && .Z files, to change, those variables can be set/unset
 
+<<<<<<< HEAD
      if some dependencies are missing, those variables can be commented/unset:
      HAS_JPEG HAS_PNG HAS_TIFF HAS_WEBP HAS_EXIF
+=======
+     if some dependencies are missing, those variables can be set/unset:
+     HAS_JPEG HAS_JXL HAS_PNG HAS_TIFF HAS_WEBP HAS_EXIF
+>>>>>>> 774b2e1 (distinct required/optional)
 
      It maybe will matter changing some other variables to adapt to the system, as PKG_CONFIG, INSTALLDIR...
 
 
-COMPILING
+COMPILE
 
-     The easiest way of compiling it is to use the Makefile.
      Simply run 'make', which should build xli.
 
 

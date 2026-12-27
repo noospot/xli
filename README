@@ -1,4 +1,4 @@
-xli 1.18 - an Xorg image viewer utility - since 1989
+xli 1.18 - an Xorg image viewer utility
 
 xli packages in many linux distros are based on a 2006 version.
 
@@ -10,7 +10,6 @@ with also local changes:
 * jpg images exif rotation, via libexif, optional
 * webp images , via libwebp, optional
 * tiff images , via libtiff, optional
-* jpeg-xl images , via libjxl, optional
 * additional images variants in most builtin decoders/loaders.  
 * window symbol and title with standard wm hints
 * cli option '-identify' results consistency, easier to reuse
@@ -23,8 +22,7 @@ an X11 root window.
 xli displays images also with pseudo-colors X11 servers display,
 or even monochrome servers displays.
 
-image types:
-  Portable Network Graphics PNG, via libpng, optional
+built-in image loaders:
   GIF Image
   JPEG Image JPEG, JFIF, via libjpeg, optional
   WEBP Image, via libwebp, optional
@@ -46,7 +44,14 @@ image types:
   Silicon Graphics Image SGI
   MacPaint Image
 
+depending on compile options:
+  JPEG Image JPEG, JFIF, via libjpeg
+  JPEG-XL image JXL, via libjxl
+  Portable Network Graphics PNG, via libpng 
+  TIFF, via libtiff 
+  WEBP Image, via libwebp
 
+  
 A variety of options are available to modify images prior to viewing:
 clipping, dithering, depth reduction, zoom (X, Y axis or both), 
 brightening or darkening, input gamma correction, and image merging.  
@@ -80,5 +85,5 @@ COMPILING and INSTALLING
 see INSTALL file.
 
 
-© 1993-2027 the xli developers
+© 2026 xli authors
 
