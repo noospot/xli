@@ -98,9 +98,10 @@ void tellAboutDisplay( DisplayInfo* dinfo )
 			b = 0;
 			while ( b < screen->depths[a].nvisuals ) {
 				printf( " %s", nameOfVisualClass( screen->depths[a].visuals[b].class ) );
+				b = b + 1;
 			}
 			printf( "\n" );
-			b = b + 1;
+			a = a + 1;
 		}
 	} else {
 		printf( "[No information on server; error occurred before connection]\n" );
