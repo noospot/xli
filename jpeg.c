@@ -21,7 +21,7 @@
 // takes any notice (sigh), and the majority of images are like gifs -
 // they are adjusted to look ok on a "typical" monitor using a gamma naive
 // viewer/windowing system.  We give in to the inevitable here and use 2.2
-// DEFAULT_DISPLAY_GAMMA
+// DEFAULT_IMAGE_GAMMA
 //
 
 #define JPEG_BUF_SIZE 65536
@@ -502,7 +502,7 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( image_ops ) {
 		image->gamma = image_ops->gamma;
 	} else {
-		image->gamma = DEFAULT_DISPLAY_GAMMA;
+		image->gamma = DEFAULT_IMAGE_GAMMA;
 	}
 
 	rowbytes = ( size_t ) cinfo.output_width * ( size_t ) cinfo.out_color_components;

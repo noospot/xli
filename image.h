@@ -43,7 +43,6 @@ typedef struct {
 
 #define FLAG_ISCALE 1		 // image scaled by decoder
 
-#define UNSET_GAMMA 0.0
 
 #define depthToColors(n) DepthToColorsTable[((n) < 32 ? (n) : 32)]
 

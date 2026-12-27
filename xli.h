@@ -101,41 +101,41 @@ typedef struct {
 
 // globals and global options
 typedef struct {
-	DisplayInfo dinfo;	// device dependent display information
-	strbyte* argv0;		// name of this programs
-	strbyte* lastfunc;	// name of last function called (used in error handlers)
-	int _Xdebug;		// dump on X error flag
-	int _DumpCore;		// dump on signal flag
-	unsigned int reserved0;         // reserved
+	DisplayInfo dinfo;	  // device dependent display information
+	strbyte* argv0;		  // name of program
+	strbyte* lastfunc;	  // name of last function called (used in error handlers)
+	int _Xdebug;		  // -debug    dump on X error flag
+	int _DumpCore;		  // -dumpcore dump on signal flag
+	unsigned int reserved0;   // reserved
 
-	float display_gamma;
+	float display_gamma;      // display gamma as set with envvar
 	strbyte* dname;
 	bool forall;
 	bool fillscreen;
 	bool fit;
 	bool fullscreen;
-	unsigned int reserved1;         // reserved
+	unsigned int reserved1;   // reserved
 
-	strbyte* go_to;		// label to goto
-	bool identify;
+	strbyte* go_to;		  // label to goto
+	bool identify;            // -identify
 	bool install;
-	bool onroot;
+	bool onroot;              // -onroot
 	bool private_cmap;
-	int visual_class;	// user-defined visual class
+	int visual_class;	  // user-defined visual class
 	bool set_default;
 	bool use_pixmap;
-	short reserved2;         // reserved
-	unsigned int reserved3;         // reserved
+	short reserved2;          // reserved
+	unsigned int reserved3;   // reserved
 
-	strbyte* user_geometry;	// -geometry passed by user
+	strbyte* user_geometry;	  // -geometry passed by user
 
-	unsigned int dest_window;	// window id to put image onto
+	unsigned int dest_window; // window id to put image onto
 	bool do_fork;
 	bool verbose;
-	bool delete;		// enable deleting current image with 'x'
-	bool focus;		// take keyboard focus when viewing in window
-	unsigned int reserved4;        // reserved
-	unsigned int reserved5;        // reserved
+	bool delete;		  // enable let deleting image files with 'x'
+	bool focus;		  // take keyboard focus when viewing in window
+	unsigned int reserved4;   // reserved
+	unsigned int reserved5;   // reserved
 } GlobalsRec;
 
 // Global declarations
@@ -143,20 +143,27 @@ extern GlobalsRec globals;
 
 #define CURRFUNC(aa) ( globals.lastfunc = (aa) )
 
+//
 // Gamma correction stuff
 
 // use files gamma values if there are some
 #define FILE_GAMMA 0
 
-// default display gamma. Can be overridden on the
-// command line or by setting an environment variable.
+// default display gamma. Can be overridden on cli with -dispgamma
+// or by setting an environment variable.
 #define DEFAULT_DISPLAY_GAMMA 2.2
 
-// default MB_CMAP image gamma. can be overridden on cli
-#define DEFAULT_MB_CMAP_GAMMA 2.2
+// default image gamma. can be overridden on cli with -gamma
+#define DEFAULT_IMAGE_GAMMA 2.2
+
+// unset gamma, reset value
+#define UNSET_GAMMA 0.0
 
 // Compare gammas equality
 #define GAMMA_NOT_EQUAL(g1,g2)   ((g1) > ((g2) + 0.00001) || (g1) < ((g2) - 0.00001))
+
+//
+// ZIO
 
 // Cached/uncompressed file I/O structures.
 struct cache {
@@ -164,12 +171,10 @@ struct cache {
 	byte buf[BUFSIZ];
 	struct cache* next;
 	bool eof;
-	byte  reserved0;   // reserved
-	short reserved1;   // reserved
-	unsigned int reserved2;   // reserved
+	byte  reserved0;        // reserved
+	short reserved1;        // reserved
+	unsigned int reserved2; // reserved
 };
-
-
 
 typedef struct {
 	unsigned int type;	// ZIO file type
