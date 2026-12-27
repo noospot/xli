@@ -50,6 +50,7 @@ typedef struct {
 } SgiHeader;
 
 // d: skip n bytes forward from current ZFILE position
+// args: zf - open stream, n - number of bytes to skip
 static bool sgiSkipBytes( ZFILE* zf, unsigned long n )
 {
 	byte scratch[256];
@@ -74,6 +75,7 @@ static bool sgiSkipBytes( ZFILE* zf, unsigned long n )
 }
 
 // d: reopen ZFILE and advance to target_off byte offset
+// args: fullname - file path, old_zf - previous stream, target_off - byte offset
 static ZFILE* sgiSeekReStart( strbyte* fullname, ZFILE* old_zf, unsigned long target_off )
 {
 	ZFILE* fresh;
@@ -94,6 +96,7 @@ static ZFILE* sgiSeekReStart( strbyte* fullname, ZFILE* old_zf, unsigned long ta
 }
 
 // d: check whether SGI header title contains a usable name
+// args: title - NUL-terminated header title buffer
 static bool sgiHasTitle( const strbyte* title )
 {
 	size_t i;
@@ -118,6 +121,7 @@ static bool sgiHasTitle( const strbyte* title )
 }
 
 // d: load and validate 512-byte SGI header
+// args: zf - open stream, hdr - output header, check_only - skip strict validation, verbose - log errors
 static bool sgiReadHeader( ZFILE* zf, SgiHeader* hdr, bool check_only, bool verbose )
 {
 	byte raw[SGI_HDR_SIZE];
@@ -199,6 +203,7 @@ static bool sgiReadHeader( ZFILE* zf, SgiHeader* hdr, bool check_only, bool verb
 }
 
 // d: describe SGI channel/colormap layout
+// args: hdr - validated SGI header, out - destination buffer, out_sz - buffer size
 static void sgiColorDesc( const SgiHeader* hdr, strbyte* out, size_t out_sz )
 {
 	if ( hdr->colormap != ( long ) SGI_CMAP_NORMAL ) {
@@ -221,7 +226,8 @@ static void sgiColorDesc( const SgiHeader* hdr, strbyte* out, size_t out_sz )
 	snprintf( out, out_sz, "%u-channel", ( unsigned int ) hdr->zsize );
 }
 
-// d: one 8-bit SGI RLE scanline into planar row
+// d: decode one 8-bit SGI RLE scanline into planar row
+// args: plane - output row, width - pixel count, rle_buf - packet bytes, rle_len - packet length
 static bool sgiRleRow8( byte* plane, unsigned int width, const byte* rle_buf, unsigned long rle_len )
 {
 	const byte* src;
@@ -281,7 +287,8 @@ static bool sgiRleRow8( byte* plane, unsigned int width, const byte* rle_buf, un
 	return ( TRUE );
 }
 
-// d: one 16-bit big-endian SGI RLE scanline scaled to 8-bit planar row
+// d: decode one 16-bit big-endian SGI RLE scanline scaled to 8-bit planar row
+// args: plane - output row, width - pixel count, rle_buf - packet bytes, rle_len - packet length
 static bool sgiRleRow16( byte* plane, unsigned int width, const byte* rle_buf, unsigned long rle_len )
 {
 	const byte* src;
@@ -342,6 +349,7 @@ static bool sgiRleRow16( byte* plane, unsigned int width, const byte* rle_buf, u
 }
 
 // d: read exact byte count from ZFILE in bounded chunks
+// args: zf - open stream, dst - destination buffer, nbytes - byte count
 static bool sgiReadExact( ZFILE* zf, byte* dst, unsigned long nbytes )
 {
 	unsigned long rem;
@@ -366,6 +374,7 @@ static bool sgiReadExact( ZFILE* zf, byte* dst, unsigned long nbytes )
 }
 
 // d: identify an SGI image file with dimensions, color model, bit depth, and storage
+// args: fullname - path to file, name - display name
 int sgiIdent( strbyte* fullname, strbyte* name )
 {
 	ZFILE* zf;
@@ -406,6 +415,7 @@ int sgiIdent( strbyte* fullname, strbyte* name )
 }
 
 // d: load an SGI image file into an xli Image structure
+// args: fullname - file path, image_ops - per-image options, verbose - log diagnostics
 Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 {
 	ZFILE* zf;
@@ -414,15 +424,17 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	unsigned int h;
 	unsigned int zc;
 	unsigned int planes;
+	bool has_alpha;
 	unsigned int bpc;
 	unsigned int y;
 	unsigned int z;
 	size_t plane_bytes;
 	size_t total_plane_bytes;
 	byte* planar;
+	byte* alpha_plane;
 	Image* image;
 
-	( void ) image_ops;
+	// Open stream and validate the 512-byte SGI header before allocating buffers.
 	zf = zopen( fullname );
 	if ( !zf ) {
 		return ( NULL );
@@ -432,6 +444,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		return ( NULL );
 	}
 
+	// Normalize SGI dimensions and channel counts (RGB capped at 3 planes, optional alpha at z=4).
 	w = ( unsigned int ) hdr.xsize;
 	if ( hdr.dimension == 1 ) {
 		h = 1;
@@ -443,6 +456,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	} else {
 		zc = 1;
 	}
+	has_alpha = ( zc >= 4 );
 	if ( zc >= 3 ) {
 		planes = 3;
 	} else {
@@ -450,7 +464,16 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 	bpc = ( unsigned int ) hdr.bpc;
 
+	// Allocate planar RGB/greyscale storage plus temporary alpha plane for composite-on-load.
+	if ( ( size_t ) w > 0 && ( size_t ) h > SIZE_MAX / ( size_t ) w ) {
+		zclose( zf );
+		return ( NULL );
+	}
 	plane_bytes = ( size_t ) w * ( size_t ) h;
+	if ( ( size_t ) planes > 0 && plane_bytes > SIZE_MAX / ( size_t ) planes ) {
+		zclose( zf );
+		return ( NULL );
+	}
 	total_plane_bytes = plane_bytes * ( size_t ) planes;
 	planar = ( byte* ) calloc( 1, total_plane_bytes );
 	if ( !planar ) {
@@ -458,13 +481,25 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		memoryExhausted();
 	}
 
+	alpha_plane = NULL;
+	if ( has_alpha ) {
+		alpha_plane = ( byte* ) calloc( 1, plane_bytes );
+		if ( !alpha_plane ) {
+			free( planar );
+			zclose( zf );
+			memoryExhausted();
+		}
+	}
+
 	if ( hdr.storage == ( byte ) SGI_STORAGE_VERBATIM ) {
+		// Uncompressed path: read scanlines per channel and downsample 16-bit big-endian to MSB.
 		unsigned long row_bytes;
 		byte* raw_row;
 
 		row_bytes = ( unsigned long ) w * ( unsigned long ) bpc;
 		raw_row = ( byte* ) calloc( 1, ( size_t ) row_bytes );
 		if ( !raw_row ) {
+			free( alpha_plane );
 			free( planar );
 			zclose( zf );
 			memoryExhausted();
@@ -476,15 +511,20 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			while ( y < h ) {
 				if ( !sgiReadExact( zf, raw_row, row_bytes ) ) {
 					free( raw_row );
+					free( alpha_plane );
 					free( planar );
 					zclose( zf );
 					return ( NULL );
 				}
-				if ( z < planes ) {
+				if ( z < planes || ( z == 3 && has_alpha ) ) {
 					byte* dst_row;
 					unsigned int x;
 
-					dst_row = planar + ( ( size_t ) z * plane_bytes ) + ( ( size_t ) y * ( size_t ) w );
+					if ( z == 3 && has_alpha ) {
+						dst_row = alpha_plane + ( ( size_t ) y * ( size_t ) w );
+					} else {
+						dst_row = planar + ( ( size_t ) z * plane_bytes ) + ( ( size_t ) y * ( size_t ) w );
+					}
 					if ( bpc == 1 ) {
 						memcpy( dst_row, raw_row, ( size_t ) w );
 					} else {
@@ -501,6 +541,8 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 		free( raw_row );
 	} else {
+		// RLE path: guard table sizing, read start/length tables, and allocate packet buffer.
+		unsigned long tablen_ul;
 		unsigned int tablen;
 		size_t tab_bytes;
 		byte* raw_tab;
@@ -511,24 +553,35 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		unsigned long max_rle;
 		byte* rle_buf;
 
-		tablen = h * zc;
-		tab_bytes = ( size_t ) tablen * 4;
-		raw_tab = ( byte* ) calloc( 1, tab_bytes * 2 );
+		tablen_ul = ( unsigned long ) h * ( unsigned long ) zc;
+		if ( tablen_ul == 0 || ( size_t ) tablen_ul > SIZE_MAX / 8U ||
+		      ( size_t ) tablen_ul > SIZE_MAX / sizeof( unsigned long ) ) {
+			free( alpha_plane );
+			free( planar );
+			zclose( zf );
+			return ( NULL );
+		}
+		tablen = ( unsigned int ) tablen_ul;
+		tab_bytes = ( size_t ) tablen * 4U;
+
+		raw_tab = ( byte* ) calloc( 1, tab_bytes * 2U );
 		starttab = ( unsigned long* ) calloc( 1, ( size_t ) tablen * sizeof( unsigned long ) );
 		lengthtab = ( unsigned long* ) calloc( 1, ( size_t ) tablen * sizeof( unsigned long ) );
 		if ( !raw_tab || !starttab || !lengthtab ) {
 			free( raw_tab );
 			free( starttab );
 			free( lengthtab );
+			free( alpha_plane );
 			free( planar );
 			zclose( zf );
 			memoryExhausted();
 		}
 
-		if ( !sgiReadExact( zf, raw_tab, ( unsigned long ) ( tab_bytes * 2 ) ) ) {
+		if ( !sgiReadExact( zf, raw_tab, ( unsigned long ) ( tab_bytes * 2U ) ) ) {
 			free( raw_tab );
 			free( starttab );
 			free( lengthtab );
+			free( alpha_plane );
 			free( planar );
 			zclose( zf );
 			return ( NULL );
@@ -537,8 +590,8 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		max_rle = 0;
 		idx = 0;
 		while ( idx < tablen ) {
-			starttab[idx] = memToVal( raw_tab + ( ( size_t ) idx * 4 ), 4 );
-			lengthtab[idx] = memToVal( raw_tab + tab_bytes + ( ( size_t ) idx * 4 ), 4 );
+			starttab[idx] = memToVal( raw_tab + ( ( size_t ) idx * 4U ), 4 );
+			lengthtab[idx] = memToVal( raw_tab + tab_bytes + ( ( size_t ) idx * 4U ), 4 );
 			if ( lengthtab[idx] > max_rle ) {
 				max_rle = lengthtab[idx];
 			}
@@ -549,16 +602,26 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		if ( max_rle == 0 ) {
 			max_rle = 1;
 		}
+		if ( ( size_t ) max_rle > SIZE_MAX - 1U ) {
+			free( starttab );
+			free( lengthtab );
+			free( alpha_plane );
+			free( planar );
+			zclose( zf );
+			return ( NULL );
+		}
 		rle_buf = ( byte* ) calloc( 1, ( size_t ) max_rle );
 		if ( !rle_buf ) {
 			free( starttab );
 			free( lengthtab );
+			free( alpha_plane );
 			free( planar );
 			zclose( zf );
 			memoryExhausted();
 		}
 
-		cur_off = ( unsigned long ) SGI_HDR_SIZE + ( unsigned long ) ( tab_bytes * 2 );
+		// Decode each scanline packet, reopening/restarting ZFILE if offsets move backward.
+		cur_off = ( unsigned long ) SGI_HDR_SIZE + ( unsigned long ) ( tab_bytes * 2U );
 		z = 0;
 		while ( z < zc ) {
 			y = 0;
@@ -579,6 +642,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						free( rle_buf );
 						free( starttab );
 						free( lengthtab );
+						free( alpha_plane );
 						free( planar );
 						return ( NULL );
 					}
@@ -589,6 +653,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						free( rle_buf );
 						free( starttab );
 						free( lengthtab );
+						free( alpha_plane );
 						free( planar );
 						zclose( zf );
 						return ( NULL );
@@ -600,16 +665,21 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					free( rle_buf );
 					free( starttab );
 					free( lengthtab );
+					free( alpha_plane );
 					free( planar );
 					zclose( zf );
 					return ( NULL );
 				}
 				cur_off = cur_off + rlen;
 
-				if ( z < planes ) {
+				if ( z < planes || ( z == 3 && has_alpha ) ) {
 					byte* dst_row;
 
-					dst_row = planar + ( ( size_t ) z * plane_bytes ) + ( ( size_t ) y * ( size_t ) w );
+					if ( z == 3 && has_alpha ) {
+						dst_row = alpha_plane + ( ( size_t ) y * ( size_t ) w );
+					} else {
+						dst_row = planar + ( ( size_t ) z * plane_bytes ) + ( ( size_t ) y * ( size_t ) w );
+					}
 					if ( bpc == 1 ) {
 						ok = sgiRleRow8( dst_row, w, rle_buf, rlen );
 					} else {
@@ -619,6 +689,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						free( rle_buf );
 						free( starttab );
 						free( lengthtab );
+						free( alpha_plane );
 						free( planar );
 						zclose( zf );
 						return ( NULL );
@@ -634,6 +705,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		free( lengthtab );
 	}
 
+	// Materialize xli Image with vertical Y-flip and composite alpha on load (tiff.c style).
 	if ( planes == 1 ) {
 		unsigned int k;
 
@@ -667,6 +739,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			const byte* r_row;
 			const byte* g_row;
 			const byte* b_row;
+			const byte* a_row;
 			byte* dst_row;
 			unsigned int x;
 
@@ -674,20 +747,38 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			r_row = planar + ( ( size_t ) src_y * ( size_t ) w );
 			g_row = planar + plane_bytes + ( ( size_t ) src_y * ( size_t ) w );
 			b_row = planar + ( 2 * plane_bytes ) + ( ( size_t ) src_y * ( size_t ) w );
+			a_row = has_alpha ? alpha_plane + ( ( size_t ) src_y * ( size_t ) w ) : NULL;
 			dst_row = image->data + ( ( size_t ) y * ( size_t ) w * 3 );
 
 			x = 0;
 			while ( x < w ) {
-				dst_row[( x * 3 ) + 0] = r_row[x];
-				dst_row[( x * 3 ) + 1] = g_row[x];
-				dst_row[( x * 3 ) + 2] = b_row[x];
+				if ( a_row != NULL ) {
+					byte a;
+
+					a = a_row[x];
+					dst_row[( x * 3 ) + 0] = colorreg_applyalpha( r_row[x], a );
+					dst_row[( x * 3 ) + 1] = colorreg_applyalpha( g_row[x], a );
+					dst_row[( x * 3 ) + 2] = colorreg_applyalpha( b_row[x], a );
+				} else {
+					dst_row[( x * 3 ) + 0] = r_row[x];
+					dst_row[( x * 3 ) + 1] = g_row[x];
+					dst_row[( x * 3 ) + 2] = b_row[x];
+				}
 				x = x + 1;
 			}
 			y = y + 1;
 		}
 	}
 
+	free( alpha_plane );
 	free( planar );
+
+	// Apply requested gamma (or default image gamma) and populate image title.
+	if ( image_ops && image_ops->gamma != UNSET_GAMMA ) {
+		image->gamma = image_ops->gamma;
+	} else {
+		image->gamma = DEFAULT_IMAGE_GAMMA;
+	}
 
 	if ( sgiHasTitle( hdr.title ) ) {
 		image->title = dupString( hdr.title );
