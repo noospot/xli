@@ -25,7 +25,7 @@
 #include <sys/stat.h>
 #include <sys/file.h>
 
-#include "patchlevel.h"
+#include "version.h"
 
 
 // xli limits
