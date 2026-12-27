@@ -109,12 +109,12 @@ static void img_apply_xbios_palette( Image* image, const byte* pal_memblock, uns
 	i = 0;
 	while ( i < ncolors ) {
 		xword = img_read_be16( pal_memblock + ( i * 2 ) );
-		image->rgb.red[i] = img_xbios_to_intensity( xword, 8 );
-		image->rgb.green[i] = img_xbios_to_intensity( xword, 4 );
-		image->rgb.blue[i] = img_xbios_to_intensity( xword, 0 );
+		image->rgb_cmap.red[i] = img_xbios_to_intensity( xword, 8 );
+		image->rgb_cmap.green[i] = img_xbios_to_intensity( xword, 4 );
+		image->rgb_cmap.blue[i] = img_xbios_to_intensity( xword, 0 );
 		i = i + 1;
 	}
-	image->rgb.used = ncolors;
+	image->rgb_cmap.used = ncolors;
 }
 
 static int img_apply_vdi_palette( Image* image, const byte* pal_memblock, unsigned int ncolors )
@@ -145,12 +145,12 @@ static int img_apply_vdi_palette( Image* image, const byte* pal_memblock, unsign
 		if ( b_vdi > IMG_VDI_MAX_SCALE ) {
 			b_vdi = IMG_VDI_MAX_SCALE;
 		}
-		image->rgb.red[i] = ( Intensity ) ( ( r_vdi * 65535 ) / IMG_VDI_MAX_SCALE );
-		image->rgb.green[i] = ( Intensity ) ( ( g_vdi * 65535 ) / IMG_VDI_MAX_SCALE );
-		image->rgb.blue[i] = ( Intensity ) ( ( b_vdi * 65535 ) / IMG_VDI_MAX_SCALE );
+		image->rgb_cmap.red[i] = ( Intensity ) ( ( r_vdi * 65535 ) / IMG_VDI_MAX_SCALE );
+		image->rgb_cmap.green[i] = ( Intensity ) ( ( g_vdi * 65535 ) / IMG_VDI_MAX_SCALE );
+		image->rgb_cmap.blue[i] = ( Intensity ) ( ( b_vdi * 65535 ) / IMG_VDI_MAX_SCALE );
 		i = i + 1;
 	}
-	image->rgb.used = ncolors;
+	image->rgb_cmap.used = ncolors;
 	return 0;
 }
 
@@ -184,12 +184,12 @@ static void img_apply_xerox_palette( Image* image, const IMG_Info* info )
 	      ( info->has_xerox_flag && info->xerox_flag == 0 && ncolors <= 16 ) ) {
 		i = 0;
 		while ( i < ncolors ) {
-			image->rgb.red[i] = ( Intensity ) ( ( ( unsigned int ) gem16_rgb[i][0] * 65535 ) / 63 );
-			image->rgb.green[i] = ( Intensity ) ( ( ( unsigned int ) gem16_rgb[i][1] * 65535 ) / 63 );
-			image->rgb.blue[i] = ( Intensity ) ( ( ( unsigned int ) gem16_rgb[i][2] * 65535 ) / 63 );
+			image->rgb_cmap.red[i] = ( Intensity ) ( ( ( unsigned int ) gem16_rgb[i][0] * 65535 ) / 63 );
+			image->rgb_cmap.green[i] = ( Intensity ) ( ( ( unsigned int ) gem16_rgb[i][1] * 65535 ) / 63 );
+			image->rgb_cmap.blue[i] = ( Intensity ) ( ( ( unsigned int ) gem16_rgb[i][2] * 65535 ) / 63 );
 			i = i + 1;
 		}
-		image->rgb.used = ncolors;
+		image->rgb_cmap.used = ncolors;
 		return;
 	}
 
@@ -203,12 +203,12 @@ static void img_apply_xerox_palette( Image* image, const IMG_Info* info )
 		} else {
 			shade = ( Intensity ) 65535;
 		}
-		image->rgb.red[i] = shade;
-		image->rgb.green[i] = shade;
-		image->rgb.blue[i] = shade;
+		image->rgb_cmap.red[i] = shade;
+		image->rgb_cmap.green[i] = shade;
+		image->rgb_cmap.blue[i] = shade;
 		i = i + 1;
 	}
-	image->rgb.used = ncolors;
+	image->rgb_cmap.used = ncolors;
 }
 
 static int img_detect_dialect( const IMG_Header* h, const byte* ext_memblock, unsigned int ext_bytes, unsigned long file_bytes, IMG_Info* info )
@@ -463,12 +463,12 @@ static int img_load_color_palette( Image* image, const IMG_Info* info, const byt
 	if ( globals._Xdebug && rc == 0 ) {
 		unsigned int idx;
 		idx = 0;
-		while ( idx < ( unsigned int ) image->rgb.used && idx < 16 ) {
+		while ( idx < ( unsigned int ) image->rgb_cmap.used && idx < 16 ) {
 			fprintf( stderr, "img_dbg: pal[%u] r=%u g=%u b=%u\n",
 			         idx,
-			         ( unsigned int ) image->rgb.red[idx],
-			         ( unsigned int ) image->rgb.green[idx],
-			         ( unsigned int ) image->rgb.blue[idx] );
+			         ( unsigned int ) image->rgb_cmap.red[idx],
+			         ( unsigned int ) image->rgb_cmap.green[idx],
+			         ( unsigned int ) image->rgb_cmap.blue[idx] );
 			idx = idx + 1;
 		}
 	}

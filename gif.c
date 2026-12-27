@@ -647,21 +647,21 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( gif_l_cmap_flag ) {
 		x = 0;
 		while ( x < gif_l_ncolors ) {
-			image->rgb.red[x]= gif_l_cmap[GIF_RED][x] << 8;
-			image->rgb.green[x]= gif_l_cmap[GIF_GRN][x] << 8;
-			image->rgb.blue[x]= gif_l_cmap[GIF_BLU][x] << 8;
+			image->rgb_cmap.red[x]= gif_l_cmap[GIF_RED][x] << 8;
+			image->rgb_cmap.green[x]= gif_l_cmap[GIF_GRN][x] << 8;
+			image->rgb_cmap.blue[x]= gif_l_cmap[GIF_BLU][x] << 8;
 			x = x + 1;
 		}
-		image->rgb.used= gif_l_ncolors;
+		image->rgb_cmap.used= gif_l_ncolors;
 	} else {
 		x = 0;
 		while ( x < gif_g_ncolors ) {
-			image->rgb.red[x]= gif_g_cmap[GIF_RED][x] << 8;
-			image->rgb.green[x]= gif_g_cmap[GIF_GRN][x] << 8;
-			image->rgb.blue[x]= gif_g_cmap[GIF_BLU][x] << 8;
+			image->rgb_cmap.red[x]= gif_g_cmap[GIF_RED][x] << 8;
+			image->rgb_cmap.green[x]= gif_g_cmap[GIF_GRN][x] << 8;
+			image->rgb_cmap.blue[x]= gif_g_cmap[GIF_BLU][x] << 8;
 			x = x + 1;
 		}
-		image->rgb.used= gif_g_ncolors;
+		image->rgb_cmap.used= gif_g_ncolors;
 	}
 
 

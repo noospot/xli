@@ -512,7 +512,7 @@ static Image* allocateIndexedColors( Display* disp, int scrn, Visual* visual,
 	c = 0;
 
 retry: // retrying because we couldn't get a fit
-	xii->index = ( Pixel* )lcalloc( sizeof( Pixel ) * ( image->rgb.used + NOFLASH_COLORS ) );
+	xii->index = ( Pixel* )lcalloc( sizeof( Pixel ) * ( image->rgb_cmap.used + NOFLASH_COLORS ) );
 
 	// private_cmap flag is invalid if not a dynamic visual
 	switch ( visual->class ) {
@@ -542,15 +542,15 @@ retry: // retrying because we couldn't get a fit
 
 		// allocate colors shareable, if we can.
 		a = 0;
-		while ( a < image->rgb.used ) {
+		while ( a < image->rgb_cmap.used ) {
 			if ( *dogamma ) {
-				xcolor.red = GAMMA16( *( image->rgb.red + a ) );
-				xcolor.green = GAMMA16( *( image->rgb.green + a ) );
-				xcolor.blue = GAMMA16( *( image->rgb.blue + a ) );
+				xcolor.red = GAMMA16( *( image->rgb_cmap.red + a ) );
+				xcolor.green = GAMMA16( *( image->rgb_cmap.green + a ) );
+				xcolor.blue = GAMMA16( *( image->rgb_cmap.blue + a ) );
 			} else {
-				xcolor.red = *( image->rgb.red + a );
-				xcolor.green = *( image->rgb.green + a );
-				xcolor.blue = *( image->rgb.blue + a );
+				xcolor.red = *( image->rgb_cmap.red + a );
+				xcolor.green = *( image->rgb_cmap.green + a );
+				xcolor.blue = *( image->rgb_cmap.blue + a );
 			}
 			if ( !XAllocColor( disp, xii->cmap, &xcolor ) ) {
 				if ( ( visual->class == StaticColor ) ||
@@ -608,7 +608,7 @@ retry: // retrying because we couldn't get a fit
 			}
 
 			a = 0;
-			while ( a < image->rgb.used ) { // count entries we got
+			while ( a < image->rgb_cmap.used ) { // count entries we got
 				if ( !XAllocColorCells( disp, xii->cmap, False, NULL, 0,
 				                        xii->index + a, 1 ) ) {
 					break;
@@ -640,7 +640,7 @@ retry: // retrying because we couldn't get a fit
 				goto retry;
 			}
 
-			if ( a < image->rgb.used ) {	// if image has too many colors, reduce it
+			if ( a < image->rgb_cmap.used ) {	// if image has too many colors, reduce it
 				Image* dimage;
 
 				dimage = reduce( image, a, options->colordither, display_gamma, verbose );
@@ -657,15 +657,15 @@ retry: // retrying because we couldn't get a fit
 			XGrabServer( disp );	// stop someone else snarfing the colors
 			XFreeColors( disp, xii->cmap, xii->index, a, 0 );
 			a = 0;
-			while ( a < image->rgb.used ) {
+			while ( a < image->rgb_cmap.used ) {
 				if ( *dogamma ) {
-					xcolor.red = GAMMA16( *( image->rgb.red + a ) );
-					xcolor.green = GAMMA16( *( image->rgb.green + a ) );
-					xcolor.blue = GAMMA16( *( image->rgb.blue + a ) );
+					xcolor.red = GAMMA16( *( image->rgb_cmap.red + a ) );
+					xcolor.green = GAMMA16( *( image->rgb_cmap.green + a ) );
+					xcolor.blue = GAMMA16( *( image->rgb_cmap.blue + a ) );
 				} else {
-					xcolor.red = *( image->rgb.red + a );
-					xcolor.green = *( image->rgb.green + a );
-					xcolor.blue = *( image->rgb.blue + a );
+					xcolor.red = *( image->rgb_cmap.red + a );
+					xcolor.green = *( image->rgb_cmap.green + a );
+					xcolor.blue = *( image->rgb_cmap.blue + a );
 				}
 
 				// if this fails we're in trouble
@@ -707,7 +707,7 @@ retry: // retrying because we couldn't get a fit
 			xii->cmap = XCreateColormap( disp, RootWindow( disp, scrn ),
 			                             visual, AllocNone );
 			a = 0;
-			while ( a < image->rgb.used ) { // count entries we got
+			while ( a < image->rgb_cmap.used ) { // count entries we got
 				if ( !XAllocColorCells( disp, xii->cmap, False, NULL, 0,
 				                        xii->index + a, 1 ) ) {
 					break;
@@ -734,7 +734,7 @@ retry: // retrying because we couldn't get a fit
 				return( NULL );
 			}
 
-			if ( a < image->rgb.used ) {	// if image has too many colors, reduce it
+			if ( a < image->rgb_cmap.used ) {	// if image has too many colors, reduce it
 				Image* dimage;
 
 				dimage = reduce( image, a, options->colordither, display_gamma, verbose );
@@ -769,9 +769,9 @@ retry: // retrying because we couldn't get a fit
 				b = 0;
 				while ( b < a ) {
 					xcolor.pixel = *( xii->index + c + b );
-					xcolor.red = GAMMA16( *( image->rgb.red + b ) );
-					xcolor.green = GAMMA16( *( image->rgb.green + b ) );
-					xcolor.blue = GAMMA16( *( image->rgb.blue + b ) );
+					xcolor.red = GAMMA16( *( image->rgb_cmap.red + b ) );
+					xcolor.green = GAMMA16( *( image->rgb_cmap.green + b ) );
+					xcolor.blue = GAMMA16( *( image->rgb_cmap.blue + b ) );
 					XStoreColor( disp, xii->cmap, &xcolor );
 					b = b + 1;
 				}
@@ -779,9 +779,9 @@ retry: // retrying because we couldn't get a fit
 				b = 0;
 				while ( b < a ) {
 					xcolor.pixel = *( xii->index + c + b );
-					xcolor.red = *( image->rgb.red + b );
-					xcolor.green = *( image->rgb.green + b );
-					xcolor.blue = *( image->rgb.blue + b );
+					xcolor.red = *( image->rgb_cmap.red + b );
+					xcolor.green = *( image->rgb_cmap.green + b );
+					xcolor.blue = *( image->rgb_cmap.blue + b );
 					XStoreColor( disp, xii->cmap, &xcolor );
 					b = b + 1;
 				}
@@ -846,13 +846,13 @@ static void packBINARYToXImage( Display* disp, int scrn, Visual* visual,
 		dbits = bitsPerPixelAtDepth( disp, scrn, ddepth );
 		dpixlen = ( dbits + 7 ) / 8;
 		( void )dpixlen;
-		pixval = redvalue[image->rgb.red[0] >> 8] |
-		         greenvalue[image->rgb.green[0] >> 8] |
-		         bluevalue[image->rgb.blue[0] >> 8];
+		pixval = redvalue[image->rgb_cmap.red[0] >> 8] |
+		         greenvalue[image->rgb_cmap.green[0] >> 8] |
+		         bluevalue[image->rgb_cmap.blue[0] >> 8];
 		xii->background = pixval;
-		pixval = redvalue[image->rgb.red[1] >> 8] |
-		         greenvalue[image->rgb.green[1] >> 8] |
-		         bluevalue[image->rgb.blue[1] >> 8];
+		pixval = redvalue[image->rgb_cmap.red[1] >> 8] |
+		         greenvalue[image->rgb_cmap.green[1] >> 8] |
+		         bluevalue[image->rgb_cmap.blue[1] >> 8];
 		xii->foreground = pixval;
 	} else {	// Not Direct or True Color
 		xii->foreground = *( ( xii->index + c ) + 1 );
@@ -890,17 +890,17 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 			createImage( xii, image, visual, ddepth, ZPixmap );
 
 			rgb_cmap = NULL;
-			if ( MB_CMAP == image->type && image->rgb.used > 0 ) {
+			if ( MB_CMAP == image->type && image->rgb_cmap.used > 0 ) {
 				unsigned int r8;
 				unsigned int g8;
 				unsigned int b8;
 
-				rgb_cmap = ( Pixel* )lcalloc( sizeof( Pixel ) * image->rgb.used );
+				rgb_cmap = ( Pixel* )lcalloc( sizeof( Pixel ) * image->rgb_cmap.used );
 				idx = 0;
-				while ( idx < image->rgb.used ) {
-					r8 = ( unsigned int )( image->rgb.red[idx] >> 8 );
-					g8 = ( unsigned int )( image->rgb.green[idx] >> 8 );
-					b8 = ( unsigned int )( image->rgb.blue[idx] >> 8 );
+				while ( idx < image->rgb_cmap.used ) {
+					r8 = ( unsigned int )( image->rgb_cmap.red[idx] >> 8 );
+					g8 = ( unsigned int )( image->rgb_cmap.green[idx] >> 8 );
+					b8 = ( unsigned int )( image->rgb_cmap.blue[idx] >> 8 );
 					if ( dogamma ) {
 						r8 = ( unsigned int )gammamap[r8];
 						g8 = ( unsigned int )gammamap[g8];
@@ -962,11 +962,11 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 						p = memToVal( src, image->pixlen );
 						src = src + image->pixlen;
 						if ( rgb_cmap != NULL ) {
-							if ( p < ( Pixel )image->rgb.used ) {
+							if ( p < ( Pixel )image->rgb_cmap.used ) {
 								p = rgb_cmap[p];
 							} else {
 								fprintf( stderr, "packColorToXImage: colormap index %lu out of range (used: %u)\n",
-								         ( unsigned long )p, image->rgb.used );
+								         ( unsigned long )p, image->rgb_cmap.used );
 								p = rgb_cmap[0];
 							}
 						} else {
@@ -994,11 +994,11 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 						p = memToVal( src, image->pixlen );
 						src = src + image->pixlen;
 						if ( rgb_cmap != NULL ) {
-							if ( p < ( Pixel )image->rgb.used ) {
+							if ( p < ( Pixel )image->rgb_cmap.used ) {
 								p = rgb_cmap[p];
 							} else {
 								fprintf( stderr, "packColorToXImage: colormap index %lu out of range (used: %u)\n",
-								         ( unsigned long )p, image->rgb.used );
+								         ( unsigned long )p, image->rgb_cmap.used );
 								p = rgb_cmap[0];
 							}
 						} else {

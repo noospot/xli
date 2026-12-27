@@ -14,7 +14,7 @@ void compact_cmap( Image* image, unsigned int verbose )
 {
 	CURRFUNC( "compact_cmap" );
 
-	if ( !IS_CMAPP( image ) || image->rgb.compacted ) {
+	if ( !IS_CMAPP( image ) || image->rgb_cmap.compacted ) {
 		return;
 	}
 
@@ -81,7 +81,7 @@ void compact_cmap( Image* image, unsigned int verbose )
 
 	// count the bad pixels
 	unsigned int badcount = 0;
-	unsigned int x_bad = image->rgb.used;
+	unsigned int x_bad = image->rgb_cmap.used;
 	while ( x_bad < num_colors ) {
 		if ( used[x_bad] ) {
 			badcount = badcount + 1;
@@ -90,9 +90,9 @@ void compact_cmap( Image* image, unsigned int verbose )
 	}
 
 	// figure out duplicates and unuseds, and create the new mapping
-	Intensity* red = image->rgb.red;
-	Intensity* green = image->rgb.green;
-	Intensity* blue = image->rgb.blue;
+	Intensity* red = image->rgb_cmap.red;
+	Intensity* green = image->rgb_cmap.green;
+	Intensity* blue = image->rgb_cmap.blue;
 	unsigned int next_index = 0;
 	unsigned int dupcount = 0;
 	unsigned int unusedcount = 0;
@@ -101,7 +101,7 @@ void compact_cmap( Image* image, unsigned int verbose )
 	int fast_bits = 5;
 	unsigned int fast_mask = ( unsigned int ) ( ( 1 << fast_bits ) - 1 );
 
-	while ( x_map < image->rgb.used ) {
+	while ( x_map < image->rgb_cmap.used ) {
 		if ( !used[x_map] ) {
 			unusedcount = unusedcount + 1;
 			goto skip_cmap_entry;
@@ -187,7 +187,7 @@ skip_cmap_entry:
 
 	// change the colormap
 	unsigned int x_cmap = 0;
-	while ( x_cmap < image->rgb.used ) {
+	while ( x_cmap < image->rgb_cmap.used ) {
 		if ( used[x_cmap] ) {
 			Pixel dest = map[x_cmap];
 			red[dest] = red[x_cmap];
@@ -196,7 +196,7 @@ skip_cmap_entry:
 		}
 		x_cmap = x_cmap + 1;
 	}
-	image->rgb.used = next_index;
+	image->rgb_cmap.used = next_index;
 
 	// clean up
 	lfree( ( byte* ) map );
@@ -236,5 +236,5 @@ skip_cmap_entry:
 		}
 	}
 
-	image->rgb.compacted = TRUE;
+	image->rgb_cmap.compacted = TRUE;
 }

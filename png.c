@@ -210,7 +210,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		return ( Image* ) 0;
 	}
 
-	// scary non-local transfer of control action
+	// scary non-local transfer of control
 	if ( setjmp( jmpbuf ) ) {
 		png_destroy_read_struct( &png, &info, ( png_infopp ) 0 );
 		zclose( zfp );
@@ -324,12 +324,12 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		png_get_PLTE( png, info, &pp, &np );
 		i = 0;
 		while ( i < np ) {
-			image->rgb.red[i] = pp[i].red * 0x101;
-			image->rgb.green[i] = pp[i].green * 0x101;
-			image->rgb.blue[i] = pp[i].blue * 0x101;
+			image->rgb_cmap.red[i] = pp[i].red * 0x101;
+			image->rgb_cmap.green[i] = pp[i].green * 0x101;
+			image->rgb_cmap.blue[i] = pp[i].blue * 0x101;
 			i = i + 1;
 		}
-		image->rgb.used = np;
+		image->rgb_cmap.used = np;
 	} else if ( PNG_COLOR_TYPE_GRAY == color_type ) {
 		int i;
 		int depth = bit_depth;
@@ -342,12 +342,12 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 		                      png_get_image_height( png, info ), depth );
 		i = 0;
 		while ( i <= maxval ) {
-			image->rgb.red[i] = scaleSample( i, maxval, 0xffff );
-			image->rgb.green[i] = scaleSample( i, maxval, 0xffff );
-			image->rgb.blue[i] = scaleSample( i, maxval, 0xffff );
+			image->rgb_cmap.red[i] = scaleSample( i, maxval, 0xffff );
+			image->rgb_cmap.green[i] = scaleSample( i, maxval, 0xffff );
+			image->rgb_cmap.blue[i] = scaleSample( i, maxval, 0xffff );
 			i = i + 1;
 		}
-		image->rgb.used = maxval + 1;
+		image->rgb_cmap.used = maxval + 1;
 	} else {
 		image = newTrueImage( png_get_image_width( png, info ),
 		                      png_get_image_height( png, info ) );

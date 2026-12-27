@@ -221,9 +221,9 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image= newCMapImage( hdr.Width, hdr.Height, hdr.PixelSize );
 		image->title= dupString( hdr.name );
 		for ( i = 0; i < hdr.Index; i++ ) {	// init bottom of colormap
-			image->rgb.red[i]=
-			      image->rgb.green[i]=
-			            image->rgb.blue[i]= 0;
+			image->rgb_cmap.red[i]=
+			      image->rgb_cmap.green[i]=
+			            image->rgb_cmap.blue[i]= 0;
 		}
 		switch ( hdr.CoSize ) {
 			case 8:		// Gray scale color map
@@ -234,9 +234,9 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						zclose( zf );
 						return NULL;
 					}
-					image->rgb.red[i]=
-					      image->rgb.green[i]=
-					            image->rgb.blue[i]= buf[0] << 8;
+					image->rgb_cmap.red[i]=
+					      image->rgb_cmap.green[i]=
+					            image->rgb_cmap.blue[i]= buf[0] << 8;
 				}
 				break;
 			case 15:
@@ -248,9 +248,9 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						zclose( zf );
 						return NULL;
 					}
-					image->rgb.red[i]= ( ( buf[1] & 0x7c ) << 6 ) <<3;
-					image->rgb.green[i]= ( ( ( buf[1] & 0x03 )<< 11 ) + ( ( buf[0] & 0xe0 )<< 3 ) ) <<3;
-					image->rgb.blue[i]= ( ( buf[0] & 0x1f )<< 8 ) <<3;
+					image->rgb_cmap.red[i]= ( ( buf[1] & 0x7c ) << 6 ) <<3;
+					image->rgb_cmap.green[i]= ( ( ( buf[1] & 0x03 )<< 11 ) + ( ( buf[0] & 0xe0 )<< 3 ) ) <<3;
+					image->rgb_cmap.blue[i]= ( ( buf[0] & 0x1f )<< 8 ) <<3;
 				}
 				break;
 			case 24:
@@ -262,9 +262,9 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						zclose( zf );
 						return NULL;
 					}
-					image->rgb.red[i]= buf[2] << 8;
-					image->rgb.green[i]= buf[1] << 8;
-					image->rgb.blue[i]= buf[0] << 8;
+					image->rgb_cmap.red[i]= buf[2] << 8;
+					image->rgb_cmap.green[i]= buf[1] << 8;
+					image->rgb_cmap.blue[i]= buf[0] << 8;
 				}
 				break;
 			case 32:	// 8 bits of RGB
@@ -278,40 +278,40 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						return NULL;
 					}
 					// apply alpha channel
-					image->rgb.red[i]  = ( buf[2] * buf[3] / 255 ) <<8;
-					image->rgb.green[i]= ( buf[1] * buf[3] / 255 ) <<8;
-					image->rgb.blue[i] = ( buf[0] * buf[3] / 255 ) <<8;
+					image->rgb_cmap.red[i]  = ( buf[2] * buf[3] / 255 ) <<8;
+					image->rgb_cmap.green[i]= ( buf[1] * buf[3] / 255 ) <<8;
+					image->rgb_cmap.blue[i] = ( buf[0] * buf[3] / 255 ) <<8;
 					//printf("rgba: %02X%02X%02X%02X -> ",buf[0],buf[1],buf[2],buf[3]);
-					//printf("image rgb: %02X%02X%02X\n",image->rgb.red[i],image->rgb.green[i],image->rgb.blue[i]);
+					//printf("image rgb_cmap: %02X%02X%02X\n",image->rgb_cmap.red[i],image->rgb_cmap.green[i],image->rgb_cmap.blue[i]);
 					i = i + 1;
 				}
 
 				break;
 		}
 		for ( ; i < used; i++ ) {	// init rest of colormap
-			image->rgb.red[i]=
-			      image->rgb.green[i]=
-			            image->rgb.blue[i]= 0;
+			image->rgb_cmap.red[i]=
+			      image->rgb_cmap.green[i]=
+			            image->rgb_cmap.blue[i]= 0;
 		}
 		// Don't know how many colors are actually used,
 		// the header could cause a fault,
 		// compress() will figure it out.
-		image->rgb.used= used;		// so use max possible
+		image->rgb_cmap.used= used;		// so use max possible
 		//printf("image has cmap, image depth %i\n ",image->depth);
 		//printf("image pixlen %i\n ",image->pixlen);
-		//printf("image cmap colors num %i\n ",image->rgb.used);
-		//printf("image cmap size %i\n ",image->rgb.size);
+		//printf("image cmap colors num %i\n ",image->rgb_cmap.used);
+		//printf("image cmap size %i\n ",image->rgb_cmap.size);
 	} else if( hdr.PixelSize == 8 ) {	// Have to handle gray as pseudocolor
 		int i;
 
 		image= newCMapImage( hdr.Width, hdr.Height, 8 );
 		image->title= dupString( hdr.name );
 		for ( i = 0; i < 256; i++ ) {
-			image->rgb.red[i]=
-			      image->rgb.green[i]=
-			            image->rgb.blue[i]= i << 8;
+			image->rgb_cmap.red[i]=
+			      image->rgb_cmap.green[i]=
+			            image->rgb_cmap.blue[i]= i << 8;
 		}
-		image->rgb.used= 256;
+		image->rgb_cmap.used= 256;
 	} else {	// else must be a true color image
 		image= newTrueImage( hdr.Width, hdr.Height );
 		image->title= dupString( hdr.name );
@@ -392,7 +392,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						if( zread( zf, buf, 2 ) != 2 ) {
 							goto data_short;
 						}
-						// convert as rgb into buf 2,3,4
+						// convert as rgb_cmap into buf 2,3,4
 						buf[2] = ( buf[0] & 0x1F ) <<3  ;		// B
 						buf[3] = ( ( ( buf[1] & 0x03 ) << 3 ) + ( ( unsigned )( buf[0] & 0xE0 ) >> 5 ) ) <<3 ;	// G
 						buf[4] = ( ( unsigned )( buf[1] & 0x7C ) >> 2 ) <<3;	// R

@@ -243,21 +243,21 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		if ( depth > 8 ) {
 			fprintf( stderr,"sunRasterLoad: %s - Warning, true color image colormap being ignored\n",name );
 		} else {	// can handle 8 bit indexed rgb
-			if ( mapsize > image->rgb.size ) {
+			if ( mapsize > image->rgb_cmap.size ) {
 				fprintf( stderr,"sunRasterLoad: %s - Warning, colormap is too big for depth\n",name );
-				mapsize = image->rgb.size;	// rgb.size is set from depth
+				mapsize = image->rgb_cmap.size;	// rgb_cmap.size is set from depth
 			}
 			mapred= map;
 			mapgreen= mapred + mapsize;
 			mapblue= mapgreen + mapsize;
 			y= 0;
 			while ( y < mapsize ) {
-				*( image->rgb.red + y )= ( *( mapred++ ) << 8 );
-				*( image->rgb.green + y )= ( *( mapgreen++ ) << 8 );
-				*( image->rgb.blue + y )= ( *( mapblue++ ) << 8 );
+				*( image->rgb_cmap.red + y )= ( *( mapred++ ) << 8 );
+				*( image->rgb_cmap.green + y )= ( *( mapgreen++ ) << 8 );
+				*( image->rgb_cmap.blue + y )= ( *( mapblue++ ) << 8 );
 				y = y + 1;
 			}
-			image->rgb.used= mapsize;
+			image->rgb_cmap.used= mapsize;
 		}
 		lfree( map );
 
@@ -266,12 +266,12 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		mapsize = 256;
 		y= 0;
 		while ( y < mapsize ) {
-			*( image->rgb.red + y )= ( y << 8 );
-			*( image->rgb.green + y )= ( y << 8 );
-			*( image->rgb.blue + y )= ( y << 8 );
+			*( image->rgb_cmap.red + y )= ( y << 8 );
+			*( image->rgb_cmap.green + y )= ( y << 8 );
+			*( image->rgb_cmap.blue + y )= ( y << 8 );
 			y = y + 1;
 		}
-		image->rgb.used= mapsize;
+		image->rgb_cmap.used= mapsize;
 	}
 
 	// 24-bit and 32-bit handle themselves.  currently we don't support

@@ -172,7 +172,7 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 		colors = MAXCOLORS;
 	}
 
-	if ( IS_BINARYP( image ) || ( IS_CMAPP( image ) && image->rgb.used <= colors ) ) {
+	if ( IS_BINARYP( image ) || ( IS_CMAPP( image ) && image->rgb_cmap.used <= colors ) ) {
 		return ( image );
 	}
 
@@ -237,16 +237,16 @@ Image* reduce( Image* image, unsigned colors, int ditherf, float gamma, int verb
 	new_image->gamma = image->gamma;
 	i = 0;
 	while ( i < OutColors ) {
-		new_image->rgb.red[i] =
+		new_image->rgb_cmap.red[i] =
 		      ( ( ( unsigned short ) ( Boxes[i].mean[REDI] + 0.5 ) ) << ( cBits + 8 ) );
-		new_image->rgb.green[i] =
+		new_image->rgb_cmap.green[i] =
 		      ( ( ( unsigned short ) ( Boxes[i].mean[GREENI] + 0.5 ) ) << ( cBits + 8 ) );
-		new_image->rgb.blue[i] =
+		new_image->rgb_cmap.blue[i] =
 		      ( ( ( unsigned short ) ( Boxes[i].mean[BLUEI] + 0.5 ) ) << ( cBits + 8 ) );
 		i = i + 1;
 	}
-	new_image->rgb.used = OutColors;
-	new_image->rgb.compacted = TRUE;
+	new_image->rgb_cmap.used = OutColors;
+	new_image->rgb_cmap.compacted = TRUE;
 
 	ComputeCMap( Boxes, OutColors, cmap, ditherf );
 	lfree( ( byte* ) Histogram );
@@ -290,9 +290,9 @@ static void QuantHistogram( Image* image, Box* box )
 	memset( bf, 0, ColormaxI * sizeof( unsigned long ) );
 
 	if ( image->type == MB_CMAP ) {
-		Intensity* red = image->rgb.red;
-		Intensity* green = image->rgb.green;
-		Intensity* blue = image->rgb.blue;
+		Intensity* red = image->rgb_cmap.red;
+		Intensity* green = image->rgb_cmap.green;
+		Intensity* blue = image->rgb_cmap.blue;
 		pixel = image->data;
 		if ( image->pixlen == 1 ) {		// special case most common this for speed
 			y = image->height;
@@ -304,7 +304,7 @@ static void QuantHistogram( Image* image, Box* box )
 					register byte g;
 					register byte b;
 					idx = memToVal( pixel, 1 );
-					if ( idx >= ( unsigned long ) image->rgb.used ) {
+					if ( idx >= ( unsigned long ) image->rgb_cmap.used ) {
 						idx = 0;
 					}
 					r = red[idx] >> ( 8 + cBits );
@@ -329,7 +329,7 @@ static void QuantHistogram( Image* image, Box* box )
 					register byte g;
 					register byte b;
 					idx = memToVal( pixel, image->pixlen );
-					if ( idx >= ( unsigned long ) image->rgb.used ) {
+					if ( idx >= ( unsigned long ) image->rgb_cmap.used ) {
 						idx = 0;
 					}
 					r = red[idx] >> ( 8 + cBits );
@@ -768,9 +768,9 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 {
 	long bdist;
 	long mdist;
-	Intensity* red = outimage->rgb.red;
-	Intensity* green = outimage->rgb.green;
-	Intensity* blue = outimage->rgb.blue;
+	Intensity* red = outimage->rgb_cmap.red;
+	Intensity* green = outimage->rgb_cmap.green;
+	Intensity* blue = outimage->rgb_cmap.blue;
 	long* ds;
 	long* de;
 	long dists[MAXCOLORS];
@@ -789,7 +789,7 @@ static void find_nnearest( int rval, int gval, int bval, NN* nnp, Image* outimag
 	// Calculate the distances of all the colors in the colormap
 	// from the center of this nn bucket.
 	// (unroll this loop 4 times)
-	for ( ds = dists, de = ds + outimage->rgb.used; ds < ( de - 3 ); ) {
+	for ( ds = dists, de = ds + outimage->rgb_cmap.used; ds < ( de - 3 ); ) {
 		*ds = quantErrorScaled( rval, gval, bval, *red, *green, *blue );
 		ds = ds + 1;
 		red = red + 1;
@@ -933,9 +933,9 @@ skip_nn_neighbor:
 	nnp->green = nnp->red + length;
 	nnp->blue = nnp->green + length;
 	nnp->pixel = ( unsigned short* ) calloc( ( size_t ) length, sizeof( unsigned short ) );
-	red = outimage->rgb.red;
-	green = outimage->rgb.green;
-	blue = outimage->rgb.blue;
+	red = outimage->rgb_cmap.red;
+	green = outimage->rgb_cmap.green;
+	blue = outimage->rgb_cmap.blue;
 	for ( i = 0, is = indexes; i < length; i++, is++ ) {
 		nnp->red[i] = red[*is] >> 8;
 		nnp->green[i] = green[*is] >> 8;
@@ -1069,7 +1069,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 					for ( y = inimage->height; y > 0; y-- ) {
 						for ( x = inimage->width; x > 0; x-- ) {
 							register unsigned long temp;
-							temp = TLA_TO_15BIT( &inimage->rgb, *pixel );
+							temp = TLA_TO_15BIT( &inimage->rgb_cmap, *pixel );
 							temp = cmap[temp];
 							valToMem( temp, dpixel, 1 );
 							pixel = pixel + 1;
@@ -1081,7 +1081,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 						for ( x = inimage->width; x > 0; x-- ) {
 							register unsigned long temp;
 							temp = memToVal( pixel, inimage->pixlen );
-							temp = TLA_TO_15BIT( &inimage->rgb, temp );
+							temp = TLA_TO_15BIT( &inimage->rgb_cmap, temp );
 							temp = cmap[temp];
 							valToMem( temp, dpixel, outimage->pixlen );
 							pixel = pixel + ( inimage->pixlen );
@@ -1232,29 +1232,29 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 		epixel = ( ( int* ) lcalloc( ( inimage->width + 2 ) * 3 * sizeof( int ) ) ) + 3;
 
 		// set up index mapping tables
-		ored = ( Intensity* ) lcalloc( sizeof( Intensity ) * outimage->rgb.size );
-		ogreen = ( Intensity* ) lcalloc( sizeof( Intensity ) * outimage->rgb.size );
-		oblue = ( Intensity* ) lcalloc( sizeof( Intensity ) * outimage->rgb.size );
+		ored = ( Intensity* ) lcalloc( sizeof( Intensity ) * outimage->rgb_cmap.size );
+		ogreen = ( Intensity* ) lcalloc( sizeof( Intensity ) * outimage->rgb_cmap.size );
+		oblue = ( Intensity* ) lcalloc( sizeof( Intensity ) * outimage->rgb_cmap.size );
 		if ( UNSET_GAMMA == gamma || ( gamma / inimage->gamma ) == 1.0 ) {
-			for ( x = 0; ( unsigned int ) x < outimage->rgb.size; x++ ) {
-				ored[x] = outimage->rgb.red[x] >> 8;
-				ogreen[x] = outimage->rgb.green[x] >> 8;
-				oblue[x] = outimage->rgb.blue[x] >> 8;
+			for ( x = 0; ( unsigned int ) x < outimage->rgb_cmap.size; x++ ) {
+				ored[x] = outimage->rgb_cmap.red[x] >> 8;
+				ogreen[x] = outimage->rgb_cmap.green[x] >> 8;
+				oblue[x] = outimage->rgb_cmap.blue[x] >> 8;
 			}
 		} else {
 			// Create map that accounts for quantizing effect of output
 			// gamma mapping applied to small values.
-			for ( x = 0; ( unsigned int ) x < outimage->rgb.size; x++ ) {
+			for ( x = 0; ( unsigned int ) x < outimage->rgb_cmap.size; x++ ) {
 				int val;
-				val = outimage->rgb.red[x] >> 8;
+				val = outimage->rgb_cmap.red[x] >> 8;
 				val = ( int ) ( 0.5 + 255 * pow( val / 255.0, inimage->gamma / gamma ) );
 				val = ( int ) ( 0.5 + 255 * pow( val / 255.0, gamma / inimage->gamma ) );
 				ored[x] = val;
-				val = outimage->rgb.green[x] >> 8;
+				val = outimage->rgb_cmap.green[x] >> 8;
 				val = ( int ) ( 0.5 + 255 * pow( val / 255.0, inimage->gamma / gamma ) );
 				val = ( int ) ( 0.5 + 255 * pow( val / 255.0, gamma / inimage->gamma ) );
 				ogreen[x] = val;
-				val = outimage->rgb.blue[x] >> 8;
+				val = outimage->rgb_cmap.blue[x] >> 8;
 				val = ( int ) ( 0.5 + 255 * pow( val / 255.0, inimage->gamma / gamma ) );
 				val = ( int ) ( 0.5 + 255 * pow( val / 255.0, gamma / inimage->gamma ) );
 				oblue[x] = val;
@@ -1263,13 +1263,13 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 
 		switch ( inimage->type ) {
 			case MB_CMAP: {
-				Intensity* red = inimage->rgb.red;
-				Intensity* green = inimage->rgb.green;
-				Intensity* blue = inimage->rgb.blue;
+				Intensity* red = inimage->rgb_cmap.red;
+				Intensity* green = inimage->rgb_cmap.green;
+				Intensity* blue = inimage->rgb_cmap.blue;
 				if ( outimage->pixlen == 1 && inimage->pixlen == 1 ) {	// most common
 					for ( x = inimage->width, ip = epixel; x > 0; x--, pixel++ ) {
 						unsigned long idx = *pixel;
-						if ( inimage->rgb.used > 0 && idx >= ( unsigned long ) inimage->rgb.used ) {
+						if ( inimage->rgb_cmap.used > 0 && idx >= ( unsigned long ) inimage->rgb_cmap.used ) {
 							idx = 0;
 						}
 						*ip++ = red[idx] >> 8;
@@ -1298,7 +1298,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							}
 							dpixel = dpixel + 1;
 							next_idx = *pixel++;
-							if ( inimage->rgb.used > 0 && next_idx >= ( unsigned long ) inimage->rgb.used ) {
+							if ( inimage->rgb_cmap.used > 0 && next_idx >= ( unsigned long ) inimage->rgb_cmap.used ) {
 								next_idx = 0;
 							}
 							rval = rval - ( ored[color] );
@@ -1322,7 +1322,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 					unsigned long temp;
 					for ( x = inimage->width, ip = epixel; x > 0; x--, pixel += inimage->pixlen ) {
 						temp = memToVal( pixel, inimage->pixlen );
-						if ( inimage->rgb.used > 0 && temp >= ( unsigned long ) inimage->rgb.used ) {
+						if ( inimage->rgb_cmap.used > 0 && temp >= ( unsigned long ) inimage->rgb_cmap.used ) {
 							temp = 0;
 						}
 						*ip++ = red[temp] >> 8;
@@ -1351,7 +1351,7 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 							valToMem( color, dpixel, outimage->pixlen );
 							dpixel = dpixel + ( outimage->pixlen );
 							temp = memToVal( pixel, inimage->pixlen );
-							if ( inimage->rgb.used > 0 && temp >= ( unsigned long ) inimage->rgb.used ) {
+							if ( inimage->rgb_cmap.used > 0 && temp >= ( unsigned long ) inimage->rgb_cmap.used ) {
 								temp = 0;
 							}
 							pixel = pixel + ( inimage->pixlen );
@@ -1516,8 +1516,8 @@ Image* expandtotrue( Image* image )
 
 	switch ( image->type ) {
 		case MB_BINARY:
-			fg = CMAP_TO_TRUE( image->rgb.red[1], image->rgb.green[1], image->rgb.blue[1] );
-			bg = CMAP_TO_TRUE( image->rgb.red[0], image->rgb.green[0], image->rgb.blue[0] );
+			fg = CMAP_TO_TRUE( image->rgb_cmap.red[1], image->rgb_cmap.green[1], image->rgb_cmap.blue[1] );
+			bg = CMAP_TO_TRUE( image->rgb_cmap.red[0], image->rgb_cmap.green[0], image->rgb_cmap.blue[0] );
 			line = image->data;
 			dpixel = new_image->data;
 			linelen = ( image->width / 8 ) + ( image->width % 8 ? 1 : 0 );
@@ -1557,12 +1557,12 @@ Image* expandtotrue( Image* image )
 					for ( x = 0; x < image->width; x++ ) {
 						register unsigned long temp;
 						temp = memToVal( spixel, 1 );
-						if ( temp >= ( unsigned long ) image->rgb.used ) {
+						if ( temp >= ( unsigned long ) image->rgb_cmap.used ) {
 							temp = 0;
 						}
-						temp = CMAP_TO_TRUE( image->rgb.red[temp],
-						                     image->rgb.green[temp],
-						                     image->rgb.blue[temp] );
+						temp = CMAP_TO_TRUE( image->rgb_cmap.red[temp],
+						                     image->rgb_cmap.green[temp],
+						                     image->rgb_cmap.blue[temp] );
 						valToMem( temp, dpixel, 3 );
 						spixel = spixel + ( 1 );
 						dpixel = dpixel + ( 3 );
@@ -1573,12 +1573,12 @@ Image* expandtotrue( Image* image )
 					for ( x = 0; x < image->width; x++ ) {
 						register unsigned long temp;
 						temp = memToVal( spixel, image->pixlen );
-						if ( temp >= ( unsigned long ) image->rgb.used ) {
+						if ( temp >= ( unsigned long ) image->rgb_cmap.used ) {
 							temp = 0;
 						}
-						temp = CMAP_TO_TRUE( image->rgb.red[temp],
-						                     image->rgb.green[temp],
-						                     image->rgb.blue[temp] );
+						temp = CMAP_TO_TRUE( image->rgb_cmap.red[temp],
+						                     image->rgb_cmap.green[temp],
+						                     image->rgb_cmap.blue[temp] );
 						valToMem( temp, dpixel, new_image->pixlen );
 						spixel = spixel + ( image->pixlen );
 						dpixel = dpixel + ( new_image->pixlen );
@@ -1612,13 +1612,13 @@ Image* expandBINARYtoCMAP( Image* image, unsigned int depth )
 	new_image->title = dupString( image->title );
 	new_image->gamma = image->gamma;
 
-	new_image->rgb.red[0] = image->rgb.red[0];
-	new_image->rgb.green[0] = image->rgb.green[0];
-	new_image->rgb.blue[0] = image->rgb.blue[0];
-	new_image->rgb.red[1] = image->rgb.red[1];
-	new_image->rgb.green[1] = image->rgb.green[1];
-	new_image->rgb.blue[1] = image->rgb.blue[1];
-	new_image->rgb.used = 2;
+	new_image->rgb_cmap.red[0] = image->rgb_cmap.red[0];
+	new_image->rgb_cmap.green[0] = image->rgb_cmap.green[0];
+	new_image->rgb_cmap.blue[0] = image->rgb_cmap.blue[0];
+	new_image->rgb_cmap.red[1] = image->rgb_cmap.red[1];
+	new_image->rgb_cmap.green[1] = image->rgb_cmap.green[1];
+	new_image->rgb_cmap.blue[1] = image->rgb_cmap.blue[1];
+	new_image->rgb_cmap.used = 2;
 	line = image->data;
 	dpixel = new_image->data;
 	linelen = ( image->width / 8 ) + ( image->width % 8 ? 1 : 0 );
@@ -1672,7 +1672,7 @@ Image* expandCMAPdepth( Image* image, unsigned int depth )
 
 	if (  ( ( depth + 7 ) / 8 ) == image->pixlen ) {	// no change in storage
 		image->depth = depth;
-		resizeCMapData( &( image->rgb ), depthToColors( depth ) );
+		resizeCMapData( &( image->rgb_cmap ), depthToColors( depth ) );
 	}
 	// change in storage size
 	new_image = newCMapImage( image->width, image->height, depth );
@@ -1680,12 +1680,12 @@ Image* expandCMAPdepth( Image* image, unsigned int depth )
 	new_image->gamma = image->gamma;
 
 	// copy the color map
-	for ( i = 0; i < image->rgb.used; i++ ) {
-		new_image->rgb.red[i] = image->rgb.red[i];
-		new_image->rgb.green[i] = image->rgb.green[i];
-		new_image->rgb.blue[i] = image->rgb.blue[i];
+	for ( i = 0; i < image->rgb_cmap.used; i++ ) {
+		new_image->rgb_cmap.red[i] = image->rgb_cmap.red[i];
+		new_image->rgb_cmap.green[i] = image->rgb_cmap.green[i];
+		new_image->rgb_cmap.blue[i] = image->rgb_cmap.blue[i];
 	}
-	new_image->rgb.used = image->rgb.used;
+	new_image->rgb_cmap.used = image->rgb_cmap.used;
 
 	spixel = image->data;
 	dpixel = new_image->data;

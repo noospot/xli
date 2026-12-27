@@ -476,12 +476,12 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image->title = dupString( image_ops ? image_ops->name : fullname );
 		k = 0;
 		while ( k < 256 ) {
-			image->rgb.red[k] = k << 8;
-			image->rgb.green[k] = k << 8;
-			image->rgb.blue[k] = k << 8;
+			image->rgb_cmap.red[k] = k << 8;
+			image->rgb_cmap.green[k] = k << 8;
+			image->rgb_cmap.blue[k] = k << 8;
 			k = k + 1;
 		}
-		image->rgb.used = 256;
+		image->rgb_cmap.used = 256;
 	} else if ( cinfo.out_color_space == JCS_RGB ) {
 		image = newTrueImage( cinfo.output_width, cinfo.output_height );
 		image->title = dupString( image_ops ? image_ops->name : fullname );

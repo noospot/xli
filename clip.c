@@ -44,10 +44,10 @@ static Image* clipBinaryImage( const Image* simage, int clipx, int clipy,
 	// FIXME optimise
 	dimage = newBinaryImage( clipw, cliph );
 	x = 0;
-	while ( x < simage->rgb.used ) {
-		*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
-		*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
-		*( dimage->rgb.blue + x ) = *( simage->rgb.blue + x );
+	while ( x < simage->rgb_cmap.used ) {
+		*( dimage->rgb_cmap.red + x ) = *( simage->rgb_cmap.red + x );
+		*( dimage->rgb_cmap.green + x ) = *( simage->rgb_cmap.green + x );
+		*( dimage->rgb_cmap.blue + x ) = *( simage->rgb_cmap.blue + x );
 		x = x + 1;
 	}
 	if ( border_shows ) {
@@ -112,13 +112,13 @@ static Image* clipCMapImage( const Image* simage, int clipx, int clipy,
 
 	dimage = newCMapImage( clipw, cliph, simage->depth );
 	x = 0;
-	while ( x < simage->rgb.used ) {
-		*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
-		*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
-		*( dimage->rgb.blue + x ) = *( simage->rgb.blue + x );
+	while ( x < simage->rgb_cmap.used ) {
+		*( dimage->rgb_cmap.red + x ) = *( simage->rgb_cmap.red + x );
+		*( dimage->rgb_cmap.green + x ) = *( simage->rgb_cmap.green + x );
+		*( dimage->rgb_cmap.blue + x ) = *( simage->rgb_cmap.blue + x );
 		x = x + 1;
 	}
-	dimage->rgb.used = simage->rgb.used;
+	dimage->rgb_cmap.used = simage->rgb_cmap.used;
 	if ( border_shows ) {
 		fill( dimage, 0, 0, clipw, cliph, border_pv );
 	}
@@ -212,28 +212,28 @@ static Image* resolveClipBorderPixel( Image* simage, Image* iimage,
 			unsigned int idx;
 
 			idx = 0;
-			while ( idx < simage->rgb.used ) {
-				if ( *( simage->rgb.red + idx ) == red
-				      && *( simage->rgb.green + idx ) == green
-				      && *( simage->rgb.blue + idx ) == blue ) {
+			while ( idx < simage->rgb_cmap.used ) {
+				if ( *( simage->rgb_cmap.red + idx ) == red
+				      && *( simage->rgb_cmap.green + idx ) == green
+				      && *( simage->rgb_cmap.blue + idx ) == blue ) {
 					break;
 				}
 				idx = idx + 1;
 			}
 			pv = idx;
 
-			if ( pv >= simage->rgb.used ) {
+			if ( pv >= simage->rgb_cmap.used ) {
 				// Failed to find exact color
-				pv = simage->rgb.used;
-				if ( pv >= simage->rgb.size ) { // can't fit another
+				pv = simage->rgb_cmap.used;
+				if ( pv >= simage->rgb_cmap.size ) { // can't fit another
 					compact_cmap( simage, FALSE ); // try compressing image
-					pv = simage->rgb.used;
+					pv = simage->rgb_cmap.used;
 				}
-				if ( pv < simage->rgb.size ) { // can fit another
-					*( simage->rgb.red + pv ) = red;
-					*( simage->rgb.green + pv ) = green;
-					*( simage->rgb.blue + pv ) = blue;
-					simage->rgb.used = simage->rgb.used + 1;
+				if ( pv < simage->rgb_cmap.size ) { // can fit another
+					*( simage->rgb_cmap.red + pv ) = red;
+					*( simage->rgb_cmap.green + pv ) = green;
+					*( simage->rgb_cmap.blue + pv ) = blue;
+					simage->rgb_cmap.used = simage->rgb_cmap.used + 1;
 				} else { // else need more color space
 					Image* tmp;
 
@@ -242,10 +242,10 @@ static Image* resolveClipBorderPixel( Image* simage, Image* iimage,
 						pv = CMAP_TO_TRUE( red, green, blue );
 					} else { // add more depth (copes with bitmap)
 						tmp = expandCMAPdepth( simage, simage->depth + 1 );
-						*( tmp->rgb.red + pv ) = red;
-						*( tmp->rgb.green + pv ) = green;
-						*( tmp->rgb.blue + pv ) = blue;
-						tmp->rgb.used = tmp->rgb.used + 1;
+						*( tmp->rgb_cmap.red + pv ) = red;
+						*( tmp->rgb_cmap.green + pv ) = green;
+						*( tmp->rgb_cmap.blue + pv ) = blue;
+						tmp->rgb_cmap.used = tmp->rgb_cmap.used + 1;
 					}
 					// free intermediate image, keep source
 					if ( simage != tmp && simage != iimage ) {

@@ -7,6 +7,9 @@
 // 19891005 Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
 //
 
+#ifndef XLI_MISC_C
+#define XLI_MISC_C
+
 #include "xli.h"
 
 void memoryExhausted( void )
@@ -137,33 +140,33 @@ static void applyMonoColors( DisplayInfo* dinfo, Image* image, ImageOptions* opt
 	if ( image->depth != 1 || ( options->fg == NULL && options->bg == NULL ) ) {
 		return;
 	}
-	if ( image->rgb.red == NULL
-	      || image->rgb.green == NULL
-	      || image->rgb.blue == NULL ) {
+	if ( image->rgb_cmap.red == NULL
+	      || image->rgb_cmap.green == NULL
+	      || image->rgb_cmap.blue == NULL ) {
 		return;
 	}
 
 	xcolor.flags = DoRed | DoGreen | DoBlue;
 
 	// figure out background map number - xwd can make it what it likes
-	if ( *image->rgb.red == 0
-	      && *image->rgb.green == 0
-	      && *image->rgb.blue == 0 ) {
+	if ( *image->rgb_cmap.red == 0
+	      && *image->rgb_cmap.green == 0
+	      && *image->rgb_cmap.blue == 0 ) {
 		backgmap = 1;
 	}
 	if ( options->fg ) {
 		xliParseXColor( dinfo, options->fg, &xcolor );
 		xliGammaCorrectXColor( &xcolor, DEFAULT_DISPLAY_GAMMA );
-		*( image->rgb.red + ( 1 - backgmap ) ) = xcolor.red;
-		*( image->rgb.green + ( 1 - backgmap ) ) = xcolor.green;
-		*( image->rgb.blue + ( 1 - backgmap ) ) = xcolor.blue;
+		*( image->rgb_cmap.red + ( 1 - backgmap ) ) = xcolor.red;
+		*( image->rgb_cmap.green + ( 1 - backgmap ) ) = xcolor.green;
+		*( image->rgb_cmap.blue + ( 1 - backgmap ) ) = xcolor.blue;
 	}
 	if ( options->bg ) {
 		xliParseXColor( dinfo, options->bg, &xcolor );
 		xliGammaCorrectXColor( &xcolor, DEFAULT_DISPLAY_GAMMA );
-		*( image->rgb.red + backgmap ) = xcolor.red;
-		*( image->rgb.green + backgmap ) = xcolor.green;
-		*( image->rgb.blue + backgmap ) = xcolor.blue;
+		*( image->rgb_cmap.red + backgmap ) = xcolor.red;
+		*( image->rgb_cmap.green + backgmap ) = xcolor.green;
+		*( image->rgb_cmap.blue + backgmap ) = xcolor.blue;
 	}
 }
 
@@ -291,7 +294,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 	if ( options->colors
 	      && ( IS_TRUEP( image )
 	           || ( IS_CMAPP( image )
-	                && ( options->colors < image->rgb.used ) ) ) ) {
+	                && ( options->colors < image->rgb_cmap.used ) ) ) ) {
 		tmpimage = reduce( image, options->colors, options->colordither, UNSET_GAMMA, globals.verbose );
 		if ( tmpimage != image && iimage != image ) {
 			freeImage( image );
@@ -337,7 +340,7 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 		}
 	}
 
-	if ( IS_CMAPP( image ) && !image->rgb.compacted ) {
+	if ( IS_CMAPP( image ) && !image->rgb_cmap.compacted ) {
 		// make sure colormap is minimized
 		compact_cmap( image, globals.verbose );
 	}
@@ -538,3 +541,5 @@ size_t getAvailableMemoryBytes( void )
 
 	return 0;
 }
+
+#endif // XLI_MISC_C

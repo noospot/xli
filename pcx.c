@@ -310,20 +310,20 @@ static void pcxCMap16Wide( Image* image, const struct PcxRgb8* active_map, unsig
 		limit = 15U;
 	}
 	val_idx = 0;
-	while ( val_idx < image->rgb.size ) {
+	while ( val_idx < image->rgb_cmap.size ) {
 		pal_idx = ( val_idx >> 8 ) & 0x0fU;
 		if ( pal_idx <= limit ) {
-			image->rgb.red[val_idx] = ( Intensity ) ( ( unsigned int ) active_map[pal_idx].red << 8 );
-			image->rgb.green[val_idx] = ( Intensity ) ( ( unsigned int ) active_map[pal_idx].grn << 8 );
-			image->rgb.blue[val_idx] = ( Intensity ) ( ( unsigned int ) active_map[pal_idx].blu << 8 );
+			image->rgb_cmap.red[val_idx] = ( Intensity ) ( ( unsigned int ) active_map[pal_idx].red << 8 );
+			image->rgb_cmap.green[val_idx] = ( Intensity ) ( ( unsigned int ) active_map[pal_idx].grn << 8 );
+			image->rgb_cmap.blue[val_idx] = ( Intensity ) ( ( unsigned int ) active_map[pal_idx].blu << 8 );
 		} else {
-			image->rgb.red[val_idx] = 0;
-			image->rgb.green[val_idx] = 0;
-			image->rgb.blue[val_idx] = 0;
+			image->rgb_cmap.red[val_idx] = 0;
+			image->rgb_cmap.green[val_idx] = 0;
+			image->rgb_cmap.blue[val_idx] = 0;
 		}
 		val_idx = val_idx + 1U;
 	}
-	image->rgb.used = image->rgb.size;
+	image->rgb_cmap.used = image->rgb_cmap.size;
 }
 
 // d: populate xli rgb_cmap_t for 16-color/planar PCX images
@@ -356,20 +356,20 @@ static void pcxApply16Map( Image* image, const struct PcxRgb8* hdr_cmap, bool ha
 	}
 
 	i = 0;
-	while ( i < image->rgb.size ) {
+	while ( i < image->rgb_cmap.size ) {
 		if ( i < pal_limit ) {
-			image->rgb.red[i] = ( Intensity ) ( ( unsigned int ) active_map[i].red << 8 );
-			image->rgb.green[i] = ( Intensity ) ( ( unsigned int ) active_map[i].grn << 8 );
-			image->rgb.blue[i] = ( Intensity ) ( ( unsigned int ) active_map[i].blu << 8 );
+			image->rgb_cmap.red[i] = ( Intensity ) ( ( unsigned int ) active_map[i].red << 8 );
+			image->rgb_cmap.green[i] = ( Intensity ) ( ( unsigned int ) active_map[i].grn << 8 );
+			image->rgb_cmap.blue[i] = ( Intensity ) ( ( unsigned int ) active_map[i].blu << 8 );
 		} else {
-			image->rgb.red[i] = 0;
-			image->rgb.green[i] = 0;
-			image->rgb.blue[i] = 0;
+			image->rgb_cmap.red[i] = 0;
+			image->rgb_cmap.green[i] = 0;
+			image->rgb_cmap.blue[i] = 0;
 		}
 		i = i + 1;
 	}
-	image->rgb.used = image->rgb.size;
-	if ( image->rgb.size > 16 ) {
+	image->rgb_cmap.used = image->rgb_cmap.size;
+	if ( image->rgb_cmap.size > 16 ) {
 		pcxCMap16Wide( image, active_map, max_idx );
 	}
 }
@@ -561,12 +561,12 @@ static bool pcxDecode256Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo
 
 	idx = 0;
 	while ( idx < 256U ) {
-		image->rgb.red[idx] = ( Intensity ) ( idx << 8 );
-		image->rgb.green[idx] = ( Intensity ) ( idx << 8 );
-		image->rgb.blue[idx] = ( Intensity ) ( idx << 8 );
+		image->rgb_cmap.red[idx] = ( Intensity ) ( idx << 8 );
+		image->rgb_cmap.green[idx] = ( Intensity ) ( idx << 8 );
+		image->rgb_cmap.blue[idx] = ( Intensity ) ( idx << 8 );
 		idx = idx + 1;
 	}
-	image->rgb.used = 256;
+	image->rgb_cmap.used = 256;
 
 	sig = pcxReadByte( zf, &hit_eof );
 	if ( sig == PCX_256_COLORS ) {
@@ -576,15 +576,15 @@ static bool pcxDecode256Col( ZFILE* zf, Image* image, const struct PcxHeaderInfo
 			g_ch = pcxReadByte( zf, &hit_eof );
 			b_ch = pcxReadByte( zf, &hit_eof );
 			if ( hit_eof ) {
-				image->rgb.used = idx;
+				image->rgb_cmap.used = idx;
 				break;
 			}
-			image->rgb.red[idx] = ( Intensity ) ( ( unsigned int ) r_ch << 8 );
-			image->rgb.green[idx] = ( Intensity ) ( ( unsigned int ) g_ch << 8 );
-			image->rgb.blue[idx] = ( Intensity ) ( ( unsigned int ) b_ch << 8 );
+			image->rgb_cmap.red[idx] = ( Intensity ) ( ( unsigned int ) r_ch << 8 );
+			image->rgb_cmap.green[idx] = ( Intensity ) ( ( unsigned int ) g_ch << 8 );
+			image->rgb_cmap.blue[idx] = ( Intensity ) ( ( unsigned int ) b_ch << 8 );
 			idx = idx + 1;
 		}
-		image->rgb.used = idx;
+		image->rgb_cmap.used = idx;
 	}
 
 	row = 0;

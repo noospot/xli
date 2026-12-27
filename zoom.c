@@ -153,12 +153,12 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 	switch ( oimage->type ) {
 		case MB_BINARY:
 			image= newBinaryImage( xwidth, ywidth );
-			for ( x= 0; x < oimage->rgb.used; x++ ) {
-				*( image->rgb.red + x )= *( oimage->rgb.red + x );
-				*( image->rgb.green + x )= *( oimage->rgb.green + x );
-				*( image->rgb.blue + x )= *( oimage->rgb.blue + x );
+			for ( x= 0; x < oimage->rgb_cmap.used; x++ ) {
+				*( image->rgb_cmap.red + x )= *( oimage->rgb_cmap.red + x );
+				*( image->rgb_cmap.green + x )= *( oimage->rgb_cmap.green + x );
+				*( image->rgb_cmap.blue + x )= *( oimage->rgb_cmap.blue + x );
 			}
-			image->rgb.used= oimage->rgb.used;
+			image->rgb_cmap.used= oimage->rgb_cmap.used;
 			destline= image->data;
 			destlinelen= ( xwidth / 8 ) + ( xwidth % 8 ? 1 : 0 );
 			srcline= oimage->data;
@@ -198,12 +198,12 @@ Image* zoom( Image* oimage, unsigned int xzoom, unsigned int yzoom, bool verbose
 
 		case MB_CMAP:
 			image= newCMapImage( xwidth, ywidth, oimage->depth );
-			for ( x= 0; x < oimage->rgb.used; x++ ) {
-				*( image->rgb.red + x )= *( oimage->rgb.red + x );
-				*( image->rgb.green + x )= *( oimage->rgb.green + x );
-				*( image->rgb.blue + x )= *( oimage->rgb.blue + x );
+			for ( x= 0; x < oimage->rgb_cmap.used; x++ ) {
+				*( image->rgb_cmap.red + x )= *( oimage->rgb_cmap.red + x );
+				*( image->rgb_cmap.green + x )= *( oimage->rgb_cmap.green + x );
+				*( image->rgb_cmap.blue + x )= *( oimage->rgb_cmap.blue + x );
 			}
-			image->rgb.used= oimage->rgb.used;
+			image->rgb_cmap.used= oimage->rgb_cmap.used;
 
 			pixlen= oimage->pixlen;
 			destptr= image->data;

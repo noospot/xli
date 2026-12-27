@@ -93,10 +93,10 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 			case MB_BINARY:
 				dimage = newBinaryImage( simage->height, simage->width );
 				x = 0;
-				while ( x < simage->rgb.used ) {
-					*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
-					*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
-					*( dimage->rgb.blue + x ) = *( simage->rgb.blue + x );
+				while ( x < simage->rgb_cmap.used ) {
+					*( dimage->rgb_cmap.red + x ) = *( simage->rgb_cmap.red + x );
+					*( dimage->rgb_cmap.green + x ) = *( simage->rgb_cmap.green + x );
+					*( dimage->rgb_cmap.blue + x ) = *( simage->rgb_cmap.blue + x );
 					x = x + 1;
 				}
 				slinelen = ( int ) ( simage->width / 8 );
@@ -124,13 +124,13 @@ Image* rotate( Image* iimage, int rotate, int verbose )
 			case MB_CMAP:
 				dimage = newCMapImage( simage->height, simage->width, simage->depth );
 				x = 0;
-				while ( x < simage->rgb.used ) {
-					*( dimage->rgb.red + x ) = *( simage->rgb.red + x );
-					*( dimage->rgb.green + x ) = *( simage->rgb.green + x );
-					*( dimage->rgb.blue + x ) = *( simage->rgb.blue + x );
+				while ( x < simage->rgb_cmap.used ) {
+					*( dimage->rgb_cmap.red + x ) = *( simage->rgb_cmap.red + x );
+					*( dimage->rgb_cmap.green + x ) = *( simage->rgb_cmap.green + x );
+					*( dimage->rgb_cmap.blue + x ) = *( simage->rgb_cmap.blue + x );
 					x = x + 1;
 				}
-				dimage->rgb.used = simage->rgb.used;
+				dimage->rgb_cmap.used = simage->rgb_cmap.used;
 
 				// build array of y axis ptrs into destination image
 

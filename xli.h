@@ -327,9 +327,9 @@ Image* newCMapImage( unsigned int width, unsigned int height, unsigned int depth
 Image* newTrueImage( unsigned int width, unsigned int height );
 void freeImage( Image* image );
 void freeImageData( Image* image );
-void newCMapData( rgb_cmap_t* rgb, unsigned int size );
-void resizeCMapData( rgb_cmap_t* rgb, unsigned int size );
-void freeCMapData( rgb_cmap_t* rgb );
+void newCMapData( rgb_cmap_t* rgb_cmap, unsigned int size );
+void resizeCMapData( rgb_cmap_t* rgb_cmap, unsigned int size );
+void freeCMapData( rgb_cmap_t* rgb_cmap );
 byte* lcalloc( unsigned int size );
 byte* lmalloc( unsigned int size );
 byte* lrealloc( byte* old, unsigned int size );

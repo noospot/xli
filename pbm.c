@@ -516,12 +516,12 @@ static Image* pgmLoadRaw( ZFILE* zf, strbyte* name, ImageOptions* image_ops, int
 	image = newCMapImage( width, height, depth );
 	y = 0;
 	while ( y <= maxval ) {
-		*( image->rgb.red + y ) = PM_SCALE( y, maxval, 0xffff );
-		*( image->rgb.green + y ) = PM_SCALE( y, maxval, 0xffff );
-		*( image->rgb.blue + y ) = PM_SCALE( y, maxval, 0xffff );
+		*( image->rgb_cmap.red + y ) = PM_SCALE( y, maxval, 0xffff );
+		*( image->rgb_cmap.green + y ) = PM_SCALE( y, maxval, 0xffff );
+		*( image->rgb_cmap.blue + y ) = PM_SCALE( y, maxval, 0xffff );
 		y = y + 1;
 	}
-	image->rgb.used = maxval + 1;
+	image->rgb_cmap.used = maxval + 1;
 	image->gamma = image_ops->gamma;
 	image->title = dupString( name );
 	size = height * width;
@@ -569,12 +569,12 @@ static Image* pgmLoadPlain( ZFILE* zf, strbyte* name, int width, int height, int
 	image = newCMapImage( width, height, depth );
 	y = 0;
 	while ( y <= maxval ) {
-		*( image->rgb.red + y ) = PM_SCALE( y, maxval, 0xffff );
-		*( image->rgb.green + y ) = PM_SCALE( y, maxval, 0xffff );
-		*( image->rgb.blue + y ) = PM_SCALE( y, maxval, 0xffff );
+		*( image->rgb_cmap.red + y ) = PM_SCALE( y, maxval, 0xffff );
+		*( image->rgb_cmap.green + y ) = PM_SCALE( y, maxval, 0xffff );
+		*( image->rgb_cmap.blue + y ) = PM_SCALE( y, maxval, 0xffff );
 		y = y + 1;
 	}
-	image->rgb.used = maxval + 1;
+	image->rgb_cmap.used = maxval + 1;
 	image->gamma = 1.0;
 	image->title = dupString( name );
 	destptr = image->data;

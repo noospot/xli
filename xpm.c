@@ -307,7 +307,7 @@ Image* xpmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		;
 	}
 	image = newCMapImage( w, h, depth );
-	image->rgb.used = ncolors;
+	image->rgb_cmap.used = ncolors;
 
 	if ( imagetitle != NULL ) {
 		image->title = imagetitle;
@@ -524,9 +524,9 @@ skip_xpm_header_scan:
 				fprintf( stderr, "xpmLoad: %s - Bad color name '%s'\n", name, p );
 				xcolor.red = xcolor.green = xcolor.blue = 0;
 			}
-			*( image->rgb.red + a ) = xcolor.red;
-			*( image->rgb.green + a ) = xcolor.green;
-			*( image->rgb.blue + a ) = xcolor.blue;
+			*( image->rgb_cmap.red + a ) = xcolor.red;
+			*( image->rgb_cmap.green + a ) = xcolor.green;
+			*( image->rgb_cmap.blue + a ) = xcolor.blue;
 			a = a + 1;
 		}
 	}

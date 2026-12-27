@@ -1708,21 +1708,21 @@ Image* bmpLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				zclose( zf );
 				return NULL;
 			}
-			image->rgb.red[i] = buf[2] << 8;
-			image->rgb.green[i] = buf[1] << 8;
-			image->rgb.blue[i] = buf[0] << 8;
+			image->rgb_cmap.red[i] = buf[2] << 8;
+			image->rgb_cmap.green[i] = buf[1] << 8;
+			image->rgb_cmap.blue[i] = buf[0] << 8;
 			i = i + 1;
 		}
 
 		// init rest of colormap (if any)
 		while ( i < used ) {
-			image->rgb.red[i] = 0;
-			image->rgb.green[i] = 0;
-			image->rgb.blue[i] = 0;
+			image->rgb_cmap.red[i] = 0;
+			image->rgb_cmap.green[i] = 0;
+			image->rgb_cmap.blue[i] = 0;
 			i = i + 1;
 		}
 		// Don't know how many colors are actually used.
-		image->rgb.used = used;
+		image->rgb_cmap.used = used;
 	} else {		// else must be a true color image
 		image = newTrueImage( hdr.biWidth, hdr.abs_height );
 		image->title = dupString( hdr.name );

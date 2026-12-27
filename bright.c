@@ -38,22 +38,22 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 	switch ( image->type ) {
 		case MB_CMAP:
 			a= 0;
-			while ( a < image->rgb.used ) {
-				newrgb= *( image->rgb.red + a ) * fperc;
+			while ( a < image->rgb_cmap.used ) {
+				newrgb= *( image->rgb_cmap.red + a ) * fperc;
 				if ( newrgb > 65535 ) {
 					newrgb= 65535;
 				}
-				*( image->rgb.red + a )= newrgb;
-				newrgb= *( image->rgb.green + a ) * fperc;
+				*( image->rgb_cmap.red + a )= newrgb;
+				newrgb= *( image->rgb_cmap.green + a ) * fperc;
 				if ( newrgb > 65535 ) {
 					newrgb= 65535;
 				}
-				*( image->rgb.green + a )= newrgb;
-				newrgb= *( image->rgb.blue + a ) * fperc;
+				*( image->rgb_cmap.green + a )= newrgb;
+				newrgb= *( image->rgb_cmap.blue + a ) * fperc;
 				if ( newrgb > 65535 ) {
 					newrgb= 65535;
 				}
-				*( image->rgb.blue + a )= newrgb;
+				*( image->rgb_cmap.blue + a )= newrgb;
 				a=a+1;
 			}
 			break;
@@ -104,10 +104,10 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 	switch ( image->type ) {
 		case MB_CMAP:
 			a = 0;
-			while ( a < image->rgb.used ) {
-				*( image->rgb.red + a )= gammamap[( *( image->rgb.red + a ) )>>8]<<8;
-				*( image->rgb.green + a )= gammamap[( *( image->rgb.green + a ) )>>8]<<8;
-				*( image->rgb.blue + a )= gammamap[( *( image->rgb.blue + a ) )>>8]<<8;
+			while ( a < image->rgb_cmap.used ) {
+				*( image->rgb_cmap.red + a )= gammamap[( *( image->rgb_cmap.red + a ) )>>8]<<8;
+				*( image->rgb_cmap.green + a )= gammamap[( *( image->rgb_cmap.green + a ) )>>8]<<8;
+				*( image->rgb_cmap.blue + a )= gammamap[( *( image->rgb_cmap.blue + a ) )>>8]<<8;
 				a = a + 1;
 			}
 			break;
@@ -218,14 +218,14 @@ Image* normalize( Image* image, unsigned int verbose )
 			min= 256;
 			max = 0;
 			a = 0;
-			while ( a < image->rgb.used ) {
+			while ( a < image->rgb_cmap.used ) {
 				byte red;
 				byte green;
 				byte blue;
 
-				red= image->rgb.red[a] >> 8;
-				green= image->rgb.green[a] >> 8;
-				blue= image->rgb.blue[a] >> 8;
+				red= image->rgb_cmap.red[a] >> 8;
+				green= image->rgb_cmap.green[a] >> 8;
+				blue= image->rgb_cmap.blue[a] >> 8;
 				if ( red < min ) {
 					min= red;
 				}
@@ -256,19 +256,19 @@ Image* normalize( Image* image, unsigned int verbose )
 				x = 0;
 				while ( x < image->width ) {
 					pixval = memToVal( srcptr, image->pixlen );
-					if ( image->rgb.used == 0 ) {
+					if ( image->rgb_cmap.used == 0 ) {
 						*destptr++ = array[0];
 						*destptr++ = array[0];
 						*destptr++ = array[0];
 					} else {
-						if ( pixval >= ( Pixel )image->rgb.used ) {
+						if ( pixval >= ( Pixel )image->rgb_cmap.used ) {
 							fprintf( stderr, "normalize: colormap index %lu out of range (used: %u)\n",
-							         ( unsigned long )pixval, image->rgb.used );
-							pixval = ( Pixel )( image->rgb.used - 1 );
+							         ( unsigned long )pixval, image->rgb_cmap.used );
+							pixval = ( Pixel )( image->rgb_cmap.used - 1 );
 						}
-						*destptr++ = array[image->rgb.red[pixval] >> 8];
-						*destptr++ = array[image->rgb.green[pixval] >> 8];
-						*destptr++ = array[image->rgb.blue[pixval] >> 8];
+						*destptr++ = array[image->rgb_cmap.red[pixval] >> 8];
+						*destptr++ = array[image->rgb_cmap.green[pixval] >> 8];
+						*destptr++ = array[image->rgb_cmap.blue[pixval] >> 8];
 					}
 					srcptr = srcptr + ( image->pixlen );
 					x = x + 1;
@@ -371,13 +371,13 @@ void gray( Image* image, int verbose )
 	switch ( image->type ) {
 		case MB_CMAP:
 			a= 0;
-			while (  a < image->rgb.used ) {
-				intensity= colorIntensity( image->rgb.red[a],
-				                           image->rgb.green[a],
-				                           image->rgb.blue[a] );
-				image->rgb.red[a]= intensity;
-				image->rgb.green[a]= intensity;
-				image->rgb.blue[a]= intensity;
+			while (  a < image->rgb_cmap.used ) {
+				intensity= colorIntensity( image->rgb_cmap.red[a],
+				                           image->rgb_cmap.green[a],
+				                           image->rgb_cmap.blue[a] );
+				image->rgb_cmap.red[a]= intensity;
+				image->rgb_cmap.green[a]= intensity;
+				image->rgb_cmap.blue[a]= intensity;
 				a=a+1;
 			}
 			break;

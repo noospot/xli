@@ -201,13 +201,13 @@ Image* halftone( Image* cimage, unsigned int verbose )
 	// on a per-pixel basis if the colormap is too big.
 
 	if ( IS_CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
-		index = ( unsigned int* ) lcalloc( sizeof( unsigned int ) * cimage->rgb.used );
+		index = ( unsigned int* ) lcalloc( sizeof( unsigned int ) * cimage->rgb_cmap.used );
 		x = 0;
-		while ( x < cimage->rgb.used ) {
+		while ( x < cimage->rgb_cmap.used ) {
 			*( index + x ) =
-			      ( ( unsigned long ) colorIntensity( *( cimage->rgb.red + x ),
-			                  *( cimage->rgb.green + x ),
-			                  *( cimage->rgb.blue + x ) ) ) / GRAYSTEP;
+			      ( ( unsigned long ) colorIntensity( *( cimage->rgb_cmap.red + x ),
+			                  *( cimage->rgb_cmap.green + x ),
+			                  *( cimage->rgb_cmap.blue + x ) ) ) / GRAYSTEP;
 			if ( *( index + x ) >= GRAYS ) {	// rounding errors can do this
 				*( index + x ) = GRAYS - 1;
 			}
@@ -228,20 +228,20 @@ Image* halftone( Image* cimage, unsigned int verbose )
 			dp2 = dp + ( x >> 1 );
 			color = memToVal( sp, spl );
 			if ( IS_CMAPP( cimage ) ) {
-				if ( cimage->rgb.used == 0 ) {
+				if ( cimage->rgb_cmap.used == 0 ) {
 					fprintf( stderr, "halftone: empty colormap\n" );
 					dindex = 0;
 				} else {
-					if ( color >= ( Pixel )cimage->rgb.used ) {
+					if ( color >= ( Pixel )cimage->rgb_cmap.used ) {
 						fprintf( stderr, "halftone: colormap index %lu out of range (used: %u)\n",
-						         ( unsigned long )color, cimage->rgb.used );
-						color = ( Pixel )( cimage->rgb.used - 1 );
+						         ( unsigned long )color, cimage->rgb_cmap.used );
+						color = ( Pixel )( cimage->rgb_cmap.used - 1 );
 					}
 					if ( index ) {
 						dindex = *( index + color );
 					} else {
 						dindex =
-						      ( ( unsigned long ) colorIntensity( cimage->rgb.red[color], cimage->rgb.green[color], cimage->rgb.blue[color] ) ) / GRAYSTEP;
+						      ( ( unsigned long ) colorIntensity( cimage->rgb_cmap.red[color], cimage->rgb_cmap.green[color], cimage->rgb_cmap.blue[color] ) ) / GRAYSTEP;
 					}
 				}
 			} else {

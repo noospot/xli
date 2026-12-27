@@ -26,13 +26,13 @@ typedef struct {
 	strbyte* title;		 // name of image
 	unsigned int type;	 // type of image
 	unsigned int reserved0;  // reserved
-	rgb_cmap_t rgb;		 // RGB map of image if MB_CMAP type
+	rgb_cmap_t rgb_cmap;		 // RGB map of image if MB_CMAP type
 	unsigned int width;	 // width of image in pixels
 	unsigned int height;	 // height of image in pixels
 	unsigned int depth;	 // depth of image in bits if MB_CMAP type
 	unsigned int pixlen;	 // length of pixel if MB_CMAP type
 	byte* data;		 // data rounded to full byte for each row
-	float gamma;		 // gamma of display the image is adjusted for
+	float gamma;		 // image gamma as found in image file
 	unsigned int reserved1;  // reserved
 	unsigned long flags;	 // sundry flags
 } Image;

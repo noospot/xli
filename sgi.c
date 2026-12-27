@@ -640,12 +640,12 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		image = newCMapImage( w, h, 8 );
 		k = 0;
 		while ( k < 256 ) {
-			image->rgb.red[k] = ( Intensity ) ( k * 257 );
-			image->rgb.green[k] = ( Intensity ) ( k * 257 );
-			image->rgb.blue[k] = ( Intensity ) ( k * 257 );
+			image->rgb_cmap.red[k] = ( Intensity ) ( k * 257 );
+			image->rgb_cmap.green[k] = ( Intensity ) ( k * 257 );
+			image->rgb_cmap.blue[k] = ( Intensity ) ( k * 257 );
 			k = k + 1;
 		}
-		image->rgb.used = 256;
+		image->rgb_cmap.used = 256;
 
 		y = 0;
 		while ( y < h ) {

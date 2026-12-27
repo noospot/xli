@@ -147,11 +147,11 @@ Image* facesLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	// image is greyscale; build RGB map accordingly
-	for ( x= 0; x < image->rgb.size; x++ ) {
-		*( image->rgb.red + x )= *( image->rgb.green + x )= *( image->rgb.blue + x )=
-		                               ( 65536 / image->rgb.size ) * x;
+	for ( x= 0; x < image->rgb_cmap.size; x++ ) {
+		*( image->rgb_cmap.red + x )= *( image->rgb_cmap.green + x )= *( image->rgb_cmap.blue + x )=
+		                               ( 65536 / image->rgb_cmap.size ) * x;
 	}
-	image->rgb.used= image->rgb.size;
+	image->rgb_cmap.used= image->rgb_cmap.size;
 
 	// read in image data
 

@@ -35,10 +35,10 @@ static Image* binaryToBinary( Image* src, Image* dst, unsigned int atx, unsigned
 	srcline= src->data;
 	dststart= atx / 8;
 	dststartmask= 0x80 >> ( atx % 8 );
-	if ( src->rgb.used > 1 ) {
-		flip= ( ( *dst->rgb.red == *( src->rgb.red + 1 ) ) &&
-		        ( *dst->rgb.green == *( src->rgb.green + 1 ) ) &&
-		        ( *dst->rgb.blue == *( src->rgb.blue + 1 ) ) );
+	if ( src->rgb_cmap.used > 1 ) {
+		flip= ( ( *dst->rgb_cmap.red == *( src->rgb_cmap.red + 1 ) ) &&
+		        ( *dst->rgb_cmap.green == *( src->rgb_cmap.green + 1 ) ) &&
+		        ( *dst->rgb_cmap.blue == *( src->rgb_cmap.blue + 1 ) ) );
 	} else {
 		flip= 0;
 	}
@@ -115,8 +115,8 @@ static Image* anyToTrue( Image* src, Image* dst,
 
 	switch ( src->type ) {
 		case MB_BINARY:
-			fg= CMAP_TO_TRUE( src->rgb.red[1], src->rgb.green[1], src->rgb.blue[1] );
-			bg= CMAP_TO_TRUE( src->rgb.red[0], src->rgb.green[0], src->rgb.blue[0] );
+			fg= CMAP_TO_TRUE( src->rgb_cmap.red[1], src->rgb_cmap.green[1], src->rgb_cmap.blue[1] );
+			bg= CMAP_TO_TRUE( src->rgb_cmap.red[0], src->rgb_cmap.green[0], src->rgb_cmap.blue[0] );
 			dstlinelen= dst->width * dst->pixlen;
 			srclinelen= ( src->width / 8 ) + ( src->width % 8 ? 1 : 0 );
 			dstline= dst->data + (  ( size_t )aty *  ( size_t )dstlinelen );
@@ -173,10 +173,10 @@ static Image* anyToTrue( Image* src, Image* dst,
 					x = 0;
 					while ( x < clipw ) {
 						pixval= memToVal( srcpixel, 1 );
-						if ( pixval < src->rgb.used ) {
-							*( dstpixel++ )= src->rgb.red[pixval] >> 8;
-							*( dstpixel++ )= src->rgb.green[pixval] >> 8;
-							*( dstpixel++ )= src->rgb.blue[pixval] >> 8;
+						if ( pixval < src->rgb_cmap.used ) {
+							*( dstpixel++ )= src->rgb_cmap.red[pixval] >> 8;
+							*( dstpixel++ )= src->rgb_cmap.green[pixval] >> 8;
+							*( dstpixel++ )= src->rgb_cmap.blue[pixval] >> 8;
 						} else {
 							*( dstpixel++ )= 0;
 							*( dstpixel++ )= 0;
@@ -197,10 +197,10 @@ static Image* anyToTrue( Image* src, Image* dst,
 					x = 0;
 					while ( x < clipw ) {
 						pixval= memToVal( srcpixel, src->pixlen );
-						if ( pixval < src->rgb.used ) {
-							*( dstpixel++ )= src->rgb.red[pixval] >> 8;
-							*( dstpixel++ )= src->rgb.green[pixval] >> 8;
-							*( dstpixel++ )= src->rgb.blue[pixval] >> 8;
+						if ( pixval < src->rgb_cmap.used ) {
+							*( dstpixel++ )= src->rgb_cmap.red[pixval] >> 8;
+							*( dstpixel++ )= src->rgb_cmap.green[pixval] >> 8;
+							*( dstpixel++ )= src->rgb_cmap.blue[pixval] >> 8;
 						} else {
 							*( dstpixel++ )= 0;
 							*( dstpixel++ )= 0;

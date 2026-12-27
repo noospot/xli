@@ -9,6 +9,9 @@
 //  19930224 Graeme Gill
 //
 
+#ifndef XLI_C
+#define XLI_C
+
 #include "xli.h"
 #include "copyright.h"
 
@@ -24,131 +27,11 @@ static byte root_weave_bits[] = {
 };
 
 typedef enum {
-	ACTION_NEXT = 0,
-	ACTION_RELOAD = 1,
-	ACTION_QUIT = 2,
-	ACTION_FATAL = 3
-} WindowActionResult;
-
-
-// d: initialize an ImageOptions record to default values
-// args: opts - target option structure to initialize
-static inline void initImageOptions( ImageOptions* opts )
-{
-	if ( opts == NULL ) {
-		return;
-	}
-	opts->name = ( strbyte* ) 0;
-	opts->fullname = ( strbyte* ) 0;
-	opts->loader_idx = -1;
-	opts->atx = 0;
-	opts->aty = 0;
-	opts->ats = FALSE;
-	opts->bright = 0;
-	opts->center = FALSE;
-	opts->clipx = 0;
-	opts->clipy = 0;
-	opts->clipw = 0;
-	opts->cliph = 0;
-	opts->border = ( strbyte* ) 0;
-	opts->colordither = FALSE;
-	opts->colors = 0;
-	opts->delay = -1;
-	opts->dither = 0;
-	opts->expand = 0;
-	opts->gamma = DEFAULT_DISPLAY_GAMMA;
-	opts->gray = FALSE;
-	opts->merge = FALSE;
-	opts->normalize = FALSE;
-	opts->rotate = 0;
-	opts->smooth = FALSE;
-	opts->title = NULL;
-	opts->xzoom = 0;
-	opts->yzoom = 0;
-	opts->fg = ( strbyte* ) 0;
-	opts->bg = ( strbyte* ) 0;
-	opts->xpmkeyc = 0;
-	opts->iscale = 0;
-	opts->iscale_auto = 0;
-	opts->zoom_auto = 0;
-}
-
-
-// deal with unsigned arithmetic problems
-// args: tspan - target span, sspan - source span
-static int scentre( unsigned tspan, unsigned sspan )
-{
-	return ( int ) ( ( ( long ) tspan - ( long ) sspan ) / 2 );
-	//return ( ( int ) tspan - ( int ) sspan ) / 2;
-}
-
-
-// d: configure signal disposition via sigaction, fatal and default handlers
-// args: sig - signal number, handler - signal handler callback, use_altstack - enable SA_ONSTACK if nonzero
-static void setSignalDisposition( int sig, void ( *handler )( int ), int use_altstack )
-{
-	struct sigaction sa;
-
-	memset( &sa, 0, sizeof( sa ) );
-	sa.sa_handler = handler;
-	sigemptyset( &sa.sa_mask );
-	sa.sa_flags = 0;
-#ifdef SA_ONSTACK
-	if ( use_altstack ) {
-		sa.sa_flags = SA_ONSTACK;
-	}
-#else
-	( void )use_altstack;
-#endif
-	if ( sigaction( sig, &sa, NULL ) != 0 ) {
-		perror( "sigaction" );
-	}
-}
-
-
-// d: initialize persistent per-image option defaults
-// args: persist_ops - persistent option state to initialize
-static void initPersistOptions( ImageOptions* persist_ops )
-{
-	persist_ops->border = ( strbyte* ) 0;
-	persist_ops->bright = 0;
-	persist_ops->colordither = FALSE;
-	persist_ops->colors = 0;		// remaining images
-	persist_ops->delay = -1;
-	persist_ops->dither = 0;
-	persist_ops->gamma = DEFAULT_DISPLAY_GAMMA;
-	persist_ops->normalize = FALSE;
-	persist_ops->smooth = FALSE;
-	persist_ops->xpmkeyc = 0;	// none
-	persist_ops->xzoom = 0;
-	persist_ops->yzoom = 0;
-	persist_ops->zoom_auto = FALSE;
-	persist_ops->iscale = 0;
-	persist_ops->iscale_auto = FALSE;
-}
-
-
-// d: install fatal and memory-exhaustion signal handlers
-// args: none
-static void installSignalHandlers( void )
-{
-	// SIGSEGV: invalid memory ref; no key
-	setSignalDisposition( SIGSEGV, internalError, 1 );
-	// SIGBUS: bus/alignment fault; no key
-	setSignalDisposition( SIGBUS,  internalError, 1 );
-	// SIGFPE: arithmetic error; no key
-	setSignalDisposition( SIGFPE,  internalError, 1 );
-	// SIGILL: illegal instruction; no key
-	setSignalDisposition( SIGILL,  internalError, 1 );
-#ifdef SIGDANGER
-	// AIX has a signal, SIGDANGER, which the program get
-	// when memory is exhausted.  since malloc() can overcommit,
-	// it's a good idea to catch this one.
-
-	// SIGDANGER: low-memory warning (AIX); no key
-	setSignalDisposition( SIGDANGER, memoryExhausted, 0 );
-#endif
-}
+	LOOP_NEXT = 0,
+	LOOP_RELOAD = 1,
+	LOOP_QUIT = 2,
+	LOOP_FATAL = 3
+} WindowLoopResult;
 
 
 // d: initialize global display and runtime defaults
@@ -197,6 +80,127 @@ static void initRuntimeGlobals( strbyte* argv0 )
 	globals.user_geometry = NULL;
 	globals.visual_class = -1;
 }
+
+
+// d: initialize an ImageOptions record to default values
+// args: opts - target option structure to initialize
+static inline void initImageOptions( ImageOptions* opts )
+{
+	if ( opts == NULL ) {
+		return;
+	}
+	opts->name = ( strbyte* ) 0;
+	opts->fullname = ( strbyte* ) 0;
+	opts->loader_idx = -1;
+	opts->atx = 0;
+	opts->aty = 0;
+	opts->ats = FALSE;
+	opts->bright = 0;
+	opts->center = FALSE;
+	opts->clipx = 0;
+	opts->clipy = 0;
+	opts->clipw = 0;
+	opts->cliph = 0;
+	opts->border = ( strbyte* ) 0;
+	opts->bordercol = ( XColor ) { 0 };
+	opts->colordither = FALSE;
+	opts->colors = 0;
+	opts->delay = -1;
+	opts->dither = 0;
+	opts->expand = 0;
+	opts->gamma = DEFAULT_DISPLAY_GAMMA;
+	opts->gray = FALSE;
+	opts->merge = FALSE;
+	opts->normalize = FALSE;
+	opts->rotate = 0;
+	opts->smooth = FALSE;
+	opts->title = NULL;
+	opts->xzoom = 0;
+	opts->yzoom = 0;
+	opts->fg = ( strbyte* ) 0;
+	opts->bg = ( strbyte* ) 0;
+	opts->xpmkeyc = 0;
+	opts->iscale = 0;
+	opts->iscale_auto = 0;
+	opts->zoom_auto = 0;
+}
+
+// d: initialize persistent per-image option defaults
+// args: persist_ops - persistent option state to initialize
+static void initPersistOptions( ImageOptions* persist_ops )
+{
+	persist_ops->border = ( strbyte* ) 0;
+	persist_ops->bright = 0;
+	persist_ops->colordither = FALSE;
+	persist_ops->colors = 0;		// remaining images
+	persist_ops->delay = -1;
+	persist_ops->dither = 0;
+	persist_ops->gamma = DEFAULT_DISPLAY_GAMMA;
+	persist_ops->normalize = FALSE;
+	persist_ops->smooth = FALSE;
+	persist_ops->xpmkeyc = 0;	// none
+	persist_ops->xzoom = 0;
+	persist_ops->yzoom = 0;
+	persist_ops->zoom_auto = FALSE;
+	persist_ops->iscale = 0;
+	persist_ops->iscale_auto = FALSE;
+}
+
+
+// deal with unsigned arithmetic problems
+// args: tspan - target span, sspan - source span
+static inline int scentre( unsigned tspan, unsigned sspan )
+{
+	return ( int ) ( ( ( long ) tspan - ( long ) sspan ) / 2 );
+	//return ( ( int ) tspan - ( int ) sspan ) / 2;
+}
+
+
+// d: configure signal disposition via sigaction, fatal and default handlers
+// args: sig - signal number, handler - signal handler callback, use_altstack - enable SA_ONSTACK if nonzero
+static void setSignalDisposition( int sig, void ( *handler )( int ), int use_altstack )
+{
+	struct sigaction sa;
+
+	memset( &sa, 0, sizeof( sa ) );
+	sa.sa_handler = handler;
+	sigemptyset( &sa.sa_mask );
+	sa.sa_flags = 0;
+#ifdef SA_ONSTACK
+	if ( use_altstack ) {
+		sa.sa_flags = SA_ONSTACK;
+	}
+#else
+	( void )use_altstack;
+#endif
+	if ( sigaction( sig, &sa, NULL ) != 0 ) {
+		perror( "sigaction" );
+	}
+}
+
+
+// d: install fatal and memory-exhaustion signal handlers
+// args: none
+static void installSignalHandlers( void )
+{
+	// SIGSEGV: invalid memory ref; no key
+	setSignalDisposition( SIGSEGV, internalError, 1 );
+	// SIGBUS: bus/alignment fault; no key
+	setSignalDisposition( SIGBUS,  internalError, 1 );
+	// SIGFPE: arithmetic error; no key
+	setSignalDisposition( SIGFPE,  internalError, 1 );
+	// SIGILL: illegal instruction; no key
+	setSignalDisposition( SIGILL,  internalError, 1 );
+#ifdef SIGDANGER
+	// AIX has a signal, SIGDANGER, which the program get
+	// when memory is exhausted.  since malloc() can overcommit,
+	// it's a good idea to catch this one.
+
+	// SIGDANGER: low-memory warning (AIX); no key
+	setSignalDisposition( SIGDANGER, memoryExhausted, 0 );
+#endif
+}
+
 
 
 // d: copy persistent options onto a newly recorded image entry
@@ -291,8 +295,8 @@ skip_cli_arg:
 
 
 // d: render default root weave image when -default is requested
-// args: nimages - number of queued images remaining after weave
-static void applyDefaultRootWeave( int nimages )
+// args: none
+static void applyDefaultRootWeave( void )
 {
 	byte* old_data;
 	ImageOptions ioptions;
@@ -310,10 +314,6 @@ static void applyDefaultRootWeave( int nimages )
 	globals.verbose = tempverb;
 	weave->data = old_data;
 	freeImage( weave );
-	if ( !nimages ) {
-		xliCloseDisplay( &globals.dinfo );
-		exit( 0 );
-	}
 }
 
 
@@ -325,7 +325,7 @@ static void applyDefaultRootWeave( int nimages )
 // idisp - composite accumulator,
 // winwidth/winheight - viewport dimensions,
 // inew_out - loaded image pointer
-static Image* prepareImageForDisplay( ImageOptions* io, const ImageOptions* images,
+static Image* readyImage( ImageOptions* io, const ImageOptions* images,
                                       int nimages, int first, Image* idisp,
                                       unsigned int* winwidth, unsigned int* winheight,
                                       Image** inew_out )
@@ -443,7 +443,7 @@ static Image* prepareImageForDisplay( ImageOptions* io, const ImageOptions* imag
 }
 
 
-// d: apply interactive key action returned by imageInWindow
+// d: apply interactive key returned by imageInWindow
 // args: switchval - key/event code,
 // idx - current image index,
 // nimages - total entries,
@@ -453,17 +453,17 @@ static Image* prepareImageForDisplay( ImageOptions* io, const ImageOptions* imag
 // inew - loaded image,
 // winwidth/winheight - viewport size,
 // next_i - updated next index
-static WindowActionResult handleWindowAction( strbyte switchval, int idx, int nimages,
+static WindowLoopResult handleWindowLoop( strbyte switchval, int idx, int nimages,
             const ImageOptions* images, ImageOptions* io,
             Image* idisp, Image* inew,
             unsigned int* winwidth, unsigned int* winheight,
             int* next_i )
 {
 	if ( switchval == '\0' ) {
-		return ACTION_FATAL;
+		return LOOP_FATAL;
 	}
 	if ( switchval == '\003' || switchval == 'q' ) {
-		return ACTION_QUIT;
+		return LOOP_QUIT;
 	}
 	if ( switchval == 'x' ) {
 		// double-check delete-enable here
@@ -474,15 +474,15 @@ static WindowActionResult handleWindowAction( strbyte switchval, int idx, int ni
 				fprintf( stderr, "Deleted %s\n", io->fullname );
 			}
 			*next_i = idx;
-			return ACTION_NEXT;
+			return LOOP_NEXT;
 		}
-		return ACTION_RELOAD;
+		return LOOP_RELOAD;
 	}
 	if ( switchval == '#' ) {
 		globals.fullscreen = 1 - globals.fullscreen;
 		*winwidth = inew->width;
 		*winheight = inew->height;
-		return ACTION_RELOAD;
+		return LOOP_RELOAD;
 	}
 	if ( switchval == ' ' || switchval == 'f' || switchval == 'n' ) {
 		int j;
@@ -498,10 +498,10 @@ static WindowActionResult handleWindowAction( strbyte switchval, int idx, int ni
 				j = j + 1;
 			}
 			if ( j >= nimages ) {
-				fprintf( stderr, "Target for -goto %s was not found\n", globals.go_to );
+				fprintf( stderr, "-goto destination %s was not found\n", globals.go_to );
 			}
 		}
-		return ACTION_NEXT;
+		return LOOP_NEXT;
 	}
 	if ( switchval == 'b' || switchval == 'p' ) {
 		if ( idx > 0 ) {
@@ -509,10 +509,10 @@ static WindowActionResult handleWindowAction( strbyte switchval, int idx, int ni
 		} else {
 			*next_i = 0;
 		}
-		return ACTION_NEXT;
+		return LOOP_NEXT;
 	}
 	if ( switchval == '.' ) {
-		return ACTION_RELOAD;
+		return LOOP_RELOAD;
 	}
 	if ( switchval >= '0' && switchval <= '9' ) {
 		int l;
@@ -550,7 +550,7 @@ static WindowActionResult handleWindowAction( strbyte switchval, int idx, int ni
 		if ( globals.verbose ) {
 			printf( "Image Gamma now %f\n", io->gamma );
 		}
-		return ACTION_RELOAD;
+		return LOOP_RELOAD;
 	}
 	if ( switchval == 'l' || switchval == 'r' ) {
 		if ( switchval == 'l' ) {
@@ -584,7 +584,7 @@ static WindowActionResult handleWindowAction( strbyte switchval, int idx, int ni
 		if ( globals.verbose ) {
 			printf( "Image rotation is now %d\n", io->rotate );
 		}
-		return ACTION_RELOAD;
+		return LOOP_RELOAD;
 	}
 	if ( switchval == '<' || switchval == '=' || switchval == '>' ) {
 		if ( switchval == '<' ) {
@@ -606,10 +606,10 @@ static WindowActionResult handleWindowAction( strbyte switchval, int idx, int ni
 		if ( globals.verbose ) {
 			printf( "Image decoder scaling is now %d\n", io->iscale );
 		}
-		return ACTION_RELOAD;
+		return LOOP_RELOAD;
 	}
 
-	return ACTION_NEXT;
+	return LOOP_NEXT;
 }
 
 
@@ -685,7 +685,11 @@ int main( int argc, strbyte* argv[] )
 
 	// -default: resets colormap and load default root weave
 	if ( globals.set_default ) {
-		applyDefaultRootWeave( nimages );
+		applyDefaultRootWeave();
+		if ( !nimages ) {
+			xliCloseDisplay( &globals.dinfo );
+			exit( 0 );
+		}
 	}
 
 	// load in each named image
@@ -696,7 +700,7 @@ int main( int argc, strbyte* argv[] )
 		ImageOptions* io;
 		Image* inew;
 		int next_i;
-		WindowActionResult action;
+		WindowLoopResult loop_result;
 
 		if ( i < 0 ) {
 			i = 0;
@@ -706,7 +710,7 @@ int main( int argc, strbyte* argv[] )
 		next_i = i + 1;
 		inew = NULL;
 		first = ( first < 0 );
-		idisp = prepareImageForDisplay( io, images, nimages, first, idisp,
+		idisp = readyImage( io, images, nimages, first, idisp,
 		                                &winwidth, &winheight, &inew );
 		if ( !inew ) {
 			i = next_i;
@@ -721,13 +725,13 @@ int main( int argc, strbyte* argv[] )
 		}
 
 		switchval = imageInWindow( &globals.dinfo, idisp, io, argc, argv );
-		action = handleWindowAction( switchval, i, nimages, images, io,
+		loop_result = handleWindowLoop( switchval, i, nimages, images, io,
 		                             idisp, inew, &winwidth, &winheight, &next_i );
-		if ( action == ACTION_FATAL ) {
+		if ( loop_result == LOOP_FATAL ) {
 			xliCloseDisplay( &globals.dinfo );
 			exit( 1 );
 		}
-		if ( action == ACTION_QUIT ) {
+		if ( loop_result == LOOP_QUIT ) {
 			cleanUpWindow( &globals.dinfo );
 			xliCloseDisplay( &globals.dinfo );
 			exit( 0 );
@@ -736,7 +740,7 @@ int main( int argc, strbyte* argv[] )
 		lfree( ( byte* )io->fullname );
 		freeImage( idisp );
 		idisp = 0;
-		if ( action == ACTION_RELOAD ) {
+		if ( loop_result == LOOP_RELOAD ) {
 			next_i = i;
 		}
 		i = next_i;
@@ -757,3 +761,5 @@ skip_image_iter:
 	exit( 0 );
 	return 0;
 }
+
+#endif // XLI_C

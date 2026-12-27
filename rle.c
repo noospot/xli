@@ -344,22 +344,22 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		ncol = 1 << sv_globals.sv_cmaplen;	// number of entries
 		i = 0;
 		while ( i < ncol ) {
-			*( image->rgb.red + i ) = fmaps[0][i] << 8;
-			*( image->rgb.green + i ) = fmaps[1][i] << 8;
-			*( image->rgb.blue + i ) = fmaps[2][i] << 8;
+			*( image->rgb_cmap.red + i ) = fmaps[0][i] << 8;
+			*( image->rgb_cmap.green + i ) = fmaps[1][i] << 8;
+			*( image->rgb_cmap.blue + i ) = fmaps[2][i] << 8;
 			i = i + 1;
 		}
-		image->rgb.used = ncol;
+		image->rgb_cmap.used = ncol;
 	} else if ( ptype == BW_NM || ptype == BW_M ) {
 		ncol = 256;	// don't know whats been used
 		i		 = 0;
 		while ( i < ncol ) {
-			*( image->rgb.red + i ) =
-			      *( image->rgb.green + i ) =
-			            *( image->rgb.blue + i ) = i << 8;
+			*( image->rgb_cmap.red + i ) =
+			      *( image->rgb_cmap.green + i ) =
+			            *( image->rgb_cmap.blue + i ) = i << 8;
 			i = i + 1;
 		}
-		image->rgb.used = ncol;
+		image->rgb_cmap.used = ncol;
 	}
 	// record the image gamma in the image structure
 	if ( FILE_GAMMA ) {

@@ -940,22 +940,22 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			lfree( ( byte* ) cmap );
 			return ( NULL );
 		}
-		image->rgb.used = 2;
+		image->rgb_cmap.used = 2;
 		if ( type == XWD_MSB ) {
 			for ( a = 0, cmapptr = ( byte* ) cmap;
 			      a < 2 && ( a * sizeofXWDColor ) < cmap_alloc;
 			      a++, cmapptr += sizeofXWDColor ) {
-				image->rgb.red[a] = memToVal( cmapptr + 4, 2 );
-				image->rgb.green[a] = memToVal( cmapptr + 6, 2 );
-				image->rgb.blue[a] = memToVal( cmapptr + 8, 2 );
+				image->rgb_cmap.red[a] = memToVal( cmapptr + 4, 2 );
+				image->rgb_cmap.green[a] = memToVal( cmapptr + 6, 2 );
+				image->rgb_cmap.blue[a] = memToVal( cmapptr + 8, 2 );
 			}
 		} else {
 			for ( a = 0, cmapptr = ( byte* ) cmap;
 			      a < 2 && ( a * sizeofXWDColor ) < cmap_alloc;
 			      a++, cmapptr += sizeofXWDColor ) {
-				image->rgb.red[a] = memToValLSB( cmapptr + 4, 2 );
-				image->rgb.green[a] = memToValLSB( cmapptr + 6, 2 );
-				image->rgb.blue[a] = memToValLSB( cmapptr + 8, 2 );
+				image->rgb_cmap.red[a] = memToValLSB( cmapptr + 4, 2 );
+				image->rgb_cmap.green[a] = memToValLSB( cmapptr + 6, 2 );
+				image->rgb_cmap.blue[a] = memToValLSB( cmapptr + 8, 2 );
 			}
 		}
 	} else {		// color format
@@ -971,30 +971,30 @@ Image* xwdLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 
 		if ( globals._Xdebug ) {
-			fprintf( stderr, "dbg xwdLoad: %s rgb.size=%u ncolors=%u\n",  name, image->rgb.size, header.ncolors );
+			fprintf( stderr, "dbg xwdLoad: %s rgb_cmap.size=%u ncolors=%u\n",  name, image->rgb_cmap.size, header.ncolors );
 		}
 
-		image->rgb.used = header.ncolors;
+		image->rgb_cmap.used = header.ncolors;
 		cmapptr = ( byte* ) cmap;
 		a = 0;
 		while ( a < header.ncolors ) {
-			unsigned int pixelval = xwd_resolve_pixelval( cmapptr, image->rgb.size, type, a );
-			if ( pixelval >= image->rgb.size ) {
+			unsigned int pixelval = xwd_resolve_pixelval( cmapptr, image->rgb_cmap.size, type, a );
+			if ( pixelval >= image->rgb_cmap.size ) {
 				if ( globals._Xdebug ) {
 					fprintf( stderr,
-					         "dbg xwdLoad: %s out-of-range pixelval=%u (rgb.size=%u) at entry %u\n",
-					         name, pixelval, image->rgb.size, a );
+					         "dbg xwdLoad: %s out-of-range pixelval=%u (rgb_cmap.size=%u) at entry %u\n",
+					         name, pixelval, image->rgb_cmap.size, a );
 				}
 				goto next_cmap_entry;
 			}
 			if ( type == XWD_MSB ) {
-				image->rgb.red[pixelval] = memToVal( cmapptr + 4, 2 );
-				image->rgb.green[pixelval] = memToVal( cmapptr + 6, 2 );
-				image->rgb.blue[pixelval] = memToVal( cmapptr + 8, 2 );
+				image->rgb_cmap.red[pixelval] = memToVal( cmapptr + 4, 2 );
+				image->rgb_cmap.green[pixelval] = memToVal( cmapptr + 6, 2 );
+				image->rgb_cmap.blue[pixelval] = memToVal( cmapptr + 8, 2 );
 			} else {
-				image->rgb.red[pixelval] = memToValLSB( cmapptr + 4, 2 );
-				image->rgb.green[pixelval] = memToValLSB( cmapptr + 6, 2 );
-				image->rgb.blue[pixelval] = memToValLSB( cmapptr + 8, 2 );
+				image->rgb_cmap.red[pixelval] = memToValLSB( cmapptr + 4, 2 );
+				image->rgb_cmap.green[pixelval] = memToValLSB( cmapptr + 6, 2 );
+				image->rgb_cmap.blue[pixelval] = memToValLSB( cmapptr + 8, 2 );
 			}
 next_cmap_entry:
 			a = a + 1;
@@ -1011,11 +1011,11 @@ next_cmap_entry:
 		k = 0U;
 		while ( k < 4U ) {
 			unsigned int idx = sample_idx[k];
-			if ( idx < image->rgb.size ) {
+			if ( idx < image->rgb_cmap.size ) {
 				fprintf( stderr,
-				         "dbg xwdLoad idx < rgb.size cmap[%u]: r=0x%04x g=0x%04x b=0x%04x\n",
-				         idx, image->rgb.red[idx],
-				         image->rgb.green[idx], image->rgb.blue[idx] );
+				         "dbg xwdLoad idx < rgb_cmap.size cmap[%u]: r=0x%04x g=0x%04x b=0x%04x\n",
+				         idx, image->rgb_cmap.red[idx],
+				         image->rgb_cmap.green[idx], image->rgb_cmap.blue[idx] );
 			}
 			k = k + 1U;
 		}

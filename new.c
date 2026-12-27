@@ -73,35 +73,35 @@ strbyte* dupString( strbyte* s )
 	return ( d );
 }
 
-void newCMapData( rgb_cmap_t* rgb, unsigned int size )
+void newCMapData( rgb_cmap_t* rgb_cmap, unsigned int size )
 {
 	CURRFUNC( "newCMapData" );
-	rgb->used = 0;
-	rgb->size = size;
-	rgb->compacted = FALSE;
-	rgb->red = ( Intensity* ) lcalloc( sizeof( Intensity ) * size );
-	rgb->green = ( Intensity* ) lcalloc( sizeof( Intensity ) * size );
-	rgb->blue = ( Intensity* ) lcalloc( sizeof( Intensity ) * size );
+	rgb_cmap->used = 0;
+	rgb_cmap->size = size;
+	rgb_cmap->compacted = FALSE;
+	rgb_cmap->red = ( Intensity* ) lcalloc( sizeof( Intensity ) * size );
+	rgb_cmap->green = ( Intensity* ) lcalloc( sizeof( Intensity ) * size );
+	rgb_cmap->blue = ( Intensity* ) lcalloc( sizeof( Intensity ) * size );
 }
 
-void resizeCMapData( rgb_cmap_t* rgb, unsigned int size )
+void resizeCMapData( rgb_cmap_t* rgb_cmap, unsigned int size )
 {
 	CURRFUNC( "resizeCMapData" );
-	rgb->red = ( Intensity* ) lrealloc( ( byte* ) rgb->red,
+	rgb_cmap->red = ( Intensity* ) lrealloc( ( byte* ) rgb_cmap->red,
 	                                    sizeof( Intensity ) * size );
-	rgb->green = ( Intensity* ) lrealloc( ( byte* ) rgb->green,
+	rgb_cmap->green = ( Intensity* ) lrealloc( ( byte* ) rgb_cmap->green,
 	                                      sizeof( Intensity ) * size );
-	rgb->blue = ( Intensity* ) lrealloc( ( byte* ) rgb->blue,
+	rgb_cmap->blue = ( Intensity* ) lrealloc( ( byte* ) rgb_cmap->blue,
 	                                     sizeof( Intensity ) * size );
-	rgb->size = size;
+	rgb_cmap->size = size;
 }
 
-void freeCMapData( rgb_cmap_t* rgb )
+void freeCMapData( rgb_cmap_t* rgb_cmap )
 {
 	CURRFUNC( "freeCMapData" );
-	lfree( ( byte* ) rgb->red );
-	lfree( ( byte* ) rgb->green );
-	lfree( ( byte* ) rgb->blue );
+	lfree( ( byte* ) rgb_cmap->red );
+	lfree( ( byte* ) rgb_cmap->green );
+	lfree( ( byte* ) rgb_cmap->blue );
 }
 
 // avoid overflowing  unsigned int multiplications
@@ -149,10 +149,10 @@ Image* newBinaryImage( unsigned width, unsigned height )
 	CURRFUNC( "newBinaryImage" );
 	image = newImage( width, height );
 	image->type = MB_BINARY;
-	newCMapData( &( image->rgb ), ( unsigned int ) 2 );
-	*( image->rgb.red ) = *( image->rgb.green ) = *( image->rgb.blue ) = 65535;
-	*( image->rgb.red + 1 ) = *( image->rgb.green + 1 ) = *( image->rgb.blue + 1 ) = 0;
-	image->rgb.used = 2;
+	newCMapData( &( image->rgb_cmap ), ( unsigned int ) 2 );
+	*( image->rgb_cmap.red ) = *( image->rgb_cmap.green ) = *( image->rgb_cmap.blue ) = 65535;
+	*( image->rgb_cmap.red + 1 ) = *( image->rgb_cmap.green + 1 ) = *( image->rgb_cmap.blue + 1 ) = 0;
+	image->rgb_cmap.used = 2;
 	image->depth = 1;
 	if ( width > XLI_MAX_WIDTH ) {
 		width = XLI_MAX_WIDTH;
@@ -185,7 +185,7 @@ Image* newCMapImage( unsigned int width, unsigned int height, unsigned int depth
 	numcolors = depthToColors( depth );
 	image = newImage( width, height );
 	image->type = MB_CMAP;
-	newCMapData( &( image->rgb ), numcolors );
+	newCMapData( &( image->rgb_cmap ), numcolors );
 	image->depth = depth;
 	image->pixlen = pixlen;
 	image->data =
@@ -201,7 +201,7 @@ Image* newTrueImage( unsigned int width, unsigned int height )
 	CURRFUNC( "NewTrueImage" );
 	image = newImage( width, height );
 	image->type = MB_TRUE;
-	image->rgb.used = image->rgb.size = 0;
+	image->rgb_cmap.used = image->rgb_cmap.size = 0;
 	image->depth = 24;
 	image->pixlen = 3;
 	image->data =
@@ -220,7 +220,7 @@ void freeImageData( Image* image )
 		image->title = NULL;
 	}
 	if ( !IS_TRUEP( image ) ) {
-		freeCMapData( &( image->rgb ) );
+		freeCMapData( &( image->rgb_cmap ) );
 	}
 	lfree( image->data );
 	image->data = NULL;

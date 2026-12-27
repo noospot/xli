@@ -68,13 +68,13 @@ Image* dither( Image* cimage, unsigned int verbose )
 	// the grey level for each entry and store it in grey[]. else the
 	// grey levels will be computed on the fly.
 	if ( IS_CMAPP( cimage ) && ( cimage->depth <= 16 ) ) {
-		grey = ( int* )lcalloc( sizeof( int ) * cimage->rgb.used );
+		grey = ( int* )lcalloc( sizeof( int ) * cimage->rgb_cmap.used );
 		i = 0;
-		while ( i < cimage->rgb.used ) {
+		while ( i < cimage->rgb_cmap.used ) {
 			grey[i]=
-			      ( ( int )colorIntensity( cimage->rgb.red[i],
-			                               cimage->rgb.green[i],
-			                               cimage->rgb.blue[i] ) );
+			      ( ( int )colorIntensity( cimage->rgb_cmap.red[i],
+			                               cimage->rgb_cmap.green[i],
+			                               cimage->rgb_cmap.blue[i] ) );
 			i = i + 1;
 		}
 
@@ -108,19 +108,19 @@ Image* dither( Image* cimage, unsigned int verbose )
 			src = src + ( spl );
 
 			if ( IS_CMAPP( cimage ) ) {
-				if ( cimage->rgb.used == 0 ) {
+				if ( cimage->rgb_cmap.used == 0 ) {
 					fprintf( stderr, "dither: empty colormap\n" );
 					level = 0;
 				} else {
-					if ( color >= ( Pixel )cimage->rgb.used ) {
+					if ( color >= ( Pixel )cimage->rgb_cmap.used ) {
 						fprintf( stderr, "dither: colormap index %lu out of range (used: %u)\n",
-						         ( unsigned long )color, cimage->rgb.used );
-						color = ( Pixel )( cimage->rgb.used - 1 );
+						         ( unsigned long )color, cimage->rgb_cmap.used );
+						color = ( Pixel )( cimage->rgb_cmap.used - 1 );
 					}
 					if ( grey == NULL ) {
-						level = ( int )colorIntensity( cimage->rgb.red[color],
-						                               cimage->rgb.green[color],
-						                               cimage->rgb.blue[color] );
+						level = ( int )colorIntensity( cimage->rgb_cmap.red[color],
+						                               cimage->rgb_cmap.green[color],
+						                               cimage->rgb_cmap.blue[color] );
 					} else {
 						level = ( int )grey[color];
 					}

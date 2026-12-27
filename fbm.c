@@ -267,7 +267,7 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		// buf[3][16]
 		//
 		y = fbm_img_clrlen / 3;
-		unsigned int max_entries = image->rgb.size;
+		unsigned int max_entries = image->rgb_cmap.size;
 		if ( y < 0 ) {
 			y = 0;
 		} else if ( ( unsigned int ) y > max_entries ) {
@@ -277,11 +277,11 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		}
 		r = &cm[0], g = &cm[fbm_img_clrlen / 3], b = &cm[2 * ( fbm_img_clrlen / 3 )];
 		for ( x = 0; x < y; x++, r++, g++, b++ ) {
-			image->rgb.red[x]   = ( Intensity )( ( unsigned int ) *r << 8 );
-			image->rgb.green[x] = ( Intensity )( ( unsigned int ) *g << 8 );
-			image->rgb.blue[x]  = ( Intensity )( ( unsigned int ) *b << 8 );
+			image->rgb_cmap.red[x]   = ( Intensity )( ( unsigned int ) *r << 8 );
+			image->rgb_cmap.green[x] = ( Intensity )( ( unsigned int ) *g << 8 );
+			image->rgb_cmap.blue[x]  = ( Intensity )( ( unsigned int ) *b << 8 );
 		}
-		image->rgb.used = y;
+		image->rgb_cmap.used = y;
 		lfree( cm );
 		cm = NULL;
 		// else if has a colormap
@@ -291,8 +291,8 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		unsigned int channel_val;
 
 		cmap_entries = 1U << ( unsigned int ) fbm_img_bits;
-		if ( cmap_entries > image->rgb.size ) {
-			cmap_entries = image->rgb.size;
+		if ( cmap_entries > image->rgb_cmap.size ) {
+			cmap_entries = image->rgb_cmap.size;
 		}
 		ramp_step = 0U;
 		while ( ramp_step < cmap_entries ) {
@@ -301,12 +301,12 @@ Image* fbmLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			} else {
 				channel_val = 0U;
 			}
-			image->rgb.red[ramp_step] = ( Intensity ) channel_val;
-			image->rgb.green[ramp_step] = ( Intensity ) channel_val;
-			image->rgb.blue[ramp_step] = ( Intensity ) channel_val;
+			image->rgb_cmap.red[ramp_step] = ( Intensity ) channel_val;
+			image->rgb_cmap.green[ramp_step] = ( Intensity ) channel_val;
+			image->rgb_cmap.blue[ramp_step] = ( Intensity ) channel_val;
 			ramp_step = ramp_step + 1U;
 		}
-		image->rgb.used = cmap_entries;
+		image->rgb_cmap.used = cmap_entries;
 		cm = NULL;
 	} else {
 		cm = NULL;
