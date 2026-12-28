@@ -404,7 +404,7 @@ static void tellAboutSgi( const SgiHeader* hdr, const strbyte* name, const strby
 		storage_str = "unknown-storage";
 	}
 
-	printf( "%s%s is a %ux%u SGI image, %s, %u-bit, %s",
+	printf( "%s%s is a %ux%u SGI image, %s%u, %s",
 	        indent,
 	        name,
 	        ( unsigned int ) hdr->xsize,
@@ -418,8 +418,9 @@ static void tellAboutSgi( const SgiHeader* hdr, const strbyte* name, const strby
 	if ( is_cmap ) {
 		printf( ", cmap" );
 	}
+	printf( "\n" );
 	if ( sgiHasTitle( hdr->title ) ) {
-		printf( ", \"%s\"", hdr->title );
+		printf( "title: \"%s\"", hdr->title );
 	}
 	printf( "\n" );
 }
