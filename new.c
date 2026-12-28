@@ -88,11 +88,11 @@ void resizeCMapData( rgb_cmap_t* rgb_cmap, unsigned int size )
 {
 	CURRFUNC( "resizeCMapData" );
 	rgb_cmap->red = ( Intensity* ) lrealloc( ( byte* ) rgb_cmap->red,
-	                                    sizeof( Intensity ) * size );
+	                sizeof( Intensity ) * size );
 	rgb_cmap->green = ( Intensity* ) lrealloc( ( byte* ) rgb_cmap->green,
-	                                      sizeof( Intensity ) * size );
+	                  sizeof( Intensity ) * size );
 	rgb_cmap->blue = ( Intensity* ) lrealloc( ( byte* ) rgb_cmap->blue,
-	                                     sizeof( Intensity ) * size );
+	                 sizeof( Intensity ) * size );
 	rgb_cmap->size = size;
 }
 

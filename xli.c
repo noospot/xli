@@ -326,9 +326,9 @@ static void applyDefaultRootWeave( void )
 // winwidth/winheight - viewport dimensions,
 // inew_out - loaded image pointer
 static Image* readyImage( ImageOptions* io, const ImageOptions* images,
-                                      int nimages, int first, Image* idisp,
-                                      unsigned int* winwidth, unsigned int* winheight,
-                                      Image** inew_out )
+                          int nimages, int first, Image* idisp,
+                          unsigned int* winwidth, unsigned int* winheight,
+                          Image** inew_out )
 {
 	Image* inew;
 	Image* itmp;
@@ -711,7 +711,7 @@ int main( int argc, strbyte* argv[] )
 		inew = NULL;
 		first = ( first < 0 );
 		idisp = readyImage( io, images, nimages, first, idisp,
-		                                &winwidth, &winheight, &inew );
+		                    &winwidth, &winheight, &inew );
 		if ( !inew ) {
 			i = next_i;
 			goto skip_image_iter;
@@ -726,7 +726,7 @@ int main( int argc, strbyte* argv[] )
 
 		switchval = imageInWindow( &globals.dinfo, idisp, io, argc, argv );
 		loop_result = handleWindowLoop( switchval, i, nimages, images, io,
-		                             idisp, inew, &winwidth, &winheight, &next_i );
+		                                idisp, inew, &winwidth, &winheight, &next_i );
 		if ( loop_result == LOOP_FATAL ) {
 			xliCloseDisplay( &globals.dinfo );
 			exit( 1 );

@@ -5,7 +5,7 @@ send.c handle ShmCompletionEvent
 send.c sendXImageAsync()  function returns directly with shm
 PNG images with palette and tRNS chunk fixed
 PNG avoid div by zero in gamma handling
-
+SGI accept images with alpha channel 
 
 20261221
 release version 1.18.2
