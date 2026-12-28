@@ -3,7 +3,7 @@
 // merge two images
 //
 //
-// 2026 xli developers
+// 2026 xli authors
 // 19890927 Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
 //
 //

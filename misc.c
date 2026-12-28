@@ -95,7 +95,7 @@ void internalError( int sig )
 
 void version( void )
 {
-	printf( "xli version %s.%s.%s  Copyright (c) %s xli developers\n", XLI_VERSION, XLI_PATCHLEVEL, XLI_REVISION, XLI_YEARS );
+	printf( "xli version %s.%s.%s  Copyright (c) %s %s\n", XLI_VERSION, XLI_PATCHLEVEL, XLI_REVISION, XLI_YEARS, XLI_AUTHORS);
 }
 
 
@@ -126,8 +126,6 @@ strbyte* tail( strbyte* path )
 	return s;
 }
 
-
-#define MIN(a,b) ( (a)<(b) ? (a) : (b))
 
 static void applyMonoColors( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 {
@@ -235,7 +233,11 @@ Image* processImage( DisplayInfo* dinfo, Image* iimage, ImageOptions* options )
 			options->yzoom = 100;
 		}
 		// both dimensions should be shrunk by the same factor
-		options->xzoom = options->yzoom = MIN( options->xzoom, options->yzoom );
+		if ( options->xzoom < options->yzoom ) {
+			options->yzoom = options->xzoom;
+		} else {
+			options->xzoom = options->yzoom ;
+		}
 	}
 	if ( options->xzoom || options->yzoom ) {
 		// if the image is to be blown up, compress before doing it
@@ -358,8 +360,8 @@ short LEHexTable[256];		// Little endian conversion value
 static bool LEHexTableInitialized = FALSE;
 
 #define b0000 0			// things make more sense if seeing them by bit
-#define b0001 1                 // **FIXME** around year ~2050, maybe use boolean numbers expression 0b0001 instead
-#define b0010 2
+#define b0001 1                 // **FIXME** around year ~2050, maybe use boolean
+#define b0010 2                 // **FIXME** numbers expression 0b0001 instead
 #define b0011 3
 #define b0100 4
 #define b0101 5
@@ -471,7 +473,7 @@ void initLEHexTable( void )
 }
 
 
-//  ascii hex string as integer
+// ascii hex string as integer
 // return HEXBAD if string invalid,
 // HEXBAD is defined in xli.h
 int hstoi( strbyte* s, int n )

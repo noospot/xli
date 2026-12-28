@@ -6,7 +6,7 @@
 //
 //
 // 19910425 Initial cut Copyright (C) 1991 Tim Northrup <tim@BRS.Com> see file "tgncpyrght.h".
-// 20261201 xli developers          support color images
+// 20261201 xli authors          support color images
 //   made with "UNDERSTANDING COLOR IMGS"  A text by 'Dr. Bob' 27 September 1992
 //
 //

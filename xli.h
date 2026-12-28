@@ -1,7 +1,7 @@
 // xli.h
 //
 //
-// 1989-2027 xli developers
+// 1989-2027 xli authors
 // 19890621 Copyright 1989 Jim Frost.  See file "copyright.h"
 //
 

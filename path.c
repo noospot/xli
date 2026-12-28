@@ -1,6 +1,6 @@
 // path.c
 //
-// functions that deal with the image path
+// functions dealing with the image path
 //
 //
 //
