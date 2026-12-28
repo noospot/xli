@@ -46,7 +46,6 @@ built-in image loaders:
 
 depending on compile options:
   JPEG Image JPEG, JFIF, via libjpeg
-  JPEG-XL image JXL, via libjxl
   Portable Network Graphics PNG, via libpng 
   TIFF, via libtiff 
   WEBP Image, via libwebp
