@@ -140,28 +140,28 @@ static inline unsigned int colorIntensity( unsigned int r, unsigned int g, unsig
 // d: read 1 to 4 bytes in network byte order (most-significant byte first)
 static inline unsigned long memToVal( const void* ptr, unsigned int len )
 {
-	const byte* madress;
+	const byte* m_address;
 	unsigned long result;
 
-	madress = ( const byte* ) ptr;
+	m_address = ( const byte* ) ptr;
 	result = 0;
-	if ( madress == NULL ) {
+	if ( m_address == NULL ) {
 		return 0;
 	}
 	if ( len == 1 ) {
-		result = ( unsigned long ) madress[0];
+		result = ( unsigned long ) m_address[0];
 	} else if ( len == 2 ) {
-		result = ( ( unsigned long ) madress[0] << 8 ) |
-		         ( unsigned long ) madress[1];
+		result = ( ( unsigned long ) m_address[0] << 8 ) |
+		         ( unsigned long ) m_address[1];
 	} else if ( len == 3 ) {
-		result = ( ( unsigned long ) madress[0] << 16 ) |
-		         ( ( unsigned long ) madress[1] << 8 ) |
-		         ( unsigned long ) madress[2];
+		result = ( ( unsigned long ) m_address[0] << 16 ) |
+		         ( ( unsigned long ) m_address[1] << 8 ) |
+		         ( unsigned long ) m_address[2];
 	} else if ( len == 4 ) {
-		result = ( ( unsigned long ) madress[0] << 24 ) |
-		         ( ( unsigned long ) madress[1] << 16 ) |
-		         ( ( unsigned long ) madress[2] << 8 ) |
-		         ( unsigned long ) madress[3];
+		result = ( ( unsigned long ) m_address[0] << 24 ) |
+		         ( ( unsigned long ) m_address[1] << 16 ) |
+		         ( ( unsigned long ) m_address[2] << 8 ) |
+		         ( unsigned long ) m_address[3];
 	}
 	return result;
 }
@@ -169,54 +169,54 @@ static inline unsigned long memToVal( const void* ptr, unsigned int len )
 // d: write 1 to 4 bytes in network byte order (most-significant byte first)
 static inline void valToMem( unsigned long val, void* ptr, unsigned int len )
 {
-	byte* madress;
+	byte* m_address;
 
-	madress = ( byte* ) ptr;
-	if ( madress == NULL ) {
+	m_address = ( byte* ) ptr;
+	if ( m_address == NULL ) {
 		return;
 	}
 	if ( len == 1 ) {
-		madress[0] = ( byte ) ( val & ( unsigned long ) 0xFF );
+		m_address[0] = ( byte ) ( val & ( unsigned long ) 0xFF );
 	} else if ( len == 2 ) {
-		madress[0] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
-		madress[1] = ( byte ) ( val & ( unsigned long ) 0xFF );
+		m_address[0] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
+		m_address[1] = ( byte ) ( val & ( unsigned long ) 0xFF );
 	} else if ( len == 3 ) {
-		madress[0] = ( byte ) ( ( val >> 16 ) & ( unsigned long ) 0xFF );
-		madress[1] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
-		madress[2] = ( byte ) ( val & ( unsigned long ) 0xFF );
+		m_address[0] = ( byte ) ( ( val >> 16 ) & ( unsigned long ) 0xFF );
+		m_address[1] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
+		m_address[2] = ( byte ) ( val & ( unsigned long ) 0xFF );
 	} else if ( len == 4 ) {
-		madress[0] = ( byte ) ( ( val >> 24 ) & ( unsigned long ) 0xFF );
-		madress[1] = ( byte ) ( ( val >> 16 ) & ( unsigned long ) 0xFF );
-		madress[2] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
-		madress[3] = ( byte ) ( val & ( unsigned long ) 0xFF );
+		m_address[0] = ( byte ) ( ( val >> 24 ) & ( unsigned long ) 0xFF );
+		m_address[1] = ( byte ) ( ( val >> 16 ) & ( unsigned long ) 0xFF );
+		m_address[2] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
+		m_address[3] = ( byte ) ( val & ( unsigned long ) 0xFF );
 	}
 }
 
 // d: read 1 to 4 bytes in LSB-first byte order (least-significant byte first)
 static inline unsigned long memToValLSB( const void* ptr, unsigned int len )
 {
-	const byte* madress;
+	const byte* m_address;
 	unsigned long result;
 
-	madress = ( const byte* ) ptr;
+	m_address = ( const byte* ) ptr;
 	result = 0;
-	if ( madress == NULL ) {
+	if ( m_address == NULL ) {
 		return 0;
 	}
 	if ( len == 1 ) {
-		result = ( unsigned long ) madress[0];
+		result = ( unsigned long ) m_address[0];
 	} else if ( len == 2 ) {
-		result = ( unsigned long ) madress[0] |
-		         ( ( unsigned long ) madress[1] << 8 );
+		result = ( unsigned long ) m_address[0] |
+		         ( ( unsigned long ) m_address[1] << 8 );
 	} else if ( len == 3 ) {
-		result = ( unsigned long ) madress[0] |
-		         ( ( unsigned long ) madress[1] << 8 ) |
-		         ( ( unsigned long ) madress[2] << 16 );
+		result = ( unsigned long ) m_address[0] |
+		         ( ( unsigned long ) m_address[1] << 8 ) |
+		         ( ( unsigned long ) m_address[2] << 16 );
 	} else if ( len == 4 ) {
-		result = ( unsigned long ) madress[0] |
-		         ( ( unsigned long ) madress[1] << 8 ) |
-		         ( ( unsigned long ) madress[2] << 16 ) |
-		         ( ( unsigned long ) madress[3] << 24 );
+		result = ( unsigned long ) m_address[0] |
+		         ( ( unsigned long ) m_address[1] << 8 ) |
+		         ( ( unsigned long ) m_address[2] << 16 ) |
+		         ( ( unsigned long ) m_address[3] << 24 );
 	}
 	return result;
 }
@@ -226,26 +226,26 @@ static inline unsigned long memToValLSB( const void* ptr, unsigned int len )
 // d: write 1 to 4 bytes in LSB-first byte order (least-significant byte first)
 static inline void valToMemLSB( unsigned long val, void* ptr, unsigned int len )
 {
-	byte* madress;
+	byte* m_address;
 
-	madress = ( byte* ) ptr;
-	if ( madress == NULL ) {
+	m_address = ( byte* ) ptr;
+	if ( m_address == NULL ) {
 		return;
 	}
 	if ( len == 1 ) {
-		madress[0] = ( byte ) ( val & ( unsigned long ) 0xFF );
+		m_address[0] = ( byte ) ( val & ( unsigned long ) 0xFF );
 	} else if ( len == 2 ) {
-		madress[0] = ( byte ) ( val & ( unsigned long ) 0xFF );
-		madress[1] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
+		m_address[0] = ( byte ) ( val & ( unsigned long ) 0xFF );
+		m_address[1] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
 	} else if ( len == 3 ) {
-		madress[0] = ( byte ) ( val & ( unsigned long ) 0xFF );
-		madress[1] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
-		madress[2] = ( byte ) ( ( val >> 16 ) & ( unsigned long ) 0xFF );
+		m_address[0] = ( byte ) ( val & ( unsigned long ) 0xFF );
+		m_address[1] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
+		m_address[2] = ( byte ) ( ( val >> 16 ) & ( unsigned long ) 0xFF );
 	} else if ( len == 4 ) {
-		madress[0] = ( byte ) ( val & ( unsigned long ) 0xFF );
-		madress[1] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
-		madress[2] = ( byte ) ( ( val >> 16 ) & ( unsigned long ) 0xFF );
-		madress[3] = ( byte ) ( ( val >> 24 ) & ( unsigned long ) 0xFF );
+		m_address[0] = ( byte ) ( val & ( unsigned long ) 0xFF );
+		m_address[1] = ( byte ) ( ( val >> 8 ) & ( unsigned long ) 0xFF );
+		m_address[2] = ( byte ) ( ( val >> 16 ) & ( unsigned long ) 0xFF );
+		m_address[3] = ( byte ) ( ( val >> 24 ) & ( unsigned long ) 0xFF );
 	}
 }
 

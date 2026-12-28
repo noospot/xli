@@ -6,6 +6,9 @@
 //
 //
 
+#ifndef XLI_EXIF_C
+#define XLI_EXIF_C
+
 #include <libexif/exif-data.h>
 
 #include "xli.h"
@@ -123,3 +126,5 @@ Image* exif_rotation( Image* image, const strbyte* file )
 	}
 	return( image );
 }
+
+#endif // XLI_EXIF_C
