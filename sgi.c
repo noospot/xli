@@ -421,8 +421,8 @@ static void tellAboutSgi( const SgiHeader* hdr, const strbyte* name, const strby
 	printf( "\n" );
 	if ( sgiHasTitle( hdr->title ) ) {
 		printf( "title: \"%s\"", hdr->title );
+		printf( "\n" );
 	}
-	printf( "\n" );
 }
 
 // d: identify an SGI image file by checking header magic and printing metadata
