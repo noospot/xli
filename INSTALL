@@ -27,7 +27,7 @@ REQUIRED BUILD DEPENDENCIES
      zlib gz, zip              https://www.zlib.net/
 
      on a debian system, install optional build deps with:
-     apt install libjpeg-dev libjxl-dev libpng-dev libexif-dev libwebp-dev libtiff-dev zlib1g-dev
+     apt install libjpeg-dev libpng-dev libexif-dev libwebp-dev libtiff-dev zlib1g-dev
 
      verify the command pkgconf or pkg-conf is around.
 
@@ -44,13 +44,9 @@ CONFIGURE
      NO_UNCOMPRESS disable on-the fly decompression.
      default is to use 'uncompress' with .gz && .Z files, to change, those variables can be set/unset
 
-<<<<<<< HEAD
-     if some dependencies are missing, those variables can be commented/unset:
-     HAS_JPEG HAS_PNG HAS_TIFF HAS_WEBP HAS_EXIF
-=======
      if some dependencies are missing, those variables can be set/unset:
-     HAS_JPEG HAS_JXL HAS_PNG HAS_TIFF HAS_WEBP HAS_EXIF
->>>>>>> 774b2e1 (distinct required/optional)
+
+     HAS_JPEG HAS_PNG HAS_TIFF HAS_WEBP HAS_EXIF
 
      It maybe will matter changing some other variables to adapt to the system, as PKG_CONFIG, INSTALLDIR...
 
