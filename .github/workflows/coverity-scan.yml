@@ -35,7 +35,7 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No changes since the last successful Coverity scan."
+            echo "No changes since last successful Coverity scan."
           fi
 
       - name: Install build dependencies
