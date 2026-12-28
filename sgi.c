@@ -30,24 +30,26 @@
 	#define SGI_MAX_HEIGHT       65535    // sgi type limit
 #endif
 
+
 typedef struct {
-	unsigned short magic;
-	byte storage;
-	byte bpc;
-	unsigned short dimension;
-	unsigned short xsize;
-	unsigned short ysize;
-	unsigned short zsize;
-	unsigned int reserved0;
-	long pixmin;
-	long pixmax;
-	long colormap;
-	long reserved1;  // reserved
-	strbyte title[SGI_NAME_LEN + 1];
-	byte reserved5;
-	unsigned short reserved2;
-	unsigned int reserved3;
+	unsigned short magic;		 // SGI magic number (474, big-endian)
+	byte storage;			 // compression mode: 0 = verbatim, 1 = RLE
+	byte bpc;			 // bytes per channel sample (1 or 2)
+	unsigned short dimension;	 // image rank: 1 = scanline, 2 = plane, 3 = stack
+	unsigned short xsize;		 // image width in pixels
+	unsigned short ysize;		 // image height in pixels
+	unsigned short zsize;		 // number of channels (1, 3, or 4)
+	unsigned int reserved0;		 // reserved
+	long pixmin;			 // minimum pixel value in file
+	long pixmax;			 // maximum pixel value in file
+	long colormap;			 // colormap mode: 0 = normal, 1 = dithered, 2 = screen, 3 = colormap
+	long reserved1;			 // reserved
+	strbyte title[SGI_NAME_LEN + 1]; // NUL-terminated image title buffer
+	byte reserved5;			 // reserved
+	unsigned short reserved2;	 // reserved
+	unsigned int reserved3;		 // reserved
 } SgiHeader;
+
 
 // d: skip n bytes forward from current ZFILE position
 // args: zf - open stream, n - number of bytes to skip
@@ -120,9 +122,13 @@ static bool sgiHasTitle( const strbyte* title )
 	return ( FALSE );
 }
 
+
 // d: load and validate 512-byte SGI header
-// args: zf - open stream, hdr - output header, check_only - skip strict validation, verbose - log errors
-static bool sgiReadHeader( ZFILE* zf, SgiHeader* hdr, bool check_only, bool verbose )
+// args: zf - open stream,
+// hdr - output header,
+// check_only - skip strict validation,
+// verbose - log errors
+static bool sgiGetHeader( ZFILE* zf, SgiHeader* hdr, bool check_only, bool verbose )
 {
 	byte raw[SGI_HDR_SIZE];
 	int got;
@@ -202,6 +208,7 @@ static bool sgiReadHeader( ZFILE* zf, SgiHeader* hdr, bool check_only, bool verb
 	return ( TRUE );
 }
 
+
 // d: describe SGI channel/colormap layout
 // args: hdr - validated SGI header, out - destination buffer, out_sz - buffer size
 static void sgiColorDesc( const SgiHeader* hdr, strbyte* out, size_t out_sz )
@@ -225,6 +232,7 @@ static void sgiColorDesc( const SgiHeader* hdr, strbyte* out, size_t out_sz )
 	}
 	snprintf( out, out_sz, "%u-channel", ( unsigned int ) hdr->zsize );
 }
+
 
 // d: decode one 8-bit SGI RLE scanline into planar row
 // args: plane - output row, width - pixel count, rle_buf - packet bytes, rle_len - packet length
@@ -287,6 +295,7 @@ static bool sgiRleRow8( byte* plane, unsigned int width, const byte* rle_buf, un
 	return ( TRUE );
 }
 
+
 // d: decode one 16-bit big-endian SGI RLE scanline scaled to 8-bit planar row
 // args: plane - output row, width - pixel count, rle_buf - packet bytes, rle_len - packet length
 static bool sgiRleRow16( byte* plane, unsigned int width, const byte* rle_buf, unsigned long rle_len )
@@ -348,6 +357,7 @@ static bool sgiRleRow16( byte* plane, unsigned int width, const byte* rle_buf, u
 	return ( TRUE );
 }
 
+
 // d: read exact byte count from ZFILE in bounded chunks
 // args: zf - open stream, dst - destination buffer, nbytes - byte count
 static bool sgiReadExact( ZFILE* zf, byte* dst, unsigned long nbytes )
@@ -373,43 +383,64 @@ static bool sgiReadExact( ZFILE* zf, byte* dst, unsigned long nbytes )
 	return ( TRUE );
 }
 
-// d: identify an SGI image file with dimensions, color model, bit depth, and storage
-// args: fullname - path to file, name - display name
-int sgiIdent( strbyte* fullname, strbyte* name )
+// d: print SGI header metadata identically for identify and verbose load paths
+// args: hdr - parsed SGI header, name - display name or path, indent - prefix spaces
+static void tellAboutSgi( const SgiHeader* hdr, const strbyte* name, const strbyte* indent )
 {
-	ZFILE* zf;
-	SgiHeader hdr;
 	strbyte colordesc[64];
 	const strbyte* storage_str;
+	bool has_alpha;
+	bool is_cmap;
 
-	zf = zopen( fullname );
-	if ( !zf ) {
-		return ( 0 );
-	}
-	if ( !sgiReadHeader( zf, &hdr, TRUE, FALSE ) ) {
-		zclose( zf );
-		return ( 0 );
-	}
+	is_cmap = ( hdr->colormap != ( long ) SGI_CMAP_NORMAL );
+	has_alpha = ( !is_cmap && hdr->dimension == 3 && hdr->zsize >= 4 );
 
-	sgiColorDesc( &hdr, colordesc, sizeof( colordesc ) );
-	if ( hdr.storage == ( byte ) SGI_STORAGE_RLE ) {
+	sgiColorDesc( hdr, colordesc, sizeof( colordesc ) );
+	if ( hdr->storage == ( byte ) SGI_STORAGE_RLE ) {
 		storage_str = "RLE";
-	} else if ( hdr.storage == ( byte ) SGI_STORAGE_VERBATIM ) {
+	} else if ( hdr->storage == ( byte ) SGI_STORAGE_VERBATIM ) {
 		storage_str = "verbatim";
 	} else {
 		storage_str = "unknown-storage";
 	}
 
-	printf( "%s is a %ux%u SGI image, %s, %s",
+	printf( "%s%s is a %ux%u SGI image, %s, %u-bit, %s",
+	        indent,
 	        name,
-	        ( unsigned int ) hdr.xsize,
-	        ( unsigned int ) hdr.ysize,
+	        ( unsigned int ) hdr->xsize,
+	        ( unsigned int ) hdr->ysize,
 	        colordesc,
+	        ( unsigned int ) hdr->bpc * 8U,
 	        storage_str );
-	if ( sgiHasTitle( hdr.title ) ) {
-		printf( ", \"%s\"", hdr.title );
+	if ( has_alpha ) {
+		printf( ", alpha" );
+	}
+	if ( is_cmap ) {
+		printf( ", cmap" );
+	}
+	if ( sgiHasTitle( hdr->title ) ) {
+		printf( ", \"%s\"", hdr->title );
 	}
 	printf( "\n" );
+}
+
+// d: identify an SGI image file by checking header magic and printing metadata
+// args: fullname - path to file, name - display name
+int sgiIdent( strbyte* fullname, strbyte* name )
+{
+	ZFILE* zf;
+	SgiHeader hdr;
+
+	zf = zopen( fullname );
+	if ( !zf ) {
+		return ( 0 );
+	}
+	if ( !sgiGetHeader( zf, &hdr, TRUE, FALSE ) ) {
+		zclose( zf );
+		return ( 0 );
+	}
+
+	tellAboutSgi( &hdr, name, "" );
 	zclose( zf );
 	return ( 1 );
 }
@@ -439,7 +470,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	if ( !zf ) {
 		return ( NULL );
 	}
-	if ( !sgiReadHeader( zf, &hdr, FALSE, verbose ) ) {
+	if ( !sgiGetHeader( zf, &hdr, FALSE, verbose ) ) {
 		zclose( zf );
 		return ( NULL );
 	}
@@ -787,8 +818,7 @@ Image* sgiLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	}
 
 	if ( verbose ) {
-		printf( "  %s is a %ux%u %u-channel SGI image\n",
-		        fullname, w, h, zc );
+		tellAboutSgi( &hdr, fullname, "  " );
 	}
 
 	zclose( zf );
