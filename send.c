@@ -322,7 +322,7 @@ static Image* adaptImageForVisual( Image* image, Image* orig_image, Visual* visu
 						image = dimage;
 						if ( GAMMA_NOT_EQUAL( display_gamma, image->gamma ) ) {
 							float tmpf ;
-							if ( image->gamma > 0) {
+							if ( image->gamma > 0 ) {
 								tmpf = display_gamma / image->gamma;
 							} else {
 								tmpf = 1.0;

@@ -166,7 +166,7 @@ void gammacorrect( Image* image, float dest_gam, unsigned int verbose )
 	}
 
 	float tmpf ;
-	if ( image->gamma >0) {
+	if ( image->gamma >0 ) {
 		tmpf = dest_gam / image->gamma;
 	} else {
 		tmpf = 1.0;
@@ -511,14 +511,14 @@ void gray( Image* image, int verbose )
 
 		case MB_TRUE: {
 
-			if ( image->pixlen != 3 
-			|| !imageReady( image, 3, &size ) ) {
+			if ( image->pixlen != 3
+			      || !imageReady( image, 3, &size ) ) {
 				if ( verbose ) {
 					fprintf( stderr,"bright gray(): pixlen/imageReady error \n" );
 				}
 				return;
 			}
-			
+
 			destptr = image->data;
 
 			size_t i = 0;

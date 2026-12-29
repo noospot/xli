@@ -230,7 +230,7 @@ static int saParseXColor( DisplayInfo* dinfo, strbyte* spec, XColor* xcolor )
 			if ( n < sizeof( lower_symbol ) ) {
 				i = 0;
 				while ( i < n ) {
-					lower_symbol[i] = tolower( (byte)spec[i] );
+					lower_symbol[i] = tolower( ( byte )spec[i] );
 					i = i + 1;
 				}
 				lower_symbol[n] = '\0';
