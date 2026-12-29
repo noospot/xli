@@ -16,7 +16,7 @@ static bool binaryStride( unsigned int width, unsigned int* out_stride )
 {
 	unsigned int bytes;
 
-	// reject degenerate width or missing output pointer
+	// reject 0 width or missing out_stride
 	if ( width == 0 || out_stride == NULL ) {
 		return ( false );
 	}
@@ -120,8 +120,8 @@ static void fill_2c( Image* image, unsigned int fx, unsigned int fy,
 			}
 		}
 
-		row += linelen;
-		y += 1;
+		row = row + linelen;
+		y = y + 1;
 	}
 }
 
@@ -129,12 +129,14 @@ static void fill_2c( Image* image, unsigned int fx, unsigned int fy,
 static void fill_cmap_true( Image* image, unsigned int fx, unsigned int fy,
                             unsigned int fw, unsigned int fh, Pixel pixval )
 {
-	unsigned int pixlen = image->pixlen;
+	unsigned int pixlen;
 	unsigned int linelen;
 	unsigned int offset;
 	unsigned int span_bytes;
+	unsigned int y;
 	byte* row;
 
+	pixlen = image->pixlen;
 	// TODO: confirm max pixlen from xli.h and widen pixel_buf if needed
 	if ( pixlen == 0 || pixlen > 8 ) {
 		return;
@@ -161,7 +163,9 @@ static void fill_cmap_true( Image* image, unsigned int fx, unsigned int fy,
 
 	// fast path for 1-byte indexed/grayscale pixels
 	if ( pixlen == 1 ) {
-		byte fillval = ( byte )pixval;
+		byte fillval;
+
+		fillval = ( byte )pixval;
 		// single memset when filling full scanline widths
 		if ( fx == 0 && fw == image->width ) {
 			memset( image->data + ( ( size_t )linelen * ( size_t )fy ),
@@ -169,15 +173,17 @@ static void fill_cmap_true( Image* image, unsigned int fx, unsigned int fy,
 			return;
 		}
 		row = image->data + ( ( size_t )linelen * ( size_t )fy ) + offset;
+		y = 0;
 		// fill each clipped scanline span
-		for ( unsigned int y = 0; y < fh; y += 1 ) {
+		while ( y < fh ) {
 			memset( row, ( int )fillval, ( size_t )fw );
-			row += linelen;
+			row = row + linelen;
+			y = y + 1;
 		}
 		return;
 	}
 
-	// encode pixel once, fill first row span, then duplicate rows
+	// encode pixel once, fill initial row span, then duplicate rows
 	{
 		byte pixel_buf[8];
 		unsigned int x;
@@ -185,13 +191,17 @@ static void fill_cmap_true( Image* image, unsigned int fx, unsigned int fy,
 		valToMem( pixval, pixel_buf, pixlen );
 		row = image->data + ( ( size_t )linelen * ( size_t )fy ) + offset;
 
-		// populate the first scanline span
-		for ( x = 0; x < fw; x += 1 ) {
+		x = 0;
+		// scanline span
+		while ( x < fw ) {
 			memcpy( row + ( ( size_t )x * ( size_t )pixlen ), pixel_buf, ( size_t )pixlen );
+			x = x + 1;
 		}
-		// copy the first scanline span down remaining rows
-		for ( unsigned int y = 1; y < fh; y += 1 ) {
+		y = 1;
+		// copy scanline span down remaining rows
+		while ( y < fh ) {
 			memcpy( row + ( ( size_t )y * ( size_t )linelen ), row, ( size_t )span_bytes );
+			y = y + 1;
 		}
 	}
 }
@@ -244,3 +254,4 @@ void fill( Image* image, unsigned int fx, unsigned int fy,
 			return;
 	}
 }
+
