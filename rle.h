@@ -144,7 +144,7 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline );
 
 
 // dither globals
-extern int dith_levels;	// target effective number of levels, default = 128
+extern int dith_levels;	// dest effective number of levels, default = 128
 extern int dith_np2;	// set non-zero to use non-power_of_2 matrix size
 extern int dith_size;	// effective size of the dither matrix chosen
 

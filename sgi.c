@@ -76,9 +76,9 @@ static bool sgiSkipBytes( ZFILE* zf, unsigned long n )
 	return ( TRUE );
 }
 
-// d: reopen ZFILE and advance to target_off byte offset
-// args: fullname - file path, old_zf - previous stream, target_off - byte offset
-static ZFILE* sgiSeekReStart( strbyte* fullname, ZFILE* old_zf, unsigned long target_off )
+// d: reopen ZFILE and advance to dest_off byte offset
+// args: fullname - file path, old_zf - previous stream, dest_off - byte offset
+static ZFILE* sgiSeekReStart( strbyte* fullname, ZFILE* old_zf, unsigned long dest_off )
 {
 	ZFILE* fresh;
 
@@ -88,8 +88,8 @@ static ZFILE* sgiSeekReStart( strbyte* fullname, ZFILE* old_zf, unsigned long ta
 	if ( !fresh ) {
 		return ( NULL );
 	}
-	if ( target_off > 0 ) {
-		if ( !sgiSkipBytes( fresh, target_off ) ) {
+	if ( dest_off > 0 ) {
+		if ( !sgiSkipBytes( fresh, dest_off ) ) {
 			zclose( fresh );
 			return ( NULL );
 		}

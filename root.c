@@ -100,7 +100,7 @@ static bool extractFormat32Identifier( const byte* window_attributes, unsigned l
 // - Adds a property containing an XID of the client so resources can
 //   later be terminated.
 
-// d: allocate retained dummy pixmap and record its identifier on target surface
+// d: allocate retained dummy pixmap and record its identifier on dest surface
 static void retainSurfaceState( Display* display, Window surface, Atom prop_key )
 {
 	Pixmap pixmap;
@@ -125,7 +125,7 @@ static void retainSurfaceState( Display* display, Window surface, Atom prop_key 
 	                 PropModeReplace, ( byte* ) &prop_value, ROOTC_PROP_ITEMS_32 );
 }
 
-// d: reclaim prior retained client state registered on target surface
+// d: reclaim prior retained client state registered on dest surface
 static void reclaimPriorState( Display* display, Window surface, Atom prop_key,
                                TerminatedRegistry* registry )
 {
@@ -206,7 +206,7 @@ static void reclaimPriorState( Display* display, Window surface, Atom prop_key,
 }
 
 // d: clear prior Esetroot property without terminating external retained clients
-static void clearEsetrootProperty( Display* display, Window target, Atom esetroot_key )
+static void clearEsetrootProperty( Display* display, Window dest, Atom esetroot_key )
 {
 	byte* window_attributes;
 	Atom actual_type;
@@ -215,7 +215,7 @@ static void clearEsetrootProperty( Display* display, Window target, Atom esetroo
 	unsigned long bytes_remaining;
 	int status;
 
-	if ( display == NULL || target == None || esetroot_key == None ) {
+	if ( display == NULL || dest == None || esetroot_key == None ) {
 		return;
 	}
 
@@ -226,7 +226,7 @@ static void clearEsetrootProperty( Display* display, Window target, Atom esetroo
 	bytes_remaining = 0;
 
 	// delete stale property metadata without tearing down another client's connection
-	status = XGetWindowProperty( display, target, esetroot_key,
+	status = XGetWindowProperty( display, dest, esetroot_key,
 	                             0, ROOTC_PROP_ITEMS_32, True,
 	                             XA_PIXMAP, &actual_type, &format,
 	                             &count, &bytes_remaining, &window_attributes );
@@ -239,13 +239,13 @@ static void clearEsetrootProperty( Display* display, Window target, Atom esetroo
 }
 
 // d: publish retained pixmap identifiers for Esetroot pseudo-transparency
-static void publishEsetrootState( Display* display, Window target, Pixmap pixmap )
+static void publishEsetrootState( Display* display, Window dest, Pixmap pixmap )
 {
 	Atom root_pmap_key;
 	Atom esetroot_key;
 	unsigned long slot;
 
-	if ( display == NULL || target == None || pixmap == None ) {
+	if ( display == NULL || dest == None || pixmap == None ) {
 		return;
 	}
 
@@ -257,14 +257,14 @@ static void publishEsetrootState( Display* display, Window target, Pixmap pixmap
 		return;
 	}
 
-	clearEsetrootProperty( display, target, esetroot_key );
+	clearEsetrootProperty( display, dest, esetroot_key );
 
 	// publish the retained pixmap identifier under both atoms
 	slot = ( unsigned long ) pixmap;
-	XChangeProperty( display, target, root_pmap_key, XA_PIXMAP,
+	XChangeProperty( display, dest, root_pmap_key, XA_PIXMAP,
 	                 ROOTC_PROP_FORMAT_32, PropModeReplace,
 	                 ( byte* ) &slot, ROOTC_PROP_ITEMS_32 );
-	XChangeProperty( display, target, esetroot_key, XA_PIXMAP,
+	XChangeProperty( display, dest, esetroot_key, XA_PIXMAP,
 	                 ROOTC_PROP_FORMAT_32, PropModeReplace,
 	                 ( byte* ) &slot, ROOTC_PROP_ITEMS_32 );
 }
@@ -332,7 +332,7 @@ static Window resolveVirtualSurface( Display* display, Window apex )
 	return ( resolved );
 }
 
-// d: load an Image onto the base or target surface with deduplicated reclamation
+// d: load an Image onto the base or dest surface with deduplicated reclamation
 void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 {
 	Display* display;
@@ -340,7 +340,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	Pixmap pixmap;
 	XImageInfo* ximageinfo;
 	Atom retain_key;
-	Window target;
+	Window dest;
 	TerminatedRegistry registry;
 
 	if ( dinfo == NULL || dinfo->disp == NULL || image == NULL ) {
@@ -354,14 +354,14 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	memset( &registry, 0, sizeof( registry ) );
 
 	if ( globals.dest_window ) {
-		target = ( Window ) globals.dest_window;
+		dest = ( Window ) globals.dest_window;
 	} else {
 		// added for window managers following the virtual surface convention
-		target = resolveVirtualSurface( display, RootWindow( display, screen_idx ) );
+		dest = resolveVirtualSurface( display, RootWindow( display, screen_idx ) );
 	}
 
 	retain_key = XInternAtom( display, ROOTC_RETAIN_PROP_NAME, False );
-	reclaimPriorState( display, target, retain_key, &registry );
+	reclaimPriorState( display, dest, retain_key, &registry );
 
 	ximageinfo = imageToXImage( display, screen_idx,
 	                            DefaultVisual( display, screen_idx ),
@@ -371,7 +371,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 		fprintf( stderr, "Cannot convert Image to XImage\n" );
 		exit( 1 );
 	}
-	pixmap = ximageToPixmap( display, target, ximageinfo );
+	pixmap = ximageToPixmap( display, dest, ximageinfo );
 	if ( pixmap == None ) {
 		fprintf( stderr, "Cannot create background (not enough resources, sorry)\n" );
 		ximageinfo->rootimage = TRUE;
@@ -388,15 +388,15 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 		exit( 1 );
 	}
 
-	XSetWindowBackgroundPixmap( display, target, pixmap );
-	XClearWindow( display, target );
+	XSetWindowBackgroundPixmap( display, dest, pixmap );
+	XClearWindow( display, dest );
 	ximageinfo->rootimage = TRUE;	// make sure colors aren't freed
 	freeXImage( image, ximageinfo );
 
 	// do not lock resources or publish Esetroot atoms when drawing on an external window
 	if ( globals.dest_window == 0 ) {
-		publishEsetrootState( display, target, pixmap );
-		retainSurfaceState( display, target, retain_key );
+		publishEsetrootState( display, dest, pixmap );
+		retainSurfaceState( display, dest, retain_key );
 		XSetCloseDownMode( display, RetainPermanent );
 		XSync( display, False );
 	} else {

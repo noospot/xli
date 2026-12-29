@@ -31,18 +31,18 @@ void xliDefaultDispinfo( DisplayInfo* dinfo )
 bool xliOpenDisplay( DisplayInfo* dinfo, strbyte* name )
 {
 	Display* disp;
-	const strbyte* target;
+	const strbyte* dest;
 	int scrn;
 
 	if ( dinfo == NULL ) {
 		return FALSE;
 	}
 	if ( globals.dname != NULL ) {
-		target = globals.dname;
+		dest = globals.dname;
 	} else {
-		target = name;
+		dest = name;
 	}
-	disp = XOpenDisplay( target );
+	disp = XOpenDisplay( dest );
 	if ( disp == NULL ) {
 		return FALSE;      // failed
 	}

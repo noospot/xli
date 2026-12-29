@@ -172,7 +172,7 @@ void loadPathsAndExts( void )
 #endif
 }
 
-// d: verify target stat entry is not a directory and is readable
+// d: verify dest stat entry is not a directory and is readable
 static int fileIsOk( strbyte* fullname, struct stat* sbuf )
 {
 	unsigned int mode_fmt = ( unsigned int ) ( sbuf->st_mode & S_IFMT );

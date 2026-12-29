@@ -83,7 +83,7 @@ static void initRuntimeGlobals( strbyte* argv0 )
 
 
 // d: initialize an ImageOptions record to default values
-// args: opts - target option structure to initialize
+// args: opts - dest option structure to initialize
 static inline void initImageOptions( ImageOptions* opts )
 {
 	if ( opts == NULL ) {
@@ -148,7 +148,7 @@ static void initPersistOptions( ImageOptions* persist_ops )
 
 
 // deal with unsigned arithmetic problems
-// args: tspan - target span, sspan - source span
+// args: tspan - dest span, sspan - source span
 static inline int scentre( unsigned tspan, unsigned sspan )
 {
 	return ( int ) ( ( ( long ) tspan - ( long ) sspan ) / 2 );
@@ -204,7 +204,7 @@ static void installSignalHandlers( void )
 
 
 // d: copy persistent options onto a newly recorded image entry
-// args: dst - target image options, src - persistent source options
+// args: dst - dest image options, src - persistent source options
 static void applyPersistentOptions( ImageOptions* dst, const ImageOptions* src )
 {
 	dst->border = src->border;

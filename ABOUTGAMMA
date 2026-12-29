@@ -10,7 +10,7 @@ neutral tone, modern filetypes, LCD/OLED displays, and sRGB/HDR
 Overview of Gamma
 -----------------
 
-Beyond differences in file formats (e.g., GIF, JPEG, TIFF, PNG, AVIF),
+Beyond differences in file filetypes (e.g., GIF, JPEG, TIFF, PNG, AVIF),
 several technical properties govern digital image rendering, with gamma
 correction and electro-optical transfer functions playing a central
 role. Images retrieved from networks or shared across platforms
@@ -20,7 +20,7 @@ or washed out. These variations reflect differences in gamma encoding,
 display calibration, and color profile handling.
 
 
-The Need for Gamma Correction and Transfer Functions
+The Need for Gamma Correction and Mapping Functions
 ----------------------------------------------------
 
 Gamma correction addresses both the historical electrical
@@ -55,7 +55,7 @@ with the human eye's logarithmic sensitivity to dark tones.
    emulate the legacy CRT power response through standardized Electro-
    Optical Transfer Functions (EOTFs). sRGB defines a piecewise curve
    closely approximating a power-law gamma of 2.2, whereas broadcast
-   Rec. 709 / BT.1886 targets an effective display gamma of 2.4.
+   Rec. 709 / BT.1886 specifies an effective display gamma of 2.4.
 
 * High Dynamic Range (HDR / PQ & HLG): HDR displays employ specialized
    transfer functions spanning wide luminance ranges (up to 10,000
@@ -90,17 +90,17 @@ Three primary factors contribute to tonal discrepancies across systems:
 1. Viewing applications or operating system compositors that ignore
    color profiles or apply incompatible transfer functions.
 
-2. Image file formats that lack a standardized transfer specification or
+2. Image file filetypes that lack a standardized transfer specification or
    omit color space metadata.
 
 3. Images generated or exported with inconsistent gamma assumptions
    across uncalibrated workflows.
 
-Historically, formats such as the Utah Raster Toolkit (.rle) introduced
+Historically, filetypes such as the Utah Raster Toolkit (.rle) introduced
 fields to record image gamma, while the early 1992 JFIF (JPEG)
 specification originally specified linear data (gamma 1.0)--a convention
 rarely followed in practice, as 8-bit JPEG quantization exhibits severe
-shadow banding without perceptual gamma encoding. Modern image formats
+shadow banding without perceptual gamma encoding. Modern image filetypes
 address these requirements through explicit gamma metadata, embedded ICC
 color profiles, or standardized transfer functions:
 
@@ -121,11 +121,11 @@ color profiles, or standardized transfer functions:
    high floating-point bit depths for visual effects and compositing
    workflows.
 
-Image loaders such as xli support independent configuration for both
+Some Image loaders such as xli support independent configuration for both
 monitor gamma and individual image gamma values. Command-line utilities
 (such as the Netpbm toolkit) also provide gamma adjustment, requiring
 manual calculation of the combined factor across existing image gamma
-removal and target display gamma application. Modern color-managed
+removal and display gamma application. Other color-managed
 applications instead read embedded ICC profiles or CICP tags and
 automatically transform pixel values for the connected LCD or OLED
 display.
@@ -161,7 +161,7 @@ Determining Image Gamma
 -----------------------
 
 Identifying an image's native transfer function relies on metadata
-inspection and format conventions:
+inspection and standard conventions:
 
 * Standard 8-bit images (.jpg, .png, .webp, .gif): Modern files almost
    universally use sRGB (approximate gamma 2.2) or Display P3 unless an
@@ -188,7 +188,7 @@ distinguishes encoding types:
 Trade-offs of Linear vs. Gamma-Corrected Storage
 ------------------------------------------------
 
-Distribution formats (such as web images and broadcast/streaming video)
+Distribution standards (such as web images and broadcast/streaming video)
 favor non-linear encoding (sRGB, gamma 2.2/2.4, PQ, or HLG) for storage
 efficiency. Given the human visual system's heightened sensitivity to
 subtle variations in dark tones relative to bright highlights, non-
@@ -200,11 +200,11 @@ blending, or color grading) directly on gamma-encoded values introduces
 mathematical distortion and dark edge artifacts. Precision processing
 relies on converting non-linear data into high-precision linear space
 (16-bit integer or 16/32-bit floating point) prior to manipulation,
-followed by re-encoding to the target display transfer function.
+followed by re-encoding to the destination display transfer function.
 
 Modern imaging pipelines integrate both representations: scene-linear
-floating-point formats (such as OpenEXR) serve production and
-compositing stages, while standardized non-linear formats (such as sRGB
+floating-point standards (such as OpenEXR) serve production and
+compositing stages, while standardized non-linear standards (such as sRGB
 or PQ/HLG with ICC/CICP metadata) serve final distribution.
 
 ########################################################################
