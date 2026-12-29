@@ -12,7 +12,7 @@ Overview of Gamma
 
 Beyond differences in file filetypes (e.g., GIF, JPEG, TIFF, PNG, AVIF),
 several technical properties govern digital image rendering, with gamma
-correction and electro-optical transfer functions playing a central
+correction and electro-optical mapping functions playing a central
 role. Images retrieved from networks or shared across platforms
 frequently exhibit varying brightness across viewing programs: some
 render with accurate tonal balance, while others appear excessively dark
@@ -46,7 +46,7 @@ display balances the monitor's response curve:
     gamma_corrected_image = image ^ (1 / crt_gamma)
 
 Modern flat-panel displays (LCD and OLED) differ physically from analog
-CRT electron guns, yet their design incorporates non-linear transfer
+CRT electron guns, yet their design incorporates non-linear mapping
 functions across two key dimensions: backward compatibility with
 existing media ecosystems, and perceptual bit-depth efficiency aligned
 with the human eye's logarithmic sensitivity to dark tones.
@@ -58,7 +58,7 @@ with the human eye's logarithmic sensitivity to dark tones.
    Rec. 709 / BT.1886 specifies an effective display gamma of 2.4.
 
 * High Dynamic Range (HDR / PQ & HLG): HDR displays employ specialized
-   transfer functions spanning wide luminance ranges (up to 10,000
+   mapping functions spanning wide luminance ranges (up to 10,000
    nits). Perceptual Quantizer (PQ, SMPTE ST 2084) maps absolute
    luminance levels to human contrast sensitivity, while Hybrid Log-
    Gamma (HLG) pairs a lower-luminance gamma segment with a logarithmic
@@ -69,14 +69,14 @@ Sources of Inconsistency
 ------------------------
 
 Rendering inconsistencies arise across multiple pipeline stages,
-including transfer-function mismatches, ignored color metadata, and
+including mapping-function mismatches, ignored color metadata, and
 uncalibrated encoding workflows:
 
 * Double correction: Applying gamma encoding to an already sRGB- or
    gamma-encoded image compounds the non-linear curve, yielding washed-
    out shadows and reduced contrast.
 
-* Mismatched transfer functions: Outputting linear data without an EOTF
+* Mismatched mapping functions: Outputting linear data without an EOTF
    produces overly dark midtones, while presenting HDR (PQ/HLG) signals
    on an SDR display without tone mapping clips highlights and distorts
    contrast.
@@ -88,9 +88,9 @@ Factors Behind Gamma Discrepancies
 Three primary factors contribute to tonal discrepancies across systems:
 
 1. Viewing applications or operating system compositors that ignore
-   color profiles or apply incompatible transfer functions.
+   color profiles or apply incompatible mapping functions.
 
-2. Image file filetypes that lack a standardized transfer specification or
+2. Image file filetypes that lack a standardized mapping specification or
    omit color space metadata.
 
 3. Images generated or exported with inconsistent gamma assumptions
@@ -102,7 +102,7 @@ specification originally specified linear data (gamma 1.0)--a convention
 rarely followed in practice, as 8-bit JPEG quantization exhibits severe
 shadow banding without perceptual gamma encoding. Modern image filetypes
 address these requirements through explicit gamma metadata, embedded ICC
-color profiles, or standardized transfer functions:
+color profiles, or standardized mapping functions:
 
 * PNG (.png): Provides a dedicated gAMA chunk to store the image's gamma
    value, alongside cHRM and iCCP chunks for full color management.
@@ -114,7 +114,7 @@ color profiles, or standardized transfer functions:
    (approximate gamma 2.2).
 
 * AVIF (.avif) and HEIF (.heif): Utilize Coding-Independent Code Points
-   (CICP) metadata to signal standardized transfer functions (such as
+   (CICP) metadata to signal standardized mapping functions (such as
    sRGB, PQ, or HLG).
 
 * OpenEXR (.exr): Standardizes on linear light storage (gamma 1.0) at
@@ -160,7 +160,7 @@ standardized ICC/HDR test patterns.
 Determining Image Gamma
 -----------------------
 
-Identifying an image's native transfer function relies on metadata
+Identifying an image's native mapping function relies on metadata
 inspection and standard conventions:
 
 * Standard 8-bit images (.jpg, .png, .webp, .gif): Modern files almost
@@ -168,7 +168,7 @@ inspection and standard conventions:
    embedded ICC profile or gAMA chunk specifies otherwise.
 
 * High-bit-depth HDR images (.avif, .heif, .jxl): Signal PQ or HLG
-   transfer functions via CICP metadata.
+   mapping functions via CICP metadata.
 
 * Scene-linear floating-point images (.exr, .hdr): Store linear light
    values (gamma 1.0) for compositing and lighting calculations.
@@ -200,7 +200,7 @@ blending, or color grading) directly on gamma-encoded values introduces
 mathematical distortion and dark edge artifacts. Precision processing
 relies on converting non-linear data into high-precision linear space
 (16-bit integer or 16/32-bit floating point) prior to manipulation,
-followed by re-encoding to the destination display transfer function.
+followed by re-encoding to the destination display mapping function.
 
 Modern imaging pipelines integrate both representations: scene-linear
 floating-point standards (such as OpenEXR) serve production and
