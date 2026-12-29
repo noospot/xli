@@ -15,7 +15,7 @@ typedef struct {
 	int reserved;    // reserved
 } xliXColorTableEntry;
 
-xliXColorTableEntry xliXColorTable[] = {
+static const xliXColorTableEntry xliXColorTable[] = {
 	{ "snow", 255, 250, 250, 255, 0},
 	{ "ghost white", 248, 248, 255, 255, 0},
 	{ "ghostwhite", 248, 248, 255, 255, 0},
