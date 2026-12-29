@@ -3,7 +3,7 @@
 // finds which option in an array an argument matches
 //
 //
-// 2026 xli authors
+// 1993-2027 xli authors
 // 19891003 Copyright 1989 Jim Frost. See file "copyright.h".
 //
 
