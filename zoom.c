@@ -4,9 +4,9 @@
 //
 //
 //
-// 
 //
-// 
+//
+//
 //
 
 #include "xli.h"
@@ -41,7 +41,7 @@ static void copyCMapEntries( const rgb_cmap_t* src, rgb_cmap_t* dst )
 
 // d: augment title safely when oimage->title may be NULL
 static void ZoomTitle( strbyte* buf, size_t bufsize, const Image* oimage,
-                             unsigned int xzoom, unsigned int yzoom, bool changetitle )
+                       unsigned int xzoom, unsigned int yzoom, bool changetitle )
 {
 	const strbyte* title;
 

@@ -5,7 +5,7 @@
 // 19901008 mfc
 // 19890310 Copyright 1989, 1990, 1991 Jim Frost, see file "copyright.h"
 //
-
+//
 
 
 #include "xli.h"
@@ -33,13 +33,10 @@ static void delayAlarmHandler( int sig_no )
 // - mfc 90/10/08
 static int getNextEventWithTimeout( Display* disp, XEvent* event )
 {
-
-
 	fd_set rmask;
 	int nfound;
 
 	// force any output to occur before we set & spin
-
 	XFlush( disp );
 
 	// wait for alarm
@@ -544,9 +541,9 @@ static void selectVisualForImage( Display* disp, int scrn, Image* image,
 
 // d: configure image subwindow attributes for backing-store or tiled pixmap mode
 static void configureImageWindowAttributes( Display* disp, int scrn, Window win,
-                                            Pixmap pixmap, int backing_cap,
-                                            const XImageInfo* xii,
-                                            XSetWindowAttributes* swa_img )
+            Pixmap pixmap, int backing_cap,
+            const XImageInfo* xii,
+            XSetWindowAttributes* swa_img )
 {
 	unsigned int wa_mask_img;
 
@@ -918,7 +915,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	setWindowSizeHints( disp, ViewportWin, ImageWindow, image, winx, winy,
 	                    winwidth, winheight, user_geometry, user_sized );
 
-	// only run on initial window 	
+	// only run on initial window
 	if ( !paint ) {
 		XWMHints wmh;
 		XSetCommand( disp, ViewportWin, argv, argc );

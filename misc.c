@@ -95,7 +95,7 @@ void internalError( int sig )
 
 void version( void )
 {
-	printf( "xli version %s.%s.%s  Copyright (c) %s %s\n", XLI_VERSION, XLI_PATCHLEVEL, XLI_REVISION, XLI_YEARS, XLI_AUTHORS);
+	printf( "xli version %s.%s.%s  Copyright (c) %s %s\n", XLI_VERSION, XLI_PATCHLEVEL, XLI_REVISION, XLI_YEARS, XLI_AUTHORS );
 }
 
 
