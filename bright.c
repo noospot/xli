@@ -80,7 +80,7 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 		case MB_CMAP:
 			if ( !cmapReady( image ) ) {
 				if ( verbose ) {
-					printf( "failed\n" );
+					fprintf( stderr, "bright brighten(): cmapReady error\n" );
 				}
 				return;
 			}
@@ -118,7 +118,7 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 
 			if ( image->pixlen != 3 || !imageReady( image, 3, &byte_total ) ) {
 				if ( verbose ) {
-					printf( "failed\n" );
+					fprintf( stderr, "bright brighten(): pixlen/imageReady error\n" );
 				}
 				return;
 			}
@@ -178,7 +178,7 @@ void gammacorrect( Image* image, float dest_gam, unsigned int verbose )
 		case MB_CMAP:
 			if ( !cmapReady( image ) ) {
 				if ( verbose ) {
-					printf( "failed\n" );
+					fprintf( stderr, "bright gammacorrect(): cmapReady error\n" );
 				}
 				return;
 			}
@@ -194,7 +194,7 @@ void gammacorrect( Image* image, float dest_gam, unsigned int verbose )
 		case MB_TRUE:
 			if ( image->pixlen != 3 || !imageReady( image, 3, &size ) ) {
 				if ( verbose ) {
-					printf( "failed\n" );
+					fprintf( stderr, "bright gammacorrect(): pixlen/imageReady error\n" );
 				}
 				return;
 			}
@@ -310,7 +310,7 @@ Image* normalize( Image* image, unsigned int verbose )
 		case MB_CMAP:
 			if ( !cmapReady( image ) || image->data == NULL || image->pixlen == 0 ) {
 				if ( verbose ) {
-					printf( "failed\n" );
+					fprintf( stderr, "bright normalize(): cmap/data/pixlen error\n" );
 				}
 				return ( image );
 			}
@@ -396,7 +396,7 @@ Image* normalize( Image* image, unsigned int verbose )
 
 			if ( image->pixlen != 3 || !imageReady( image, 1, &pixel_total ) ) {
 				if ( verbose ) {
-					printf( "failed\n" );
+					fprintf( stderr, "bright normalize(): pixlen/imageReady error\n" );
 				}
 				return ( image );
 			}
@@ -493,7 +493,7 @@ void gray( Image* image, int verbose )
 		case MB_CMAP:
 			if ( !cmapReady( image ) ) {
 				if ( verbose ) {
-					printf( "failed\n" );
+					fprintf( stderr,"bright gray(): cmapReady error\n" );
 				}
 				return;
 			}
@@ -509,16 +509,20 @@ void gray( Image* image, int verbose )
 			}
 			break;
 
-		case MB_TRUE:
-			if ( image->pixlen != 3 || !imageReady( image, 1, &size ) ) {
+		case MB_TRUE: {
+
+			if ( image->pixlen != 3 
+			|| !imageReady( image, 3, &size ) ) {
 				if ( verbose ) {
-					printf( "failed\n" );
+					fprintf( stderr,"bright gray(): pixlen/imageReady error \n" );
 				}
 				return;
 			}
+			
 			destptr = image->data;
-			a = 0;
-			while ( ( size_t ) a < size ) {
+
+			size_t i = 0;
+			while ( i < size ) {
 				red = ( Intensity ) ( ( *destptr ) << 8 );
 				green = ( Intensity ) ( ( *( destptr + 1 ) ) << 8 );
 				blue = ( Intensity ) ( ( *( destptr + 2 ) ) << 8 );
@@ -529,9 +533,10 @@ void gray( Image* image, int verbose )
 				destptr = destptr + 1;
 				*destptr = ( byte ) intensity; // blue
 				destptr = destptr + 1;
-				a = a + 1;
+				i = i + 3;
 			}
 			break;
+		}
 	}
 	if ( verbose ) {
 		printf( "ok\n" );
