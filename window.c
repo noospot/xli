@@ -6,7 +6,7 @@
 // 19890310 Copyright 1989, 1990, 1991 Jim Frost, see file "copyright.h"
 //
 
-#include <poll.h>
+
 
 #include "xli.h"
 #include "xli_wm_symbol.h"
@@ -33,24 +33,41 @@ static void delayAlarmHandler( int sig_no )
 // - mfc 90/10/08
 static int getNextEventWithTimeout( Display* disp, XEvent* event )
 {
-	struct pollfd pfd;
+
+
+	fd_set rmask;
+	int nfound;
+
+	// force any output to occur before we set & spin
 
 	XFlush( disp );
-	pfd.fd = ConnectionNumber( disp );
-	pfd.events = POLLIN;
 
+	// wait for alarm
 	while ( AlarmWentOff == 0 ) {
 		if ( XPending( disp ) ) {
 			XNextEvent( disp, event );
 			return ( 1 );
 		}
-		pfd.revents = 0;
-		if ( poll( &pfd, 1, 250 ) < 0 && errno != EINTR ) {
-			perror( "poll" );
+
+		FD_ZERO( &rmask );
+		FD_SET( ConnectionNumber( disp ), &rmask );
+		nfound = select( ConnectionNumber( disp ) + 1, &rmask,
+		                 ( fd_set* ) 0, ( fd_set* ) 0, 0 );
+		switch ( nfound ) {
+			case -1:
+				if ( errno == EINTR ) {
+					goto alarm_next_iter;
+				} else {
+					perror( "select" );
+					goto alarm_next_iter;
+				}
 		}
-	}
+alarm_next_iter:
+		;
+	}			// end while ! AlarmWentOff
 	return ( 0 );
 }
+
 
 static void setCursor( Display* disp, Window window, unsigned int iw, unsigned int ih, unsigned int ww, unsigned int wh, Cursor* cursor )
 {
@@ -717,7 +734,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	XSetWindowAttributes swa_view;
 	XClassHint classhint;
 	unsigned int wa_mask_img;
-	XWMHints wmh;
+
 	int pixx = -1;
 	int pixy = -1;
 	int lastx;
@@ -903,6 +920,7 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 
 	// only run on initial window 	
 	if ( !paint ) {
+		XWMHints wmh;
 		XSetCommand( disp, ViewportWin, argv, argc );
 		wmh.input = TRUE;
 		wmh.flags = InputHint;
