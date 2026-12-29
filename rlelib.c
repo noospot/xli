@@ -968,10 +968,25 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 //
 void make_gamma( double gamma, int* gammamap )
 {
-	register int i;
+	int i;
 
-	for ( i = 0; i < 256; i++ ) {
-		gammamap[i] = ( int )( 0.5 + 255 * pow( i / 255.0, 1.0/gamma ) );
+	if ( gammamap == NULL ) {
+		return;
+	}
+	if ( !( gamma > 0.0 ) || !isfinite( gamma ) ) {
+		fprintf( stderr, "make_gamma: invalid gamma %g, using identity map\n", gamma );
+		i = 0;
+		while ( i < 256 ) {
+			gammamap[i] = i;
+			i = i + 1;
+		}
+		return;
+	}
+
+	i = 0;
+	while ( i < 256 ) {
+		gammamap[i] = ( int )( 0.5 + 255.0 * pow( ( double )i / 255.0, 1.0 / gamma ) );
+		i = i + 1;
 	}
 }
 

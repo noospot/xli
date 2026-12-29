@@ -321,7 +321,13 @@ static Image* adaptImageForVisual( Image* image, Image* orig_image, Visual* visu
 						}
 						image = dimage;
 						if ( GAMMA_NOT_EQUAL( display_gamma, image->gamma ) ) {
-							make_gamma( display_gamma / image->gamma, gammamap );
+							float tmpf ;
+							if ( image->gamma > 0) {
+								tmpf = display_gamma / image->gamma;
+							} else {
+								tmpf = 1.0;
+							}
+							make_gamma( tmpf, gammamap );
 							*dogamma = TRUE;
 						}
 					} else {	// it must be monochrome

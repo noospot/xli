@@ -4,11 +4,52 @@
 //
 //
 //
-// 19891010 Copyright 1989, 1991 Jim Frost. See file "copyright.h"
+// 19891010 Copyright 1989, 1991 Jim Frost. See file "copyright.h".
 //
 //
 
 #include "xli.h"
+
+// d: verify image pointer, dimensions, and backing data
+static bool imageReady( const Image* image, size_t bytes_per_pixel, size_t* out_total )
+{
+	size_t pixels;
+	size_t total;
+
+	if ( image == NULL || image->data == NULL ) {
+		return ( false );
+	}
+	if ( image->width == 0 || image->height == 0 ) {
+		return ( false );
+	}
+	if ( ( size_t ) image->width > ( ( size_t ) -1 ) / ( size_t ) image->height ) {
+		return ( false );
+	}
+	pixels = ( size_t ) image->width * ( size_t ) image->height;
+	if ( bytes_per_pixel > 0 && pixels > ( ( size_t ) -1 ) / bytes_per_pixel ) {
+		return ( false );
+	}
+	total = pixels * bytes_per_pixel;
+	if ( out_total != NULL ) {
+		*out_total = total;
+	}
+	return ( true );
+}
+
+// d: verify MB_CMAP palette arrays are populated
+static bool cmapReady( const Image* image )
+{
+	if ( image == NULL ) {
+		return ( false );
+	}
+	if ( image->rgb_cmap.used == 0 ) {
+		return ( true );
+	}
+	if ( image->rgb_cmap.red == NULL || image->rgb_cmap.green == NULL || image->rgb_cmap.blue == NULL ) {
+		return ( false );
+	}
+	return ( true );
+}
 
 // alter an image's brightness by a given percentage
 
@@ -17,14 +58,14 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 {
 	unsigned int a;
 	unsigned int newrgb;
-	float        fperc;
-	byte*        destptr;
+	float fperc;
+	byte* destptr;
 
-	if ( IS_BINARYP( image ) ) {
+	if ( image == NULL || IS_BINARYP( image ) ) {
 		return;
 	}
 
-	if( GAMMA_NOT_EQUAL( image->gamma, 1.0 ) ) {
+	if ( GAMMA_NOT_EQUAL( image->gamma, 1.0 ) ) {
 		gammacorrect( image, 1.0, verbose );
 	}
 
@@ -33,28 +74,41 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 		fflush( stdout );
 	}
 
-	fperc= ( float )percent / 100.0;
+	fperc = ( float ) percent / 100.0f;
 
 	switch ( image->type ) {
 		case MB_CMAP:
-			a= 0;
+			if ( !cmapReady( image ) ) {
+				if ( verbose ) {
+					printf( "failed\n" );
+				}
+				return;
+			}
+			a = 0;
 			while ( a < image->rgb_cmap.used ) {
-				newrgb= *( image->rgb_cmap.red + a ) * fperc;
-				if ( newrgb > 65535 ) {
-					newrgb= 65535;
+				double scaled;
+
+				scaled = ( double ) image->rgb_cmap.red[a] * ( double ) fperc;
+				if ( scaled > 65535.0 ) {
+					scaled = 65535.0;
 				}
-				*( image->rgb_cmap.red + a )= newrgb;
-				newrgb= *( image->rgb_cmap.green + a ) * fperc;
-				if ( newrgb > 65535 ) {
-					newrgb= 65535;
+				newrgb = ( unsigned int ) scaled;
+				image->rgb_cmap.red[a] = ( Intensity ) newrgb;
+
+				scaled = ( double ) image->rgb_cmap.green[a] * ( double ) fperc;
+				if ( scaled > 65535.0 ) {
+					scaled = 65535.0;
 				}
-				*( image->rgb_cmap.green + a )= newrgb;
-				newrgb= *( image->rgb_cmap.blue + a ) * fperc;
-				if ( newrgb > 65535 ) {
-					newrgb= 65535;
+				newrgb = ( unsigned int ) scaled;
+				image->rgb_cmap.green[a] = ( Intensity ) newrgb;
+
+				scaled = ( double ) image->rgb_cmap.blue[a] * ( double ) fperc;
+				if ( scaled > 65535.0 ) {
+					scaled = 65535.0;
 				}
-				*( image->rgb_cmap.blue + a )= newrgb;
-				a=a+1;
+				newrgb = ( unsigned int ) scaled;
+				image->rgb_cmap.blue[a] = ( Intensity ) newrgb;
+				a = a + 1;
 			}
 			break;
 
@@ -62,19 +116,28 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 			size_t byte_total;
 			size_t idx;
 
-			byte_total = ( size_t ) image->width * ( size_t ) image->height * 3;
-			destptr= image->data;
+			if ( image->pixlen != 3 || !imageReady( image, 3, &byte_total ) ) {
+				if ( verbose ) {
+					printf( "failed\n" );
+				}
+				return;
+			}
+			destptr = image->data;
 			idx = 0;
 			while ( idx < byte_total ) {
-				newrgb= *destptr * fperc;
-				if ( newrgb > 255 ) {
-					newrgb= 255;
+				double scaled;
+
+				scaled = ( double ) ( *destptr ) * ( double ) fperc;
+				if ( scaled > 255.0 ) {
+					scaled = 255.0;
 				}
-				*( destptr++ )= newrgb;
+				newrgb = ( unsigned int ) scaled;
+				*destptr = ( byte ) newrgb;
+				destptr = destptr + 1;
 				idx = idx + 1;
 			}
+			break;
 		}
-		break;
 	}
 	if ( verbose ) {
 		printf( "ok\n" );
@@ -82,49 +145,70 @@ void brighten( Image* image, unsigned int percent, unsigned int verbose )
 }
 
 // d: apply gamma lookup correction to MB_CMAP entries or MB_TRUE sample bytes
-void gammacorrect( Image* image, float target_gam, unsigned int verbose )
+void gammacorrect( Image* image, float dest_gam, unsigned int verbose )
 {
 	unsigned int a;
 	int gammamap[256];
-	unsigned int size;
-	byte*        destptr;
+	size_t size;
+	byte* destptr;
 
+	if ( image == NULL ) {
+		return;
+	}
 	if ( IS_BINARYP( image ) ) {	// binary image gamma looks ok on any screen
-		image->gamma = target_gam;
+		image->gamma = dest_gam;
 		return;
 	}
 
 	if ( verbose ) {
-		printf( "  Adjusting image gamma from %4.2f to %4.2f for image processing...",image->gamma,target_gam );
+		printf( "  Adjusting image gamma from %4.2f to %4.2f earlier than processing...", image->gamma, dest_gam );
 		fflush( stdout );
 	}
 
-	make_gamma( target_gam/image->gamma,gammamap );
+	float tmpf ;
+	if ( image->gamma >0) {
+		tmpf = dest_gam / image->gamma;
+	} else {
+		tmpf = 1.0;
+	}
+	make_gamma( tmpf, gammamap );
+
 
 	switch ( image->type ) {
 		case MB_CMAP:
+			if ( !cmapReady( image ) ) {
+				if ( verbose ) {
+					printf( "failed\n" );
+				}
+				return;
+			}
 			a = 0;
 			while ( a < image->rgb_cmap.used ) {
-				*( image->rgb_cmap.red + a )= gammamap[( *( image->rgb_cmap.red + a ) )>>8]<<8;
-				*( image->rgb_cmap.green + a )= gammamap[( *( image->rgb_cmap.green + a ) )>>8]<<8;
-				*( image->rgb_cmap.blue + a )= gammamap[( *( image->rgb_cmap.blue + a ) )>>8]<<8;
+				image->rgb_cmap.red[a] = ( Intensity ) ( gammamap[image->rgb_cmap.red[a] >> 8] << 8 );
+				image->rgb_cmap.green[a] = ( Intensity ) ( gammamap[image->rgb_cmap.green[a] >> 8] << 8 );
+				image->rgb_cmap.blue[a] = ( Intensity ) ( gammamap[image->rgb_cmap.blue[a] >> 8] << 8 );
 				a = a + 1;
 			}
 			break;
 
 		case MB_TRUE:
-			size= image->width * image->height * 3;
-			destptr= image->data;
+			if ( image->pixlen != 3 || !imageReady( image, 3, &size ) ) {
+				if ( verbose ) {
+					printf( "failed\n" );
+				}
+				return;
+			}
+			destptr = image->data;
 			a = 0;
-			while ( a < size ) {
-				*destptr= gammamap[*destptr];
+			while ( ( size_t ) a < size ) {
+				*destptr = ( byte ) gammamap[*destptr];
 				destptr = destptr + 1;
 				a = a + 1;
 			}
 			break;
 	}
 
-	image->gamma = target_gam;
+	image->gamma = dest_gam;
 	if ( verbose ) {
 		printf( "ok\n" );
 	}
@@ -134,6 +218,9 @@ void gammacorrect( Image* image, float target_gam, unsigned int verbose )
 // d: set default gamma metadata on binary image image when unset
 void defaultgamma( Image* image )
 {
+	if ( image == NULL ) {
+		return;
+	}
 	if ( IS_BINARYP( image ) ) { // We can't change the gamma of a binary image
 		image->gamma = globals.display_gamma;
 		if ( globals.verbose ) {
@@ -157,30 +244,34 @@ static void setupNormalizationArray( unsigned int min, unsigned int max, byte* a
 {
 	unsigned int a;
 	unsigned int norm;
-	float factor;
+	double factor;
+	unsigned int span;
 
+	if ( array == NULL ) {
+		return;
+	}
 	if ( verbose ) {
 		printf( "scaling %d:%d to 0:255...", min, max );
 		fflush( stdout );
 	}
-	if ( array == NULL ) {
+	if ( min > max ) {
 		return;
 	}
 
-	int s= ( max - min );
-	if ( s ==0 ) {
-		s=1;
+	span = max - min;
+	if ( span == 0 ) {
+		span = 1;
 	}
-	factor= 256.0 / s ;
-	a= min;
-	while (  a <= max  && a < 256 ) {
-		norm= ( float )( a - min ) * factor;
+	factor = 256.0 / ( double ) span;
+	a = min;
+	while ( a <= max && a < 256 ) {
+		norm = ( unsigned int ) ( ( double ) ( a - min ) * factor );
 		if ( norm > 255 ) {
-			array[a]=  255;
+			array[a] = 255;
 		} else {
-			array[a]= norm ;
+			array[a] = ( byte ) norm;
 		}
-		a = a+1;
+		a = a + 1;
 	}
 }
 
@@ -190,22 +281,22 @@ static void setupNormalizationArray( unsigned int min, unsigned int max, byte* a
 // d: stretch image channel intensity range across full byte scale
 Image* normalize( Image* image, unsigned int verbose )
 {
-	unsigned int  a;
-	unsigned int  x;
-	unsigned int  y;
-	unsigned int  min;
-	unsigned int  max;
-	Pixel         pixval;
-	Image*        newimage;
-	byte*          srcptr;
+	unsigned int a;
+	unsigned int x;
+	unsigned int y;
+	unsigned int min;
+	unsigned int max;
+	Pixel pixval;
+	Image* newimage;
+	byte* srcptr;
 	byte* destptr;
-	byte          array[256];
+	byte array[256];
 
-	if ( IS_BINARYP( image ) ) {
-		return( image );
+	if ( image == NULL || IS_BINARYP( image ) ) {
+		return ( image );
 	}
 
-	if( GAMMA_NOT_EQUAL( image->gamma, 1.0 ) ) {
+	if ( GAMMA_NOT_EQUAL( image->gamma, 1.0 ) ) {
 		gammacorrect( image, 1.0, verbose );
 	}
 
@@ -213,9 +304,17 @@ Image* normalize( Image* image, unsigned int verbose )
 		printf( "  Normalizing..." );
 		fflush( stdout );
 	}
+	memset( array, 0, sizeof( array ) );
+
 	switch ( image->type ) {
 		case MB_CMAP:
-			min= 256;
+			if ( !cmapReady( image ) || image->data == NULL || image->pixlen == 0 ) {
+				if ( verbose ) {
+					printf( "failed\n" );
+				}
+				return ( image );
+			}
+			min = 256;
 			max = 0;
 			a = 0;
 			while ( a < image->rgb_cmap.used ) {
@@ -223,89 +322,110 @@ Image* normalize( Image* image, unsigned int verbose )
 				byte green;
 				byte blue;
 
-				red= image->rgb_cmap.red[a] >> 8;
-				green= image->rgb_cmap.green[a] >> 8;
-				blue= image->rgb_cmap.blue[a] >> 8;
+				red = ( byte ) ( image->rgb_cmap.red[a] >> 8 );
+				green = ( byte ) ( image->rgb_cmap.green[a] >> 8 );
+				blue = ( byte ) ( image->rgb_cmap.blue[a] >> 8 );
 				if ( red < min ) {
-					min= red;
+					min = red;
 				}
 				if ( red > max ) {
-					max= red;
+					max = red;
 				}
 				if ( green < min ) {
-					min= green;
+					min = green;
 				}
 				if ( green > max ) {
-					max= green;
+					max = green;
 				}
 				if ( blue < min ) {
-					min= blue;
+					min = blue;
 				}
 				if ( blue > max ) {
-					max= blue;
+					max = blue;
 				}
 				a = a + 1;
 			}
+			if ( min > max ) {
+				min = 0;
+				max = 0;
+			}
 			setupNormalizationArray( min, max, array, verbose );
 
-			newimage= newTrueImage( image->width, image->height );
-			srcptr= image->data;
-			destptr= newimage->data;
+			newimage = newTrueImage( image->width, image->height );
+			if ( newimage == NULL || newimage->data == NULL ) {
+				memoryExhausted();
+			}
+			srcptr = image->data;
+			destptr = newimage->data;
 			y = 0;
 			while ( y < image->height ) {
 				x = 0;
 				while ( x < image->width ) {
 					pixval = memToVal( srcptr, image->pixlen );
 					if ( image->rgb_cmap.used == 0 ) {
-						*destptr++ = array[0];
-						*destptr++ = array[0];
-						*destptr++ = array[0];
+						*destptr = array[0];
+						destptr = destptr + 1;
+						*destptr = array[0];
+						destptr = destptr + 1;
+						*destptr = array[0];
+						destptr = destptr + 1;
 					} else {
-						if ( pixval >= ( Pixel )image->rgb_cmap.used ) {
+						if ( pixval >= ( Pixel ) image->rgb_cmap.used ) {
 							fprintf( stderr, "normalize: colormap index %lu out of range (used: %u)\n",
-							         ( unsigned long )pixval, image->rgb_cmap.used );
-							pixval = ( Pixel )( image->rgb_cmap.used - 1 );
+							         ( unsigned long ) pixval, image->rgb_cmap.used );
+							pixval = ( Pixel ) ( image->rgb_cmap.used - 1 );
 						}
-						*destptr++ = array[image->rgb_cmap.red[pixval] >> 8];
-						*destptr++ = array[image->rgb_cmap.green[pixval] >> 8];
-						*destptr++ = array[image->rgb_cmap.blue[pixval] >> 8];
+						*destptr = array[image->rgb_cmap.red[pixval] >> 8];
+						destptr = destptr + 1;
+						*destptr = array[image->rgb_cmap.green[pixval] >> 8];
+						destptr = destptr + 1;
+						*destptr = array[image->rgb_cmap.blue[pixval] >> 8];
+						destptr = destptr + 1;
 					}
-					srcptr = srcptr + ( image->pixlen );
+					srcptr = srcptr + ( size_t ) image->pixlen;
 					x = x + 1;
 				}
 				y = y + 1;
 			}
-			newimage->title= dupString( image->title );
-			newimage->gamma= image->gamma;
+			newimage->title = dupString( image->title );
+			newimage->gamma = image->gamma;
 			break;
 
-		case MB_TRUE:
-			srcptr= image->data;
-			min= 255;
-			max= 0;
+		case MB_TRUE: {
+			size_t pixel_total;
+
+			if ( image->pixlen != 3 || !imageReady( image, 1, &pixel_total ) ) {
+				if ( verbose ) {
+					printf( "failed\n" );
+				}
+				return ( image );
+			}
+			srcptr = image->data;
+			min = 255;
+			max = 0;
 			y = 0;
 			while ( y < image->height ) {
 				x = 0;
 				while ( x < image->width ) {
 					if ( *srcptr < min ) {
-						min= *srcptr;
+						min = *srcptr;
 					}
 					if ( *srcptr > max ) {
-						max= *srcptr;
+						max = *srcptr;
 					}
 					srcptr = srcptr + 1;
 					if ( *srcptr < min ) {
-						min= *srcptr;
+						min = *srcptr;
 					}
 					if ( *srcptr > max ) {
-						max= *srcptr;
+						max = *srcptr;
 					}
 					srcptr = srcptr + 1;
 					if ( *srcptr < min ) {
-						min= *srcptr;
+						min = *srcptr;
 					}
 					if ( *srcptr > max ) {
-						max= *srcptr;
+						max = *srcptr;
 					}
 					srcptr = srcptr + 1;
 					x = x + 1;
@@ -314,33 +434,34 @@ Image* normalize( Image* image, unsigned int verbose )
 			}
 			setupNormalizationArray( min, max, array, verbose );
 
-			srcptr= image->data;
+			srcptr = image->data;
 			y = 0;
 			while ( y < image->height ) {
 				x = 0;
 				while ( x < image->width ) {
-					*srcptr= array[*srcptr];
+					*srcptr = array[*srcptr];
 					srcptr = srcptr + 1;
-					*srcptr= array[*srcptr];
+					*srcptr = array[*srcptr];
 					srcptr = srcptr + 1;
-					*srcptr= array[*srcptr];
+					*srcptr = array[*srcptr];
 					srcptr = srcptr + 1;
 					x = x + 1;
 				}
 				y = y + 1;
 			}
-			newimage= image;
+			newimage = image;
 			break;
+		}
 
 		default:
-			newimage= image;
+			newimage = image;
 			break;
 	}
 
 	if ( verbose ) {
 		printf( "ok\n" );
 	}
-	return( newimage );
+	return ( newimage );
 }
 
 // convert to grayscale
@@ -349,18 +470,18 @@ Image* normalize( Image* image, unsigned int verbose )
 void gray( Image* image, int verbose )
 {
 	unsigned int a;
-	unsigned int size;
+	size_t size;
 	Intensity intensity;
 	Intensity red;
 	Intensity green;
 	Intensity blue;
 	byte* destptr;
 
-	if ( IS_BINARYP( image ) ) {
+	if ( image == NULL || IS_BINARYP( image ) ) {
 		return;
 	}
 
-	if( GAMMA_NOT_EQUAL( image->gamma, 1.0 ) ) {
+	if ( GAMMA_NOT_EQUAL( image->gamma, 1.0 ) ) {
 		gammacorrect( image, 1.0, verbose );
 	}
 
@@ -370,30 +491,44 @@ void gray( Image* image, int verbose )
 	}
 	switch ( image->type ) {
 		case MB_CMAP:
-			a= 0;
-			while (  a < image->rgb_cmap.used ) {
-				intensity= colorIntensity( image->rgb_cmap.red[a],
-				                           image->rgb_cmap.green[a],
-				                           image->rgb_cmap.blue[a] );
-				image->rgb_cmap.red[a]= intensity;
-				image->rgb_cmap.green[a]= intensity;
-				image->rgb_cmap.blue[a]= intensity;
-				a=a+1;
+			if ( !cmapReady( image ) ) {
+				if ( verbose ) {
+					printf( "failed\n" );
+				}
+				return;
+			}
+			a = 0;
+			while ( a < image->rgb_cmap.used ) {
+				intensity = colorIntensity( image->rgb_cmap.red[a],
+				                            image->rgb_cmap.green[a],
+				                            image->rgb_cmap.blue[a] );
+				image->rgb_cmap.red[a] = intensity;
+				image->rgb_cmap.green[a] = intensity;
+				image->rgb_cmap.blue[a] = intensity;
+				a = a + 1;
 			}
 			break;
 
 		case MB_TRUE:
-			size= image->width * image->height;
-			destptr= image->data;
+			if ( image->pixlen != 3 || !imageReady( image, 1, &size ) ) {
+				if ( verbose ) {
+					printf( "failed\n" );
+				}
+				return;
+			}
+			destptr = image->data;
 			a = 0;
-			while ( a < size ) {
-				red= *destptr << 8;
-				green= *( destptr + 1 ) << 8;
-				blue= *( destptr + 2 ) << 8;
-				intensity= ( ( Intensity )colorIntensity( red, green, blue ) ) >> 8;
-				*( destptr++ )= intensity; // red
-				*( destptr++ )= intensity; // green
-				*( destptr++ )= intensity; // blue
+			while ( ( size_t ) a < size ) {
+				red = ( Intensity ) ( ( *destptr ) << 8 );
+				green = ( Intensity ) ( ( *( destptr + 1 ) ) << 8 );
+				blue = ( Intensity ) ( ( *( destptr + 2 ) ) << 8 );
+				intensity = ( Intensity ) ( colorIntensity( red, green, blue ) >> 8 );
+				*destptr = ( byte ) intensity; // red
+				destptr = destptr + 1;
+				*destptr = ( byte ) intensity; // green
+				destptr = destptr + 1;
+				*destptr = ( byte ) intensity; // blue
+				destptr = destptr + 1;
 				a = a + 1;
 			}
 			break;

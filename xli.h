@@ -287,8 +287,7 @@ Image* clip( Image* iimage, int clipx, int clipy, unsigned int clipw,
 void brighten( Image* image, unsigned int percent, unsigned int verbose );
 void gray( Image* image, int verbose );
 Image* normalize( Image* image, unsigned int verbose );
-void gammacorrect( Image* image, float target_gam, unsigned int verbose );
-extern int gammamap[256];
+void gammacorrect( Image* image, float dest_gam, unsigned int verbose );
 #define GAMMA16(color16) (gammamap[(color16)>>8]<<8)
 #define GAMMA8(color8) (gammamap[(color8)])
 #define GAMMA16to8(color16) (gammamap[(color16)>>8])
