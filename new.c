@@ -242,7 +242,7 @@ byte* lmalloc( unsigned int size )
 	if ( size == 0 ) {
 		size = 1;
 		if ( globals._Xdebug ) {
-			fprintf( stderr, "lcalloc given zero size!\n" );
+			fprintf( stderr, "lmalloc given zero size!\n" );
 		}
 	}
 	if ( !( area = ( byte* ) malloc( size ) ) ) {
