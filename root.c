@@ -225,12 +225,12 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	                            DefaultDepth( disp, scrn ),
 	                            image, FALSE, TRUE, options );
 	if ( ximageinfo == NULL ) {
-		fprintf( stderr, "Cannot convert Image to XImage\n" );
+		fprintf( stderr, "Cannot convert Image to XImage.\n" );
 		exit( 1 );
 	}
 	pixmap = ximageToPixmap( disp, root, ximageinfo );
 	if ( pixmap == None ) {
-		printf( "Cannot create background (not enough resources, sorry)\n" );
+		fprintf( stderr, "Cannot create background. not enough resources, sorry.\n" );
 		ximageinfo->rootimage = TRUE;
 		freeXImage( image, ximageinfo );
 		exit( 1 );
@@ -238,7 +238,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 
 	// changing the root colormap is A Bad Thing, so deny it.
 	if ( ximageinfo->cmap != DefaultColormap( disp, scrn ) ) {
-		printf( "Loading image onto root would change default colormap (sorry)\n" );
+		fprintf( stderr, "Loading image onto root would change default colormap, sorry.\n" );
 		XFreePixmap( disp, pixmap );
 		ximageinfo->rootimage = TRUE;
 		freeXImage( image, ximageinfo );
