@@ -1,9 +1,6 @@
 // root.c
 //
-// loads an image onto the root window.
-//
-//
-//
+// loads an image onto the base display surface.
 //
 // changes to allow proper freeing of previously allocated resources made by Deron Dann Johnson
 // (dj@eng.sun.com).
@@ -13,246 +10,396 @@
 #include "xli.h"
 
 
-#define ROOTC_RETAIN_PROP_NAME	"_XSETROOT_ID"
-#define ROOTC_PROP_ITEMS_32	1
-#define ROOTC_PROP_FORMAT_32	32
-#define ROOTC_DUMMY_SIZE	1
-#define ROOTC_DUMMY_DEPTH	1
+#define ROOTC_RETAIN_PROP_NAME		"_XSETROOT_ID"
+#define ROOTC_PROP_ROOT_PMAP		"_XROOTPMAP_ID"
+#define ROOTC_PROP_ESETROOT_PMAP	"ESETROOT_PMAP_ID"
+#define ROOTC_PROP_ITEMS_32		1
+#define ROOTC_PROP_FORMAT_32		32
+#define ROOTC_DUMMY_SIZE		1
+#define ROOTC_DUMMY_DEPTH		1
+#define ROOTC_TERMINATED_CAPACITY	4
 
-// on the default root window:
-// - Sets the close-down mode of the client to 'RetainPermanent'
-// so all client resources will be preserved after the client exits.
-// - Adds a property containing an XID of the client so resources can
-//  later be terminated.
+typedef struct {
+	XID entries[ROOTC_TERMINATED_CAPACITY];
+	size_t count;
+} TerminatedRegistry;
 
-// d: create dummy retained pixmap and record its XID on root window
-static void preserveResource( Display* dpy, Window w )
+// d: verify whether an identifier has already been terminated in this invocation
+static bool hasTerminatedIdentifier( const TerminatedRegistry* registry, XID identifier )
 {
-	Pixmap pm;
-	unsigned long prop_val;
-	Atom atom;
+	size_t idx;
 
-	if ( dpy == NULL || w == None ) {
+	if ( registry == NULL || identifier == None ) {
+		return ( true );
+	}
+	for ( idx = 0; idx < registry->count; idx++ ) {
+		if ( registry->entries[idx] == identifier ) {
+			return ( true );
+		}
+	}
+	return ( false );
+}
+
+// d: record an identifier after termination to prevent duplicate calls
+static void recordTerminatedIdentifier( TerminatedRegistry* registry, XID identifier )
+{
+	if ( registry == NULL || identifier == None ) {
+		return;
+	}
+	if ( hasTerminatedIdentifier( registry, identifier ) ) {
+		return;
+	}
+	if ( registry->count < ROOTC_TERMINATED_CAPACITY ) {
+		registry->entries[registry->count] = identifier;
+		registry->count++;
+	}
+}
+
+// d: terminate a prior retained client at most once per distinct non-None XID
+static void terminateOnce( Display* display, TerminatedRegistry* registry, XID identifier )
+{
+	if ( display == NULL || identifier == None ) {
+		return;
+	}
+	if ( hasTerminatedIdentifier( registry, identifier ) ) {
+		if ( globals.verbose ) {
+			fprintf( stderr, "terminateOnce: skipping duplicate XID 0x%lx.\n",
+			         ( unsigned long ) identifier );
+		}
+		return;
+	}
+	// regrettable programming interface, really. 
+	// better start with the old ones. 
+	XKillClient( display, identifier );
+	// now the old ones have died old.
+	recordTerminatedIdentifier( registry, identifier );
+}
+
+// d: extract a format-32 XID property into unsigned long without alignment casts
+static bool extractFormat32Identifier( const byte* window_attributes, unsigned long count,
+                                       int format, unsigned long* out_identifier )
+{
+	unsigned long value;
+
+	// reject missing buffers or mismatched Xlib format-32 metadata
+	if ( window_attributes == NULL || out_identifier == NULL ) {
+		return ( false );
+	}
+	if ( format != ROOTC_PROP_FORMAT_32 || count < ROOTC_PROP_ITEMS_32 ) {
+		return ( false );
+	}
+	// copy into unsigned long to match Xlib format-32 slot layout across architectures
+	memcpy( &value, window_attributes, sizeof( value ) );
+	*out_identifier = value;
+	return ( true );
+}
+
+// on the base surface:
+// - Sets the close-down mode of the client to 'RetainPermanent'
+//   so all client resources will be preserved after the client exits.
+// - Adds a property containing an XID of the client so resources can
+//   later be terminated.
+
+// d: allocate retained dummy pixmap and record its identifier on target surface
+static void retainSurfaceState( Display* display, Window surface, Atom prop_key )
+{
+	Pixmap pixmap;
+	unsigned long prop_value;
+
+	if ( display == NULL || surface == None || prop_key == None ) {
 		return;
 	}
 
 	// create dummy resource
-	pm = XCreatePixmap( dpy, w, ROOTC_DUMMY_SIZE, ROOTC_DUMMY_SIZE, ROOTC_DUMMY_DEPTH );
-	if ( pm == None ) {
+	pixmap = XCreatePixmap( display, surface, ROOTC_DUMMY_SIZE, ROOTC_DUMMY_SIZE, ROOTC_DUMMY_DEPTH );
+	if ( pixmap == None ) {
 		if ( globals.verbose ) {
-			fprintf( stderr, "preserveResource: XCreatePixmap failed.\n" );
+			fprintf( stderr, "retainSurfaceState: XCreatePixmap failed.\n" );
 		}
 		return;
 	}
-	prop_val = ( unsigned long ) pm;
+	prop_value = ( unsigned long ) pixmap;
 
-	// intern the property name
-	atom = XInternAtom( dpy, ROOTC_RETAIN_PROP_NAME, 0 );
-
-	// create or replace the property
-	XChangeProperty( dpy, w, atom, XA_PIXMAP, ROOTC_PROP_FORMAT_32, PropModeReplace,
-	                 ( byte* ) &prop_val, ROOTC_PROP_ITEMS_32 );
-
-	// retain all client resources until explicitly terminated
-	XSetCloseDownMode( dpy, RetainPermanent );
+	// create or replace the retention property
+	XChangeProperty( display, surface, prop_key, XA_PIXMAP, ROOTC_PROP_FORMAT_32,
+	                 PropModeReplace, ( byte* ) &prop_value, ROOTC_PROP_ITEMS_32 );
 }
 
-
-// d: flush previously retained client resources for root window property
-static void freePrevious( Display* dpy, Window w )
+// d: reclaim prior retained client state registered on target surface
+static void reclaimPriorState( Display* display, Window surface, Atom prop_key,
+                               TerminatedRegistry* registry )
 {
-	Pixmap* pm;
-	byte* prop_return;
+	unsigned long pixmap_id;
+	byte* window_attributes;
 	Atom actual_type;
 	int format;
-	unsigned long nitems;
-	unsigned long bytes_after;
-	int returncode;
-	Atom atom;
+	unsigned long count;
+	unsigned long bytes_remaining;
+	int status;
 
-	if ( dpy == NULL || w == None ) {
+	if ( display == NULL || surface == None || prop_key == None ) {
 		return;
 	}
 
-	prop_return = NULL;
+	window_attributes = NULL;
 	actual_type = None;
 	format = 0;
-	bytes_after = 0;
+	bytes_remaining = 0;
 
-	// intern the property name
-	atom = XInternAtom( dpy, ROOTC_RETAIN_PROP_NAME, 0 );
-
-	// look for existing resource allocation
-	nitems = ROOTC_PROP_ITEMS_32;
-	returncode = XGetWindowProperty( dpy, w, atom,
-	                                 0, ( long ) nitems, 1,  // delete
-	                                 XA_PIXMAP, &actual_type,
-	                                 &format, &nitems,
-	                                 &bytes_after, &prop_return );
-	if ( returncode != Success ) {
-		if ( prop_return != NULL ) {
-			XFree( prop_return );
+	// look for existing resource allocation and remove the consumed property
+	count = ROOTC_PROP_ITEMS_32;
+	status = XGetWindowProperty( display, surface, prop_key,
+	                             0, ( long ) count, 1,
+	                             XA_PIXMAP, &actual_type,
+	                             &format, &count,
+	                             &bytes_remaining, &window_attributes );
+	if ( status != Success ) {
+		if ( window_attributes != NULL ) {
+			XFree( window_attributes );
 		}
 		if ( globals.verbose ) {
-			fprintf( stderr, "failed to look for %s with return code %i.\n",
-			         ROOTC_RETAIN_PROP_NAME, returncode );
+			fprintf( stderr, "reclaimPriorState: failed to look for %s with return code %i.\n",
+			         ROOTC_RETAIN_PROP_NAME, status );
 		}
 		return;
 	}
 
-	// Check if the property was found
+	// check if the property was found
 	if ( actual_type == None ) {
-		if ( prop_return != NULL ) {
-			XFree( prop_return );
+		if ( window_attributes != NULL ) {
+			XFree( window_attributes );
 		}
 		if ( globals.verbose ) {
-			fprintf( stderr, "didn't find evidence of prior run.\n" );
+			fprintf( stderr, "reclaimPriorState: didn't find evidence of prior run.\n" );
 		}
 		return;
 	}
 
-	// Make sure the dummy value is still present
+	// make sure the dummy value is still present
 	if ( actual_type != XA_PIXMAP ) {
-		if ( prop_return != NULL ) {
-			XFree( prop_return );
+		if ( window_attributes != NULL ) {
+			XFree( window_attributes );
 		}
 		if ( globals.verbose ) {
-			fprintf( stderr, "found wrong data type - skipped.\n" );
+			fprintf( stderr, "reclaimPriorState: found wrong data type - skipped.\n" );
 		}
 		return;
 	}
 
-	// Check size, in case we're a different architecture
-	if ( ( nitems != ROOTC_PROP_ITEMS_32 ) ||
-	      ( format != ROOTC_PROP_FORMAT_32 ) ||
-	      ( bytes_after != 0 ) ||
-	      ( prop_return == NULL ) ) {
-		if ( prop_return != NULL ) {
-			XFree( prop_return );
+	// check size and format in case of architecture mismatch
+	if ( ( window_attributes == NULL ) ||
+	      ( bytes_remaining != 0 ) ||
+	      !extractFormat32Identifier( window_attributes, count, format, &pixmap_id ) ) {
+		if ( window_attributes != NULL ) {
+			XFree( window_attributes );
 		}
 		if ( globals.verbose ) {
 			fprintf( stderr, "saw wrong %li / word size %i / architecture %li.\n",
-			         bytes_after, format, nitems );
+			         bytes_remaining, format, count );
 		}
 		return;
 	}
 
-	// blast it away
-	pm = ( Pixmap* ) prop_return;
-	if ( *pm != None ) {
-		XKillClient( dpy, ( XID ) *pm );
-	}
-	XFree( prop_return );
+	// terminate the prior retained client once
+	terminateOnce( display, registry, ( XID ) pixmap_id );
+	XFree( window_attributes );
 }
 
+// d: clear prior Esetroot property without terminating external retained clients
+static void clearEsetrootProperty( Display* display, Window target, Atom esetroot_key )
+{
+	byte* window_attributes;
+	Atom actual_type;
+	int format;
+	unsigned long count;
+	unsigned long bytes_remaining;
+	int status;
 
-// d: load an Image onto the root or target window with resource cleanup
+	if ( display == NULL || target == None || esetroot_key == None ) {
+		return;
+	}
+
+	window_attributes = NULL;
+	actual_type = None;
+	format = 0;
+	count = 0;
+	bytes_remaining = 0;
+
+	// delete stale property metadata without tearing down another client's connection
+	status = XGetWindowProperty( display, target, esetroot_key,
+	                             0, ROOTC_PROP_ITEMS_32, True,
+	                             XA_PIXMAP, &actual_type, &format,
+	                             &count, &bytes_remaining, &window_attributes );
+	if ( status != Success && globals.verbose ) {
+		fprintf( stderr, "clearEsetrootProperty: XGetWindowProperty failed (%d)\n", status );
+	}
+	if ( window_attributes != NULL ) {
+		XFree( window_attributes );
+	}
+}
+
+// d: publish retained pixmap identifiers for Esetroot pseudo-transparency
+static void publishEsetrootState( Display* display, Window target, Pixmap pixmap )
+{
+	Atom root_pmap_key;
+	Atom esetroot_key;
+	unsigned long slot;
+
+	if ( display == NULL || target == None || pixmap == None ) {
+		return;
+	}
+
+	// intern both Esetroot properties used by pseudo-transparent terminals
+	root_pmap_key = XInternAtom( display, ROOTC_PROP_ROOT_PMAP, False );
+	esetroot_key = XInternAtom( display, ROOTC_PROP_ESETROOT_PMAP, False );
+	if ( root_pmap_key == None || esetroot_key == None ) {
+		fprintf( stderr, "publishEsetrootState: XInternAtom failed\n" );
+		return;
+	}
+
+	clearEsetrootProperty( display, target, esetroot_key );
+
+	// publish the retained pixmap identifier under both atoms
+	slot = ( unsigned long ) pixmap;
+	XChangeProperty( display, target, root_pmap_key, XA_PIXMAP,
+	                 ROOTC_PROP_FORMAT_32, PropModeReplace,
+	                 ( byte* ) &slot, ROOTC_PROP_ITEMS_32 );
+	XChangeProperty( display, target, esetroot_key, XA_PIXMAP,
+	                 ROOTC_PROP_FORMAT_32, PropModeReplace,
+	                 ( byte* ) &slot, ROOTC_PROP_ITEMS_32 );
+}
+
+// d: resolve alternate virtual surface identifier when present
+static Window resolveVirtualSurface( Display* display, Window apex )
+{
+	Atom vkey;
+	Window apex_out;
+	Window predecessor_out;
+	Window* members;
+	unsigned int member_count;
+	unsigned int idx;
+	Window resolved;
+
+	resolved = apex;
+	members = NULL;
+	member_count = 0;
+
+	// look up __SWM_VROOT only if already present to avoid creating unused atoms
+	vkey = XInternAtom( display, "__SWM_VROOT", True );
+	if ( vkey == None ) {
+		return ( resolved );
+	}
+
+	// scan direct descendants for window managers using virtual surfaces (swm, tvtwm)
+	if ( XQueryTree( display, apex, &apex_out, &predecessor_out, &members, &member_count ) ) {
+		idx = 0;
+		while ( idx < member_count ) {
+			Atom actual_type;
+			int actual_format;
+			unsigned long count;
+			unsigned long bytes_remaining;
+			byte* window_attributes;
+			unsigned long surface_id;
+
+			actual_type = None;
+			actual_format = 0;
+			count = 0;
+			bytes_remaining = 0;
+			window_attributes = NULL;
+
+			if ( XGetWindowProperty( display, members[idx], vkey, 0,
+			                         ROOTC_PROP_ITEMS_32, False, XA_WINDOW,
+			                         &actual_type, &actual_format,
+			                         &count, &bytes_remaining, &window_attributes ) == Success ) {
+				if ( actual_type == XA_WINDOW &&
+				      extractFormat32Identifier( window_attributes, count, actual_format, &surface_id ) ) {
+					resolved = ( Window ) surface_id;
+					if ( window_attributes != NULL ) {
+						XFree( window_attributes );
+					}
+					break;
+				}
+				if ( window_attributes != NULL ) {
+					XFree( window_attributes );
+				}
+			}
+			idx = idx + 1;
+		}
+		if ( members != NULL ) {
+			XFree( members );
+		}
+	}
+	return ( resolved );
+}
+
+// d: load an Image onto the base or target surface with deduplicated reclamation
 void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 {
-	Display* disp;
-	int scrn;
+	Display* display;
+	int screen_idx;
 	Pixmap pixmap;
 	XImageInfo* ximageinfo;
-	Atom __SWM_VROOT;
-	Window root;
-	Window rootReturn;
-	Window parentReturn;
-	Window* nthwindowsren;
-	unsigned int numnthwindowsren;
-	unsigned int i;
+	Atom retain_key;
+	Window target;
+	TerminatedRegistry registry;
 
 	if ( dinfo == NULL || dinfo->disp == NULL || image == NULL ) {
 		return;
 	}
 
-	disp = dinfo->disp;
-	scrn = dinfo->scrn;
+	display = dinfo->disp;
+	screen_idx = dinfo->scrn;
 	pixmap = None;
 	ximageinfo = NULL;
-	__SWM_VROOT = None;
-	nthwindowsren = NULL;
-	numnthwindowsren = 0;
+	memset( &registry, 0, sizeof( registry ) );
 
 	if ( globals.dest_window ) {
-		root = ( Window ) globals.dest_window;
+		target = ( Window ) globals.dest_window;
 	} else {
-		root = RootWindow( disp, scrn );
-
-		// Added for window managers like swm and tvtwm that follow
-		// solbourne's virtual root window concept.
-		__SWM_VROOT = XInternAtom( disp, "__SWM_VROOT", FALSE );
-		if ( XQueryTree( disp, root, &rootReturn, &parentReturn, &nthwindowsren,
-		                 &numnthwindowsren ) ) {
-			i = 0;
-			while ( i < numnthwindowsren ) {
-				Atom actual_type;
-				int actual_format;
-				unsigned long nitems;
-				unsigned long bytesafter;
-				byte* newRoot;
-
-				actual_type = None;
-				actual_format = 0;
-				nitems = 0;
-				bytesafter = 0;
-				newRoot = NULL;
-
-				if ( ( XGetWindowProperty( disp, nthwindowsren[i], __SWM_VROOT, 0,
-				                           ROOTC_PROP_ITEMS_32, False, XA_WINDOW,
-				                           &actual_type, &actual_format,
-				                           &nitems, &bytesafter, &newRoot ) == Success )
-				      && newRoot != NULL ) {
-					if ( actual_type == XA_WINDOW &&
-					      actual_format == ROOTC_PROP_FORMAT_32 &&
-					      nitems >= ROOTC_PROP_ITEMS_32 ) {
-						root = *( ( Window* ) newRoot );
-						XFree( newRoot );
-						break;
-					}
-					XFree( newRoot );
-				}
-				i = i + 1;
-			}
-			if ( nthwindowsren != NULL ) {
-				XFree( nthwindowsren );
-			}
-		}
+		// added for window managers following the virtual surface convention
+		target = resolveVirtualSurface( display, RootWindow( display, screen_idx ) );
 	}
-	freePrevious( disp, root );
 
-	ximageinfo = imageToXImage( disp, scrn,
-	                            DefaultVisual( disp, scrn ),
-	                            DefaultDepth( disp, scrn ),
+	retain_key = XInternAtom( display, ROOTC_RETAIN_PROP_NAME, False );
+	reclaimPriorState( display, target, retain_key, &registry );
+
+	ximageinfo = imageToXImage( display, screen_idx,
+	                            DefaultVisual( display, screen_idx ),
+	                            DefaultDepth( display, screen_idx ),
 	                            image, FALSE, TRUE, options );
 	if ( ximageinfo == NULL ) {
-		fprintf( stderr, "Cannot convert Image to XImage.\n" );
+		fprintf( stderr, "Cannot convert Image to XImage\n" );
 		exit( 1 );
 	}
-	pixmap = ximageToPixmap( disp, root, ximageinfo );
+	pixmap = ximageToPixmap( display, target, ximageinfo );
 	if ( pixmap == None ) {
-		fprintf( stderr, "Cannot create background. not enough resources, sorry.\n" );
+		fprintf( stderr, "Cannot create background (not enough resources, sorry)\n" );
 		ximageinfo->rootimage = TRUE;
 		freeXImage( image, ximageinfo );
 		exit( 1 );
 	}
 
-	// changing the root colormap is A Bad Thing, so deny it.
-	if ( ximageinfo->cmap != DefaultColormap( disp, scrn ) ) {
-		fprintf( stderr, "Loading image onto root would change default colormap, sorry.\n" );
-		XFreePixmap( disp, pixmap );
+	// changing the base colormap is undesirable, so reject non-default maps
+	if ( ximageinfo->cmap != DefaultColormap( display, screen_idx ) ) {
+		fprintf( stderr, "Loading image onto root would change default colormap (sorry)\n" );
+		XFreePixmap( display, pixmap );
 		ximageinfo->rootimage = TRUE;
 		freeXImage( image, ximageinfo );
 		exit( 1 );
 	}
 
-	XSetWindowBackgroundPixmap( disp, root, pixmap );
-	XClearWindow( disp, root );
-	XFreePixmap( disp, pixmap );
-	ximageinfo->rootimage = TRUE;	// make sure colors arn't freed
+	XSetWindowBackgroundPixmap( display, target, pixmap );
+	XClearWindow( display, target );
+	ximageinfo->rootimage = TRUE;	// make sure colors aren't freed
 	freeXImage( image, ximageinfo );
 
-	// ChK: do not lock resources when drawing on window of external process
+	// do not lock resources or publish Esetroot atoms when drawing on an external window
 	if ( globals.dest_window == 0 ) {
-		preserveResource( disp, root );
+		publishEsetrootState( display, target, pixmap );
+		retainSurfaceState( display, target, retain_key );
+		XSetCloseDownMode( display, RetainPermanent );
+		XSync( display, False );
+	} else {
+		XFreePixmap( display, pixmap );
 	}
 }
