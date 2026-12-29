@@ -6,6 +6,8 @@
 // 19890310 Copyright 1989, 1990, 1991 Jim Frost, see file "copyright.h"
 //
 
+#include <poll.h>
+
 #include "xli.h"
 #include "xli_wm_symbol.h"
 
@@ -31,38 +33,22 @@ static void delayAlarmHandler( int sig_no )
 // - mfc 90/10/08
 static int getNextEventWithTimeout( Display* disp, XEvent* event )
 {
-
-
-	fd_set rmask;
-	int nfound;
-
-	// force any output to occur before we set & spin
+	struct pollfd pfd;
 
 	XFlush( disp );
+	pfd.fd = ConnectionNumber( disp );
+	pfd.events = POLLIN;
 
-	// wait for alarm
 	while ( AlarmWentOff == 0 ) {
 		if ( XPending( disp ) ) {
 			XNextEvent( disp, event );
 			return ( 1 );
 		}
-
-		FD_ZERO( &rmask );
-		FD_SET( ConnectionNumber( disp ), &rmask );
-		nfound = select( ConnectionNumber( disp ) + 1, &rmask,
-		                 ( fd_set* ) 0, ( fd_set* ) 0, 0 );
-		switch ( nfound ) {
-			case -1:
-				if ( errno == EINTR ) {
-					goto alarm_next_iter;
-				} else {
-					perror( "select" );
-					goto alarm_next_iter;
-				}
+		pfd.revents = 0;
+		if ( poll( &pfd, 1, 250 ) < 0 && errno != EINTR ) {
+			perror( "poll" );
 		}
-alarm_next_iter:
-		;
-	}			// end while ! AlarmWentOff
+	}
 	return ( 0 );
 }
 
@@ -86,25 +72,23 @@ static void setCursor( Display* disp, Window window, unsigned int iw, unsigned i
 
 // place an image - ie. contain it to be as
 // visible as possible in the window, then move it there.
-static void placeImage( Display* disp, int width, int height, int winwidth, int winheight, int* rx, int* ry )
-
-
-// supplied and returned
+static void placeImage( Display* disp, int width, int height,
+                        int winwidth, int winheight, int* rx, int* ry )
 {
-	int pixx;
-	int pixy;
+	static Window moved_win = None;
+	static int last_pixx = 0;
+	static int last_pixy = 0;
+	int pixx = *rx;
+	int pixy = *ry;
 
-	pixx = *rx;
-	pixy = *ry;
-
-	if ( winwidth > width ) {	// If window bigger than image
-		pixx = ( winwidth - width ) / 2;      // center it
+	if ( winwidth > width ) {
+		pixx = ( winwidth - width ) / 2;
 	} else {
-		if ( ( pixx < 0 ) && ( pixx + width < winwidth ) ) {	// if too far left
-			pixx = winwidth - width;      // constrain to right hand side
+		if ( ( pixx < 0 ) && ( pixx + width < winwidth ) ) {
+			pixx = winwidth - width;
 		}
-		if ( pixx > 0 ) {	// if too far right
-			pixx = 0;      // constrain to left hand side
+		if ( pixx > 0 ) {
+			pixx = 0;
 		}
 	}
 	if ( winheight > height ) {
@@ -119,7 +103,12 @@ static void placeImage( Display* disp, int width, int height, int winwidth, int 
 	}
 	*rx = pixx;
 	*ry = pixy;
-	XMoveWindow( disp, ImageWindow, pixx, pixy );
+	if ( moved_win != ImageWindow || pixx != last_pixx || pixy != last_pixy ) {
+		XMoveWindow( disp, ImageWindow, pixx, pixy );
+		moved_win = ImageWindow;
+		last_pixx = pixx;
+		last_pixy = pixy;
+	}
 }
 
 // blit an image
@@ -444,6 +433,274 @@ static void bestVisualOfClass( Display* disp, int scrn, Image* image, int visual
 	*rdepth = depth;
 }
 
+// d: compute initial viewport coordinates and clamped dimensions
+static void resolveWindowSize( Display* disp, int scrn, const Image* image,
+                               int* winx, int* winy, int* winwidth, int* winheight,
+                               int* user_geometry, bool* user_sized )
+{
+	int x;
+	int y;
+	int w;
+	int h;
+	int geom;
+
+	if ( !globals.user_geometry ) {
+		x = 0;
+		y = 0;
+		w = 0;
+		h = 0;
+		geom = 0;
+	} else {
+		geom = XGeometry( disp, scrn, globals.user_geometry,
+		                  "0x0+0+0", 0, 1, 1, 0, 0, &x, &y, &w, &h );
+	}
+
+	if ( globals.fullscreen || globals.fillscreen ) {
+		w = DisplayWidth( disp, scrn );
+		h = DisplayHeight( disp, scrn );
+		*user_sized = true;
+	} else {
+		if ( w || h ) {
+			*user_sized = true;
+		} else {
+			*user_sized = false;
+		}
+		if ( !w ) {
+			w = ( int )image->width;
+			if ( w > ( int )( DisplayWidth( disp, scrn ) * 0.9 ) ) {
+				w = ( int )( DisplayWidth( disp, scrn ) * 0.9 );
+			}
+		}
+		if ( !h ) {
+			h = ( int )image->height;
+			if ( h > ( int )( DisplayHeight( disp, scrn ) * 0.9 ) ) {
+				h = ( int )( DisplayHeight( disp, scrn ) * 0.9 );
+			}
+		}
+		if ( geom & XNegative ) {
+			x = x - w;
+		}
+		if ( geom & YNegative ) {
+			y = y - h;
+		}
+	}
+
+	*winx = x;
+	*winy = y;
+	*winwidth = w;
+	*winheight = h;
+	*user_geometry = geom;
+}
+
+// d: select visual and depth honoring -fit and -visual overrides
+static void selectVisualForImage( Display* disp, int scrn, Image* image,
+                                  Visual** rvisual, unsigned int* rdepth )
+{
+	Visual* visual;
+	unsigned int depth;
+
+	if ( globals.fit ) {
+		visual = DefaultVisual( disp, scrn );
+		depth = ( unsigned int )DefaultDepth( disp, scrn );
+	} else {
+		visual = NULL;
+		depth = 0;
+		if ( globals.visual_class == -1 ) {
+			bestVisual( disp, scrn, image, &visual, &depth );
+			if ( globals.verbose && ( visual != DefaultVisual( disp, scrn ) ) ) {
+				printf( "  Using %s visual\n", nameOfVisualClass( visual->class ) );
+			}
+		} else {
+			bestVisualOfClass( disp, scrn, image, globals.visual_class,
+			                   &visual, &depth );
+			if ( !visual ) {
+				bestVisual( disp, scrn, image, &visual, &depth );
+				fprintf( stderr, "Server does not support %s visual, using %s\n",
+				         nameOfVisualClass( globals.visual_class ),
+				         nameOfVisualClass( visual->class ) );
+			}
+		}
+	}
+	*rvisual = visual;
+	*rdepth = depth;
+}
+
+// d: configure image subwindow attributes for backing-store or tiled pixmap mode
+static void configureImageWindowAttributes( Display* disp, int scrn, Window win,
+                                            Pixmap pixmap, int backing_cap,
+                                            const XImageInfo* xii,
+                                            XSetWindowAttributes* swa_img )
+{
+	unsigned int wa_mask_img;
+
+	wa_mask_img = 0;
+	if ( pixmap == None ) {
+		if ( globals._Xdebug ) {
+			fprintf( stderr, "imageInWindow: branch pixmap == None (Expose/BackingStore path)\n" );
+		}
+
+		swa_img->background_pixel = BlackPixel( disp, scrn );
+		wa_mask_img = wa_mask_img | CWBackPixel;
+		swa_img->event_mask = swa_img->event_mask | ExposureMask;
+		wa_mask_img = wa_mask_img | CWEventMask;
+		if ( backing_cap != NotUseful ) {
+			if ( backing_cap == Always ) {
+				swa_img->backing_store = Always;
+			} else {
+				swa_img->backing_store = WhenMapped;
+			}
+			wa_mask_img = wa_mask_img | CWBackingStore;
+			if ( globals._Xdebug ) {
+				fprintf( stderr, "imageInWindow: requesting backing_store=%d (shm=%d)\n",
+				         swa_img->backing_store, xii->shm.shmid );
+			}
+		} else if ( globals._Xdebug ) {
+			fprintf( stderr, "imageInWindow: no backing_store requested (shm=%d, cap=%d)\n",
+			         xii->shm.shmid, backing_cap );
+		}
+	} else {
+		if ( globals._Xdebug ) {
+			fprintf( stderr, "imageInWindow: branch pixmap != None (background tile path)\n" );
+		}
+
+		swa_img->background_pixmap = pixmap;
+		wa_mask_img = wa_mask_img | CWBackPixmap;
+		swa_img->event_mask = swa_img->event_mask & ( ~ExposureMask );
+		wa_mask_img = wa_mask_img | CWEventMask;
+		swa_img->backing_store = NotUseful;
+		wa_mask_img = wa_mask_img | CWBackingStore;
+	}
+	XChangeWindowAttributes( disp, win, wa_mask_img, swa_img );
+}
+
+// d: apply ICCCM and EWMH window/icon titles to viewport window
+static void setWindowTitle( Display* disp, Window win, const Image* image,
+                            const ImageOptions* options )
+{
+	Atom net_wm_name;
+	Atom utf8_string;
+	Atom net_wm_icon_name;
+	const strbyte* title;
+
+	net_wm_name = XInternAtom( disp, "_NET_WM_NAME", False );
+	utf8_string = XInternAtom( disp, "UTF8_STRING", False );
+	net_wm_icon_name = XInternAtom( disp, "_NET_WM_ICON_NAME", False );
+
+	if ( options != NULL && options->title != NULL ) {
+		title = options->title;
+	} else if ( image != NULL && image->title != NULL ) {
+		title = image->title;
+	} else {
+		title = "";
+	}
+
+	XStoreName( disp, win, title );
+	XSetIconName( disp, win, iconName( ( strbyte* )title ) );
+	XChangeProperty( disp, win, net_wm_name, utf8_string, 8,
+	                 PropModeReplace, ( byte* )title, ( int )strlen( title ) );
+	XChangeProperty( disp, win, net_wm_icon_name, utf8_string, 8,
+	                 PropModeReplace, ( byte* )title, ( int )strlen( title ) );
+}
+
+// d: upload packed ARGB window-manager icon from xli_wm_symbol
+static void setWindowIcon( Display* disp, Window win )
+{
+	unsigned int i;
+	unsigned int n_elements;
+	unsigned long* icon_data;
+	Atom net_wm_icon;
+	size_t alloc_bytes;
+
+	net_wm_icon = XInternAtom( disp, "_NET_WM_ICON", False );
+	n_elements = 2 + ( xli_wm_symbol[0] * xli_wm_symbol[1] );
+	alloc_bytes = ( size_t )n_elements * sizeof( unsigned long );
+	icon_data = ( unsigned long* )lcalloc( ( unsigned int )alloc_bytes );
+	i = 0;
+	while ( i < n_elements ) {
+		icon_data[i] = ( unsigned long )xli_wm_symbol[i];
+		i = i + 1;
+	}
+	XChangeProperty( disp, win, net_wm_icon, XA_CARDINAL, 32,
+	                 PropModeReplace, ( byte* )icon_data, ( int )n_elements );
+	lfree( ( byte* )icon_data );
+}
+
+// d: set normal size hints for viewport and image windows
+static void setWindowSizeHints( Display* disp, Window viewport_win, Window image_win,
+                                const Image* image, int winx, int winy,
+                                int winwidth, int winheight, int user_geometry,
+                                bool user_sized )
+{
+	XSizeHints sh;
+
+	memset( &sh, 0, sizeof( sh ) );
+	sh.width = winwidth;
+	sh.height = winheight;
+	if ( globals.fullscreen || globals.fillscreen ) {
+		sh.min_width = winwidth;
+		sh.max_width = winwidth;
+		sh.min_height = winheight;
+		sh.max_height = winheight;
+	} else {
+		sh.min_width = 1;
+		sh.min_height = 1;
+		sh.max_width = ( int )image->width;
+		sh.max_height = ( int )image->height;
+	}
+	sh.width_inc = 1;
+	sh.height_inc = 1;
+	sh.flags = PMinSize | PMaxSize | PResizeInc;
+	if ( user_sized || globals.fullscreen || globals.fillscreen ) {
+		sh.flags = sh.flags | USSize;
+	} else {
+		sh.flags = sh.flags | PSize;
+	}
+	if ( globals.fullscreen || globals.fillscreen ) {
+		sh.x = 0;
+		sh.y = 0;
+		sh.flags = sh.flags | USPosition;
+	} else if ( user_geometry & ( XValue | YValue ) ) {
+		sh.x = winx;
+		sh.y = winy;
+		sh.flags = sh.flags | USPosition;
+	}
+	XSetNormalHints( disp, viewport_win, &sh );
+	sh.min_width = sh.max_width;
+	sh.min_height = sh.max_height;
+	XSetNormalHints( disp, image_win, &sh );
+}
+
+// d: request EWMH fullscreen state add or remove on viewport window
+static void setFullscreenState( Display* disp, int scrn, Window win, bool enable )
+{
+	Atom atom_wm_state;
+	Atom atom_fullscreen;
+	XEvent xev;
+
+	atom_wm_state = XInternAtom( disp, "_NET_WM_STATE", False );
+	atom_fullscreen = XInternAtom( disp, "_NET_WM_STATE_FULLSCREEN", False );
+
+	memset( &xev, 0, sizeof( xev ) );
+	xev.xclient.type = ClientMessage;
+	xev.xclient.serial = 0;
+	xev.xclient.send_event = True;
+	xev.xclient.window = win;
+	xev.xclient.message_type = atom_wm_state;
+	xev.xclient.format = 32;
+	if ( enable ) {
+		xev.xclient.data.l[0] = 1;
+	} else {
+		xev.xclient.data.l[0] = 0;
+	}
+	xev.xclient.data.l[1] = ( long int )atom_fullscreen;
+	xev.xclient.data.l[2] = 0;
+	xev.xclient.data.l[3] = 1;
+	xev.xclient.data.l[4] = 0;
+
+	XSendEvent( disp, RootWindow( disp, scrn ), False,
+	            SubstructureNotifyMask | SubstructureRedirectMask, &xev );
+}
+
 strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, int argc, strbyte** argv )
 {
 	Display* disp = dinfo->disp;
@@ -460,7 +717,6 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	XSetWindowAttributes swa_view;
 	XClassHint classhint;
 	unsigned int wa_mask_img;
-	XSizeHints sh;
 	XWMHints wmh;
 	int pixx = -1;
 	int pixy = -1;
@@ -489,78 +745,20 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	int winwidth;
 	int winheight;
 	int user_geometry;
+	bool user_sized;
 
 	oldimagewindow = None;
 	oldcmap = None;
 	lastx = lasty = -1;
+	user_sized = false;
 
 	// figure out the window size.  unless specifically requested to do so,
 	// we will not exceed 90% of display real estate.
+	resolveWindowSize( disp, scrn, image, &winx, &winy, &winwidth, &winheight,
+	                   &user_geometry, &user_sized );
 
-	if ( !globals.user_geometry ) {
-		winx = winy = winwidth = winheight = 0;
-		user_geometry = 0;
-	} else {
-		user_geometry = XGeometry( disp, scrn, globals.user_geometry,
-		                           "0x0+0+0", 0, 1, 1, 0, 0, &winx, &winy,
-		                           &winwidth, &winheight );
-	}
-
-	if ( globals.fullscreen || globals.fillscreen ) {
-		winwidth = DisplayWidth( disp, scrn );
-		winheight = DisplayHeight( disp, scrn );
-	} else {
-		lastx = ( winwidth || winheight ); // user set size flag
-		if ( !winwidth ) {
-			winwidth = image->width;
-			if ( winwidth > DisplayWidth( disp, scrn ) * 0.9 ) {
-				winwidth = DisplayWidth( disp, scrn ) * 0.9;
-			}
-		}
-		if ( !winheight ) {
-			winheight = image->height;
-			if ( winheight > DisplayHeight( disp, scrn ) * 0.9 ) {
-				winheight = DisplayHeight( disp, scrn ) * 0.9;
-			}
-		}
-		if ( user_geometry & XNegative ) {
-			winx = winx - ( winwidth );
-		}
-		if ( user_geometry & YNegative ) {
-			winy = winy - ( winheight );
-		}
-	}
-
-	// if the user told us to fit the colormap, we must use the default
-	// visual.
-
-	if ( globals.fit ) {
-		visual = DefaultVisual( disp, scrn );
-		depth = DefaultDepth( disp, scrn );
-	} else {
-
-		visual = ( Visual* ) 0;
-		if ( globals.visual_class == -1 ) {
-			// try to pick the best visual for the image.
-
-			bestVisual( disp, scrn, image, &visual, &depth );
-			if ( globals.verbose && ( visual != DefaultVisual( disp,
-			                          scrn ) ) ) {
-				printf( "  Using %s visual\n", nameOfVisualClass( visual->class ) );
-			}
-		} else {
-			// try to find a visual of the specified class
-
-			bestVisualOfClass( disp, scrn, image,
-			                   globals.visual_class, &visual, &depth );
-			if ( !visual ) {
-				bestVisual( disp, scrn, image, &visual, &depth );
-				fprintf( stderr, "Server does not support %s visual, using %s\n",
-				         nameOfVisualClass( globals.visual_class ),
-				         nameOfVisualClass( visual->class ) );
-			}
-		}
-	}
+	// select visual and depth honoring -fit and -visual options
+	selectVisualForImage( disp, scrn, image, &visual, &depth );
 
 	// if we're in slideshow mode and the user told us to fit the colormap,
 	// free it here.
@@ -695,132 +893,25 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	}
 
 	// build window attributes for the image window
+	configureImageWindowAttributes( disp, scrn, ImageWindow, pixmap,
+	                                backing_cap, xii, &swa_img );
 
-	wa_mask_img = 0;
-	if ( pixmap == None ) {
-		if ( globals._Xdebug ) {
-			fprintf( stderr, "imageInWindow: branch pixmap == None (Expose/BackingStore path)\n" );
-		}
+	// window title and icon metadata
+	setWindowTitle( disp, ViewportWin, image, options );
+	setWindowSizeHints( disp, ViewportWin, ImageWindow, image, winx, winy,
+	                    winwidth, winheight, user_geometry, user_sized );
 
-		// No pixmap.  Must paint over the wire.  Ask for BackingStore
-		// to cut down on the painting.  But, ask for Exposures so we
-		// can paint both viewables and backingstore.
-
-		swa_img.background_pixel = BlackPixel( disp, scrn );
-		wa_mask_img = wa_mask_img | ( CWBackPixel );
-		swa_img.event_mask = swa_img.event_mask | ( ExposureMask );
-		wa_mask_img = wa_mask_img | ( CWEventMask );
-		if ( backing_cap != NotUseful ) {
-			swa_img.backing_store = ( backing_cap == Always ) ? Always : WhenMapped;
-			wa_mask_img = wa_mask_img | ( CWBackingStore );
-			if ( globals._Xdebug ) {
-				fprintf( stderr, "imageInWindow: requesting backing_store=%d (shm=%d)\n",
-				         swa_img.backing_store, xii->shm.shmid );
-			}
-		} else if ( globals._Xdebug ) {
-			fprintf( stderr, "imageInWindow: no backing_store requested (shm=%d, cap=%d)\n",
-			         xii->shm.shmid, backing_cap );
-		}
-	} else {
-		if ( globals._Xdebug ) {
-			fprintf( stderr, "imageInWindow: branch pixmap != None (background tile path)\n" );
-		}
-
-		// we have a pixmap so tile the window.  to move the image we only
-		// have to move the window and the server should do the rest.
-
-		swa_img.background_pixmap = pixmap;
-		wa_mask_img = wa_mask_img | ( CWBackPixmap );
-		swa_img.event_mask = swa_img.event_mask & ( ~ExposureMask );	// no exposures please
-		wa_mask_img = wa_mask_img | ( CWEventMask );
-		swa_img.backing_store = NotUseful;
-		wa_mask_img = wa_mask_img | ( CWBackingStore );
+	// only run on initial window 	
+	if ( !paint ) {
+		XSetCommand( disp, ViewportWin, argv, argc );
+		wmh.input = TRUE;
+		wmh.flags = InputHint;
+		XSetWMHints( disp, ViewportWin, &wmh );
 	}
-	XChangeWindowAttributes( disp, ImageWindow, wa_mask_img, &swa_img );
-
-	// window title
-	{
-		const Atom NET_WM_NAME = XInternAtom( disp, "_NET_WM_NAME", 0 );
-		const Atom UTF8_STRING = XInternAtom( disp, "UTF8_STRING", 0 );
-		const Atom NET_WM_ICON_NAME = XInternAtom( disp, "_NET_WM_ICON_NAME", 0 );
-		if ( options->title ) {	// Option overrides title
-			XStoreName( disp, ViewportWin, options->title );
-			XSetIconName( disp, ViewportWin, iconName( options->title ) );
-
-			XChangeProperty( disp, ViewportWin,
-			                 NET_WM_NAME, UTF8_STRING, 8, PropModeReplace,
-			                 ( byte* ) options->title, strlen( options->title ) );
-
-			XChangeProperty( disp, ViewportWin,
-			                 NET_WM_ICON_NAME, UTF8_STRING, 8, PropModeReplace,
-			                 ( byte* ) options->title, strlen( options->title ) );
-
-		} else if ( image->title ) {
-			XStoreName( disp, ViewportWin, image->title );
-			XSetIconName( disp, ViewportWin, iconName( image->title ) );
-
-			XChangeProperty( disp, ViewportWin,
-			                 NET_WM_NAME, UTF8_STRING, 8, PropModeReplace,
-			                 ( byte* ) image->title, strlen( image->title ) );
-
-			XChangeProperty( disp, ViewportWin,
-			                 NET_WM_ICON_NAME, UTF8_STRING, 8, PropModeReplace,
-			                 ( byte* ) image->title, strlen( image->title ) );
-		} else {
-			XStoreName( disp, ViewportWin, "" );
-			XSetIconName( disp, ViewportWin, iconName( ( strbyte* ) 0 ) );
-
-			XChangeProperty( disp, ViewportWin,
-			                 NET_WM_NAME, UTF8_STRING, 8, PropModeReplace,
-			                 ( byte* ) "", strlen( "" ) );
-
-			XChangeProperty( disp, ViewportWin,
-			                 NET_WM_ICON_NAME, UTF8_STRING, 8, PropModeReplace,
-			                 ( byte* ) "", strlen( "" ) );
-		}
-	}
-
-
-	sh.width = winwidth;
-	sh.height = winheight;
-	if ( globals.fullscreen || globals.fillscreen ) {
-		sh.min_width = sh.max_width = winwidth;
-		sh.min_height = sh.max_height = winheight;
-	} else {
-		sh.min_width = 1;
-		sh.min_height = 1;
-		sh.max_width = image->width;
-		sh.max_height = image->height;
-	}
-	sh.width_inc = 1;
-	sh.height_inc = 1;
-	sh.flags = PMinSize | PMaxSize | PResizeInc;
-	if ( lastx || globals.fullscreen || globals.fillscreen ) {
-		sh.flags = sh.flags | ( USSize );
-	} else {
-		sh.flags = sh.flags | ( PSize );
-	}
-	if ( globals.fullscreen || globals.fillscreen ) {
-		sh.x = sh.y = 0;
-		sh.flags = sh.flags | ( USPosition );
-	} else if ( user_geometry & ( XValue | YValue ) ) {
-		sh.x = winx;
-		sh.y = winy;
-		sh.flags = sh.flags | ( USPosition );
-	}
-	XSetNormalHints( disp, ViewportWin, &sh );
-	sh.min_width = sh.max_width;
-	sh.min_height = sh.max_height;
-	XSetNormalHints( disp, ImageWindow, &sh );	// Image doesn't shrink
-
-	wmh.input = TRUE;
-	wmh.flags = InputHint;
-	XSetWMHints( disp, ViewportWin, &wmh );
 
 	setViewportColormap( disp, scrn, visual );
 
 	// map windows and clean up old window if there was one.
-
 	XMapWindow( disp, ImageWindow );
 	XMapWindow( disp, ViewportWin );
 	if ( oldimagewindow ) {
@@ -830,86 +921,10 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 		XDestroyWindow( disp, oldimagewindow );
 	}
 
-	//
-	Atom atom_wm_state = XInternAtom( disp, "_NET_WM_STATE", False );
-	Atom atom_fullscreen = XInternAtom( disp, "_NET_WM_STATE_FULLSCREEN", False );
-
-	// fullscreen
-	if ( globals.fullscreen || globals.fillscreen ) {
-
-		// a ClientMessage event to go fullscreen
-		XEvent xev;
-		memset( &xev, 0, sizeof( xev ) );
-		xev.xclient.type = ClientMessage;
-		xev.xclient.serial = 0;
-		xev.xclient.send_event = True;
-		xev.xclient.window = ViewportWin;
-		xev.xclient.message_type = atom_wm_state;
-		xev.xclient.format = 32;
-		// _NET_WM_STATE_ADD = 1
-		xev.xclient.data.l[0] = 1;
-		xev.xclient.data.l[1] = atom_fullscreen;
-		xev.xclient.data.l[2] = 0;
-		xev.xclient.data.l[3] = 1;  // Source indication: application
-		xev.xclient.data.l[4] = 0;
-
-		// Send the message to the root window
-		XSendEvent( disp, RootWindow( disp, scrn ), False,
-		            SubstructureNotifyMask | SubstructureRedirectMask,
-		            &xev );
-
-		//XFlush(disp);
-	} else {
-
-		// a ClientMessage event to go fullscreen
-		XEvent xev;
-		memset( &xev, 0, sizeof( xev ) );
-		xev.xclient.type = ClientMessage;
-		xev.xclient.serial = 0;
-		xev.xclient.send_event = True;
-		xev.xclient.window = ViewportWin;
-		xev.xclient.message_type = atom_wm_state;
-		xev.xclient.format = 32;
-		// _NET_WM_STATE_REMOVE = 0
-		xev.xclient.data.l[0] = 0;
-		xev.xclient.data.l[1] = atom_fullscreen;
-		xev.xclient.data.l[2] = 0;
-		xev.xclient.data.l[3] = 1;  // Source indication: application
-		xev.xclient.data.l[4] = 0;
-
-		// Send the message to the root window
-		XSendEvent( disp, RootWindow( disp, scrn ), False,
-		            SubstructureNotifyMask | SubstructureRedirectMask,
-		            &xev );
-
-	}
-
-	// window manager symbol
-	{
-		unsigned int i;
-		unsigned int n_elements;
-		unsigned long* icon_data;
-		const Atom NET_WM_ICON = XInternAtom( disp, "_NET_WM_ICON", 0 );
-
-		// NOTE: XChangeProperty expects 32-bit values like the image data above to be
-		//       placed in the 32 least significant bits of individual longs.  This is
-		//       true even if long is 64-bit and a WM protocol calls for "packed" data.
-		//       This is because of a historical mistake that then became part of the Xlib
-		//       ABI.  Xlib will pack these values into a regular array of 32-bit values
-		//       before sending it over the wire.
-		// source: libGLFW source code  https://www.glfw.org/
-		n_elements = 2 + xli_wm_symbol[0] * xli_wm_symbol[1];
-		icon_data = ( unsigned long* ) lcalloc( n_elements * sizeof( unsigned long ) );
-		i = 0;
-		while ( i < n_elements ) {
-			icon_data[i] = ( unsigned long ) xli_wm_symbol[i];
-			i = i + 1;
-		}
-
-		XChangeProperty( disp, ViewportWin, NET_WM_ICON, XA_CARDINAL, 32, PropModeReplace,
-		                 ( byte* ) icon_data, n_elements );
-		lfree( ( byte* ) icon_data );
-	}
+	// fullscreen state and window manager symbol
+	setFullscreenState( disp, scrn, ViewportWin,
+	                    ( globals.fullscreen || globals.fillscreen ) );
+	setWindowIcon( disp, ViewportWin );
 
 	// start displaying image
 	placeImage( disp, image->width, image->height, winwidth, winheight, &pixx, &pixy );
