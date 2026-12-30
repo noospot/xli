@@ -170,8 +170,7 @@ static OptionArray Options[] = {
 		.name = "quiet",
 		.option_id = QUIET,
 		.args = NULL,
-		.description = "Turn off verbose mode. "
-		"Default if using -onroot or -windowid. ",
+		.description = "Turn off verbose mode. ",
 	},
 	{
 		.name = "q",

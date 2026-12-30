@@ -18,14 +18,6 @@
 
 GlobalsRec globals;
 
-
-// root weave binary image used with the -default option, in the order that xli likes.
-#define root_weave_width 4
-#define root_weave_height 4
-static byte root_weave_bits[] = {
-	0xe0, 0xb0, 0xd0, 0x70
-};
-
 typedef enum {
 	LOOP_NEXT = 0,
 	LOOP_RELOAD = 1,
@@ -84,7 +76,7 @@ static void initRuntimeGlobals( strbyte* argv0 )
 
 // d: initialize an ImageOptions record to default values
 // args: opts - dest option structure to initialize
-static inline void initImageOptions( ImageOptions* opts )
+void initImageOptions( ImageOptions* opts )
 {
 	if ( opts == NULL ) {
 		return;
@@ -294,27 +286,6 @@ skip_cli_arg:
 }
 
 
-// d: render default root weave image when -default is requested
-// args: none
-static void applyDefaultRootWeave( void )
-{
-	byte* old_data;
-	ImageOptions ioptions;
-	bool tempverb;
-	Image* weave;
-
-	initImageOptions( &ioptions );
-	weave = newBinaryImage( root_weave_width, root_weave_height );
-	weave->gamma = globals.display_gamma;
-	old_data = weave->data;
-	weave->data = root_weave_bits;
-	tempverb = globals.verbose;
-	globals.verbose = FALSE;
-	imageOnRoot( &globals.dinfo, weave, &ioptions );
-	globals.verbose = tempverb;
-	weave->data = old_data;
-	freeImage( weave );
-}
 
 
 // d: load, scale, process, and composite a single image entry

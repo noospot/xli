@@ -237,6 +237,9 @@ typedef struct {
 //
 //
 
+// xli.c
+void initImageOptions( ImageOptions* opts );
+
 // imagetypes.c
 void supportedImageTypes( void );
 
@@ -269,6 +272,7 @@ void showPath( void );
 
 // root.c
 void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options );
+void applyDefaultRootWeave( void );
 
 // window.c
 void cleanUpWindow( DisplayInfo* dinfo );

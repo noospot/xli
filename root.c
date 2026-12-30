@@ -24,6 +24,32 @@ typedef struct {
 	size_t count;
 } TerminatedRegistry;
 
+// root weave binary image used with the -default option, in the order that xli likes.
+#define root_weave_width 4
+#define root_weave_height 4
+static byte root_weave_bits[] = {
+	0xe0, 0xb0, 0xd0, 0x70
+};
+
+// d: render default root weave image when -default is requested
+// args: none
+void applyDefaultRootWeave( void )
+{
+	byte* old_data;
+	ImageOptions ioptions;
+	Image* weave;
+
+	initImageOptions( &ioptions );
+	weave = newBinaryImage( root_weave_width, root_weave_height );
+	weave->gamma = globals.display_gamma;
+	old_data = weave->data;
+	weave->data = root_weave_bits;
+	imageOnRoot( &globals.dinfo, weave, &ioptions );
+	weave->data = old_data;
+	freeImage( weave );
+}
+
+
 // d: verify whether an identifier has already been terminated in this invocation
 static bool hasTerminatedIdentifier( const TerminatedRegistry* registry, XID identifier )
 {
