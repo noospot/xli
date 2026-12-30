@@ -2,6 +2,8 @@
 //
 // loads an image onto the base display surface.
 //
+//
+// 1993-2027 xli authors
 // changes to allow proper freeing of previously allocated resources made by Deron Dann Johnson
 // (dj@eng.sun.com).
 // 19891003  Copyright 1989, 1990, 1991 Jim Frost. See file "copyright.h".
@@ -81,7 +83,7 @@ static void recordTerminatedIdentifier( TerminatedRegistry* registry, XID identi
 	}
 }
 
-// d: terminate a prior retained client at most once per distinct non-None XID
+// d: terminate an earlier retained client at most once per distinct non-None XID
 static void terminateOnce( Display* display, TerminatedRegistry* registry, XID identifier )
 {
 	if ( display == NULL || identifier == None ) {
@@ -151,9 +153,9 @@ static void retainSurfaceState( Display* display, Window surface, Atom prop_key 
 	                 PropModeReplace, ( byte* ) &prop_value, ROOTC_PROP_ITEMS_32 );
 }
 
-// d: reclaim prior retained client state registered on dest surface
-static void reclaimPriorState( Display* display, Window surface, Atom prop_key,
-                               TerminatedRegistry* registry )
+// d: reclaim earlier retained client state registered on dest surface
+static void reclaimEarlierState( Display* display, Window surface, Atom prop_key,
+                                TerminatedRegistry* registry )
 {
 	unsigned long pixmap_id;
 	byte* window_attributes;
@@ -184,7 +186,7 @@ static void reclaimPriorState( Display* display, Window surface, Atom prop_key,
 			XFree( window_attributes );
 		}
 		if ( globals.verbose ) {
-			fprintf( stderr, "reclaimPriorState: failed to look for %s with return code %i.\n",
+			fprintf( stderr, "reclaimEarlierState: failed to look for %s with return code %i.\n",
 			         ROOTC_RETAIN_PROP_NAME, status );
 		}
 		return;
@@ -196,7 +198,7 @@ static void reclaimPriorState( Display* display, Window surface, Atom prop_key,
 			XFree( window_attributes );
 		}
 		if ( globals.verbose ) {
-			fprintf( stderr, "reclaimPriorState: didn't find evidence of prior run.\n" );
+			printf( "reclaimEarlierState: didn't find evidence of earlier run.\n" );
 		}
 		return;
 	}
@@ -207,7 +209,7 @@ static void reclaimPriorState( Display* display, Window surface, Atom prop_key,
 			XFree( window_attributes );
 		}
 		if ( globals.verbose ) {
-			fprintf( stderr, "reclaimPriorState: found wrong data type - skipped.\n" );
+			fprintf( stderr, "reclaimEarlierState: found wrong data type - skipped.\n" );
 		}
 		return;
 	}
@@ -226,12 +228,12 @@ static void reclaimPriorState( Display* display, Window surface, Atom prop_key,
 		return;
 	}
 
-	// terminate the prior retained client once
+	// terminate the earlier retained client once
 	terminateOnce( display, registry, ( XID ) pixmap_id );
 	XFree( window_attributes );
 }
 
-// d: clear prior Esetroot property without terminating external retained clients
+// d: clear earlier Esetroot property without terminating external retained clients
 static void clearEsetrootProperty( Display* display, Window dest, Atom esetroot_key )
 {
 	byte* window_attributes;
@@ -387,7 +389,7 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 	}
 
 	retain_key = XInternAtom( display, ROOTC_RETAIN_PROP_NAME, False );
-	reclaimPriorState( display, dest, retain_key, &registry );
+	reclaimEarlierState( display, dest, retain_key, &registry );
 
 	ximageinfo = imageToXImage( display, screen_idx,
 	                            DefaultVisual( display, screen_idx ),
