@@ -155,7 +155,7 @@ static void retainSurfaceState( Display* display, Window surface, Atom prop_key 
 
 // d: reclaim earlier retained client state registered on dest surface
 static void reclaimEarlierState( Display* display, Window surface, Atom prop_key,
-                                TerminatedRegistry* registry )
+                                 TerminatedRegistry* registry )
 {
 	unsigned long pixmap_id;
 	byte* window_attributes;
