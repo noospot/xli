@@ -47,13 +47,13 @@ typedef struct {
 #define TGA_CompMap4 33	// color-mapped data, using Huffman, Delta, and runlength encoding. 4-pass quadtree-type process. // Not used
 
 #define TGA_IMAGE_TYPE(tt) \
-	tt ==  1 ? "Pseudo color " : \
-	tt ==  2 ? "True color " : \
-	tt ==  3 ? "Gray scale " : \
-	tt ==  9 ? "Run length encoded Pseudo color " : \
-	tt == 10 ? "Run length encoded True color " : \
-	tt == 11 ? "Run length encoded Grayscale " : \
-	           "Unknown "
+	tt ==  1 ? "Pseudo color" : \
+	tt ==  2 ? "True color" : \
+	tt ==  3 ? "Gray scale" : \
+	tt ==  9 ? "Run length encoded Pseudo color" : \
+	tt == 10 ? "Run length encoded True color" : \
+	tt == 11 ? "Run length encoded Grayscale" : \
+	           "Unknown"
 
 // Definitions for interleave flag.
 #define TGA_IL_None 0
