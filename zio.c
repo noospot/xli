@@ -421,7 +421,7 @@ bool _zopen( ZFILE* zf )
 				}
 				i = i + 1;
 			}
-			
+
 			// protect in single quotes, replacing single quotes
 			// with '"'"', so worst-case expansion is 5x
 			size_t cmd_len = strlen( cmd );
