@@ -421,22 +421,26 @@ bool _zopen( ZFILE* zf )
 				}
 				i = i + 1;
 			}
-
+			
 			// protect in single quotes, replacing single quotes
 			// with '"'"', so worst-case expansion is 5x
-			buf = ( strbyte* ) lcalloc( strlen( cmd ) + 1 + 5 * strlen( name ) + 1 + 1 );
-			strcpy( buf, cmd );
-			s = buf + strlen( buf );
+			size_t cmd_len = strlen( cmd );
+			size_t name_len = strlen( name );
+			buf = ( strbyte* ) lcalloc( cmd_len + 1 + ( 5 * name_len ) + 1 + 1 );
+			memcpy( buf, cmd, cmd_len + 1 );
+			s = buf + cmd_len;
 			*s++ = '\'';
 			t = name;
 			while ( *t ) {
 				if ( '\'' == *t ) {
-					strcpy( s, "'\"'\"'" );
-					s = s + ( strlen( s ) );
+					const char quote_esc[] = "'\"'\"'";
+					size_t esc_len = sizeof( quote_esc ) - 1;
+					memcpy( s, quote_esc, esc_len );
+					s = s + esc_len;
 				} else {
 					*s++ = *t;
 				}
-				t=t+1;
+				t = t + 1;
 			}
 			*s++ = '\'';
 			*s = '\0';
