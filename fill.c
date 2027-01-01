@@ -188,6 +188,13 @@ static void fill_cmap_true( Image* image, unsigned int fx, unsigned int fy,
 		byte pixel_buf[8];
 		unsigned int x;
 
+		// Only 1..4 are encoded by valToMem()
+		// FIXME wider spans here if not yet supported.
+		if ( pixlen > 4 ) {
+			fprintf( stderr, "fill: unsupported pixel length %u (> 4), ignored\n", pixlen );
+			return;
+		}
+		memset( pixel_buf, 0, sizeof( pixel_buf ) );
 		valToMem( pixval, pixel_buf, pixlen );
 		row = image->data + ( ( size_t )linelen * ( size_t )fy ) + offset;
 

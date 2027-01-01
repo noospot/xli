@@ -38,7 +38,7 @@ static int  code_mask;          // current code mask
 static int  prev_code;          // previous code
 
 // NOTE: a long is assumed to be at least 32 bits wide
-static long work_data;          // working bit buffer
+static unsigned long work_data;          // working bit buffer
 static int  work_bits;          // working bit count
 
 static byte buf[256];           // byte buffer
@@ -81,43 +81,44 @@ static byte gif_interlace_flag;      // interlace image format flag
 
 
 // d: push a single pixel onto the pixel stack or return error if overflow
-static inline int push_pixel( int* pstk_idx, byte* pstk, byte p )
+static inline int push_pixel( int* stack_idx, byte* stack, byte p )
 {
-	if ( *pstk_idx == PIXEL_STACK_SIZE ) {
+	if ( *stack_idx == PIXEL_STACK_SIZE ) {
 		return GIF_ERR_PSO;
 	}
-	pstk[*pstk_idx] = p;
-	*pstk_idx = *pstk_idx + 1;
+	stack[*stack_idx] = p;
+	*stack_idx = *stack_idx + 1;
 	return GIF_OK;
 }
 
 
 // d: push a string denoted by a code onto the pixel stack
-static inline int gif_push_string( int code, int* pstk_idx, byte* pstk, int* prefix, int* extnsn, int* ps_rslt )
+static inline int gif_push_string( int code, int* stack_idx, byte* stack,
+                                   int* prefix_tbl, int* ext_tbl, int* ps_rslt )
 {
 	int ps_code;
 	int push_status;
 
 	ps_code = code;
 
-	while ( ( ( unsigned int )ps_code ) < STRING_TABLE_SIZE && prefix[ps_code] != NULL_CODE ) {
-		push_status = push_pixel( pstk_idx, pstk, ( byte )extnsn[ps_code] );
+	while ( ( ( unsigned int )ps_code ) < STRING_TABLE_SIZE && prefix_tbl[ps_code] != NULL_CODE ) {
+		push_status = push_pixel( stack_idx, stack, ( byte )ext_tbl[ps_code] );
 		if ( push_status != GIF_OK ) {
 			return push_status;
 		}
-		ps_code = prefix[ps_code];
+		ps_code = prefix_tbl[ps_code];
 	}
 
 	if ( ( ( unsigned int )ps_code ) >= STRING_TABLE_SIZE ) {
 		return GIF_ERR_TAO;
 	}
 
-	push_status = push_pixel( pstk_idx, pstk, ( byte )extnsn[ps_code] );
+	push_status = push_pixel( stack_idx, stack, ( byte )ext_tbl[ps_code] );
 	if ( push_status != GIF_OK ) {
 		return push_status;
 	}
 
-	*ps_rslt = extnsn[ps_code];
+	*ps_rslt = ext_tbl[ps_code];
 	if ( ( ( unsigned int )*ps_rslt ) >= STRING_TABLE_SIZE ) {
 		return GIF_ERR_TAO;
 	}
