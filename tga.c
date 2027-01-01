@@ -357,55 +357,50 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		wr_count = rd_count = nopix;
 	}
 	for ( y = hdr.Height; y > 0; y--, data += hretrace ) {
-		byte buf[6];	// 0, 1 for pseudo, 2, 3, 4 for BGR, 5 alpha
+		byte rle_byte = 0;
+		byte pixel_buf[6] = { 0 };	// 0: pseudo/gray, 1: low/alt, 2..4: BGR, 5: alpha
 
 		if ( data == eoi ) {	// adjust for possible retrace
 			data = data + vretrace;
 			eoi = eoi + span;
 		}
 
-		// Do another line of pixels
 		for ( x = hdr.Width; x > 0; x-- ) {
-			if( wr_count == 0 ) {
-				// Deal with run length encoded.
-				if( zread( zf, buf, 1 ) != 1 ) {
+			if ( wr_count == 0 ) {
+				if ( zread( zf, &rle_byte, 1 ) != 1 ) {
 					goto data_short;
 				}
-				if( buf[0] & 0x80 ) {
-					// repeat count
-					wr_count = ( unsigned int )buf[0] - 0x80 +1;
-					rd_count = 1;	// need to read 1 pixel to repeat
-				} else {	// number of literal pixels
-					wr_count = rd_count = ( unsigned int )buf[0] + 1;
+				if ( rle_byte & 0x80 ) {
+					wr_count = ( unsigned int )( rle_byte & 0x7f ) + 1;
+					rd_count = 1;
+				} else {
+					wr_count = rd_count = ( unsigned int )rle_byte + 1;
 				}
 			}
-			if( rd_count != 0 ) {
-				// read a pixel and decode into RGB
+			if ( rd_count != 0 ) {
 				switch ( hdr.PixelSize ) {
-					case 8:	// source Pseudo or Gray
-						if( zread( zf, buf, 1 ) != 1 ) {
+					case 8:
+						if ( zread( zf, pixel_buf, 1 ) != 1 ) {
 							goto data_short;
 						}
 						break;
-					case 15:	// source 15 bits of RGB
-					case 16:	// source 16 bits of RGB
-						// FIXME find if pseudo or true
-						// get source in buf 0, 1
-						if( zread( zf, buf, 2 ) != 2 ) {
+					case 15:
+					case 16:
+						if ( zread( zf, pixel_buf, 2 ) != 2 ) {
 							goto data_short;
 						}
-						// convert as rgb_cmap into buf 2,3,4
-						buf[2] = ( buf[0] & 0x1F ) <<3  ;		// B
-						buf[3] = ( ( ( buf[1] & 0x03 ) << 3 ) + ( ( unsigned )( buf[0] & 0xE0 ) >> 5 ) ) <<3 ;	// G
-						buf[4] = ( ( unsigned )( buf[1] & 0x7C ) >> 2 ) <<3;	// R
+						pixel_buf[2] = ( byte )( ( pixel_buf[0] & 0x1F ) << 3 );
+						pixel_buf[3] = ( byte )( ( ( ( pixel_buf[1] & 0x03 ) << 3 ) +
+						                         ( ( unsigned )( pixel_buf[0] & 0xE0 ) >> 5 ) ) << 3 );
+						pixel_buf[4] = ( byte )( ( ( unsigned )( pixel_buf[1] & 0x7C ) >> 2 ) << 3 );
 						break;
-					case 24:	// source 8 bits of B G R
-						if( zread( zf, &buf[2], 3 ) != 3 ) {
+					case 24:
+						if ( zread( zf, &pixel_buf[2], 3 ) != 3 ) {
 							goto data_short;
 						}
 						break;
-					case 32:	// source 8 bits of B G R + alpha
-						if( zread( zf, &buf[2], 4 ) != 4 ) {
+					case 32:
+						if ( zread( zf, &pixel_buf[2], 4 ) != 4 ) {
 							goto data_short;
 						}
 						break;
@@ -413,25 +408,23 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				rd_count = rd_count - 1;
 			}
 			switch ( image->pixlen ) {
-				case 1:					// 8 bit pseudo or gray
-					*data++ = buf[0];
+				case 1:
+					*data++ = pixel_buf[0];
 					break;
-				case 2:					// 16 bit
-					// FIXME find if pseudo or true
-					*data++ = buf[1];	// tga is little endian,
-					*data++ = buf[0];	// xli is big endian
+				case 2:
+					*data++ = pixel_buf[1];
+					*data++ = pixel_buf[0];
 					break;
-				case 3:					// True color
+				case 3:
 					if ( hdr.AttBits == 8 && hdr.PixelSize == 32 ) {
-						// keep color, it's an rle run
-						unsigned int a = ( unsigned int )buf[5];
-						*data++ = ( byte )( ( ( unsigned int )buf[4] * a ) / 255 );	// R
-						*data++ = ( byte )( ( ( unsigned int )buf[3] * a ) / 255 );	// G
-						*data++ = ( byte )( ( ( unsigned int )buf[2] * a ) / 255 );	// B
+						unsigned int a = ( unsigned int )pixel_buf[5];
+						*data++ = ( byte )( ( ( unsigned int )pixel_buf[4] * a ) / 255 );
+						*data++ = ( byte )( ( ( unsigned int )pixel_buf[3] * a ) / 255 );
+						*data++ = ( byte )( ( ( unsigned int )pixel_buf[2] * a ) / 255 );
 					} else {
-						*data++ = buf[4];	// R
-						*data++ = buf[3];	// G
-						*data++ = buf[2];	// B
+						*data++ = pixel_buf[4];
+						*data++ = pixel_buf[3];
+						*data++ = pixel_buf[2];
 					}
 					break;
 			}
