@@ -921,7 +921,7 @@ skip_nn_neighbor:
 	// now make up the entries in the neighborhood structure entry
 	length = is - indexes;
 	if ( length <= 0 ) {
-		nnp->length = 0;
+		nnp->length = -1;
 		nnp->red = NULL;
 		nnp->green = NULL;
 		nnp->blue = NULL;
@@ -963,9 +963,12 @@ static unsigned short find_nearest( int rval, int gval, int bval, NN* nna, Image
 
 	nnindex = ( ( ( ( rval >> NNcBits ) << NNBits ) | ( gval >> NNcBits ) ) << NNBits ) | ( bval >> NNcBits );
 
-	nnp = nna + nnindex;
+nnp = nna + nnindex;
 	if ( nnp->length == 0 ) {	// Create nearest neighbor color mapping on demand
 		find_nnearest( rval, gval, bval, nnp, outimage );
+	}
+	if ( nnp->length <= 0 || nnp->pixel == NULL ) {
+		return 0;
 	}
 	lastc = nnp->length - 1;
 	red = &nnp->red[lastc],
@@ -1479,12 +1482,23 @@ static void CopyToNewImage( Image* inimage, Image* outimage,
 		lfree( ( byte* ) ( epixel - 3 ) );
 
 		// Clean up nn stuff
-		for ( x = NNmaxI * NNmaxI * NNmaxI, nnp = nna; x > 0; x--, nnp++ ) {
-			if ( nnp->length != 0 ) {
-				// free red, green and blue
-				lfree( ( byte* ) nnp->red );
-				lfree( ( byte* ) nnp->pixel );
+		x = NNmaxI * NNmaxI * NNmaxI;
+		nnp = nna;
+		while ( x > 0 ) {
+			if ( nnp->length > 0 ) {
+				if ( nnp->red != NULL ) {
+					lfree( ( byte* ) nnp->red );
+					nnp->red = NULL;
+					nnp->green = NULL;
+					nnp->blue = NULL;
+				}
+				if ( nnp->pixel != NULL ) {
+					lfree( ( byte* ) nnp->pixel );
+					nnp->pixel = NULL;
+				}
 			}
+			nnp = nnp + 1;
+			x = x - 1;
 		}
 		lfree( ( byte* ) nna );
 	}

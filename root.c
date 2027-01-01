@@ -377,7 +377,6 @@ void imageOnRoot( DisplayInfo* dinfo, Image* image, ImageOptions* options )
 
 	display = dinfo->disp;
 	screen_idx = dinfo->scrn;
-	pixmap = None;
 	ximageinfo = NULL;
 	memset( &registry, 0, sizeof( registry ) );
 

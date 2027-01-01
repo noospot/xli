@@ -761,9 +761,9 @@ strbyte imageInWindow( DisplayInfo* dinfo, Image* image, ImageOptions* options, 
 	int user_geometry;
 	bool user_sized;
 
-	oldimagewindow = None;
+	//oldimagewindow = None;
 	oldcmap = None;
-	lastx = lasty = -1;
+	//lastx = lasty = -1;
 	user_sized = false;
 
 	// figure out the window size.  unless specifically requested to do so,

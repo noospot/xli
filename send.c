@@ -849,6 +849,16 @@ static void packBINARYToXImage( Display* disp, int scrn, Visual* visual,
 	if ( visual->class == DirectColor || visual->class == TrueColor ) {
 		Pixel pixval;
 
+		if ( redvalue == NULL || greenvalue == NULL || bluevalue == NULL ) {
+			fprintf( stderr, "packBINARYToXImage: missing RGB channel lookup tables\n" );
+			return;
+		}
+		if ( image->rgb_cmap.red == NULL || image->rgb_cmap.green == NULL ||
+		     image->rgb_cmap.blue == NULL || image->rgb_cmap.used < 2 ) {
+			fprintf( stderr, "packBINARYToXImage: invalid binary colormap\n" );
+			return;
+		}
+
 		dbits = bitsPerPixelAtDepth( disp, scrn, ddepth );
 		dpixlen = ( dbits + 7 ) / 8;
 		( void )dpixlen;
@@ -894,7 +904,11 @@ static void packColorToXImage( Display* disp, int scrn, Visual* visual,
 			unsigned int idx;
 
 			createImage( xii, image, visual, ddepth, ZPixmap );
-
+			if ( redvalue == NULL || greenvalue == NULL || bluevalue == NULL ) {
+				fprintf( stderr, "packColorToXImage: missing RGB channel lookup tables\n" );
+				return;
+			}
+			
 			rgb_cmap = NULL;
 			if ( MB_CMAP == image->type && image->rgb_cmap.used > 0 ) {
 				unsigned int r8;

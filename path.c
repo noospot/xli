@@ -22,9 +22,9 @@ static strbyte* Exts[BUFSIZ];
 static const strbyte* PathToken = "path=";
 static const strbyte* ExtToken = "extension=";
 
-#define VOIDSECTION 0
-#define PATHSECTION 1
-#define EXTSECTION  2
+#define PATH_VOID 0
+#define PATH_DIR 1
+#define PATH_EXT  2
 
 // d: configuration file path and extension directives
 static void readPathsAndExts( strbyte* name )
@@ -35,80 +35,88 @@ static void readPathsAndExts( strbyte* name )
 		return;
 	}
 
-	strbyte tokenbuf[BUFSIZ];
-	strbyte buf[BUFSIZ];
-	strbyte fmt[32];
-	unsigned int secnum = VOIDSECTION;
+	strbyte line[BUFSIZ];
+	unsigned int secnum = PATH_VOID;
 	unsigned int linenum = 0;
-	int max_token_len = ( int ) ( BUFSIZ - 1 );
 
-	snprintf( fmt, sizeof( fmt ), "%%%ds", max_token_len );
-
-	while ( fscanf( f, fmt, tokenbuf ) > 0 ) {
-		linenum = linenum + 1;
-		size_t l = strlen( tokenbuf );
+	while ( fgets( line, sizeof( line ), f ) != NULL ) {
+		size_t linelen = strlen( line );
 		unsigned int a = 0;
 		unsigned int b = 0;
-		int hit_comment = 0;
+		strbyte tokenbuf[BUFSIZ];
+		strbyte buf[BUFSIZ];
 
-		while ( a < l ) {
-			if ( tokenbuf[a] == '\\' ) {
-				if ( ( a + 1 ) < l ) {
-					a = a + 1;
-					tokenbuf[b] = tokenbuf[a];
-				} else {
-					tokenbuf[b] = '\0';
-				}
-			} else {
-				if ( b != a ) {
-					tokenbuf[b] = tokenbuf[a];
-				}
-			}
+		linenum = linenum + 1;
 
-			if ( tokenbuf[a] == '#' ) {
-				tokenbuf[b] = '\0';
-				int c = fgetc( f );
-				while ( c != '\n' && c != EOF ) {
-					c = fgetc( f );
-				}
-				hit_comment = 1;
-				break;
-			}
-
-			a = a + 1;
-			b = b + 1;
+		// strip trailing CR/LF
+		while ( linelen > 0 && ( line[linelen - 1] == '\n' || line[linelen - 1] == '\r' ) ) {
+			line[linelen - 1] = '\0';
+			linelen = linelen - 1;
 		}
 
-		if ( hit_comment == 0 ) {
+		// skip blank or comment-only lines
+		while ( a < linelen && isspace( ( byte ) line[a] ) != 0 ) {
+			a = a + 1;
+		}
+		if ( a >= linelen || line[a] == '#' ) {
+			continue;
+		}
+
+		// unescape '\' and stop at unescaped '#' comment
+		while ( a < linelen && b < ( sizeof( tokenbuf ) - 1 ) ) {
+			if ( line[a] == '\\' ) {
+				if ( ( a + 1 ) < linelen ) {
+					a = a + 1;
+					tokenbuf[b] = line[a];
+					b = b + 1;
+				}
+			} else if ( line[a] == '#' ) {
+				break;
+			} else {
+				tokenbuf[b] = line[a];
+				b = b + 1;
+			}
+			a = a + 1;
+		}
+		tokenbuf[b] = '\0';
+
+		// trim trailing whitespace
+		while ( b > 0 && isspace( ( byte ) tokenbuf[b - 1] ) != 0 ) {
+			b = b - 1;
 			tokenbuf[b] = '\0';
+		}
+		if ( b == 0 ) {
+			continue;
 		}
 
 		size_t path_tok_len = strlen( PathToken );
 		size_t ext_tok_len = strlen( ExtToken );
+		const strbyte* val_start = NULL;
 
 		if ( strncmp( tokenbuf, PathToken, path_tok_len ) == 0 ) {
-			secnum = PATHSECTION;
-			if ( sscanf( tokenbuf + path_tok_len, "%s", buf ) != 1 ) {
-				goto skip_token_line;
-			}
+			secnum = PATH_DIR;
+			val_start = tokenbuf + path_tok_len;
 		} else if ( strncmp( tokenbuf, ExtToken, ext_tok_len ) == 0 ) {
-			secnum = EXTSECTION;
-			if ( sscanf( tokenbuf + ext_tok_len, "%s", buf ) != 1 ) {
-				goto skip_token_line;
-			}
+			secnum = PATH_EXT;
+			val_start = tokenbuf + ext_tok_len;
 		} else {
-			snprintf( buf, sizeof( buf ), "%s", tokenbuf );
+			val_start = tokenbuf;
 		}
 
-		if ( buf[0] == '\0' ) {
-			goto skip_token_line;
+		while ( *val_start != '\0' && isspace( ( byte ) *val_start ) != 0 ) {
+			val_start = val_start + 1;
+		}
+		if ( *val_start == '\0' ) {
+			continue;
 		}
 
-		if ( secnum == VOIDSECTION ) {
+		snprintf( buf, sizeof( buf ), "%s", val_start );
+
+		if ( secnum == PATH_VOID ) {
 			fprintf( stderr, "%s: %u: Syntax error\n", name, linenum );
 			fclose( f );
 			return;
-		} else if ( secnum == PATHSECTION ) {
+		} else if ( secnum == PATH_DIR ) {
 			if ( NumPaths < ( unsigned int ) ( BUFSIZ - 1 ) ) {
 				Paths[NumPaths] = expandPath( buf );
 				NumPaths = NumPaths + 1;
@@ -117,7 +125,7 @@ static void readPathsAndExts( strbyte* name )
 				fclose( f );
 				return;
 			}
-		} else if ( secnum == EXTSECTION ) {
+		} else if ( secnum == PATH_EXT ) {
 			if ( NumExts < ( unsigned int ) ( BUFSIZ - 1 ) ) {
 				Exts[NumExts] = dupString( buf );
 				NumExts = NumExts + 1;
@@ -127,13 +135,15 @@ static void readPathsAndExts( strbyte* name )
 				return;
 			}
 		}
+	}
 
-skip_token_line:
-		;
+	if ( ferror( f ) != 0 ) {
+		fprintf( stderr, "%s: read error\n", name );
 	}
 
 	fclose( f );
 }
+
 
 // d: load user or system image paths and extensions once
 void loadPathsAndExts( void )
