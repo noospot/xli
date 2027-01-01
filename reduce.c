@@ -963,7 +963,7 @@ static unsigned short find_nearest( int rval, int gval, int bval, NN* nna, Image
 
 	nnindex = ( ( ( ( rval >> NNcBits ) << NNBits ) | ( gval >> NNcBits ) ) << NNBits ) | ( bval >> NNcBits );
 
-nnp = nna + nnindex;
+	nnp = nna + nnindex;
 	if ( nnp->length == 0 ) {	// Create nearest neighbor color mapping on demand
 		find_nnearest( rval, gval, bval, nnp, outimage );
 	}

@@ -60,17 +60,17 @@ static bool read_tgaHeader( ZFILE* zf, tgaHeader* hp, strbyte* name )
 	}
 
 	if ( hp->ImgType != 1 && hp->ImgType != 2 && hp->ImgType != 3 &&
-	     hp->ImgType != 9 && hp->ImgType != 10 && hp->ImgType != 11 ) {
+	      hp->ImgType != 9 && hp->ImgType != 10 && hp->ImgType != 11 ) {
 		return ( FALSE );
 	}
 
 	if ( hp->CoSize != 0 && hp->CoSize != 15 && hp->CoSize != 16 &&
-	     hp->CoSize != 24 && hp->CoSize != 32 ) {
+	      hp->CoSize != 24 && hp->CoSize != 32 ) {
 		return ( FALSE );
 	}
 
 	if ( hp->PixelSize != 8 && hp->PixelSize != 15 && hp->PixelSize != 16 &&
-	     hp->PixelSize != 24 && hp->PixelSize != 32 ) {
+	      hp->PixelSize != 24 && hp->PixelSize != 32 ) {
 		return ( FALSE );
 	}
 
@@ -99,15 +99,15 @@ static bool read_tgaHeader( ZFILE* zf, tgaHeader* hp, strbyte* name )
 
 	// other numbers mustn't be silly
 	if ( ( hp->Index + hp->Length ) > ( unsigned int ) 65535 ||
-	     ( ( unsigned int ) hp->X_org + hp->Width ) > ( unsigned int ) 65535 ||
-	     ( ( unsigned int ) hp->Y_org + hp->Height ) > ( unsigned int ) 65535 ) {
+	      ( ( unsigned int ) hp->X_org + hp->Width ) > ( unsigned int ) 65535 ||
+	      ( ( unsigned int ) hp->Y_org + hp->Height ) > ( unsigned int ) 65535 ) {
 		return ( FALSE );
 	}
 
 	// setup run-length encoding flag
 	if ( hp->ImgType == TGA_RLEMap ||
-	     hp->ImgType == TGA_RLERGB ||
-	     hp->ImgType == TGA_RLEMono ) {
+	      hp->ImgType == TGA_RLERGB ||
+	      hp->ImgType == TGA_RLEMono ) {
 		hp->RLE = TRUE;
 	} else {
 		hp->RLE = FALSE;
@@ -293,7 +293,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 					}
 					image->rgb_cmap.red[i] = ( Intensity ) ( ( ( unsigned int ) ( buf[1] & ( byte ) 0x7c ) << 6 ) << 3 );
 					image->rgb_cmap.green[i] = ( Intensity ) ( ( ( ( unsigned int ) ( buf[1] & ( byte ) 0x03 ) << 11 ) +
-					                                             ( ( unsigned int ) ( buf[0] & ( byte ) 0xe0 ) << 3 ) ) << 3 );
+					                           ( ( unsigned int ) ( buf[0] & ( byte ) 0xe0 ) << 3 ) ) << 3 );
 					image->rgb_cmap.blue[i] = ( Intensity ) ( ( ( unsigned int ) ( buf[0] & ( byte ) 0x1f ) << 8 ) << 3 );
 					i = i + 1;
 				}
@@ -376,7 +376,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 
 	// Guard against multiplication overflow earlier than pixel strides.
 	if ( image->pixlen == 0 ||
-	     ( size_t ) hdr.Width > SIZE_MAX / ( size_t ) hdr.Height ) {
+	      ( size_t ) hdr.Width > SIZE_MAX / ( size_t ) hdr.Height ) {
 		freeImage( image );
 		zclose( zf );
 		return ( NULL );
@@ -470,7 +470,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 						// convert as rgb_cmap into buf 2,3,4
 						pixel_buf[2] = ( byte ) ( ( pixel_buf[0] & ( byte ) 0x1f ) << 3 );
 						pixel_buf[3] = ( byte ) ( ( ( ( unsigned int ) ( pixel_buf[1] & ( byte ) 0x03 ) << 3 ) +
-						                          ( ( unsigned int ) ( pixel_buf[0] & ( byte ) 0xe0 ) >> 5 ) ) << 3 );
+						                            ( ( unsigned int ) ( pixel_buf[0] & ( byte ) 0xe0 ) >> 5 ) ) << 3 );
 						pixel_buf[4] = ( byte ) ( ( ( unsigned int ) ( pixel_buf[1] & ( byte ) 0x7c ) >> 2 ) << 3 );
 						break;
 					case 24:	// source 8 bits of B G R

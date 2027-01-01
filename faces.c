@@ -81,8 +81,8 @@ static bool isFaces( ZFILE* zf, const strbyte* name,
 	const strbyte* label = ( name != NULL ) ? name : ( const strbyte* )"<unknown>";
 
 	if ( zf == NULL || fname == NULL || lname == NULL ||
-	     wp == NULL || hp == NULL || dp == NULL ||
-	     fname_sz == 0 || lname_sz == 0 ) {
+	      wp == NULL || hp == NULL || dp == NULL ||
+	      fname_sz == 0 || lname_sz == 0 ) {
 		return ( FALSE );
 	}
 

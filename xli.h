@@ -248,11 +248,11 @@ strbyte* tail( strbyte* path );
 
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-_Noreturn void memoryExhausted( void );
+	_Noreturn void memoryExhausted( void );
 #elif defined(__GNUC__) || defined(__clang__)
-__attribute__((noreturn)) void memoryExhausted( void );
+	__attribute__( ( noreturn ) ) void memoryExhausted( void );
 #else
-void memoryExhausted( void );
+	void memoryExhausted( void );
 #endif
 
 
