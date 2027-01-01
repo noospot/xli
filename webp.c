@@ -285,7 +285,7 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		webp_width = webp_width + ( f<<8 );
 		f = ( fgetc( file )  );
 		webp_width = webp_width + ( f<<16 );
-	
+
 		// 24bits canvas height
 		unsigned int webp_height = 1;
 		f = ( fgetc( file )  );

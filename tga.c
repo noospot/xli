@@ -212,7 +212,7 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		//printf("got image Pixel Size %i\n ",hdr.PixelSize);
 		unsigned int used = ( 1<<hdr.PixelSize );	// maximum number of colors
 
-		
+
 		// byte depth=hdr.CoSize;
 		// if ( depth>24 ) {
 		// 	depth=24;

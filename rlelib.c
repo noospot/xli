@@ -571,7 +571,7 @@ int rle_get_setup( struct rle_decoder* rle_globals )
 
 	if ( !( setup.h_flags & H_NO_BACKGROUND ) ) {
 		rle_globals->sv_bg_color = ( int* )lcalloc(
-		                             ( unsigned )( sizeof( int ) * setup.h_ncolors ) );
+		                                 ( unsigned )( sizeof( int ) * setup.h_ncolors ) );
 		bg_color = ( rle_pixel* )lcalloc(
 		                 ( unsigned )( 1 + ( setup.h_ncolors / 2 ) * 2 ) );
 		zread( infile, ( byte* )bg_color, 1 + ( setup.h_ncolors / 2 ) * 2 );
@@ -608,7 +608,7 @@ int rle_get_setup( struct rle_decoder* rle_globals )
 		register int maplen =
 		      rle_globals->sv_ncmap * ( 1 << rle_globals->sv_cmaplen );
 		rle_globals->sv_cmap = ( rle_map* )lcalloc(
-		                         ( unsigned )( sizeof( rle_map ) * maplen ) );
+		                             ( unsigned )( sizeof( rle_map ) * maplen ) );
 		if ( rle_globals->sv_cmap == NULL ) {
 			fprintf( stderr,
 			         "Malloc failed for color map of size %d*%d in rle_get_setup\n",

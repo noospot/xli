@@ -26,7 +26,8 @@ Image* exif_rotation( Image* image, const strbyte* file )
 	if ( !image ) { return NULL; }
 	if ( !file ) { return NULL; }
 
-	if ( ( ed = exif_data_new_from_file( file ) ) == NULL ) {
+	ed = exif_data_new_from_file( file );
+	if ( ed  == NULL ) {
 		return image;
 	}
 	byte_order = exif_data_get_byte_order( ed );
