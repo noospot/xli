@@ -210,7 +210,6 @@ Image* sunRasterLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		case 32:
 			image= newTrueImage( memToVal( header.width, 4 ),
 			                     memToVal( header.height, 4 ) );
-			linelen= image->width * image->pixlen;
 			break;
 		default:
 			fprintf( stderr,"sunRasterLoad: %s - Bad depth %d (only 1, 8, 24 are valid)\n",name,depth );

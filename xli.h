@@ -245,7 +245,17 @@ void supportedImageTypes( void );
 
 // misc.c
 strbyte* tail( strbyte* path );
+
+
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Noreturn void memoryExhausted( void );
+#elif defined(__GNUC__) || defined(__clang__)
+__attribute__((noreturn)) void memoryExhausted( void );
+#else
 void memoryExhausted( void );
+#endif
+
+
 void internalError( int sig );
 void version( void );
 void usage( strbyte* name );

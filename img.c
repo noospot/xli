@@ -816,7 +816,7 @@ static void img_decode_plane_stream( ZFILE* zf, const IMG_Header* h, const IMG_I
 int imgIdent ( strbyte* fullname, strbyte* name )
 {
 	ZFILE* zf;
-	IMG_Header header;
+	IMG_Header header = { 0 };
 	IMG_Info fmt_info;
 	byte ext_memblock[IMG_MAX_EXT_BYTES];
 	unsigned int ext_bytes;
@@ -901,7 +901,7 @@ Image* imgLoad ( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	unsigned int width;
 	unsigned int bpl;
 	Image* image;
-	IMG_Header header;
+	IMG_Header header = { 0 };
 	IMG_Info fmt_info;
 	byte ext_memblock[IMG_MAX_EXT_BYTES];
 	unsigned int ext_bytes;
