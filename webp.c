@@ -152,9 +152,9 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		}
 		size_t bs_size =  fetch_leint32( file );
 		( void )bs_size;
-		f = ( fgetc( file )  ); // todo see rfc6386  9.1
-		f = ( fgetc( file )  ); //
-		f = ( fgetc( file )  ); //
+		( void ) fgetc( file ); // todo see rfc6386  9.1
+		( void ) fgetc( file ); //
+		( void ) fgetc( file ); //
 
 		f = ( fgetc( file )  );
 		if ( f!=0x9d ) {
@@ -272,10 +272,10 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		if ( ( f>>1 & 0x1 ) ) {
 			webp_animated=1;
 		}
-		if ( ( f & 0x1 )!=0 ) {;} // MUST be 0. Readers MUST ignore field.
-		f = ( fgetc( file )  ); // MUST be 0. Readers MUST ignore field.
-		f = ( fgetc( file )  ); // MUST be 0. Readers MUST ignore field.
-		f = ( fgetc( file )  ); // MUST be 0. Readers MUST ignore field.
+		if ( ( f & 0x1 )!=0 ) {;}      // MUST be 0. Readers MUST ignore field.
+		( void ) fgetc( file ); // MUST be 0. Readers MUST ignore field.
+		( void ) fgetc( file ); // MUST be 0. Readers MUST ignore field.
+		( void ) fgetc( file ); // MUST be 0. Readers MUST ignore field.
 
 		// 24bits canvas width
 		unsigned int webp_width = 1;
