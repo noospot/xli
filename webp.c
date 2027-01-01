@@ -285,7 +285,7 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		webp_width = webp_width + ( f<<8 );
 		f = ( fgetc( file )  );
 		webp_width = webp_width + ( f<<16 );
-		f = f + 1;
+	
 		// 24bits canvas height
 		unsigned int webp_height = 1;
 		f = ( fgetc( file )  );
@@ -294,7 +294,6 @@ int info_about_webp( strbyte* filename_with_path, bool verbose )
 		webp_height = webp_height + ( f<<8 );
 		f = ( fgetc( file )  );
 		webp_height = webp_height + ( f<<16 );
-		f = f + 1;
 
 		if ( verbose ) {
 			printf( "%s is a %ix%i ",filename_with_path,webp_width,webp_height );

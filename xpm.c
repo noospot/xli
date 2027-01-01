@@ -605,7 +605,8 @@ skip_xpm_header_scan:
 skip_xpm_pixel:
 			;
 		}
-		if ( ( c = zgetc( zf ) ) != '"' ) {
+		//if ( ( c = zgetc( zf ) ) != '"' ) {
+		if ( zgetc( zf ) != '"' ) {			
 			fprintf( stderr, "xpmLoad: %s - Short read of X Pixmap\n", name );
 			lfree( ( byte* ) clookup );
 			zclose( zf );

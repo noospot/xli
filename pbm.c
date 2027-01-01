@@ -453,7 +453,7 @@ static Image* pbmLoadCompact( ZFILE* zf, strbyte* name, int width, int height )
 	destline = image->data;
 	linelen = ( width / 8 ) + ( width % 8 ? 1 : 0 );
 	srcmask = 0x80;
-	destmask = 0x80;
+	//destmask = 0x80;
 	src = zgetc( zf );
 	if ( src == EOF ) {
 		fprintf( stderr, "pbmLoad: %s - Short image\n", name );
@@ -472,12 +472,12 @@ static Image* pbmLoadCompact( ZFILE* zf, strbyte* name, int width, int height )
 			if ( src & srcmask ) {
 				( *destptr ) = ( *destptr ) | ( destmask );
 			}
-			destmask >>= 1;
+			destmask = destmask >>1;
 			if ( !destmask ) {
 				destmask = 0x80;
 				destptr = destptr + 1;
 			}
-			srcmask >>= 1;
+			srcmask = srcmask >>1;
 			if ( !srcmask ) {
 				srcmask = 0x80;
 				src = zgetc( zf );

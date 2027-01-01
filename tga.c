@@ -212,10 +212,12 @@ Image* tgaLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 		//printf("got image Pixel Size %i\n ",hdr.PixelSize);
 		unsigned int used = ( 1<<hdr.PixelSize );	// maximum number of colors
 
-		byte depth=hdr.CoSize;
-		if ( depth>24 ) {
-			depth=24;
-		}
+		
+		// byte depth=hdr.CoSize;
+		// if ( depth>24 ) {
+		// 	depth=24;
+		// }
+
 		// don't know hdr.PixelSize is arg instead of depth
 		// new cmap dest image
 		image= newCMapImage( hdr.Width, hdr.Height, hdr.PixelSize );

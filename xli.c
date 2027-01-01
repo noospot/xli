@@ -63,7 +63,6 @@ static void initRuntimeGlobals( strbyte* argv0 )
 	globals.fillscreen = FALSE;
 	globals.fullscreen = FALSE;
 	globals.go_to = NULL;
-	globals.do_fork = FALSE;
 	globals.identify = FALSE;
 	globals.install = FALSE;
 	globals.private_cmap = FALSE;
@@ -642,16 +641,8 @@ int main( int argc, strbyte* argv[] )
 		exit( 1 );
 	}
 
-	if ( globals.do_fork ) {
-		switch ( fork() ) {
-			case -1:
-				perror( "fork" );
-			// FALLTHRU
-			case 0:
-				break;
-			default:
-				exit( 0 );
-		}
+	if ( globals.filegamma ) {
+
 	}
 
 	// -default: resets colormap and load default root weave

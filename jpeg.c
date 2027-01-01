@@ -431,14 +431,13 @@ Image* jpegLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	// decoding full resolution first. It reduces CPU work and memory for downscaled
 	// JPEGs, does not enlarge or crop arbitrary sub-rectangles, and sets
 	// FLAG_ISCALE so xli skips a second zoom pass on the same shrink factor.
+	cinfo.scale_num = 1;
 	scale_denom = select_jpeg_scale_denom( image_ops );
-	if ( scale_denom > 1U ) {
-		cinfo.scale_num = 1U;
+	if ( scale_denom > 1 ) {
 		cinfo.scale_denom = scale_denom;
 		decoder_scaled = true;
 	} else {
-		cinfo.scale_num = 1U;
-		cinfo.scale_denom = 1U;
+		cinfo.scale_denom = 1;
 	}
 
 	// Calculate decoded output dimensions before checking bounds

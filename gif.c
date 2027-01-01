@@ -668,7 +668,6 @@ Image* gifLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	// interlaced image -- futz with the vertical trace.
 	//
 	if ( gif_interlace_flag ) {
-		scanlen= image->height * image->pixlen;
 
 		// interlacing takes four passes to read, each starting at a different
 		// vertical point.

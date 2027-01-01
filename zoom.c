@@ -163,16 +163,16 @@ static void zoomBinaryRows( const Image* oimage, Image* image,
 				bit_idx = 0;
 				while ( bit_idx < 8 ) {
 					unsigned int tx;
-					byte sbyte;
+					byte src_byte;
 					byte smask;
 
 					tx = xindex[base_x + bit_idx];
 					if ( tx >= oimage->width ) {
 						tx = oimage->width - 1;
 					}
-					sbyte = srcline[tx / 8];
+					src_byte = srcline[tx / 8];
 					smask = ( byte )( 0x80 >> ( tx % 8 ) );
-					if ( sbyte & smask ) {
+					if ( src_byte & smask ) {
 						out_byte = ( byte )( out_byte | ( byte )( 0x80 >> bit_idx ) );
 					}
 					bit_idx = bit_idx + 1;
@@ -188,16 +188,16 @@ static void zoomBinaryRows( const Image* oimage, Image* image,
 				bit_idx = 0;
 				while ( bit_idx < tail_bits ) {
 					unsigned int tx;
-					byte sbyte;
+					byte src_byte;
 					byte smask;
 
 					tx = xindex[base_x + bit_idx];
 					if ( tx >= oimage->width ) {
 						tx = oimage->width - 1;
 					}
-					sbyte = srcline[tx / 8];
+					src_byte = srcline[tx / 8];
 					smask = ( byte )( 0x80 >> ( tx % 8 ) );
-					if ( sbyte & smask ) {
+					if ( src_byte & smask ) {
 						out_byte = ( byte )( out_byte | ( byte )( 0x80 >> bit_idx ) );
 					}
 					bit_idx = bit_idx + 1;

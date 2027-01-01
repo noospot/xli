@@ -1072,7 +1072,7 @@ skip_iter_rle4:
 					return FALSE;
 				}
 				*row_data = ( byte )( e >> 4 );
-				row_data = row_data + 1;
+				//row_data = row_data + 1;
 			}
 			i = p;
 			while ( i > 0 ) {
@@ -1600,7 +1600,6 @@ static bool get_bmp_pixels_depth32( ZFILE* zf, Image* image, bmpHeader* hp )
 					r_v = ( pixelval & hp->resolved_redMask ) >> red_shift;
 					r = ( byte )( ( r_v * 255 ) / ( ( 1 << red_flags ) - 1 ) );
 				} else {
-					r_v = 0;
 					r = src_madress[2];
 				}
 
@@ -1608,7 +1607,6 @@ static bool get_bmp_pixels_depth32( ZFILE* zf, Image* image, bmpHeader* hp )
 					g_v = ( pixelval & hp->resolved_greenMask ) >> green_shift;
 					g = ( byte )( ( g_v * 255 ) / ( ( 1 << green_flags ) - 1 ) );
 				} else {
-					g_v = 0;
 					g = src_madress[1];
 				}
 
@@ -1616,7 +1614,6 @@ static bool get_bmp_pixels_depth32( ZFILE* zf, Image* image, bmpHeader* hp )
 					b_v = ( pixelval & hp->resolved_blueMask ) >> blue_shift;
 					b = ( byte )( ( b_v * 255 ) / ( ( 1 << blue_flags ) - 1 ) );
 				} else {
-					b_v = 0;
 					b = src_madress[0];
 				}
 
@@ -1624,7 +1621,6 @@ static bool get_bmp_pixels_depth32( ZFILE* zf, Image* image, bmpHeader* hp )
 					a_v = ( pixelval & hp->resolved_alphaMask ) >> alpha_shift;
 					a = ( byte )( ( a_v * 255 ) / ( ( 1 << alpha_flags ) - 1 ) );
 				} else {
-					a_v = 0;
 					a = src_madress[3];
 				}
 

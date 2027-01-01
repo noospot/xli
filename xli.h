@@ -1,7 +1,7 @@
 // xli.h
 //
 //
-// 1989-2027 xli authors
+// 1993-2027 xli authors
 // 19890621 Copyright 1989 Jim Frost.  See file "copyright.h"
 //
 
@@ -130,12 +130,12 @@ typedef struct {
 	strbyte* user_geometry;	  // -geometry passed by user
 
 	unsigned int dest_window; // window id to put image onto
-	bool do_fork;
+	bool filegamma;
 	bool verbose;
 	bool delete;		  // enable let deleting image files with 'x'
 	bool focus;		  // take keyboard focus when viewing in window
-	unsigned int reserved4;   // reserved
 	unsigned int reserved5;   // reserved
+	unsigned int reserved6;   // reserved
 } GlobalsRec;
 
 // Global declarations

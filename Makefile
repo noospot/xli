@@ -41,7 +41,9 @@ ifeq ($(HAS_JPEG),1)
 endif
 
 ifeq ($(HAS_PNG),1)
-	CPPFLAGS += -DHAS_PNG `$(PKG_CONFIG) --cflags libpng`
+#	CPPFLAGS += -DHAS_PNG `$(PKG_CONFIG) --cflags libpng`
+# subst to hide libpng related warnings
+	CPPFLAGS += -DHAS_PNG $(subst -I,-isystem ,$(shell $(PKG_CONFIG) --cflags libpng))
 	LIBS     += `$(PKG_CONFIG) --libs libpng`
 	OPT_SRCS += png.c
 	OPT_OBJS += png.o
@@ -162,8 +164,46 @@ xli.txt: xli.1
 	$(RM) xli.txt
 	nroff -man -Tascii xli.1 | col -b > xli.txt
 
-# devel versions
+# Devel compiler flags
+# Enforce ISO C99 standard compliance
+DEVEL_CFLAGS  = -std=c99
+# Expose POSIX.1-2008 functions and types
+DEVEL_CFLAGS += -D_POSIX_C_SOURCE=200809L
+# Enable standard set of common compiler warnings
+DEVEL_CFLAGS += -Wall
+# Enable extra warnings not covered by -Wall
+DEVEL_CFLAGS += -Wextra
+# Require explicit parameter types in function declarations
+DEVEL_CFLAGS += -Wstrict-prototypes
+# Warn on K&R-style function definitions without parameter types
+DEVEL_CFLAGS += -Wold-style-definition
+# Warn when a local variable hides another variable in an outer scope
+DEVEL_CFLAGS += -Wshadow
+# Warn if a function marked 'inline' cannot actually be inlined
+DEVEL_CFLAGS += -Winline
+# Warn if compiling requires padding to align struct fields
+DEVEL_CFLAGS += -Wpadded
+# Warn if string literals exceed ISO C99 minimum length limits
+DEVEL_CFLAGS += -Woverlength-strings
+# Warn when functions are not protected by stack smashing guards
+DEVEL_CFLAGS += -Wstack-protector
+# Warn if the 'long long' type is used
+DEVEL_CFLAGS += -Wlong-long
+# Enable AddressSanitizer to detect memory leaks and out-of-bounds bugs
+DEVEL_CFLAGS += -fsanitize=address
+# Enable UndefinedBehaviorSanitizer to catch integer overflows and bad shifts
+DEVEL_CFLAGS += -fsanitize=undefined
+# Keep frame pointers for accurate stack traces during crashes
+DEVEL_CFLAGS += -fno-omit-frame-pointer
+# Include debug symbols for gdb and sanitizer backtraces
+DEVEL_CFLAGS += -g
+# Define DEBUG macro to enable debug-only code paths
+DEVEL_CFLAGS += -DDEBUG
+# Pass system config file path as a C string literal
+DEVEL_CFLAGS += -DSYSPATHFILE=\\\"$(SYSPATHFILE)\\\"
+
+.PHONY: devel
 devel:
 	@echo Building a devel version of xli.
-	@$(MAKE) xli CFLAGS="-std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Wstrict-prototypes -Winline -Wpadded -Woverlength-strings -Wstack-protector -Wlong-long -Wold-style-definition -fsanitize=address -fno-omit-frame-pointer -g -DDEBUG -DSYSPATHFILE=\\\"$(SYSPATHFILE)\\\""
-
+	@$(MAKE) clean
+	@$(MAKE) xli CFLAGS="$(DEVEL_CFLAGS)"

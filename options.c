@@ -78,10 +78,10 @@ static OptionArray Options[] = {
 		.description = "Let option fillscreen and onroot affect all images. ",
 	},
 	{
-		.name = "fork",
-		.option_id = FORK,
+		.name = "filegamma",
+		.option_id = FILEGAMMA,
 		.args = NULL,
-		.description = "Background automatically. Turns on -quiet. ",
+		.description = "Use file found gamma value as image gamma.",
 	},
 	{
 		.name = "fullscreen",
@@ -709,10 +709,8 @@ int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
 			globals.forall = TRUE;
 			break;
 
-		case FORK:
-			globals.do_fork = TRUE;
-			// background processes should be seen but not heard
-			globals.verbose = FALSE;
+		case FILEGAMMA:
+			globals.filegamma = TRUE;
 			break;
 
 		case FULLSCREEN:

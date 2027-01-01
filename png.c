@@ -354,14 +354,14 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 	}
 	{
 		double g = 1.0;
-		bool have_gama = FALSE;
+		bool have_gamma = FALSE;
 
 		if ( png_get_valid( png, info, PNG_INFO_gAMA ) && image->type != MB_BINARY ) {
 			if ( png_get_gAMA( png, info, &g ) && g > 0.0 ) {
-				have_gama = TRUE;
+				have_gamma = TRUE;
 			}
 		}
-		if ( FILE_GAMMA && have_gama ) {
+		if ( globals.filegamma && have_gamma ) {
 			image->gamma = 1.0 / g;
 		} else {
 			image->gamma = opt->gamma;

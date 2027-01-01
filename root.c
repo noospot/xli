@@ -96,7 +96,7 @@ static void terminateOnce( Display* display, TerminatedRegistry* registry, XID i
 		}
 		return;
 	}
-	// regrettable programming interface, really.
+	// programming interface, really.
 	// better start with the old ones.
 	XKillClient( display, identifier );
 	// now the old ones have died old.

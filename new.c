@@ -63,13 +63,15 @@ unsigned long colorsToDepth( long unsigned int ncolors )
 
 strbyte* dupString( strbyte* s )
 {
+	size_t len;
 	strbyte* d;
 
 	if ( !s ) {
 		return ( NULL );
 	}
-	d = ( strbyte* ) lcalloc( strlen( s ) + 1 );
-	strcpy( d, s );
+	len = strlen( s );
+	d = ( strbyte* ) lcalloc( ( unsigned int )( len + 1 ) );
+	memcpy( d, s, len + 1 );
 	return ( d );
 }
 

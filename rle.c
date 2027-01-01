@@ -102,7 +102,7 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 	strbyte* name = image_ops->name;
 	int x_len;
 	int y_len;
-	int i;
+	register int i;
 	int j;
 	ZFILE* rlefile;
 	int ncol;		// number of colors
@@ -283,7 +283,6 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 			for ( j = y_len; j > 0; j--, bufp -= ( x_len * depth ) ) {
 				register byte* dp;
 				register byte* r;
-				register int i;
 				if ( rle_getrow( &sv_globals, scan ) < 0 ) {
 					break;
 				}
@@ -298,7 +297,6 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				register byte* r;
 				register byte* g;
 				register byte* b;
-				register int i;
 				if ( rle_getrow( &sv_globals, scan ) < 0 ) {
 					break;
 				}
@@ -316,7 +314,6 @@ Image* rleLoad( strbyte* fullname, ImageOptions* image_ops, bool verbose )
 				register byte* r;
 				register byte* g;
 				register byte* b;
-				register int i;
 				if ( rle_getrow( &sv_globals, scan ) < 0 ) {
 					break;
 				}

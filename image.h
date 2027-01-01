@@ -32,7 +32,7 @@ typedef struct {
 	unsigned int depth;	 // depth of image in bits if MB_CMAP type
 	unsigned int pixlen;	 // length of pixel if MB_CMAP type
 	byte* data;		 // data rounded to full byte for each row
-	float gamma;		 // image gamma as found in image file
+	float gamma;		 // image gamma
 	unsigned int reserved1;  // reserved
 	unsigned long flags;	 // sundry flags
 } Image;

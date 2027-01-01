@@ -244,7 +244,7 @@ struct rle_decoder sv_globals = {
 // Returns a color map that can easily be used to map the pixel values in
 // an RLE file.  Map is built from the color map in the input file.
 // Inputs:
-// 	globals:	sv_globals structure containing color map.
+// 	rle_globals:	sv_globals structure containing color map.
 // 	minmap:		Minimum number of channels in output map.
 // 	gamma:		Adjust color map for this image gamma value
 // 			(1.0 means no adjustment).
@@ -262,8 +262,7 @@ struct rle_decoder sv_globals = {
 //      Record the size of cmap in cmap[-1] so that the memory can be freed
 // 	later.
 //
-rle_pixel**
-buildmap( struct rle_decoder* globals, int minmap, double gamma )
+rle_pixel** buildmap( struct rle_decoder* rle_globals, int minmap, double gamma )
 {
 	rle_pixel** cmap;
 	rle_pixel* gammap;
@@ -274,9 +273,9 @@ buildmap( struct rle_decoder* globals, int minmap, double gamma )
 	int32_t ncmap;
 	int32_t nmap;
 
-	if ( globals->sv_ncmap == 0 ) {	// make identity map
-		if ( ( minmap < globals->sv_ncolors ) ) {
-			nmap = globals->sv_ncolors;
+	if ( rle_globals->sv_ncmap == 0 ) {	// make identity map
+		if ( ( minmap < rle_globals->sv_ncolors ) ) {
+			nmap = rle_globals->sv_ncolors;
 		} else {
 			nmap = minmap;
 		}
@@ -292,25 +291,25 @@ buildmap( struct rle_decoder* globals, int minmap, double gamma )
 		}
 		maplen = 256;
 		ncmap = 1;		// number of unique rows
-	} else {		// make map from globals
+	} else {		// make map from rle_globals
 		// Map is at least 256 long
-		cmaplen = ( 1 << globals->sv_cmaplen );
+		cmaplen = ( 1 << rle_globals->sv_cmaplen );
 		if ( cmaplen < 256 ) {
 			maplen = 256;
 		} else {
 			maplen = cmaplen;
 		}
 
-		if ( globals->sv_ncmap == 1 ) {	// make "b&w" map
-			nmap = ( minmap < globals->sv_ncolors ) ?
-			       globals->sv_ncolors : minmap;
+		if ( rle_globals->sv_ncmap == 1 ) {	// make "b&w" map
+			nmap = ( minmap < rle_globals->sv_ncolors ) ?
+			       rle_globals->sv_ncolors : minmap;
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
 			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 			cmap = cmap + 1;	// keep size in cmap[-1]
 			cmap[0] = ( rle_pixel* )lcalloc( maplen * sizeof( rle_pixel ) );
 			for ( i = 0; i < maplen; i++ ) {
 				if ( i < cmaplen ) {
-					cmap[0][i] = globals->sv_cmap[i] >> 8;
+					cmap[0][i] = rle_globals->sv_cmap[i] >> 8;
 				} else {
 					cmap[0][i] = i;
 				}
@@ -319,20 +318,20 @@ buildmap( struct rle_decoder* globals, int minmap, double gamma )
 				cmap[i] = cmap[0];
 			}
 			ncmap = 1;
-		} else if ( globals->sv_ncolors <= globals->sv_ncmap ) {
-			if ( ( minmap < globals->sv_ncmap ) ) {
-				nmap = globals->sv_ncmap;
+		} else if ( rle_globals->sv_ncolors <= rle_globals->sv_ncmap ) {
+			if ( ( minmap < rle_globals->sv_ncmap ) ) {
+				nmap = rle_globals->sv_ncmap;
 			} else {
 				nmap = minmap;
 			}
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
 			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 			cmap = cmap + 1;	// keep size in cmap[-1]
-			for ( j = 0; j < globals->sv_ncmap; j++ ) {
+			for ( j = 0; j < rle_globals->sv_ncmap; j++ ) {
 				cmap[j] = ( rle_pixel* )lcalloc( maplen * sizeof( rle_pixel ) );
 				for ( i = 0; i < maplen; i++ ) {
 					if ( i < cmaplen ) {
-						cmap[j][i] = globals->sv_cmap[j*cmaplen + i] >> 8;
+						cmap[j][i] = rle_globals->sv_cmap[j*cmaplen + i] >> 8;
 					} else {
 						cmap[j][i] = i;
 					}
@@ -341,18 +340,18 @@ buildmap( struct rle_decoder* globals, int minmap, double gamma )
 			for ( i = j, j--; i < nmap; i++ ) {
 				cmap[i] = cmap[j];
 			}
-			ncmap = globals->sv_ncmap;
+			ncmap = rle_globals->sv_ncmap;
 		} else {		// ncolors > ncmap
-			nmap = ( minmap < globals->sv_ncolors ) ?
-			       globals->sv_ncolors : minmap;
+			nmap = ( minmap < rle_globals->sv_ncolors ) ?
+			       rle_globals->sv_ncolors : minmap;
 			cmap = ( rle_pixel** )lcalloc( ( nmap+1 ) * sizeof( rle_pixel* ) );
 			cmap[0] = ( rle_pixel* )( uintptr_t )( nmap + 1 );
 			cmap = cmap + 1;	// keep size in cmap[-1]
-			for ( j = 0; j < globals->sv_ncmap; j++ ) {
+			for ( j = 0; j < rle_globals->sv_ncmap; j++ ) {
 				cmap[j] = ( rle_pixel* )lcalloc( maplen * sizeof( rle_pixel ) );
 				for ( i = 0; i < maplen; i++ ) {
 					if ( i < cmaplen ) {
-						cmap[j][i] = globals->sv_cmap[j*cmaplen + i] >> 8;
+						cmap[j][i] = rle_globals->sv_cmap[j*cmaplen + i] >> 8;
 					} else {
 						cmap[j][i] = i;
 					}
@@ -361,7 +360,7 @@ buildmap( struct rle_decoder* globals, int minmap, double gamma )
 			for ( i = j, j--; i < nmap; i++ ) {
 				cmap[i] = cmap[j];
 			}
-			ncmap = globals->sv_ncmap;
+			ncmap = rle_globals->sv_ncmap;
 		}
 	}
 
@@ -400,7 +399,7 @@ void freemap( rle_pixel** cmap )
 
 
 //
-// rle_getcom.c - Get specific comments from globals structure.
+// rle_getcom.c - Get specific comments from rle_globals structure.
 //
 // Author:	Spencer W. Thomas
 // 		Computer Science Dept.
@@ -450,7 +449,7 @@ match( register strbyte* n, register strbyte* v )
 // Return a pointer to the value part of a name=value pair in the comments.
 // Inputs:
 // 	name:		Name part of the comment to search for.
-// 	globals:	sv_globals structure.
+// 	rle_globals:	sv_globals structure.
 // Outputs:
 // 	Returns pointer to value part of comment or NULL if no match.
 // Assumptions:
@@ -459,16 +458,16 @@ match( register strbyte* n, register strbyte* v )
 // 	[None]
 //
 strbyte*
-rle_getcom( strbyte* name, struct rle_decoder* globals )
+rle_getcom( strbyte* name, struct rle_decoder* rle_globals )
 {
 	strbyte** cp;
 	strbyte* v;
 
-	if ( globals->sv_comments == NULL ) {
+	if ( rle_globals->sv_comments == NULL ) {
 		return NULL;
 	}
 
-	for ( cp = globals->sv_comments; *cp; cp++ ) {
+	for ( cp = rle_globals->sv_comments; *cp; cp++ ) {
 		if ( ( v = match( name, *cp ) ) != NULL ) {
 			return v;
 		}
@@ -514,9 +513,9 @@ static int	   debug_f;		// if non-zero, print debug info
 //
 // Read the initialization information from an RLE file.
 // Inputs:
-// 	globals:    Contains pointer to the input file.
+// 	rle_globals:    Contains pointer to the input file.
 // Outputs:
-// 	globals:    Initialized with information from the
+// 	rle_globals:    Initialized with information from the
 // 		    input file.
 // 	Returns 0 if ok, -1 if the file is not an RLE file,
 // 	-2 if malloc of the color map failed, -3 if an immediate EOF
@@ -528,18 +527,18 @@ static int	   debug_f;		// if non-zero, print debug info
 // Algorithm:
 // 	Read in the setup info and fill in sv_globals.
 //
-int rle_get_setup( struct rle_decoder* globals )
+int rle_get_setup( struct rle_decoder* rle_globals )
 {
 	struct XtndRsetup setup;
 	short magic;			// assume 16 bits
-	register ZFILE* infile = globals->svfb_fd;
+	register ZFILE* infile = rle_globals->svfb_fd;
 	rle_pixel* bg_color;
 	register int i;
 	strbyte* comment_buf;
 
-	globals->sv_bg_color = NULL;	// in case of error, nothing to free
-	globals->sv_cmap = NULL;
-	globals->sv_comments = NULL;
+	rle_globals->sv_bg_color = NULL;	// in case of error, nothing to free
+	rle_globals->sv_cmap = NULL;
+	rle_globals->sv_comments = NULL;
 
 	BREAD2( magic );
 	if ( zeof( infile ) ) {
@@ -565,19 +564,19 @@ int rle_get_setup( struct rle_decoder* globals )
 	}
 
 	// Extract information from setup
-	globals->sv_ncolors = setup.h_ncolors;
-	for ( i = 0; i < globals->sv_ncolors; i++ ) {
-		SV_SET_BIT( *globals, i );
+	rle_globals->sv_ncolors = setup.h_ncolors;
+	for ( i = 0; i < rle_globals->sv_ncolors; i++ ) {
+		SV_SET_BIT( *rle_globals, i );
 	}
 
 	if ( !( setup.h_flags & H_NO_BACKGROUND ) ) {
-		globals->sv_bg_color = ( int* )lcalloc(
+		rle_globals->sv_bg_color = ( int* )lcalloc(
 		                             ( unsigned )( sizeof( int ) * setup.h_ncolors ) );
 		bg_color = ( rle_pixel* )lcalloc(
 		                 ( unsigned )( 1 + ( setup.h_ncolors / 2 ) * 2 ) );
 		zread( infile, ( byte* )bg_color, 1 + ( setup.h_ncolors / 2 ) * 2 );
 		for ( i = 0; i < setup.h_ncolors; i++ ) {
-			globals->sv_bg_color[i] = bg_color[i];
+			rle_globals->sv_bg_color[i] = bg_color[i];
 		}
 		lfree( bg_color );
 	} else {
@@ -585,39 +584,39 @@ int rle_get_setup( struct rle_decoder* globals )
 	}
 
 	if ( setup.h_flags & H_NO_BACKGROUND ) {
-		globals->sv_background = 0;
+		rle_globals->sv_background = 0;
 	} else if ( setup.h_flags & H_CLEARFIRST ) {
-		globals->sv_background = 2;
+		rle_globals->sv_background = 2;
 	} else {
-		globals->sv_background = 1;
+		rle_globals->sv_background = 1;
 	}
 	if ( setup.h_flags & H_ALPHA ) {
-		globals->sv_alpha = 1;
-		SV_SET_BIT( *globals, SV_ALPHA );
+		rle_globals->sv_alpha = 1;
+		SV_SET_BIT( *rle_globals, SV_ALPHA );
 	} else {
-		globals->sv_alpha = 0;
+		rle_globals->sv_alpha = 0;
 	}
 
-	globals->sv_xmin = setup.h_xpos;
-	globals->sv_ymin = setup.h_ypos;
-	globals->sv_xmax = globals->sv_xmin + setup.h_xlen - 1;
-	globals->sv_ymax = globals->sv_ymin + setup.h_ylen - 1;
+	rle_globals->sv_xmin = setup.h_xpos;
+	rle_globals->sv_ymin = setup.h_ypos;
+	rle_globals->sv_xmax = rle_globals->sv_xmin + setup.h_xlen - 1;
+	rle_globals->sv_ymax = rle_globals->sv_ymin + setup.h_ylen - 1;
 
-	globals->sv_ncmap = setup.h_ncmap;
-	globals->sv_cmaplen = setup.h_cmaplen;
-	if ( globals->sv_ncmap > 0 ) {
+	rle_globals->sv_ncmap = setup.h_ncmap;
+	rle_globals->sv_cmaplen = setup.h_cmaplen;
+	if ( rle_globals->sv_ncmap > 0 ) {
 		register int maplen =
-		      globals->sv_ncmap * ( 1 << globals->sv_cmaplen );
-		globals->sv_cmap = ( rle_map* )lcalloc(
+		      rle_globals->sv_ncmap * ( 1 << rle_globals->sv_cmaplen );
+		rle_globals->sv_cmap = ( rle_map* )lcalloc(
 		                         ( unsigned )( sizeof( rle_map ) * maplen ) );
-		if ( globals->sv_cmap == NULL ) {
+		if ( rle_globals->sv_cmap == NULL ) {
 			fprintf( stderr,
 			         "Malloc failed for color map of size %d*%d in rle_get_setup\n",
-			         globals->sv_ncmap, ( 1 << globals->sv_cmaplen ) );
+			         rle_globals->sv_ncmap, ( 1 << rle_globals->sv_cmaplen ) );
 			return -2;
 		}
 		for ( i = 0; i < maplen; i++ ) {
-			BREAD2( globals->sv_cmap[i] );
+			BREAD2( rle_globals->sv_cmap[i] );
 		}
 	}
 
@@ -645,37 +644,37 @@ int rle_get_setup( struct rle_decoder* globals )
 		}
 		i = i + 1;			// extra for NULL pointer at end
 		// Get space to put pointers to comments
-		globals->sv_comments =
+		rle_globals->sv_comments =
 		      ( strbyte** )lcalloc( ( unsigned )( i * sizeof( strbyte* ) ) );
-		if ( globals->sv_comments == NULL ) {
+		if ( rle_globals->sv_comments == NULL ) {
 			fprintf( stderr,
 			         "Malloc failed for %d comment pointers in rle_get_setup\n",
 			         i );
 			return -2;
 		}
 		// Get pointers to the comments
-		*globals->sv_comments = comment_buf;
+		*rle_globals->sv_comments = comment_buf;
 		for ( i = 1, cp = comment_buf + 1; cp < comment_buf + comlen; cp++ ) {
 			if ( *( cp - 1 ) == 0 ) {
-				globals->sv_comments[i++] = cp;
+				rle_globals->sv_comments[i++] = cp;
 			}
 		}
-		globals->sv_comments[i] = NULL;
+		rle_globals->sv_comments[i] = NULL;
 	} else {
-		globals->sv_comments = NULL;
+		rle_globals->sv_comments = NULL;
 	}
 
 	// Initialize state for rle_getrow
-	globals->sv_private.get.scan_y = globals->sv_ymin;
-	globals->sv_private.get.vert_skip = 0;
-	globals->sv_private.get.is_eof = 0;
-	globals->sv_private.get.is_seek = 0;	// Can't do seek on zfile
+	rle_globals->sv_private.get.scan_y = rle_globals->sv_ymin;
+	rle_globals->sv_private.get.vert_skip = 0;
+	rle_globals->sv_private.get.is_eof = 0;
+	rle_globals->sv_private.get.is_seek = 0;	// Can't do seek on zfile
 	debug_f = 0;
 
 	if ( !zeof( infile ) ) {
 		return 0;      // ok!
 	} else {
-		globals->sv_private.get.is_eof = 1;
+		rle_globals->sv_private.get.is_eof = 1;
 		return -4;
 	}
 }
@@ -686,27 +685,27 @@ int rle_get_setup( struct rle_decoder* globals )
 //
 // Free any memory allocated by rle_get_setup
 // Inputs:
-// 	globals:    Contains pointer to the input file.
+// 	rle_globals:    Contains pointer to the input file.
 // Algorithm:
 //      Assumes non-zero values mean there is something to free.
 //
-void rle_free_setup( struct rle_decoder* globals )
+void rle_free_setup( struct rle_decoder* rle_globals )
 {
-	if( globals->sv_bg_color != NULL ) {
-		lfree( ( byte* )globals->sv_bg_color );
+	if( rle_globals->sv_bg_color != NULL ) {
+		lfree( ( byte* )rle_globals->sv_bg_color );
 	}
-	if( globals->sv_cmap != NULL ) {
-		lfree( ( byte* )globals->sv_cmap );
+	if( rle_globals->sv_cmap != NULL ) {
+		lfree( ( byte* )rle_globals->sv_cmap );
 	}
-	if( globals->sv_comments != NULL ) {
-		if( *globals->sv_comments != NULL ) {
-			lfree( ( byte* )*globals->sv_comments );
+	if( rle_globals->sv_comments != NULL ) {
+		if( *rle_globals->sv_comments != NULL ) {
+			lfree( ( byte* )*rle_globals->sv_comments );
 		}
-		lfree( ( byte* )globals->sv_comments );
+		lfree( ( byte* )rle_globals->sv_comments );
 	}
-	globals->sv_bg_color = NULL;
-	globals->sv_cmap = NULL;
-	globals->sv_comments = NULL;
+	rle_globals->sv_bg_color = NULL;
+	rle_globals->sv_cmap = NULL;
+	rle_globals->sv_comments = NULL;
 }
 
 // ***************************************************************
@@ -734,31 +733,31 @@ rle_debug( int on_off )
 //
 // Get a scanline from the input file.
 // Inputs:
-// 	globals:    sv_globals structure containing information about
+// 	rle_globals:    sv_globals structure containing information about
 // 		    the input file.
 // Outputs:
 // 	scanline:   an array of pointers to the individual color
 // 		    scanlines.  Scanline is assumed to have
-// 		    globals->sv_ncolors pointers to arrays of rle_pixel,
-// 		    each of which is at least globals->sv_xmax+1 long.
+// 		    rle_globals->sv_ncolors pointers to arrays of rle_pixel,
+// 		    each of which is at least rle_globals->sv_xmax+1 long.
 // 	Returns the current scanline number, or -1 if there was an error.
 // Assumptions:
 // 	rle_get_setup has already been called.
 // Algorithm:
 // 	If a vertical skip is being executed, and clear-to-background is
-// 	specified (globals->sv_background is true), just set the
+// 	specified (rle_globals->sv_background is true), just set the
 // 	scanlines to the background color.  If clear-to-background is
 // 	not set, just increment the scanline number and return.
 //
 // 	Otherwise, read input until a vertical skip is encountered,
 // 	decoding the instructions into scanline data.
 //
-int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
+int rle_getrow( struct rle_decoder* rle_globals, rle_pixel** scanline )
 {
 	register rle_pixel* scanc;
 	register int nc;
-	register ZFILE* infile = globals->svfb_fd;
-	int scan_x = globals->sv_xmin;
+	register ZFILE* infile = rle_globals->svfb_fd;
+	int scan_x = rle_globals->sv_xmin;
 	int // current X position
 	channel = 0;			// current color channel
 	short word;
@@ -766,41 +765,41 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 	struct inst inst;
 
 	// Clear to background if specified
-	if ( globals->sv_background == 2 ) {
-		if ( globals->sv_alpha && SV_BIT( *globals, -1 ) ) {
-			memset( ( byte* )scanline[-1], 0, globals->sv_xmax + 1 );
+	if ( rle_globals->sv_background == 2 ) {
+		if ( rle_globals->sv_alpha && SV_BIT( *rle_globals, -1 ) ) {
+			memset( ( byte* )scanline[-1], 0, rle_globals->sv_xmax + 1 );
 		}
-		for ( nc = 0; nc < globals->sv_ncolors; nc++ ) {
-			if ( SV_BIT( *globals, nc ) ) {
+		for ( nc = 0; nc < rle_globals->sv_ncolors; nc++ ) {
+			if ( SV_BIT( *rle_globals, nc ) ) {
 				memset( ( byte* )scanline[nc],
-				        globals->sv_bg_color[nc], globals->sv_xmax+1 ); // FIXME globals->sv_bg_color[nc] is an int
+				        rle_globals->sv_bg_color[nc], rle_globals->sv_xmax+1 ); // FIXME rle_globals->sv_bg_color[nc] is an int
 			}
 		}
 	}
 
 	// If skipping, then just return
-	if ( globals->sv_private.get.vert_skip > 0 ) {
-		globals->sv_private.get.vert_skip = globals->sv_private.get.vert_skip - 1;
-		globals->sv_private.get.scan_y = globals->sv_private.get.scan_y + 1;
-		if ( globals->sv_private.get.vert_skip > 0 ) {
+	if ( rle_globals->sv_private.get.vert_skip > 0 ) {
+		rle_globals->sv_private.get.vert_skip = rle_globals->sv_private.get.vert_skip - 1;
+		rle_globals->sv_private.get.scan_y = rle_globals->sv_private.get.scan_y + 1;
+		if ( rle_globals->sv_private.get.vert_skip > 0 ) {
 			if ( debug_f ) {
 				fprintf( stderr, "Skipping a line\n" );
 			}
-			return globals->sv_private.get.scan_y;
+			return rle_globals->sv_private.get.scan_y;
 		}
 	}
 
 	// If EOF has been encountered, return also
-	if ( globals->sv_private.get.is_eof ) {
+	if ( rle_globals->sv_private.get.is_eof ) {
 		if ( debug_f ) {
 			fprintf( stderr, "EOF was was encountered last read.\n" );
 		}
-		return ++globals->sv_private.get.scan_y;
+		return ++rle_globals->sv_private.get.scan_y;
 	}
 
 	// Otherwise, read and interpret instructions until a skipLines
 	// instruction is encountered.
-	if ( SV_BIT( *globals, channel ) ) {
+	if ( SV_BIT( *rle_globals, channel ) ) {
 		scanc = scanline[channel] + scan_x;
 	} else {
 		scanc = NULL;
@@ -812,7 +811,7 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 			if ( debug_f ) {
 				fprintf( stderr, "Got eof on read\n" );
 			}
-			globals->sv_private.get.is_eof = 1;
+			rle_globals->sv_private.get.is_eof = 1;
 			break;		// <--- one of the exits
 		}
 
@@ -820,15 +819,15 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 			case RSkipLinesOp:
 				if ( LONGP( inst ) ) {
 					BREAD2( long_data );
-					globals->sv_private.get.vert_skip = long_data;
+					rle_globals->sv_private.get.vert_skip = long_data;
 				} else {
-					globals->sv_private.get.vert_skip = DATUM( inst );
+					rle_globals->sv_private.get.vert_skip = DATUM( inst );
 				}
 				if ( debug_f ) {
 					fprintf( stderr, "Skip %d Lines (to %d)\n",
-					         globals->sv_private.get.vert_skip,
-					         globals->sv_private.get.scan_y +
-					         globals->sv_private.get.vert_skip );
+					         rle_globals->sv_private.get.vert_skip,
+					         rle_globals->sv_private.get.scan_y +
+					         rle_globals->sv_private.get.vert_skip );
 				}
 
 				break;			// need to break for () here, too
@@ -838,8 +837,8 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 				if ( channel == 255 ) {
 					channel = -1;
 				}
-				scan_x = globals->sv_xmin;
-				if ( SV_BIT( *globals, channel ) ) {
+				scan_x = rle_globals->sv_xmin;
+				if ( SV_BIT( *rle_globals, channel ) ) {
 					scanc = scanline[channel]+scan_x;
 				}
 				if ( debug_f ) {
@@ -876,7 +875,7 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 					nc = DATUM( inst );
 				}
 				nc = nc + 1;
-				if ( SV_BIT( *globals, channel ) ) {
+				if ( SV_BIT( *rle_globals, channel ) ) {
 					zread( infile, ( byte* )scanc, nc );
 					if ( nc & 1 ) {
 						( void )zgetc( infile );      // throw away odd byte
@@ -892,7 +891,7 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 				scanc = scanc + ( nc );
 				scan_x = scan_x + ( nc );
 				if ( debug_f ) {
-					if ( SV_BIT( *globals, channel ) ) {
+					if ( SV_BIT( *rle_globals, channel ) ) {
 						rle_pixel* cp = scanc - nc;
 						fprintf( stderr, "Pixel data %d (to %d):", nc, scan_x );
 						for ( ; nc > 0; nc-- ) {
@@ -919,7 +918,7 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 					fprintf( stderr, "Run length %d (to %d), data %02x\n",
 					         nc + 1, scan_x, word );
 				}
-				if ( SV_BIT( *globals, channel ) ) {
+				if ( SV_BIT( *rle_globals, channel ) ) {
 					if ( nc >= 10 ) {	// break point for 785, anyway
 						memset( ( byte* )scanc, word, nc + 1 );
 						scanc = scanc + ( nc + 1 );
@@ -935,7 +934,7 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 				if ( debug_f ) {
 					fprintf( stderr, "Got eof op code\n" );
 				}
-				globals->sv_private.get.is_eof = 1;
+				rle_globals->sv_private.get.is_eof = 1;
 				break;
 
 			default:
@@ -948,7 +947,7 @@ int rle_getrow( struct rle_decoder* globals, rle_pixel** scanline )
 		}
 	}
 
-	return globals->sv_private.get.scan_y;
+	return rle_globals->sv_private.get.scan_y;
 }
 
 //
