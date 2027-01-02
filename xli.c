@@ -641,7 +641,7 @@ int main( int argc, strbyte* argv[] )
 		exit( 1 );
 	}
 
-	if ( globals.filegamma ) {
+	if ( globals.fgamma ) {
 
 	}
 

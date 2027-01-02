@@ -36,7 +36,7 @@ typedef enum option_id {
 	FILLSCREEN,
 	FIT,
 	FORALL,
-	FILEGAMMA,
+	FGAMMA,
 	FULLSCREEN,
 	GOTO,
 	GEOMETRY,

@@ -361,7 +361,7 @@ Image* pngLoad( strbyte* fullname, ImageOptions* opt, bool verbose )
 				have_gamma = TRUE;
 			}
 		}
-		if ( globals.filegamma && have_gamma ) {
+		if ( globals.fgamma && have_gamma ) {
 			image->gamma = 1.0 / g;
 		} else {
 			image->gamma = opt->gamma;

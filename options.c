@@ -47,7 +47,7 @@ static OptionArray Options[] = {
 	{
 		.name = "display",
 		.option_id = DISPLAY,
-		.args = NULL,
+		.args = "display_name",
 		.description = "Indicate the X display to use. ",
 	},
 	{
@@ -55,7 +55,8 @@ static OptionArray Options[] = {
 		.option_id = DISPLAYGAMMA,
 		.args = "value",
 		.description = "Specify the gamma of the display. Default value is 2.2. "
-		"If images need brightening or darkening, use the -gamma option. ",
+		"If images need brightening or darkening, use the -gamma option. "
+		"See also -gamma and -fgamma",
 	},
 	{
 		.name = "fillscreen",
@@ -78,10 +79,11 @@ static OptionArray Options[] = {
 		.description = "Let option fillscreen and onroot affect all images. ",
 	},
 	{
-		.name = "filegamma",
-		.option_id = FILEGAMMA,
+		.name = "fgamma",
+		.option_id = FGAMMA,
 		.args = NULL,
-		.description = "Use file found gamma value as image gamma.",
+		.description = "Use file found gamma value as image gamma."
+		"See also -dispgamma and -gamma",
 	},
 	{
 		.name = "fullscreen",
@@ -94,7 +96,7 @@ static OptionArray Options[] = {
 	{
 		.name = "geometry",
 		.option_id = GEOMETRY,
-		.args = "window_geometry",
+		.args = "WxH[{+-X}{+-}Y]",
 		.description = "Specify the size of the display window. Ignored if -fullscreen or -fillscreen is given. "
 		"If used in conjunction with -onroot, defines the size of the base image. ",
 	},
@@ -211,14 +213,14 @@ static OptionArray Options[] = {
 	{
 		.name = "visual",
 		.option_id = VISUAL,
-		.args = NULL,
+		.args = "visual_name",
 		.description = "Force the use of a particular visual to display an image. "
 		"Normally xli will attempt to pick a visual which is reasonable for the supplied image. ",
 	},
 	{
 		.name = "windowid",
 		.option_id = WINDOWID,
-		.args = "window_id",
+		.args = "hex_window_id",
 		.description = "Display the image in an existing particular window. "
 		"Similar to -onroot and is useful for servers which use an untagged virtual root. "
 		"The window ID should be supplied as a hexadecimal number, eg 0x40003. ",
@@ -248,7 +250,7 @@ static OptionArray Options[] = {
 	{
 		.name = "at",
 		.option_id = AT,
-		.args = NULL,
+		.args = "X,Y",
 		.description = "Load the image onto the base image (if using -merge) or the root window (if "
 		"using -onroot) at a specific location. ",
 	},
@@ -256,14 +258,14 @@ static OptionArray Options[] = {
 		.name = "background",
 		.option_id = BACKGROUND,
 		.args = "color",
-		.description = "Set the background pixel color for a monochrome image. "
+		.description = "Set the background color name. "
 		"See also -foreground and -invert. ",
 	},
 	{
 		.name = "border",
 		.option_id = BORDER,
 		.args = "color",
-		.description = "Set the color used for the border around centered, placed or clipped images. ",
+		.description = "Set the color name used for the border around centered, placed or clipped images. ",
 	},
 	{
 		.name = "brighten",
@@ -284,7 +286,7 @@ static OptionArray Options[] = {
 		.name = "clip",
 		.option_id = CLIP,
 		.args = "X,Y,W,H",
-		.description = "Clip out the rectangle specified by X,Y,W,H and use that as the image. ",
+		.description = "Clip out the rectangle specified by X,Y,W,H and use as the image. ",
 	},
 	{
 		.name = "colordither",
@@ -322,14 +324,15 @@ static OptionArray Options[] = {
 		.name = "foreground",
 		.option_id = FOREGROUND,
 		.args = "color",
-		.description = "Set the foreground pixel color for a monochrome image. "
+		.description = "Set the foreground color name. "
 		"See -background and -invert.",
 	},
 	{
 		.name = "gamma",
 		.option_id = GAMMA,
 		.args = "value",
-		.description = "Specify the gamma of the display the image was intended to be displayed on. ",
+		.description = "Specify the gamma of the display the image was intended to be displayed on. "
+		"See also -dispgamma and -fgamma",
 	},
 	{
 		.name = "gray",
@@ -353,7 +356,7 @@ static OptionArray Options[] = {
 	{
 		.name = "idelay",
 		.option_id = IDELAY,
-		.args = NULL,
+		.args = "seconds",
 		.description = "Set image automatic advance delay, as seconds. "
 		"Overrides -delay temporarily. ",
 	},
@@ -366,7 +369,7 @@ static OptionArray Options[] = {
 	{
 		.name = "iscale",
 		.option_id = ISCALE,
-		.args = "scale factor",
+		.args = "value | auto",
 		.description = "Scale the image using a fast, image-dependent method, if available. "
 		"Positive values make the image smaller, negative values larger. "
 		"Specifying `auto' will fast-scale the image to fit on the screen. ",
@@ -402,7 +405,7 @@ static OptionArray Options[] = {
 	{
 		.name = "rotate",
 		.option_id = ROTATE,
-		.args = "degrees",
+		.args = "90 | 180 | 270",
 		.description = "Rotate the image by 90, 180, or 270 degrees. ",
 	},
 	{
@@ -441,10 +444,11 @@ static OptionArray Options[] = {
 	{
 		.name = "zoom",
 		.option_id = ZOOM,
-		.args = NULL,
+		.args = "percentage | auto",
 		.description = "Zoom the image along both axes. "
 		"Values smaller than 100 will reduce the size of the image, "
 		"values greater than 100 will enlarge it. "
+		"If arg is auto, zoom large images to fit the screen; don't zoom small images."
 		"See also -xzoom and -yzoom. ",
 	},
 	{
@@ -709,8 +713,8 @@ int doGeneralOption( OptionId opid, strbyte** argv, ImageOptions* persist_ops,
 			globals.forall = TRUE;
 			break;
 
-		case FILEGAMMA:
-			globals.filegamma = TRUE;
+		case FGAMMA:
+			globals.fgamma = TRUE;
 			break;
 
 		case FULLSCREEN:

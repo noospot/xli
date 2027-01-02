@@ -130,7 +130,7 @@ typedef struct {
 	strbyte* user_geometry;	  // -geometry passed by user
 
 	unsigned int dest_window; // window id to put image onto
-	bool filegamma;
+	bool fgamma;
 	bool verbose;
 	bool delete;		  // enable let deleting image files with 'x'
 	bool focus;		  // take keyboard focus when viewing in window
