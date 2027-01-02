@@ -21,18 +21,20 @@ static strbyte* Paths[BUFSIZ];
 static strbyte* Exts[BUFSIZ];
 static const strbyte* PathToken = "path=";
 static const strbyte* ExtToken = "extension=";
+static bool ConfigLoaded = FALSE;
+static strbyte UserConfigPath[BUFSIZ];
 
 #define PATH_VOID 0
 #define PATH_DIR 1
 #define PATH_EXT  2
 
 // d: configuration file path and extension directives
-static void readPathsAndExts( strbyte* name )
+static bool readPathsAndExts( strbyte* name )
 {
 	FILE* f = fopen( name, "r" );
 	if ( f == NULL ) {
 		// perror( name );
-		return;
+		return ( FALSE );
 	}
 
 	strbyte line[BUFSIZ];
@@ -59,7 +61,7 @@ static void readPathsAndExts( strbyte* name )
 			a = a + 1;
 		}
 		if ( a >= linelen || line[a] == '#' ) {
-			continue;
+			goto next_config_line;
 		}
 
 		// unescape '\' and stop at unescaped '#' comment
@@ -86,7 +88,7 @@ static void readPathsAndExts( strbyte* name )
 			tokenbuf[b] = '\0';
 		}
 		if ( b == 0 ) {
-			continue;
+			goto next_config_line;
 		}
 
 		size_t path_tok_len = strlen( PathToken );
@@ -107,7 +109,7 @@ static void readPathsAndExts( strbyte* name )
 			val_start = val_start + 1;
 		}
 		if ( *val_start == '\0' ) {
-			continue;
+			goto next_config_line;
 		}
 
 		snprintf( buf, sizeof( buf ), "%s", val_start );
@@ -115,7 +117,7 @@ static void readPathsAndExts( strbyte* name )
 		if ( secnum == PATH_VOID ) {
 			fprintf( stderr, "%s: %u: Syntax error\n", name, linenum );
 			fclose( f );
-			return;
+			return ( TRUE );
 		} else if ( secnum == PATH_DIR ) {
 			if ( NumPaths < ( unsigned int ) ( BUFSIZ - 1 ) ) {
 				Paths[NumPaths] = expandPath( buf );
@@ -123,7 +125,7 @@ static void readPathsAndExts( strbyte* name )
 			} else {
 				fprintf( stderr, "%s: %u: Path table overflow\n", name, linenum );
 				fclose( f );
-				return;
+				return ( TRUE );
 			}
 		} else if ( secnum == PATH_EXT ) {
 			if ( NumExts < ( unsigned int ) ( BUFSIZ - 1 ) ) {
@@ -132,9 +134,12 @@ static void readPathsAndExts( strbyte* name )
 			} else {
 				fprintf( stderr, "%s: %u: Extension table overflow\n", name, linenum );
 				fclose( f );
-				return;
+				return ( TRUE );
 			}
 		}
+
+next_config_line:
+		;
 	}
 
 	if ( ferror( f ) != 0 ) {
@@ -142,6 +147,7 @@ static void readPathsAndExts( strbyte* name )
 	}
 
 	fclose( f );
+	return ( TRUE );
 }
 
 
@@ -154,8 +160,8 @@ void loadPathsAndExts( void )
 	}
 
 	havepaths = 1;
-	strbyte buf[BUFSIZ];
-	memset( buf, 0, sizeof( buf ) );
+	ConfigLoaded = FALSE;
+	memset( UserConfigPath, 0, sizeof( UserConfigPath ) );
 	strbyte* homedir = NULL;
 
 	homedir = getenv( "HOME" );
@@ -170,15 +176,19 @@ void loadPathsAndExts( void )
 	}
 
 	if ( homedir != NULL ) {
-		snprintf( buf, sizeof( buf ), "%s/.xlirc", homedir );
-		if ( access( buf, R_OK ) == 0 ) {
-			readPathsAndExts( buf );
-			return;
+		snprintf( UserConfigPath, sizeof( UserConfigPath ), "%s/.xlirc", homedir );
+		if ( access( UserConfigPath, R_OK ) == 0 ) {
+			if ( readPathsAndExts( UserConfigPath ) ) {
+				ConfigLoaded = TRUE;
+				return;
+			}
 		}
 	}
 
 #ifdef SYSPATHFILE
-	readPathsAndExts( SYSPATHFILE );
+	if ( readPathsAndExts( SYSPATHFILE ) ) {
+		ConfigLoaded = TRUE;
+	}
 #endif
 }
 
@@ -303,11 +313,25 @@ int findImage( strbyte* name, strbyte* fullname )
 	return -1;
 }
 
+// d: report missing user and system-wide configuration files
+static void reportMissingConfigs( void )
+{
+	if ( UserConfigPath[0] != '\0' ) {
+		fprintf( stderr, "user config %s ... not found.\n", UserConfigPath );
+	}
+#ifdef SYSPATHFILE
+	fprintf( stderr, "system-wide config %s ... not found.\n", SYSPATHFILE );
+#endif
+}
+
 // d: list entries in each configured path directory
 void listImages( void )
 {
 	if ( NumPaths == 0 ) {
-		printf( "No image path\n" );
+		if ( !ConfigLoaded ) {
+			reportMissingConfigs();
+		}
+		fprintf(stderr, "No image path.\n" );
 		return;
 	}
 
@@ -336,7 +360,7 @@ next_dir_entry:
 		}
 
 		if ( errno != 0 ) {
-			printf( "readdir %s: %s\n", Paths[a], strerror( errno ) );
+			fprintf( stderr, "readdir %s: %s\n", Paths[a], strerror( errno ) );
 		}
 
 		closedir( dir );
@@ -351,8 +375,18 @@ next_path_dir:
 void showPath( void )
 {
 	if ( NumPaths == 0 && NumExts == 0 ) {
-		printf( "No image paths or extensions\n" );
+		if ( !ConfigLoaded ) {
+			reportMissingConfigs();
+		}
+		fprintf(stderr, "No image path.\n" );
 		return;
+	}
+
+	if ( NumPaths == 0 ) {
+		fprintf(stderr, "No image path.\n" );
+	}
+	if ( NumExts == 0 ) {
+		fprintf(stderr, "No extensions.\n" );
 	}
 
 	if ( NumPaths != 0 ) {
