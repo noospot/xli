@@ -37,7 +37,7 @@ int xliShmCompletionEventType( Display* disp )
 }
 
 
-// Marks SHM in flight and flushes when awaiting ShmCompletion;
+// Marks SHM as ongoing and flushes when awaiting ShmCompletion;
 // otherwise syncs immediately.
 void sendXImageAsync( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_y,
                       unsigned int w, unsigned int h, bool request_completion )
@@ -66,19 +66,19 @@ void sendXImageAsync( XImageInfo* xii, int src_x, int src_y, int dst_x, int dst_
 	}
 
 	if ( xii->shm.shmid >= 0 && xii->shm_attached ) {
-		if ( xii->shm_in_flight ) {
+		if ( xii->shm_ongoing ) {
 			XSync( xii->disp, False );
-			xii->shm_in_flight = false;
+			xii->shm_ongoing = false;
 		}
 		send_ev = request_completion ? True : False;
 		XShmPutImage( xii->disp, xii->drawable, xii->gc,
 		              xii->ximage, src_x, src_y, dst_x, dst_y, w, h, send_ev );
 		if ( send_ev ) {
-			xii->shm_in_flight = true;
+			xii->shm_ongoing = true;
 			XFlush( xii->disp );
 		} else {
 			XSync( xii->disp, False );
-			xii->shm_in_flight = false;
+			xii->shm_ongoing = false;
 		}
 	} else {
 		XPutImage( xii->disp, xii->drawable, xii->gc,
@@ -1149,7 +1149,7 @@ XImageInfo* imageToXImage( Display* disp, int scrn, Visual* visual,
 	xii->ximage = NULL;
 	xii->shm.shmid = -1;
 	xii->shm_attached = false;
-	xii->shm_in_flight = false;
+	xii->shm_ongoing = false;
 
 	// process image based on type of visual we're sending to
 	image = adaptImageForVisual( image, orig_image, visual, options,
@@ -1259,12 +1259,12 @@ void freeXImage( Image* image, XImageInfo* xii )
 		XFreeGC( xii->disp, xii->gc );
 	}
 
-	// Drains any in-flight ShmCompletion transfer
+	// Ends any ongoing ShmCompletion transfer
 	// before detaching and releasing  SHM segment.
 	if ( xii->shm.shmid >= 0 ) {
-		if ( xii->shm_attached && xii->shm_in_flight ) {
+		if ( xii->shm_attached && xii->shm_ongoing ) {
 			XSync( xii->disp, False );
-			xii->shm_in_flight = false;
+			xii->shm_ongoing = false;
 		}
 		if ( xii->shm_attached ) {
 			XShmDetach( xii->disp, &xii->shm );
