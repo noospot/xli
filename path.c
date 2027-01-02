@@ -331,7 +331,7 @@ void listImages( void )
 		if ( !ConfigLoaded ) {
 			reportMissingConfigs();
 		}
-		fprintf(stderr, "No image path.\n" );
+		fprintf( stderr, "No image path.\n" );
 		return;
 	}
 
@@ -378,15 +378,15 @@ void showPath( void )
 		if ( !ConfigLoaded ) {
 			reportMissingConfigs();
 		}
-		fprintf(stderr, "No image path.\n" );
+		fprintf( stderr, "No image path.\n" );
 		return;
 	}
 
 	if ( NumPaths == 0 ) {
-		fprintf(stderr, "No image path.\n" );
+		fprintf( stderr, "No image path.\n" );
 	}
 	if ( NumExts == 0 ) {
-		fprintf(stderr, "No extensions.\n" );
+		fprintf( stderr, "No extensions.\n" );
 	}
 
 	if ( NumPaths != 0 ) {
